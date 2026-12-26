@@ -61,13 +61,25 @@ check of `tests/logic-piprails-worlds.test.js`; the kept draft had the lowest pe
 
 | Map B | Bot mean (A) | Bands |
 |---|---|---|
-| Malaysia B | 155 (154) | 100 120 140 160 180 |
+| Malaysia B | 158 (154) | 100 120 140 160 180 |
 | Pebble Wilds B | 163 (157) | 110 130 150 170 190 |
 | Sundered Shores B | 149 (148) | 95 115 135 155 175 |
-| Banner Realms B | 135 (142) | 85 105 125 145 165 |
+| Banner Realms B | 138 (142) | 85 105 125 145 165 |
 | Hollowmere Vale B | 139 (141) | 85 105 125 145 165 |
 
 Sims and notes: `offline-apps-design/next-station/night/`.
+
+## See the whole map (v1.220.0)
+
+On the world step, **See the whole map** (`#b-mapview`, under Day / Night) opens a full-screen sheet (`#mapview`)
+with the world's map on the side picked, drawn by `U.drawMap` (the board's own renderer), look only. An A / B switch
+in the sheet changes the side shown, not the pick. Pinch or drag, + / -, or a mouse wheel (`U.panZoom`, ui/zoom.js,
+shared with the board's Zoom); X, Esc, a tap outside or Back close it (it takes `OGBack` while open, then gives it
+back to the screen's `U.backFn`). `ui/preview.js`, `css/preview.css`.
+
+Each shape is spread over the map: 3 to 8 of its 11 stops on each half, west / east and north / south
+(tests/logic-piprails-worlds.test.js). v1.220.0 fixed Malaysia B (Bunga Raya 10 of 11 in the east) and Banner
+Realms B (Ketupat 9 of 11 in the east) with 4 shape swaps each (`ver: 2`).
 
 ## Zoom and valid moves (v1.211.3)
 

@@ -1,0 +1,20 @@
+/* Pip Rails: the map preview (v1.220.0): the world's whole map, full screen, look only. Light only (Night is a map style). */
+.mvbtn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+.mvbtn svg { width: 20px; height: 20px; flex: none; }
+#mapview { padding: 8px; }
+.overlay .panel.mvbox { max-width: 760px; width: 100%; height: calc(100dvh - 16px); display: flex; flex-direction: column; gap: 6px; padding: 10px; text-align: left; }
+.mvtop { display: flex; align-items: center; gap: 8px; }
+.mvtop h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.15rem; line-height: 1.2; }
+.mvx { flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0 !important; font-size: 1.6rem; line-height: 1; }
+.mvbar { display: flex; gap: 6px; align-items: stretch; }
+.mvbar .seg { flex: 1; min-width: 0; margin: 0; }
+.mvbar .seg .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--ink); background: #fff8dc !important; color: var(--ink) !important; }
+.mvz { flex: none; width: 44px; min-width: 44px; padding: 0 !important; font-size: 1.4rem; font-weight: 700; }
+.mvmap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mvmap svg { display: block; border-radius: 12px; touch-action: none; cursor: grab; }
+.mvhint { margin: 0 !important; font-size: .78rem; text-align: center; color: var(--soft) !important; }
+@media (max-width: 360px) {
+  .overlay .panel.mvbox { padding: 8px; }
+  .mvtop h2 { font-size: 1rem; }
+  .mvbar .seg .btn { font-size: .85rem; padding-left: 4px; padding-right: 4px; }
+}

@@ -1,21 +1,22 @@
 // Pip Rails: Banner Realms B, the night map of Banner Realms (v1.212.0). Tables only; the rest (districts, names, rule) is
 // Banner Realms's (data/maps/realms.js). Drafted by tools/piprails-mapb.js (seed 7, draft 16): the landmarks, starts, shapes and flyovers moved.
+// v1.220.0 (ver 2): 4 shape swaps spread each shape over both halves (Ketupat was 9 of 11 in the east).
 (function (root) {
   'use strict';
   var M = {
-    id: 'realmsb', base: 'realms', ver: 1, name: 'Banner Realms B', night: true,
+    id: 'realmsb', base: 'realms', ver: 2, name: 'Banner Realms B', night: true,
     bands: [85, 105, 125, 145, 165],   // tuned by sim: bot mean 135 (A 140)
     shapes: [
-      'b--d--kk',
+      'k--d--wd',
       'Mb-k-k-d',
       '.M....M.',
-      '-w-wbkd-',
+      '-w-wwkd-',
       'bw-##-kM',
       '.Md##-bb',
-      '.---k--d',
-      'kdb-wkw-',
+      '.---b--d',
+      'kkb-bkw-',
       'bdb-bM-k',
-      '-wd---d-',
+      '-kd---d-',
       '--wMkww-',
       'dbw-wM-d'
     ],

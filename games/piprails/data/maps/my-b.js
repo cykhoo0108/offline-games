@@ -1,19 +1,20 @@
 // Pip Rails: Malaysia B, the night map of Malaysia (v1.212.0). Tables only; the rest (districts, names, rule) is
 // Malaysia's (data/maps/my.js). Drafted by tools/piprails-mapb.js (seed 11, draft 17): the landmarks, starts, shapes and flyovers moved.
+// v1.220.0 (ver 2): 4 shape swaps spread each shape over both halves (Bunga Raya was 10 of 11 in the east, Wau 8 in the west).
 (function (root) {
   'use strict';
   var M = {
-    id: 'myb', base: 'my', ver: 1, name: 'Malaysia B', night: true,
+    id: 'myb', base: 'my', ver: 2, name: 'Malaysia B', night: true,
     bands: [100, 120, 140, 160, 180],   // the Paris bands, as Malaysia A: bot mean 155 (A 154)
     shapes: [
-      'd-k-w-wk-b',
-      '-k-Mdbk-dM',
+      'b-b-w-wk-w',
+      '-k-Mddk-dM',
       'dd-w-M-wb.',
       '.-M-b-k-b.',
       '.k-w##-db.',
-      'M-w-##bd-w',
-      '.ww-M-kM-d',
-      '.-w-wd--b-',
+      'M-b-##wd-w',
+      '.bw-M-kM-d',
+      '.-w-wd--k-',
       'dk-k-kM-bb',
       'd-..k-..-b'
     ],
