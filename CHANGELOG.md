@@ -9,6 +9,14 @@ in the menu footer):
 
 
 
+## v1.221.0
+
+- Pip Farm: Tend adds 1 and farm props (user: "each tend should just increase the dice value instead of randomise", "Can we have some accessories added to the UI when we improve our upgrades on each level?"). Design, sims and shots `offline-apps-design/pipfarm-accessories/`.
+- Tend (`PipFarm.chore(s, i, now)`, no rng): +1 on the plot's die, never a roll; pay at once, Tended +20% and the 12 s rest kept. A die Tend takes to 6 locks and is kept (gold lock, a 6 in the first 5 harvest rolls). Before Harvest Lv 1 nothing locks, so a Tended 6 starts again at 1 (3.5 a tap, as a roll paid). The die bumps, its new pips pop in gold and a +1 floats up; reduced motion: words only ("Tended 4 → 5"). How to play updated.
+- Tuning (`tap-hour.js`, 200 farms a day, 2 open hours): idle unchanged; casual x1.39 / x1.25 / x1.32 and heavy x1.44 / x1.29 / x1.38 on days 1 / 7 / 30 (was x1.31-1.21-1.26 / x1.39-1.26-1.33). TEND_X 1.2 and the rest stay.
+- Farm props (`pf-props.js` table, `ui/props.js`, `css/props.css`, SVG symbols in `index.html`): 26 things over all 9 shop rows (wheelbarrow, baskets to a full hand cart, soil sack to a blooming compost bin, rake and tool rack, bunting, horseshoe, clovers, gold horseshoe, crow-proof coat, second scarecrow, gate sign, stone wall, second barrel, windmill pump, a flag on the Barn). Levels only, no save field: old saves show theirs. Never on a plot, no taps taken, the buildings still take theirs. A buy pops the new thing once the farm is on screen and says "New on the farm: ..."; reduced motion: no pop.
+- Tests: logic-pipfarm-props (4), logic-pipfarm-harvest Tend +1 and the 6 lock; e2e-pipfarm: Tend +1 and the gold lock at 390/320/844, props at low/mid/max at 390 and 320 (clear of plots, no tap, no sideways scroll), the pop, reduced motion. Pip Farm size cap 240 KB. Poster pipfarm-v1.221.0.
+
 ## v1.220.0
 
 - Pip Rails: **See the whole map** (user: "add a way for us to see the actual map when we select World and A/B side"). On the world step, under Day / Night, a button opens a full-screen sheet with the world's real map (`U.drawMap`, the board's renderer), Day or Night (an A / B switch in the sheet, look only). Pinch or drag (the board's Zoom gestures, now `U.panZoom` in `ui/zoom.js`), + / - buttons, a mouse wheel; X, Esc, a tap outside or Back close it. `ui/preview.js`, `css/preview.css`.

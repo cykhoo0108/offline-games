@@ -110,10 +110,10 @@ test('per-roll hooks: goals, quests, best, Twin rows and Lucky 6 see every harve
   assert.equal(h.best, best.pay);
 });
 
-test('chores: pay the plot\'s share, Tended pays +20% of its share in the next harvest, then rests', () => {
+test('chores: Tend adds 1 to the die (no roll), pays the plot\'s share, Tended pays +20% in the next harvest, then rests', () => {
   const s = farm(4), t = 1e12, m = P.mult(s);
-  const r = P.chore(s, 2, t, () => 0.8);   // rolls a 5 (a 6 would lock the plot: see the 6 lock test)
-  assert.equal(s.faces[2], 5); assert.equal(r.chore, 2);
+  const r = P.chore(s, 2, t);   // a 3: Tend makes it a 4 (v1.221.0: +1, never a roll)
+  assert.equal(s.faces[2], 4); assert.equal(r.chore, 2);
   assert.equal(r.pay, Math.round(r.each[2] * m), 'pays its own share of the field (at the bonus before its goals)');
   assert.equal(s.pips, r.pay); assert.equal(s.chores, 1);
   assert.deepEqual(s.tend, { 2: 1 });
@@ -130,6 +130,9 @@ test('chores: pay the plot\'s share, Tended pays +20% of its share in the next h
   // before the first harvest level, chores do not rest
   const n = P.fresh();
   P.chore(n, 0, t); assert.ok(P.chore(n, 0, t + 1), 'no harvest yet: no rest');
+  assert.equal(n.faces[0], 3, '1 -> 2 -> 3');
+  // the same face any rng: Tend never rolls
+  const u = farm(4), v = farm(4); P.chore(u, 0, t); P.chore(v, 0, t); assert.equal(u.faces[0], 2); assert.deepEqual(u.faces, v.faces);
 });
 
 test('chores: count for the taps quest, goals see the whole field; event taps come first and never rest', () => {
@@ -143,8 +146,8 @@ test('chores: count for the taps quest, goals see the whole field; event taps co
     assert.ok(k < 200);
   }
   assert.ok(Q.isDone(s, 'taps'), 'Do 40 chores: done in a few minutes');
-  const g = P.fresh(); g.lv.dice = 1; g.faces = [3, 1];
-  assert.ok(P.chore(g, 1, 1, () => 0.4).got.some((x) => x.id === 'pair'), 'a chore that makes a pair: Roll a pair');
+  const g = P.fresh(); g.lv.dice = 1; g.faces = [3, 2];
+  assert.ok(P.chore(g, 1, 1).got.some((x) => x.id === 'pair'), 'a chore that makes a pair: Roll a pair');
   // an event tap (crows) uses its own path: no chore, no rest, no roll
   const f = farm(4), rt = E.start(f, () => 0);
   rt.cur = { kind: 'crows', plots: [3], hits: {}, left: 20000, warn: 20000 };
@@ -159,13 +162,17 @@ test('pay a minute (rewards, event costs, the packet) is the harvest average', (
   assert.equal(P.payMin(P.fresh()), 20, 'no harvest: at least 20');
 });
 
-test('6 lock: a 6 is locked till the harvest (no chore, Tend skips it); a chore\'s 6 is kept for 5 rolls', () => {
+test('6 lock: a 6 is locked till the harvest (no chore, Tend skips it); Tend +1 to a 6 is kept for 5 rolls', () => {
   const s = farm(4), t = 1e12;   // faces 1 2 3 4 5 6 1 2
   assert.equal(P.locked(s, 5), true); assert.equal(P.kept(s, 5), false, 'a 6 on show only locks');
   assert.equal(P.choreReady(s, 5, t), false); assert.equal(P.chore(s, 5, t), null, 'a locked plot takes no chore');
-  const r = P.chore(s, 2, t, () => 0.99);   // a chore rolls a 6: locked and kept
-  assert.equal(r.kept, true); assert.equal(P.kept(s, 2), true); assert.equal(P.choreReady(s, 2, t + P.CHORE_REST), false);
-  for (let k = 0; k < 8; k++) { const i = P.nextChore(s, t + 1e5); if (i < 0) break; assert.notEqual(s.faces[i], 6, 'Tend skips 6s'); P.chore(s, i, t + 1e5, () => 0.1); }
+  assert.equal(P.chore(s, 4, t).kept, true, 'a 5 Tended is a 6: locked and kept (the gold lock)'); assert.equal(s.faces[4], 6);
+  const r = P.chore(s, 2, t); assert.equal(s.faces[2], 4); assert.ok(!r.kept, 'a 4 is not kept');
+  s.cd[2] = 0; P.chore(s, 2, t); s.cd[2] = 0; const r6 = P.chore(s, 2, t);   // 4 -> 5 -> 6
+  assert.equal(s.faces[2], 6); assert.equal(r6.kept, true); assert.equal(P.chore(s, 2, t + 1e6), null, 'a 6 never goes past 6');
+  delete s.keep[4]; s.faces[4] = 5;   // the rest of the test: plot 2 kept, plot 5 on show
+  assert.equal(r6.kept, true); assert.equal(P.kept(s, 2), true); assert.equal(P.choreReady(s, 2, t + P.CHORE_REST), false);
+  for (let k = 0; k < 8; k++) { const i = P.nextChore(s, t + 1e5); if (i < 0) break; assert.notEqual(s.faces[i], 6, 'Tend skips 6s'); P.chore(s, i, t + 1e5); if (s.faces[i] === 6) { delete s.keep[i]; s.faces[i] = 1; } }
   // the next harvest: the kept die is a 6 in the first KEEP_ROLLS rolls, then rolls as normal; the 6 on show is not kept
   const a = clone(s); a.keep = Object.assign({}, s.keep); a.lv.auto = 8;   // 30 rolls (clone is a reload: keep set again)
   const h = P.harvest(a, mulberry32(3));
@@ -176,7 +183,7 @@ test('6 lock: a 6 is locked till the harvest (no chore, Tend skips it); a chore\
   assert.deepEqual(a.keep, {}, 'the harvest clears the kept marks');
   // before the first Harvest size level there is no lock (chores are the only pay then)
   const n = P.fresh(); n.faces = [6];
-  assert.equal(P.locked(n, 0), false); assert.ok(P.chore(n, 0, t));
+  assert.equal(P.locked(n, 0), false); assert.ok(P.chore(n, 0, t)); assert.equal(n.faces[0], 1, 'no harvest yet: a Tended 6 starts again at 1');
   // time away and a reload clear the kept marks; a reload keeps the 6 on show (still locked)
   const b = clone(s); b.keep = { 2: 1 }; b.at = t; P.away(b, t + 3 * 60000); assert.deepEqual(b.keep, {});
   const c = P.readSave(P.toSave(s)); assert.deepEqual(c.keep, {}); assert.equal(P.locked(c, 2), true);

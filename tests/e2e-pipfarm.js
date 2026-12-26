@@ -126,6 +126,9 @@ async function pickPort() {
       let c = await ui(pc);
       const ch = await pc.evaluate(() => window.__r[0]);
       check(c.chores === 1 && ch.chore === 1 && c.pips === ch.pay && c.faces[1] === ch.faces[1], W + ' px: a chore on plot 2 pays its roll right away (+' + ch.pay + ')');
+      // v1.221.0: Tend adds 1 (a 2 is a 3), never a roll; the die shows a +1 and its new pip pops
+      check(c.faces[1] === 3 && await pc.locator('#field .plot').nth(1).locator('.plus1').count() === 1 && await pc.locator('#field .plot').nth(1).locator('.die i.n').count() === 1 &&
+        /Tended 2 \u2192 3: \+/.test(await pc.textContent('#msg')), W + ' px: Tend makes the 2 a 3, with a +1: ' + (await pc.textContent('#msg')));
       check(await pc.evaluate(() => PipFarm.fx.running && PipFarm.fx.alive >= 1), W + ' px: the farmer runs over (fx awake)');
       check(await pc.locator('#field .plot').nth(1).locator('.tend').count() === 1 && await pc.locator('#field .plot').nth(1).locator('.can').count() === 1, W + ' px: plot 2 is Tended, its can fills');
       await pc.screenshot({ path: path.join(OUT, 'chore-' + W + '.png') });
@@ -149,8 +152,8 @@ async function pickPort() {
       await tapField(pc, 3);
       check((await ui(pc)).chores === l0 && (await pc.textContent('#msg')).includes('Locked 6'), W + ' px: a locked 6 takes no chore: ' + (await pc.textContent('#msg')));
       await pc.waitForTimeout(400);
-      await pc.evaluate(() => { const r = Math.random; Math.random = () => 0.99; PipFarm.ui.chore(0); Math.random = r; });
-      check(await pc.locator('#field .plot.kept').count() === 1 && (await pc.textContent('#msg')).includes('Kept 6'), W + ' px: a chore that rolls a 6 keeps it (gold lock)');
+      await pc.evaluate(() => { const s = PipFarm.ui.s; s.faces[0] = 5; PipFarm.ui.chore(0); });
+      check(await pc.locator('#field .plot.kept').count() === 1 && (await pc.textContent('#msg')).includes('Kept 6') && (await ui(pc)).faces[0] === 6, W + ' px: Tend on a 5 makes a 6 and keeps it (gold lock)');
       check(await pc.evaluate(() => { const s = PipFarm.ui.s, i = PipFarm.nextChore(s, Date.now()); return i < 0 || s.faces[i] !== 6; }), W + ' px: Tend skips the 6s');
       // the guards stand on the headland, clear of the plots; the fence runs under the field (Lv 2)
       await pc.evaluate(() => { const s = PipFarm.ui.s; s.guard = { scare: 3, fence: 2, barrel: 3 }; PipFarm.ui.drawAll(); });
@@ -287,7 +290,13 @@ async function pickPort() {
       check(await p2.evaluate(() => !document.getElementById('field').classList.contains('rolled') &&
         [...document.querySelectorAll('#field .die')].every((d) => getComputedStyle(d).animationName === 'none')), 'reduced motion: a chore does not tumble the die');
       check(await p2.evaluate(() => document.querySelector('.auto-ring').hidden) && await p2.isVisible('#auto-text'), 'reduced motion: no ring, the text stays');
-      check(/Tended: \+|Kept 6! \+/.test(await p2.textContent('#msg')), 'reduced motion: the chore shows its number');
+      check(/Tended \d \u2192 \d: \+|Kept 6! \+/.test(await p2.textContent('#msg')), 'reduced motion: the chore shows its number');
+      check(await p2.evaluate(() => { const e = document.querySelector('#field .plus1'); return !e || getComputedStyle(e).display === 'none'; }), 'reduced motion: no +1 float (the words say it)');
+      // v1.221.0: a buy that puts a thing out says so, with no pop
+      await p2.evaluate(() => { const s = PipFarm.ui.s; s.pips = 1e9; PipFarm.ui.drawAll(); document.querySelector('button[data-buy="lucky"]').click(); });
+      await p2.waitForTimeout(100);
+      check(await p2.locator('[data-prop="shoe"]').count() === 1 && await p2.locator('.pr-new').count() === 0 && (await p2.textContent('#msg')).includes('New on the farm: Horseshoe'),
+        'reduced motion: Lucky 6 Lv 1 hangs a Horseshoe on the Barn with no pop, and says so: ' + (await p2.textContent('#msg')) + ' ' + (await p2.locator('[data-prop]').count()));
       await p2.evaluate(() => { PipFarm.ui.s.at -= 60000; });
       await p2.waitForTimeout(600);
       check(await p2.evaluate(() => !document.getElementById('field').classList.contains('wave')) && (await p2.textContent('#msg')).includes('Harvest: +'), 'reduced motion: no harvest wave, only the number: ' + (await p2.textContent('#msg')));
@@ -320,6 +329,58 @@ async function pickPort() {
       }
       check(await p5.evaluate(() => !document.getElementById('b-barn-dot').hidden), 'scene: the barn dot shows when a row can be bought');
       await c5.close();
+    }
+
+    // ---- v1.221.0 farm props: a thing per shop level, on the headland, the buildings and the fence; never on a plot ----
+    for (const W of [390, 320]) {
+      const { context: c6, page: p6 } = await newPage(W, { viewport: { width: W, height: 740 } });
+      await p6.goto(GAME); await p6.waitForSelector('#field .plot');
+      const LV = { low: [{ dice: 3, auto: 1, soil: 1, weed: 1, pair: 0, lucky: 1 }, { scare: 1, fence: 1, barrel: 1 }],
+        mid: [{ dice: 7, auto: 5, soil: 5, weed: 1, pair: 1, lucky: 3 }, { scare: 2, fence: 2, barrel: 2 }],
+        max: [{ dice: 11, auto: 8, soil: 15, weed: 2, pair: 2, lucky: 5 }, { scare: 3, fence: 3, barrel: 3 }] };
+      for (const k of Object.keys(LV)) {
+        await openWith(p6, 's.lv = ' + JSON.stringify(LV[k][0]) + '; s.guard = ' + JSON.stringify(LV[k][1]) + '; s.faces = []; for (let i = 0; i <= s.lv.dice; i++) s.faces.push(1 + i % 5); s.at = Date.now(); s.ev.on = false;');
+        const r = await p6.evaluate(() => {
+          const P = PipFarm, list = P.props.props(P.ui.s), LOOK = { coat: 1, bunt: 1, bunt2: 1, stone: 1 }, box = (e) => e.getBoundingClientRect();
+          const plots = [...document.querySelectorAll('#field .plot')].map(box), wrap = box(document.getElementById('wrap'));
+          const bad = [];
+          list.filter((p) => !LOOK[p.id]).forEach((p) => {
+            const e = document.querySelector('[data-prop="' + p.id + '"]');
+            if (!e) { bad.push(p.id + ' missing'); return; }
+            const b = box(e);
+            if (b.width < 8 || b.height < 8) bad.push(p.id + ' too small');
+            if (b.left < wrap.left - 1 || b.right > wrap.right + 1) bad.push(p.id + ' out of the farm');
+            if (plots.some((q) => b.left < q.right - 1 && b.right > q.left + 1 && b.top < q.bottom - 1 && b.bottom > q.top + 1)) bad.push(p.id + ' on a plot');
+            if (getComputedStyle(e).pointerEvents !== 'none') bad.push(p.id + ' takes taps');
+          });
+          const shown = document.querySelectorAll('[data-prop]').length, want = list.filter((p) => !LOOK[p.id]).length;
+          // the buildings still take their tap where a thing stands on them
+          const barn = document.getElementById('b-barn'), bb = box(barn), hit = document.elementFromPoint(bb.left + bb.width / 2, bb.top + bb.height * 0.45);
+          if (!barn.contains(hit)) bad.push('barn tap blocked');
+          return { bad, shown, want, ids: list.map((p) => p.id), sw: document.documentElement.scrollWidth,
+            bunt: !document.getElementById('p-bunt').hasAttribute('hidden'), stone: document.getElementById('farm').hasAttribute('data-stone'),
+            coat: document.querySelector('#g-scare use').getAttribute('href'), label: document.getElementById('headland').getAttribute('aria-label') };
+        });
+        check(!r.bad.length && r.shown === r.want && r.sw <= W, W + ' px ' + k + ': ' + r.want + ' things on show, clear of the plots, no tap taken ' + JSON.stringify(r.bad) + ' sw ' + r.sw);
+        if (k === 'low') check(r.ids.join() === 'barrow,basket,sack,rake,shoe' && !r.bunt && !r.stone && r.coat === '#pf-scare', W + ' px low: ' + r.ids.join() + ' ' + JSON.stringify([r.bunt, r.stone, r.coat]));
+        if (k === 'mid') check(r.ids.includes('crate') && r.ids.includes('clover') && r.ids.includes('heap') && r.ids.includes('barrel2') && r.ids.includes('gate') && r.bunt && r.coat === '#pf-scare2', W + ' px mid: ' + r.ids.join() + ' (coat on)');
+        if (k === 'max') check(r.ids.includes('cart2') && r.ids.includes('mill') && r.ids.includes('scare2') && r.ids.includes('shoe2') && r.stone && r.label.includes('On the farm: ') && r.label.includes('Windmill pump'), W + ' px max: ' + r.ids.join() + ' (stone wall, label)');
+        await p6.screenshot({ path: path.join(OUT, 'props-' + k + '-' + W + '.png') });
+      }
+      // a buy down in the Shop: the new thing pops once the farm is back on screen, and the message names it
+      await openWith(p6, 's.lv.auto = 2; s.lv.dice = 3; s.faces = [1, 2, 3, 4]; s.pips = 1e7; s.at = Date.now(); s.ev.on = false;');
+      await p6.locator('button[data-buy="auto"]').scrollIntoViewIfNeeded();
+      await p6.click('button[data-buy="auto"]');
+      await p6.waitForTimeout(60);
+      const m = await p6.textContent('#msg');
+      const pend = await p6.evaluate(() => PipFarm.propsUi.pending);
+      await p6.evaluate(() => window.scrollTo(0, 0));
+      await p6.waitForTimeout(80);
+      const pop = await p6.evaluate(() => { const e = document.querySelector('[data-prop="basket2"]'); return !!e && e.classList.contains('pr-new') && getComputedStyle(e).animationName; });
+      check(m.includes('New on the farm: Two baskets') && pop === 'pr-pop', W + ' px: Harvest size Lv 3 puts out two baskets; they pop when the farm is in view (' + JSON.stringify(pend) + ', ' + pop + ') ' + m);
+      await p6.waitForTimeout(1500);
+      check(await p6.locator('.pr-new').count() === 0, W + ' px: the pop plays once');
+      await c6.close();
     }
 
     // ---- 390 and 320 px: fits, no sideways scroll; light only (v1.205.0) ----

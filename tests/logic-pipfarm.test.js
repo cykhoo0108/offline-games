@@ -268,7 +268,7 @@ test('pipfarm: in the menu, Stats and the offline list; small, no outside addres
   assert.ok(Stats.get('pipfarm'), 'Stats knows Pip Farm');
   assert.deepEqual(Stats.get('pipfarm').fields, P.STATS.fields);
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['', 'index.html', 'pipfarm.css', 'pipfarm.js', 'pipfarm-ui.js', 'css/scene.css', 'css/plots.css', 'ui/art.js', 'ui/plots.js', 'ui/scene.js', 'ui/fx.js']) assert.ok(sw.includes(`'./games/pipfarm/${f}'`), 'precached: ' + f);
+  for (const f of ['', 'index.html', 'pipfarm.css', 'pipfarm.js', 'pipfarm-ui.js', 'css/scene.css', 'css/plots.css', 'ui/art.js', 'ui/plots.js', 'ui/scene.js', 'ui/fx.js', 'pf-props.js', 'ui/props.js', 'css/props.css']) assert.ok(sw.includes(`'./games/pipfarm/${f}'`), 'precached: ' + f);
   const dir = path.join(ROOT, 'games', 'pipfarm');
   let size = 0;
   // v1.205.0: the scene files live in ui/ and css/ too.
@@ -281,5 +281,5 @@ test('pipfarm: in the menu, Stats and the offline list; small, no outside addres
       assert.ok(!/Notification|setTimeout\([^)]*\b(3600|86400)/.test(txt), f + ': no notifications or long timers');
     }
   }
-  assert.ok(size < 200 * 1024, 'size ' + size);   // v1.205.0: 200 KB with the farm scene (art, symbols)
+  assert.ok(size < 240 * 1024, 'size ' + size);   // v1.205.0: 200 KB with the farm scene; v1.221.0: 240 KB with the farm props (symbols, pf-props, ui/props)
 });

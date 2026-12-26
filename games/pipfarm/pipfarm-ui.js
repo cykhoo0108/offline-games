@@ -2,7 +2,7 @@
 // Saves in og.pipfarm.v1 (PipFarm.readSave). While open, one light timer checks the harvest
 // (one a minute); while hidden or closed nothing runs: the time away is paid from the saved
 // time when the page comes back (PipFarm.away, at most 8 hours).
-// v1.207.0 (offline-apps-design/pipfarm-harvest): a tap on a plot is a chore (PipFarm.chore): it rolls that die, pays
+// v1.207.0 (offline-apps-design/pipfarm-harvest): a tap on a plot is a chore (PipFarm.chore): it adds 1 to that die (v1.221.0; it rolled before), pays
 // it, marks the plot Tended for the next harvest and rests it (a watering can fills). Tend, Space and Enter work on the
 // next ready plot. The harvest comes in as one calm wave a minute, with a countdown ring.
 // Reduced motion: no tumble, no wave, no ring (the text stays); only the numbers change.
@@ -215,7 +215,8 @@
     }
     if (r.lucky.indexOf(r.chore) >= 0) bits.push('lucky 6');
     if (r.twins.indexOf(r.chore) >= 0) bits.push('pair');
-    msgEl.innerHTML = (r.kept ? 'Kept 6! ' : s.lv.auto ? 'Tended: ' : 'Rolled: ') + '+<b>' + P.fmt(r.pay) + '</b> pips' + (bits.length ? ' \u00b7 ' + bits.join(', ') : '') +
+    var v = r.faces[r.chore];   // v1.221.0: Tend adds 1 (before the harvest a 6 starts again at 1)
+    msgEl.innerHTML = (r.kept ? 'Kept 6! ' : v === 1 ? 'New crop: 1 \u00b7 ' : 'Tended ' + (v - 1) + ' \u2192 ' + v + ': ') + '+<b>' + P.fmt(r.pay) + '</b> pips' + (bits.length ? ' \u00b7 ' + bits.join(', ') : '') +
       (r.kept ? ' \u00b7 a 6 in the first ' + P.KEEP_ROLLS + ' harvest rolls' : '');
   }
   function goalsGot(got) {
