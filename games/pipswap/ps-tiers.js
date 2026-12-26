@@ -111,6 +111,12 @@
     function totalStars(sv) { var t = 0; for (var k in sv.best) t += sv.best[k].st; return t; }
     function worldStars(sv, w) { return WORLDS[w].ids.reduce(function (t, n) { return t + (sv.best[n] ? sv.best[n].st : 0); }, 0); }
     function worldWon(sv, w, list) { return (list || WORLDS[w].ids).filter(function (n) { return won(sv, n); }).length; }
+    // Progress at a glance (world cards): won/total a tier, each boss won or not, stars; all: every level won.
+    function tierWon(sv, w) {
+      var W = WORLDS[w], c = function (a, b) { return [worldWon(sv, w, W.ids.slice(a, b)), b - a]; };
+      var o = { easy: c(0, 10), medium: c(10, 15), hard: c(15, 20), boss: W.boss.map(function (n) { return won(sv, n); }), stars: worldStars(sv, w), max: W.ids.length * 3 };
+      o.all = worldWon(sv, w) === W.ids.length; return o;
+    }
     // Days in a row with the Daily won, ending today or yesterday.
     function dailyStreak(sv, today) {
       var n = 0, d = today || E.dayKey();
@@ -122,7 +128,7 @@
 
     var add = { WORLDS: WORLDS, PER: PER, TIERS: TIERS, KEY: KEY, pos: pos, worldOf: worldOf, tierOf: tierOf, isBoss: isBoss, label: label, idAt: idAt,
       worldOpen: worldOpen, levelOpen: levelOpen, nextUp: nextUp, after: after, blankSave: blankSave, readSave: readSave, oldOpen: oldOpen,
-      totalStars: totalStars, worldStars: worldStars, worldWon: worldWon, dailyStreak: dailyStreak };
+      totalStars: totalStars, worldStars: worldStars, worldWon: worldWon, tierWon: tierWon, dailyStreak: dailyStreak };
     for (var k in add) E[k] = add[k];
   }
   if (typeof module === 'object' && module.exports) module.exports = T;

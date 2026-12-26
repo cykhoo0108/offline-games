@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="items.css">
   <link rel="stylesheet" href="tiers.css">
   <link rel="stylesheet" href="map.css">
+  <link rel="stylesheet" href="progress.css">
 </head>
 <body>
   <div class="deco" id="deco" aria-hidden="true"></div>
@@ -49,7 +50,7 @@
 
   <main class="ps play" id="v-play" hidden>
     <div class="side">
-      <p class="lvl"><span class="tag dtag" id="daily-tag" hidden>Daily</span> <span id="lvl"></span></p>
+      <p class="lvl"><span class="tag dtag" id="daily-tag" hidden>Daily</span> <span id="lvl"></span><button class="btn pmenu-b" id="b-menu" type="button" aria-haspopup="dialog" aria-label="Menu: restart or leave this level"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Menu</button></p>
       <div class="hud">
         <div class="moves"><b id="moves">0</b><span>moves</span><i class="mst" id="mst" aria-hidden="true"></i></div>
         <div class="goals" id="goals" role="list" aria-label="Goals"></div>
@@ -134,6 +135,21 @@
       </div>
     </div>
   </div>
+  <div id="pmenu" class="overlay pmenu" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="panel">
+      <h2 id="pm-title">Paused</h2>
+      <p id="pm-text"></p>
+      <div class="col" id="pm-main">
+        <button id="pm-resume" class="btn primary" type="button">Resume</button>
+        <button id="pm-restart" class="btn" type="button">Restart level</button>
+        <button id="pm-leave" class="btn" type="button">Leave to the map</button>
+      </div>
+      <div class="col" id="pm-ask" hidden>
+        <button id="pm-yes" class="btn primary" type="button">Yes, restart</button>
+        <button id="pm-no" class="btn" type="button">No, go back</button>
+      </div>
+    </div>
+  </div>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
   <script src="../../js/stats.js"></script>
   <script src="../../js/fx.js"></script>
@@ -157,10 +173,12 @@
   <script src="ui/map-art.js"></script>
   <script src="ui/map-live.js"></script>
   <script src="ui/core.js"></script>
+  <script src="ui/progress.js"></script>
   <script src="ui/map.js"></script>
   <script src="ui/board.js"></script>
   <script src="ui/steps.js"></script>
   <script src="ui/panels.js"></script>
+  <script src="ui/menu.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

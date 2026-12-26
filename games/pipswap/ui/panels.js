@@ -67,7 +67,9 @@
     (use ? IT.button : $('ov-next').hidden ? $('ov-again') : $('ov-next')).focus({ preventScroll: true });
   }
   $('ov-map').addEventListener('click', function () { ov.classList.remove('show'); IT.settle(); ui.S = null; toMap(); });
-  $('ov-again').addEventListener('click', function () { ov.classList.remove('show'); IT.settle(); if (ui.S.id === 'daily') { ui.def = dailyDef(ui.S.day); begin(E.start(ui.def, ui.def.seed + (sv.tries++ >>> 0) + 1)); } else { ui.def = E.level(ui.S.id); begin(E.start(ui.def, newSeed())); } });
+  // a fresh try of the level in play (a new board; a boss keeps its one board and drops): Again, and Restart in the Menu
+  function again() { ov.classList.remove('show'); IT.settle(); if (ui.S.id === 'daily') { ui.def = dailyDef(ui.S.day); begin(E.start(ui.def, ui.def.seed + (sv.tries++ >>> 0) + 1)); } else { ui.def = E.level(ui.S.id); begin(E.start(ui.def, newSeed())); } }
+  $('ov-again').addEventListener('click', again);
   $('ov-next').addEventListener('click', function () { ov.classList.remove('show'); startLevel(+$('ov-next').dataset.lv); });
   ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ov.classList.remove('show'); IT.settle(); ui.S = null; toMap(); } });
 
@@ -82,5 +84,5 @@
   window.__pipswap = { state: function () { return ui.S; }, busy: function () { return ui.busy; }, hint: function () { return ui.hintPair; }, cell: function () { return { cell: ui.cell, ox: ui.ox, oy: ui.oy }; }, save: function () { return sv; } };
   // shared with the other parts
   ui.poke = poke; ui.armHint = armHint; ui.stopHint = stopHint; ui.sayHint = sayHint; ui.recordEnd = recordEnd;
-  ui.endPanel = endPanel;
+  ui.endPanel = endPanel; ui.again = again;
 })(window);

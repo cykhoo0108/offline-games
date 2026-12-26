@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.218.1';
+const CACHE_VERSION = 'v1.219.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -55,12 +55,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pipswap-v1.219.0.webp',
   './img/posters/xiangqi.webp',
   './img/posters/gomoku.webp',
   './img/posters/pipflip-v1.216.0.webp',
   './img/posters/seabattle-v1.215.0.webp',
   './img/posters/piprails-v1.212.0.webp',
-  './img/posters/pipfarm-v1.209.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -127,6 +127,9 @@ const PRECACHE = [
   './games/pipswap/ui/map-path.js',
   './games/pipswap/ui/map-art.js',
   './games/pipswap/ui/map-live.js',
+  './games/pipswap/progress.css',
+  './games/pipswap/ui/progress.js',
+  './games/pipswap/ui/menu.js',
   './games/chess/',
   './games/chess/index.html',
   './games/chess/chess.css',

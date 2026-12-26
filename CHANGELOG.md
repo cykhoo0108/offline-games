@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.219.0
+
+- Pip Swap progress (user: "need a way for me to `restart this stage`, or `leave this stage` > go to stage selection", "hard to see if i completed that stage ... how many stars", "Easy: 10/10, Medium: 5/5, Hard: 3/5, (BossA), (BossB)", "if i have many moves left, it takes quite a while"). Mocks and shots: `offline-apps-design/pipswap-progress/`.
+- Menu in play (`ui/menu.js`): a Menu button on the level line above the board; Resume, Restart level (asks; a fresh try through the same path as Again, `ui.again`; a boss keeps its fixed board and drops), Leave to the map (that world's map; the try stays saved for Go on with). Esc and a tap off the panel resume; focus stays in the panel.
+- World cards (`ui/progress.js`, `progress.css`, `E.tierWon` in `ps-tiers.js`): Easy / Medium / Hard rows with a segment a level in the tier colours and won/total (green when full), Boss 1 / Boss 2 chips (plum and gold when beaten), the world's stars, a gold crown and edge when all 22 are won. Segment bars because they show which and how many at once and match the map's tier rings; the numbers give the exact count. Screen readers get it in words.
+- Stage map: a won stage has a green tick and a pill of 3 stars under it (gold = got, outline = still to get), bosses too; open-not-won has neither; locked stays grey.
+- Moves-left bonus: from the first finish step every step left shares what is left of 1.5 s (sped up, several steps a frame, fx scaled); a tap, Enter, Space or Esc lands it all and opens the panel at once. Same steps, same score. Reduced motion as before (lands at once).
+- Tests: `tierWon` in logic-pipswap-tiers; e2e-pipswap: card counts and words, stage marks, Menu Restart / Leave at 390 and 320, boss restart same board, bonus 39 moves timing and skip with the full score; e2e-pipswap-tiers checks the star pill never sits on another stage.
+
 ## v1.218.1
 
 - Gomoku, Chess, Chinese Chess (both looks): the board fills a tablet (user: "on iPad, chessboard can leverage entire width? a lot of padding left-right"). The 460 px cap and the 560 px `main` cap are gone; `--board` is the largest board that fits `100vw - 8px` (24px from 600 px wide) and `100dvh - --keep - safe areas` (Chinese Chess: x 0.9, the board is 10/9 tall). `--keep` is the bar, trays, status, buttons and View (and Pieces) rows: 231 / 291 / 341 px, +42 px with Face-to-face's top line. Phones keep the 300 / 296 px floor, so 390 and 320 are as before or bigger. 820 x 1180: 796 / 796 / 755 px (was 460); 1180 x 820: 589 / 529 / 431, with the buttons on screen (Chinese Chess scrolled before). The control rows grow to 560 px; chess coordinates scale with the board. Everything else on the board was already in % or cells.

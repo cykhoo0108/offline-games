@@ -152,7 +152,7 @@ const saveWith = (ids, extra) => JSON.stringify(Object.assign({ v: 2, best: Obje
           const a = rects[i], b = rects[j], d = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
           if (d < (a.width + b.width) / 2 + 4) bad.push(i + 1 + '/' + (j + 1));
         }
-        nodes.forEach((n, i) => { const st = n.querySelector('.st'); if (st) rects.forEach((b, j) => { if (j !== i && hit(st.getBoundingClientRect(), b)) bad.push('stars ' + (i + 1) + ' on ' + (j + 1)); }); });
+        nodes.forEach((n, i) => { const st = n.querySelector('.sp'); if (st) rects.forEach((b, j) => { if (j !== i && hit(st.getBoundingClientRect(), b)) bad.push('stars ' + (i + 1) + ' on ' + (j + 1)); }); });
         const g = document.querySelector('#gate'), gb = g.getBoundingClientRect(), tagEl = g.querySelector('.gtag'), tg = tagEl.getBoundingClientRect();
         const inside = rects.concat([gb, tg]).every((b) => b.left >= tb.left - 0.5 && b.right <= tb.right + 0.5 && b.top >= tb.top - 0.5 && b.bottom <= tb.bottom + 0.5);
         const onRoad = nodes.every((n, i) => Math.abs(parseFloat(n.style.left) - R.nodes[i][0]) < 1 && Math.abs(parseFloat(n.style.top) - R.nodes[i][1]) < 1);
