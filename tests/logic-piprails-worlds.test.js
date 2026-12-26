@@ -63,6 +63,18 @@ test('every map: the 8 flyovers are spread (1.5+ points apart, 1-3 in each quart
 
 // The user's rule (fixes-2): each shape card has a first move from every start (to that shape, or a landmark,
 // which takes any card); on the worlds every start also has a landmark next to it.
+// The user (v1.220.0): Malaysia B was 'left full of blue, right full of red' (10 of 11 Bunga Raya in the east, 8 of 11
+// Wau in the west). Each shape is spread: 3 to 8 of its 11 stops on each half (west / east, north / south).
+test('every map: each shape is spread over both halves (3-8 of 11 on each side)', () => {
+  for (const id of R.ALL_IDS) {
+    R.use(id);
+    const cx = (R.DATA.W - 1) / 2, cy = (R.DATA.H - 1) / 2, n = {};
+    R.MAP.stops.forEach((s) => { if (!s.sym) return; const v = n[s.sym] = n[s.sym] || [0, 0]; if (s.x < cx) v[0]++; if (s.y < cy) v[1]++; });
+    for (const t of R.SHAPES) n[t].forEach((k, i) => assert.ok(k >= 3 && k <= 8, id + ' ' + R.DATA.shapeNames[t] + ': ' + k + ' of 11 on the ' + (i ? 'north' : 'west') + ' half'));
+  }
+  R.use('my');
+});
+
 test('every world: from each start, every shape card has a first move, and a landmark is one stretch away', () => {
   for (const id of WORLDS) {
     R.use(id);

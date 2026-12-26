@@ -9,6 +9,12 @@ in the menu footer):
 
 
 
+## v1.220.0
+
+- Pip Rails: **See the whole map** (user: "add a way for us to see the actual map when we select World and A/B side"). On the world step, under Day / Night, a button opens a full-screen sheet with the world's real map (`U.drawMap`, the board's renderer), Day or Night (an A / B switch in the sheet, look only). Pinch or drag (the board's Zoom gestures, now `U.panZoom` in `ui/zoom.js`), + / - buttons, a mouse wheel; X, Esc, a tap outside or Back close it. `ui/preview.js`, `css/preview.css`.
+- Pip Rails: Malaysia B was "left full of blue, right full of red" (user). It was the shape layout: 10 of the 11 Bunga Raya (red) were east of the middle and 8 of the 11 Wau (teal kites) west (A: 6 / 5 each). 4 shape swaps spread every shape (west 5-6 of 11, north 5-6). Banner Realms B had 9 of 11 Ketupat in the east: 4 swaps too. Both maps `ver: 2` (a game in progress on the old layout gets the "map was updated" note). Bot sim, 600 games: Malaysia B mean 156.3 -> 158.2, pencil spread 1.4% -> 0.8%; Banner Realms B 135.0 -> 138.1, 2.7% -> 2.4%; bands unchanged.
+- Tests: logic-piprails-worlds "each shape is spread over both halves (3-8 of 11 on each side)" on all 10 maps (fails on the old B layouts); e2e-piprails-preview (open, both sides, zoom, close by X / Esc / Back, fits 390 / 320). `tools/piprails-sim.js` waits for a child's message to send before it exits (600-game runs printed nothing). Shots: `offline-apps-design/rails-map-preview/`.
+
 ## v1.219.0
 
 - Pip Swap progress (user: "need a way for me to `restart this stage`, or `leave this stage` > go to stage selection", "hard to see if i completed that stage ... how many stars", "Easy: 10/10, Medium: 5/5, Hard: 3/5, (BossA), (BossB)", "if i have many moves left, it takes quite a while"). Mocks and shots: `offline-apps-design/pipswap-progress/`.

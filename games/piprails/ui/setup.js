@@ -66,24 +66,7 @@
     return (sideCache[world] = h);
   }
   function paintSide(world) { $('side-pick').innerHTML = sideHTML(world); press('#side-pick [data-side]', 'data-side', pick.side); }
-  // A world's 2 maps (v1.212.0): A by day, B at night. Under the world carousel, a button each with a small map.
-  var sideCache = {};
-  U.SIDE_INFO = { A: ['Day', 'Bright day'], B: ['Night', 'Lamps and stars'] };
-  function sideHTML(world) {
-    if (sideCache[world]) return sideCache[world];
-    var was = R.MAP_ID, div = document.createElement('div');
-    var h = ['A', 'B'].map(function (sd) {
-      R.use(R.mapOf(world, sd));
-      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      div.appendChild(svg); U.drawMap(svg, null, {}); div.removeChild(svg);
-      return '<button class="btn sideb" type="button" data-side="' + sd + '" aria-pressed="false" aria-label="Map ' + sd + ', ' + U.SIDE_INFO[sd][0] + ': ' + U.SIDE_INFO[sd][1] + '">' +
-        '<span class="sthumb' + (R.DATA.H > R.DATA.W ? ' tall' : '') + '"><svg viewBox="' + svg.getAttribute('viewBox') + '" aria-hidden="true">' + svg.innerHTML + '</svg></span>' +
-        '<span class="st"><b>' + sd + ' &middot; ' + U.SIDE_INFO[sd][0] + '</b><small>' + U.SIDE_INFO[sd][1] + '</small></span></button>';
-    }).join('');
-    R.use(was);
-    return (sideCache[world] = h);
-  }
-  function paintSide(world) { $('side-pick').innerHTML = sideHTML(world); press('#side-pick [data-side]', 'data-side', pick.side); }
+  U.setupSide = function () { return pick.side; };   // the Day / Night pick (the map preview opens on it)
   // the 3 steps: 'role', 'map', 'pen'
   U.setupStep = function (st) {
     pick.step = st;

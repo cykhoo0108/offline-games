@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/worldhelp.css">
+  <link rel="stylesheet" href="css/preview.css">
 </head>
 <body class="pr-body">
   <header class="bar">
@@ -65,6 +66,7 @@
       </div>
       <div class="car-dots" role="group" aria-label="Worlds"></div>
       <div class="seg two sidepick" id="side-pick" role="group" aria-label="Map: Day or Night"></div>
+      <button class="btn wide mvbtn" id="b-mapview" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>See the whole map</button>
       <div class="seg two" id="stairs-pick" role="group" aria-label="Stairs" hidden>
         <button class="btn" type="button" data-stairs="fixed" aria-pressed="true">Stairs: Sun, Moon, Star</button>
         <button class="btn" type="button" data-stairs="random" aria-pressed="false">Random stairs</button>
@@ -263,6 +265,17 @@
       <div class="row"><button class="btn primary" id="whelp-x" type="button">Close</button></div>
     </div>
   </div>
+  <div id="mapview" class="overlay" role="dialog" aria-modal="true" aria-labelledby="mapview-h">
+    <div class="panel mvbox">
+      <div class="mvtop"><h2 id="mapview-h">The map</h2><button class="btn mvx" id="mapview-x" type="button" aria-label="Close the map">&times;</button></div>
+      <div class="mvbar">
+        <div class="seg two" id="mv-side" role="group" aria-label="Show Day or Night"><button class="btn" type="button" data-mvside="A" aria-pressed="true">A &middot; Day</button><button class="btn" type="button" data-mvside="B" aria-pressed="false">B &middot; Night</button></div>
+        <button class="btn mvz" id="mv-out" type="button" aria-label="Zoom out">&minus;</button><button class="btn mvz" id="mv-in" type="button" aria-label="Zoom in">+</button>
+      </div>
+      <div class="mvmap" id="mv-box"><svg id="mv-map" role="img" aria-label="The whole map"></svg></div>
+      <p class="mvhint">Pinch or drag to look closer. Look only: pick the map on the setup screen.</p>
+    </div>
+  </div>
   <div id="ask" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ask-h">
     <div class="panel">
       <h2 id="ask-h">Leave this game?</h2>
@@ -301,6 +314,7 @@
   <script src="ui/host.js"></script>
   <script src="ui/play.js"></script>
   <script src="ui/zoom.js"></script>
+  <script src="ui/preview.js"></script>
   <script src="ui/sheet.js"></script>
   <script src="ui/quests.js"></script>
   <script src="ui/library.js"></script>

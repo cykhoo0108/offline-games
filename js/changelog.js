@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.220.0', date: '2026-12-26', items: [
+      { g: ['piprails'], h: 'See the whole map first', t: 'Pip Rails: a new See the whole map button when you pick the world. It opens the real map, big, by Day or by Night. Pinch, drag or tap + and - to look closer. Close it with X or Back.' },
+      { g: ['piprails'], h: 'Fairer Night map', t: 'Pip Rails: on the Malaysia Night map, most hibiscus stops sat in the east and most kites in the west. Now each shape is spread out. Banner Realms Night too.' }
+    ] },
     { version: 'v1.219.0', date: '2026-12-26', items: [
       { g: ['pipswap'], h: 'Restart, Leave and clear stars', t: 'Pip Swap: a new Menu button above the board. Restart the level for a fresh try, or leave to the world map. A boss restarts on its same board.' },
       { g: ['pipswap'], t: 'Pip Swap: on the world map, a won level has a green tick and a star tag under it. Gold stars are the ones you have; empty ones are still to get.' },
@@ -54,11 +58,6 @@
       { g: ['piprails'], t: 'Pip Rails: the night maps glow. Each stop sits under a soft lamp, windows are lit and stars are out. Stops, lines and icons stay easy to see.' },
       { g: ['piprails'], t: 'Pip Rails: after you pick a world, tap Day or Night. Each has a small picture of its map. Your last pick is kept.' },
       { g: ['piprails'], t: 'Pip Rails: each world keeps its own rule on both maps. Solo quests are shared by the 2 maps of a world. Each night map has its own score bands.' }
-    ] },
-    { version: 'v1.211.3', date: '2026-12-26', items: [
-      { g: ['piprails'], h: 'Zoom in, see your moves', t: 'Pip Rails: a Zoom button under the map. One tap shows only your moves: the ends of your line and the stops this card can reach. Tap again for the whole map.' },
-      { g: ['piprails'], t: 'Pip Rails: zoomed in, the map follows your line as it grows. Drag to look around, pinch to zoom more. Taps still hit the stop you mean.' },
-      { g: ['piprails'], t: 'Pip Rails: the stops you can reach now glow and pulse a little. The other stops and tracks fade while a card is in play, on all 5 maps.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

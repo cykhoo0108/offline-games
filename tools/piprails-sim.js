@@ -89,7 +89,7 @@ function runRange(a, b, goalsOn, seed0) {
   return out;
 }
 if (process.argv[2] === '--child') {
-  process.on('message', (m) => { process.send(runRange(m.a, m.b, m.goals, m.seed)); process.exit(0); });
+  process.on('message', (m) => { process.send(runRange(m.a, m.b, m.goals, m.seed), () => process.exit(0)); });   // exit once sent: a big message is lost by an early exit
 } else {
   const N = +arg('games', 200), J = Math.max(1, Math.min(2, +arg('jobs', 2))), goals = !!arg('goals', false), seed = +arg('seed', 1);
   const parts = [];

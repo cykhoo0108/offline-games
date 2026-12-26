@@ -54,25 +54,25 @@
     U.say(U.set.zoom ? 'Zoomed in on your moves' : 'Whole map');
   };
 
-  // Drag to pan and pinch to zoom, inside the board, while zoomed. A drag is not a tap.
-  var pts = {}, start = null, dragged = false;
-  function clampVB(v) {
-    var F = full(), w = Math.min(F[2], Math.max(2.5, v[2])), h = w * cur[3] / cur[2];
-    if (h > F[3]) { h = F[3]; w = h * cur[2] / cur[3]; }
-    var x = w >= F[2] ? F[0] + (F[2] - w) / 2 : Math.min(F[0] + F[2] - w, Math.max(F[0], v[0]));
-    var y = h >= F[3] ? F[1] + (F[3] - h) / 2 : Math.min(F[1] + F[3] - h, Math.max(F[1], v[1]));
-    return [x, y, w, h];
-  }
-  function list() { return Object.keys(pts).map(function (k) { return pts[k]; }); }
-  function snapStart() {
-    var p = list(), c = p.length > 1 ? [(p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2] : [p[0].x, p[0].y];
-    start = { vb: cur.slice(), c: c, d: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0 };
-  }
-  U.wireZoom = function () {
-    var svg = $('map');
-    $('p-zoom').addEventListener('click', function (e) { e.stopPropagation(); U.toggleZoom(); });
+  // Drag to pan and pinch to zoom an SVG map by its viewBox (the board, and the map preview, ui/preview.js).
+  // o: on() (gestures live?), get() (the viewBox shown), set(v) (show v), full() (the whole map's box);
+  // o.wheel: a mouse wheel zooms too. A drag is not a tap: the click after it is dropped.
+  U.panZoom = function (svg, o) {
+    var pts = {}, start = null, dragged = false;
+    function clampVB(v) {
+      var F = o.full(), c = o.get(), w = Math.min(F[2], Math.max(2.5, v[2])), h = w * c[3] / c[2];
+      if (h > F[3]) { h = F[3]; w = h * c[2] / c[3]; }
+      var x = w >= F[2] ? F[0] + (F[2] - w) / 2 : Math.min(F[0] + F[2] - w, Math.max(F[0], v[0]));
+      var y = h >= F[3] ? F[1] + (F[3] - h) / 2 : Math.min(F[1] + F[3] - h, Math.max(F[1], v[1]));
+      return [x, y, w, h];
+    }
+    function list() { return Object.keys(pts).map(function (k) { return pts[k]; }); }
+    function snapStart() {
+      var p = list(), c = p.length > 1 ? [(p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2] : [p[0].x, p[0].y];
+      start = { vb: o.get().slice(), c: c, d: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0 };
+    }
     svg.addEventListener('pointerdown', function (e) {
-      if (!$('mapbox').classList.contains('zoomed') || !cur) return;
+      if (!o.on() || !o.get()) return;
       pts[e.pointerId] = { x: e.clientX, y: e.clientY };
       dragged = false;
       snapStart();
@@ -87,10 +87,7 @@
       var s = p.length > 1 && start.d > 0 ? start.d / Math.max(10, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)) : 1;
       // the grid point under the start centre stays under the fingers
       var gx = start.vb[0] + (start.c[0] - r.left) * u, gy = start.vb[1] + (start.c[1] - r.top) * u, w = start.vb[2] * s, h = start.vb[3] * s;
-      var v = clampVB([gx - (c[0] - r.left) * u * s, gy - (c[1] - r.top) * u * s, w, h]);
-      cancelAnimationFrame(anim);
-      setVB(svg, v);
-      user = v;
+      o.set(clampVB([gx - (c[0] - r.left) * u * s, gy - (c[1] - r.top) * u * s, w, h]));
     });
     function up(e) {
       if (!pts[e.pointerId]) return;
@@ -101,5 +98,19 @@
     svg.addEventListener('pointercancel', up);
     // the click after a drag or pinch is not a tap on a stop
     svg.addEventListener('click', function (e) { if (dragged) { dragged = false; e.stopImmediatePropagation(); } }, true);
+    if (o.wheel) svg.addEventListener('wheel', function (e) {
+      if (!o.on() || !o.get()) return;
+      e.preventDefault();
+      var v = o.get(), r = svg.getBoundingClientRect(), u = v[2] / r.width, s = e.deltaY > 0 ? 1.2 : 1 / 1.2;
+      var gx = v[0] + (e.clientX - r.left) * u, gy = v[1] + (e.clientY - r.top) * u;
+      o.set(clampVB([gx - (gx - v[0]) * s, gy - (gy - v[1]) * s, v[2] * s, v[3] * s]));
+    }, { passive: false });
+    return { zoom: function (s) { var v = o.get(), cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2; o.set(clampVB([cx - v[2] * s / 2, cy - v[3] * s / 2, v[2] * s, v[3] * s])); } };
+  };
+  U.wireZoom = function () {
+    var svg = $('map');
+    $('p-zoom').addEventListener('click', function (e) { e.stopPropagation(); U.toggleZoom(); });
+    U.panZoom(svg, { on: function () { return $('mapbox').classList.contains('zoomed'); }, get: function () { return cur; }, full: full,
+      set: function (v) { cancelAnimationFrame(anim); setVB(svg, v); user = v; } });
   };
 })(typeof window !== 'undefined' ? window : globalThis);

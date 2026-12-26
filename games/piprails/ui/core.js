@@ -84,8 +84,10 @@
     U.view = id;
     VIEWS.forEach(function (v) { var el = U.$(v); if (el) el.hidden = v !== id; });
     if (window.OGBack) {
-      if (id === 'v-setup' || id === 'v-how' || id === 'v-lib' || id === 'v-end') OGBack.set(function () { U.show(backTo || (U.G && !U.G.over ? U.playView() : 'v-home')); if (U.view === 'v-home') U.home(); else U.refresh(); });
-      else OGBack.clear();
+      // U.backFn: this screen's Back (a sheet over it, as the map preview, takes Back while open and gives it back)
+      U.backFn = function () { U.show(backTo || (U.G && !U.G.over ? U.playView() : 'v-home')); if (U.view === 'v-home') U.home(); else U.refresh(); };
+      if (id === 'v-setup' || id === 'v-how' || id === 'v-lib' || id === 'v-end') OGBack.set(U.backFn);
+      else { U.backFn = null; OGBack.clear(); }
     }
     window.scrollTo(0, 0);
   };
