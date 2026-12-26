@@ -1,4 +1,4 @@
-// Pip Farm logic: a calm idle dice game. Every pip shown is a pip earned. Tap a plot for a chore (it rolls that die);
+// Pip Farm logic: a calm idle dice game. Every pip shown is a pip earned. Tap a plot to Tend it (+1 on that die);
 // spend pips on more dice and upgrades. From v1.207.0 (offline-apps-design/pipfarm-harvest) the old auto-roller is one
 // harvest a minute: it rolls the field as many times as the old roller did in that minute and pays the sum. It also
 // pays while the app is closed (from the saved time, at most 8 hours, no timers).
@@ -234,12 +234,14 @@
       top: n ? b.top : 0, best: best ? best.pay : 0, got: got, tended: tended.length, kept: nk };
   }
 
-  // ---- chores: a tap on plot i rolls that die and pays its share right away; the plot is Tended and rests ----
+  // ---- chores (Tend): a tap on plot i adds 1 to that die (v1.221.0, offline-apps-design/pipfarm-accessories: no reroll)
+  // and pays its share right away; the plot is Tended and rests. A die Tend takes to 6 is kept (the gold lock). Before
+  // the first Harvest size level nothing locks, so a Tended 6 starts a new crop at 1 (1-6 in turn pays 3.5, as a roll did).
   // Returns null while the plot rests (or there is no die there). The roll it returns sees the whole field (goals, quests).
   function choreReady(s, i, now) { return i >= 0 && i < nDice(s) && !(s.cd[i] > now) && !locked(s, i); }
-  function chore(s, i, now, rng) {
+  function chore(s, i, now) {
     if (!choreReady(s, i, now)) return null;
-    var v = rollDie(s, rng || Math.random);
+    var v = s.faces[i] >= 6 ? 1 : (s.faces[i] || 0) + 1;
     s.faces[i] = v;
     var r = score(s, s.faces.slice());
     r.pay = Math.round(r.each[i] * mult(s));
@@ -420,6 +422,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = PipFarm;
     // Node: load the parts too, so a test of PipFarm sees the whole save (the page loads them with script tags).
-    require('./pf-seeds.js'); require('./pf-events.js'); require('./pf-quests.js');
+    require('./pf-seeds.js'); require('./pf-events.js'); require('./pf-quests.js'); require('./pf-props.js');
   } else root.PipFarm = PipFarm;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,11 +1,21 @@
 /* Pip Farm harvest and chores (v1.207.0, offline-apps-design/pipfarm-harvest). Light only.
-   The harvest wave: once a minute each crop sways up in turn (by --i), calm and slow. A chore: that plot's die drops in.
+   The harvest wave: once a minute each crop sways up in turn (by --i), calm and slow. A chore (Tend): that plot's die gets +1 (v1.221.0).
    Tended: a small water drop on the plot. The watering can fills while the plot rests (--rest, started --d in), then
    goes. The countdown ring to the next harvest is one 60 s CSS animation. Reduced motion: none of it moves. */
 @keyframes pf-sway { 0% { transform: none; } 40% { transform: translateY(-4px) scale(1.07); } 100% { transform: none; } }
 .field.wave .crop { animation: pf-sway .9s ease-in-out both; animation-delay: calc(var(--i, 0) * 70ms); }
 .field.wave .die { animation: pf-sway .9s ease-in-out both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
-.plot.tend-now .die { animation: pf-drop .36s cubic-bezier(.16, 1, .3, 1) both; }
+/* v1.221.0 (offline-apps-design/pipfarm-accessories): Tend adds 1, no roll. The die bumps, its new pips pop in and a
+   gold +1 floats up off it. */
+.plot.tend-now .die { animation: pf-bump .34s cubic-bezier(.2, .9, .3, 1.3) both; }
+.plot.tend-now .die i.n { animation: pf-pip .42s cubic-bezier(.2, .9, .3, 1.5) .08s both; }
+@keyframes pf-bump { 0% { transform: none; } 35% { transform: translateY(-3px) scale(1.12); } 100% { transform: none; } }
+@keyframes pf-pip { 0% { transform: scale(0); background: #e8a817; } 60% { transform: scale(1.35); background: #e8a817; } 100% { transform: none; } }
+.plot .plus1 { position: absolute; right: 8%; bottom: 46%; z-index: 3; pointer-events: none; padding: 0 4px; border-radius: 6px;
+  font: 800 .8rem/1.2 var(--font); color: #5a3a06; background: #ffe08a; border: 1.5px solid #8a5a10; opacity: 0;
+  animation: pf-plus1 .9s ease-out both; }
+@keyframes pf-plus1 { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); }
+  70% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-14px); } }
 .plot.tend-now .crop { animation: pf-grow .34s cubic-bezier(.2, .9, .3, 1) both; }
 
 .plot .tend { position: absolute; left: 8%; top: 8%; width: 15%; aspect-ratio: 1; z-index: 2; pointer-events: none;
@@ -29,6 +39,7 @@
 @keyframes pf-count { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .field.wave .crop, .field.wave .die, .plot.tend-now .die, .plot.tend-now .crop, #auto-fill { animation: none; }
+  .field.wave .crop, .field.wave .die, .plot.tend-now .die, .plot.tend-now .crop, .plot.tend-now .die i.n, #auto-fill { animation: none; }
+  .plot .plus1 { display: none; }
   .plot .can i { animation: none; transform: scaleY(.5); }
 }

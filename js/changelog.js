@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.221.0', date: '2026-12-26', items: [
+      { g: ['pipfarm'], h: 'Tend adds +1', t: 'Pip Farm: Tend now adds 1 to a die instead of rolling it. A 4 becomes a 5, and a gold +1 pops up on the die.' },
+      { g: ['pipfarm'], t: 'Pip Farm: tend a 5 and it becomes a 6 with a gold lock: it stays a 6 for the first 5 rolls of the next harvest.' },
+      { g: ['pipfarm'], h: 'Your farm grows with the shop', t: 'Pip Farm: every shop level now adds something to your farm. Baskets, then a crate and a hand cart for Harvest size, a coat and a second scarecrow, a stone wall, a windmill pump and more.' },
+      { g: ['pipfarm'], t: 'Pip Farm: a new thing pops in when you buy it. Your farm shows the things for the levels you already have.' }
+    ] },
     { version: 'v1.220.0', date: '2026-12-26', items: [
       { g: ['piprails'], h: 'See the whole map first', t: 'Pip Rails: a new See the whole map button when you pick the world. It opens the real map, big, by Day or by Night. Pinch, drag or tap + and - to look closer. Close it with X or Back.' },
       { g: ['piprails'], h: 'Fairer Night map', t: 'Pip Rails: on the Malaysia Night map, most hibiscus stops sat in the east and most kites in the west. Now each shape is spread out. Banner Realms Night too.' }
@@ -52,12 +58,6 @@
       { g: ['gomoku'], t: 'Gomoku: play a friend on one phone, or the computer. Easy misses things, Medium blocks your fours, Hard blocks your threes too.' },
       { g: ['gomoku'], t: 'Gomoku: tap a point to see your stone, tap again to place it. One tap places at once. Numbers shows the order of the moves.' },
       { g: ['gomoku'], t: 'Gomoku: the ! button rings the points where the other side makes five next move. Undo, pause, face-to-face and stats are there too.' }
-    ] },
-    { version: 'v1.212.0', date: '2026-12-26', items: [
-      { g: ['piprails'], h: 'Night maps for every world', t: 'Pip Rails: every world now has 2 maps. A is the day map you know. B is a night map with its landmarks, start stops and flyovers in new places.' },
-      { g: ['piprails'], t: 'Pip Rails: the night maps glow. Each stop sits under a soft lamp, windows are lit and stars are out. Stops, lines and icons stay easy to see.' },
-      { g: ['piprails'], t: 'Pip Rails: after you pick a world, tap Day or Night. Each has a small picture of its map. Your last pick is kept.' },
-      { g: ['piprails'], t: 'Pip Rails: each world keeps its own rule on both maps. Solo quests are shared by the 2 maps of a world. Each night map has its own score bands.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

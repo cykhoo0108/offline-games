@@ -1,0 +1,59 @@
+/* Pip Farm props (v1.221.0, offline-apps-design/pipfarm-accessories): a farm thing per shop level (pf-props.js, ui/props.js).
+   Light only. Each thing stands on the ground of its spot, takes no tap and sits on no plot. A new one pops once. */
+.pr, .p-at, .p-scare, .p-head, .p-water, .p-fence, .p-bunt { pointer-events: none; }
+.pr { --h: 26px; display: block; flex: none; height: calc(var(--h) * var(--k, 1)); width: calc(var(--h) * var(--k, 1) * var(--r, 1)); transform-origin: 50% 100%; overflow: visible; }
+
+/* The headland: the path between the guards holds the things, standing on its near edge. */
+.headland .p-head { position: relative; z-index: 1; align-self: stretch; height: auto; margin: 0 4px; display: flex; align-items: flex-end;
+  justify-content: center; gap: 5px; min-width: 0; background: none; opacity: 1; border-radius: 0; }
+.headland .p-head::before { content: ""; position: absolute; z-index: -1; left: 4px; right: 4px; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #d9c49a 0 10px, transparent 10px 16px); opacity: .7; }
+.p-scare, .p-water { position: relative; z-index: 1; display: flex; align-items: flex-end; flex: none; }
+.p-scare:empty, .p-water:empty { display: none; }
+.pr-basket, .pr-basket2 { --h: 25px; }
+.pr-crate { --h: 27px; }
+.pr-cart, .pr-cart2 { --h: 31px; }
+.pr-barrow, .pr-barrow2 { --h: 22px; }
+.pr-rake, .pr-rack { --h: 34px; }
+.pr-scare2 { --h: 36px; margin-left: -4px; }
+.pr-barrel2 { --h: 32px; margin-left: -5px; }
+.pr-mill { --h: 56px; margin-left: -2px; }
+.headland > svg.g-scare, .g-water { position: relative; z-index: 1; }
+
+/* Bunting (Twin rows) strung over the headland, behind the things. */
+.p-bunt { position: absolute; z-index: 0; left: 6px; top: 2px; width: calc(100% - 12px); height: 22px; }
+.p-bunt[hidden] { display: none; }
+.p-bunt[data-n="1"] .b2 { display: none; }
+
+/* On a building: a box the size of its picture (the label is under it). */
+.bld > .p-at { position: absolute; padding: 0; background: none; border: 0; border-radius: 0; left: 50%; bottom: calc(.72rem * 1.25 + 3px); width: 56px; height: 42px; transform: translateX(-50%); }
+.bld.big .p-at { width: 76px; height: 57px; }
+.bld .p-at .pr { position: absolute; height: calc(var(--h) * var(--k, 1)); width: calc(var(--h) * var(--k, 1) * var(--r, 1)); }   /* beats .bld svg */
+.pr-flag { --h: 22px; left: calc(50% - 4px); bottom: 90%; }
+.pr-shoe, .pr-shoe2 { --h: 11px; left: 50%; top: 31%; margin-left: -5.5px; }
+.pr-clover { --h: 12px; left: 50%; bottom: 0; margin-left: -11px; }
+.pr-sack { --h: 19px; left: -4px; bottom: 0; }
+.pr-heap { --h: 16px; left: -6px; bottom: 0; }
+.pr-bin { --h: 20px; left: -6px; bottom: 0; }
+.pr-bin2 { --h: 24px; left: -6px; bottom: 0; }
+
+/* The fence: a gate sign at its middle (Lv 2) and a stone wall under the pickets (Lv 3). */
+.p-fence { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); }
+.pr-gate { --h: 20px; }
+.fence .f-stone { display: none; }
+.farm[data-stone] .fence .f-stone { display: inline; }
+
+/* A new thing pops in once, with a short glow. */
+.pr-new { animation: pr-pop .75s cubic-bezier(.2, .9, .3, 1.4) both; }
+.p-bunt.pr-new, .fence.pr-new { animation: pr-glow .9s ease-out both; }
+@keyframes pr-pop { 0% { transform: scale(0); filter: drop-shadow(0 0 0 #ffd54a); } 55% { transform: scale(1.22); filter: drop-shadow(0 0 5px #ffd54a); }
+  100% { transform: none; filter: none; } }
+@keyframes pr-glow { 0% { opacity: .2; filter: drop-shadow(0 0 0 #ffd54a); } 50% { opacity: 1; filter: drop-shadow(0 0 5px #ffd54a); } 100% { filter: none; } }
+
+@media (max-width: 360px) {
+  .headland { --k: .84; }
+  .bld > .p-at { --k: .88; width: 50px; height: 38px; bottom: calc(.66rem * 1.25 + 3px); }
+  .bld.big .p-at { width: 66px; height: 50px; }
+  .headland .p-head { gap: 3px; margin: 0 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .pr-new, .p-bunt.pr-new, .fence.pr-new { animation: none; } }

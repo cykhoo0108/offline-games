@@ -1,12 +1,31 @@
 # Pip Farm
 
-A calm idle dice game: tap a plot for a chore, a harvest every minute, every pip shown is a pip earned, grow the farm, even while away.
+A calm idle dice game: tap a plot for a chore (+1 on its die), a harvest every minute, every pip shown is a pip earned, grow the farm, even while away.
 
 Folder `games/pipfarm/`, menu group **Quick play**. Back to the [main README](../../README.md).
 
 The dice use the Pip Climb look (paper die, ink frame, ink pips), drawn by Pip Farm's own CSS and code; no code is shared with Pip Climb.
 
 **Light only** (v1.205.0, house rule for art-led games): `<html data-theme-only="light">`; the app's Dark choice does not change this page.
+
+## Tend +1 and the farm props (v1.221.0)
+
+Design, sims and shots `offline-apps-design/pipfarm-accessories/` (DESIGN.md, tap-hour.txt, shots/). User: 'each tend should
+just increase the dice value instead of randomise ... some accessories added to the UI when we improve our upgrades'.
+
+- **Tend adds 1** (`PipFarm.chore(s, i, now)`, no rng): a 4 becomes a 5, never a roll. Pay at once, the Tended mark and the
+  12 s rest stay. A die Tend takes to 6 locks and is kept (the gold lock). Before Harvest Lv 1 nothing locks, so a Tended 6
+  starts a new crop at 1 (1 to 6 in turn pays 3.5 a tap, the same as a roll). `TEND_X` 1.2 and `CHORE_REST` 12 s unchanged:
+  `tap-hour.js` gives casual x1.25-1.39 and heavy x1.29-1.44 an open hour on days 1/7/30; idle pay is the same to the pip.
+  The die bumps, its new pips pop in gold and a +1 floats up (`ui/plots.js`, `css/harvest.css`); reduced motion: the words only.
+- **Farm props** (`pf-props.js` table, `ui/props.js`, `css/props.css`, SVG symbols in `index.html`): every shop row adds a
+  thing at some levels. More dice: wheelbarrow (Lv 3), with seedlings (7), a flag on the Barn (11). Harvest size: a basket (1),
+  two (3), a pumpkin crate (5), a hand cart (7), full (8). Rich soil, at the Stall: a sack (1), compost heap (5), bin (10),
+  blooming bin (15). Weeding: a rake, then a tool rack. Twin rows: bunting, then double. Lucky 6: a horseshoe on the Barn (1),
+  clovers at the Board (3), a gold horseshoe (5). Scarecrow: a crow-proof coat (2), a second scarecrow (3). Fence: a gate sign
+  (2), a stone wall (3). Rain barrel: a second barrel (2), a windmill pump (3). `swap` replaces the thing before it. Levels
+  only: nothing new is saved, so old saves show their things. Nothing takes a tap or sits on a plot (e2e checks at 390 and 320).
+  A buy that puts a thing out says 'New on the farm: ...' and pops it once the farm is on screen; reduced motion: no pop.
 
 ## The harvest and chores (v1.207.0)
 
@@ -18,7 +37,7 @@ Design and sims `offline-apps-design/pipfarm-harvest/` (DESIGN.md: the numbers, 
   left over carries to the next harvest (`hc`, saved). The field shows the best roll of the harvest.
 - **Harvest size** is the old Auto-roller row: the same 8 levels and prices, the same save field `lv.auto`, so an old save
   keeps its level and income.
-- **Chores** (`PipFarm.chore(s, i, now, rng)`): a tap on plot i rolls that die and pays its share of the field right away.
+- **Chores** (`PipFarm.chore(s, i, now)`): a tap on plot i rolls that die (v1.221.0: adds 1 to it instead) and pays its share of the field right away.
   The plot is **Tended**: +20% (`TEND_X`) on its share of every roll of the next harvest. Then it rests 12 s (`CHORE_REST`;
   none before the first Harvest size level) while a watering can fills. **Tend**, Space and Enter work on the next ready
   plot. Event taps (crows, mole, weeds, Cover) come first and never rest a plot. Tuned with a human-like tapper

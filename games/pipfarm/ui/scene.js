@@ -59,11 +59,13 @@
     setAttr(farm, 'data-fence', String(g.fence));
     scare.toggleAttribute('hidden', !open && !g.scare);   // an SVG element has no .hidden property
     scare.style.setProperty('--lv', String(g.scare));
-    setAttr(scare.querySelector('use'), 'href', g.scare ? '#pf-scare' : '#pf-post');
+    setAttr(scare.querySelector('use'), 'href', g.scare ? (g.scare >= P.props.BY.coat.at ? '#pf-scare2' : '#pf-scare') : '#pf-post');   // v1.221.0: the coat
     water.toggleAttribute('hidden', !g.barrel);
     barrel.style.setProperty('--lv', String(g.barrel));
     setAttr(barrel.querySelector('use'), 'href', g.barrel >= 3 ? '#pf-barrel3' : '#pf-barrel');
-    setAttr(head, 'aria-label', 'Guards: Scarecrow ' + LV[g.scare] + ', Fence ' + LV[g.fence] + ', Rain barrel ' + LV[g.barrel] + '.');
+    var things = P.props.props(s).map(function (p) { return p.name; });   // v1.221.0: the farm things (ui/props.js)
+    setAttr(head, 'aria-label', 'Guards: Scarecrow ' + LV[g.scare] + ', Fence ' + LV[g.fence] + ', Rain barrel ' + LV[g.barrel] + '.' +
+      (things.length ? ' On the farm: ' + things.join(', ') + '.' : ''));
   }
   function wobble(id) {
     var el = id === 'scare' ? scare : id === 'barrel' ? barrel : null;

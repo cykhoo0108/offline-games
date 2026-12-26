@@ -4,15 +4,22 @@
   'use strict';
   var P = PipFarm;
   var PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  function face(v) { var on = PIPS[v] || [], h = ''; for (var i = 0; i < 9; i++) h += '<i' + (on.indexOf(i) >= 0 ? ' class="p"' : '') + '></i>'; return h; }
+  // prev (v1.221.0): the face before a Tend; pips that are new on v get class n (they pop in).
+  function face(v, prev) {
+    var on = PIPS[v] || [], was = prev ? PIPS[prev] || [] : null, h = '';
+    for (var i = 0; i < 9; i++) h += '<i' + (on.indexOf(i) >= 0 ? (was && was.indexOf(i) < 0 ? ' class="p n"' : ' class="p"') : '') + '></i>';
+    return h;
+  }
   // Rich soil level -> soil colour band: 0 sandy, 1-4 brown, 5-9 dark, 10+ dark with specks.
   function soilBand(lv) { return lv >= 10 ? 3 : lv >= 5 ? 2 : lv >= 1 ? 1 : 0; }
   // One plot with a die: cls and attrs go on the die (twin, lucky and their badges). i: the plot's place (the wave's
   // order). pcls goes on the plot (tended, tend-now, locked: a 6 till the harvest, kept: a chore's 6, v1.209.0). can: ms since its chore while the watering can fills (-1: none);
   // the can's fill is a CSS animation started that far in, so a redraw never restarts it.
   function dug(v, cls, attrs, i, pcls, can) {
+    var now = !!pcls && pcls.indexOf('tend-now') >= 0;   // v1.221.0: Tend just added 1 here: the new pips pop, a +1 floats up
     return '<span class="plot dug' + (pcls || '') + '" style="--i:' + (i || 0) + '"><svg class="crop" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#pf-c' + v + '"/></svg>' +
-      '<span class="die' + cls + '" data-v="' + v + '"' + attrs + ' aria-hidden="true">' + face(v) + '</span>' +
+      '<span class="die' + cls + '" data-v="' + v + '"' + attrs + ' aria-hidden="true">' + face(v, now && v > 1 ? v - 1 : 0) + '</span>' +
+      (now ? '<span class="plus1" aria-hidden="true">+1</span>' : '') +
       (pcls && pcls.indexOf('tended') >= 0 ? '<span class="tend" aria-hidden="true"></span>' : '') +
       (pcls && pcls.indexOf('locked') >= 0 ? '<span class="lk" aria-hidden="true"><svg viewBox="0 0 12 14" focusable="false"><use href="#pf-lock"/></svg></span>' : '') +
       (can >= 0 ? '<span class="can" style="--d:-' + Math.round(can) + 'ms;--rest:' + P.CHORE_REST + 'ms" aria-hidden="true"><i></i></span>' : '') + '</span>';

@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.220.0';
+const CACHE_VERSION = 'v1.221.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -55,12 +55,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pipfarm-v1.221.0.webp',
   './img/posters/piprails-v1.220.0.webp',
   './img/posters/pipswap-v1.219.0.webp',
   './img/posters/xiangqi.webp',
   './img/posters/gomoku.webp',
   './img/posters/pipflip-v1.216.0.webp',
-  './img/posters/seabattle-v1.215.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -306,6 +306,7 @@ const PRECACHE = [
   './games/pipfarm/pf-seeds.js',
   './games/pipfarm/pf-events.js',
   './games/pipfarm/pf-quests.js',
+  './games/pipfarm/pf-props.js',
   './games/pipfarm/pf-events-ui.js',
   './games/pipfarm/pf-seeds-ui.js',
   './games/pipfarm/pf-day-ui.js',
@@ -314,9 +315,11 @@ const PRECACHE = [
   './games/pipfarm/css/scene.css',
   './games/pipfarm/css/plots.css',
   './games/pipfarm/css/harvest.css',
+  './games/pipfarm/css/props.css',
   './games/pipfarm/ui/art.js',
   './games/pipfarm/ui/plots.js',
   './games/pipfarm/ui/scene.js',
+  './games/pipfarm/ui/props.js',
   './games/pipfarm/ui/fx.js',
   './games/fence/',
   './games/fence/index.html',
