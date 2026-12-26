@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.211.2', date: '2026-12-26', items: [
+      { g: ['chess'], np: 1, h: 'Steadier checks', t: 'Checks only: the Chess computer tests run on a pretend clock, so a busy machine no longer fails them. Nothing about play changed.' },
+      { g: ['xiangqi'], np: 1, t: 'Checks only: the Chinese Chess computer tests run on a pretend clock too. Chinese Chess plays the same.' }
+    ] },
     { version: 'v1.211.1', date: '2026-12-26', items: [
       { g: ['animalchess'], np: 1, h: 'Steadier checks', t: 'Checks only: the Animal Chess computer tests run on a pretend clock, so a busy machine no longer fails them. Nothing about play changed.' },
       { g: ['snake'], np: 1, t: 'Checks only: the Snake speed test runs on a pretend clock too. Snake plays the same.' }

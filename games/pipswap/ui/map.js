@@ -47,14 +47,16 @@
     $('m-sum').textContent = tot + ' of ' + (E.LEVELS.length * 3) + ' stars' + (streak ? ' \u00b7 Daily streak ' + streak : '');
     var car = $('wcar'); car.innerHTML = '';
     E.WORLDS.forEach(function (w, wi) {
-      var open = E.worldOpen(sv, wi), st = E.worldStars(sv, wi), max = w.ids.length * 3, c = document.createElement('section');
+      var open = E.worldOpen(sv, wi), c = document.createElement('section');
       var prev = E.WORLDS[wi - 1], lockTxt = prev ? lockWords(wi) : '', got = prev ? E.worldWon(sv, wi - 1, prev.ids.slice(0, 10)) : 0;
       c.className = 'wcard' + (open ? '' : ' locked'); c.dataset.w = wi; c.tabIndex = 0; c.setAttribute('role', 'button');
-      c.setAttribute('aria-label', 'World ' + (wi + 1) + ', ' + w.name + '. ' + w.about + ' ' + (open ? st + ' of ' + max + ' stars, ' + E.worldWon(sv, wi, w.boss) + ' of 2 bosses beaten. Open its map.' : 'Locked. ' + lockTxt + ', ' + got + ' of its first 10 won.'));
+      var tw = E.tierWon(sv, wi);   // progress at a glance (ui/progress.js): a row a tier, the bosses, a crown at 100%
+      if (open && tw.all) c.classList.add('done');
+      c.setAttribute('aria-label', 'World ' + (wi + 1) + ', ' + w.name + '. ' + w.about + ' ' + (open ? ui.cardWords(tw) + ' Open its map.' : 'Locked. ' + lockTxt + ', ' + got + ' of its first 10 won.'));
       var art = document.createElement('canvas'); art.className = 'wart'; art.setAttribute('aria-hidden', 'true'); c.appendChild(art);
+      if (open && tw.all) c.insertAdjacentHTML('beforeend', ui.CROWN);
       c.insertAdjacentHTML('beforeend', '<div class="wb"><b class="wn">' + (wi + 1) + ' \u00b7 ' + w.name + '</b><small>' + w.about + '</small>' +
-        (open ? '<span class="wsr">\u2605 ' + st + '/' + max + '</span><span class="pbar"><i style="width:' + (100 * st / max).toFixed(1) + '%"></i></span>'
-          : '<span class="wsr lk">' + LOCK + ' ' + lockTxt + ' \u00b7 ' + got + '/10</span>') + '</div>');
+        (open ? ui.cardBody(tw) : '<span class="wsr lk">' + LOCK + ' ' + lockTxt + ' \u00b7 ' + got + '/10</span>') + '</div>');
       car.appendChild(c);
     });
     paintCards();
@@ -114,7 +116,7 @@
       if (boss) el.appendChild(canvasIcon(function (x2, s) { x2.fillStyle = '#4a2f5e'; x2.strokeStyle = '#e8b830'; x2.lineWidth = 3; x2.beginPath(); x2.arc(s / 2, s / 2, s * 0.44, 0, 7); x2.fill(); x2.stroke(); }, 64));
       else el.appendChild(canvasIcon(function (x2, s) { A.button(x2, (j + wi) % 5, s / 2, s / 2, s * 1.05, { plain: 1 }); }, 56));
       el.insertAdjacentHTML('beforeend', '<b aria-hidden="true">' + (lock ? '\uD83D\uDD12' : boss ? '\u2605<small>' + lab + '</small>' : lab) + '</b>');
-      if (b) el.insertAdjacentHTML('beforeend', '<span class="st" aria-hidden="true">' + '\u2605\u2605\u2605'.slice(0, b.st) + '<span class="off">' + '\u2605\u2605\u2605'.slice(b.st) + '</span></span>');
+      if (b) { el.classList.add('won'); el.insertAdjacentHTML('beforeend', ui.nodeMarks(b.st)); }   // a tick and a star pill (ui/progress.js)
       var gt = lv.goals.filter(function (q) { return q.t !== 'score' && q.t !== 'collect'; })[0];
       if (gt) { var gi = document.createElement('span'); gi.className = 'gi'; gi.setAttribute('aria-hidden', 'true'); gi.appendChild(canvasIcon(goalIcon(gt.t, gt.sp), 20)); el.appendChild(gi); }
       tr.appendChild(el);

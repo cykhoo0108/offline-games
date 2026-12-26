@@ -417,6 +417,71 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await cx.close();
   }
 
+  // ---- progress (offline-apps-design/pipswap-progress): Menu (Restart, Leave), the fast moves-left bonus and its skip,
+  // world cards by tier, won stages marked on the map ----
+  {
+    const W0 = E.WORLDS[0], best = {};
+    W0.ids.slice(0, 17).forEach((n, i) => { best[n] = { st: (i % 3) + 1, sc: 5000 }; }); best[W0.boss[0]] = { st: 2, sc: 9000 };
+    for (const [W, H] of [[390, 844], [320, 568]]) {
+      const { cx, page } = await open({ W, H, save: JSON.stringify({ v: 2, best, open: {}, days: {}, cur: null, hint: false, tries: 1 }) });
+      await page.waitForSelector('#v-map:not([hidden])');
+      const card = await page.evaluate(() => { const c = document.querySelector('.wcard[data-w="0"]'); return { t: [...c.querySelectorAll('.wtiers .tl, .wtiers .tc')].map((x) => x.textContent), b: [...c.querySelectorAll('.bchip')].map((x) => x.className), st: c.querySelector('.wfoot .wsr').textContent, aria: c.getAttribute('aria-label'), crown: !!c.querySelector('.crown'), side: document.documentElement.scrollWidth > innerWidth }; });
+      const stars = Object.values(best).reduce((x, y) => x + y.st, 0);
+      check(card.t.join(' ') === 'Easy 10/10 Medium 5/5 Hard 2/5' && card.b[0] === 'bchip won' && card.b[1] === 'bchip' && card.st === '\u2605 ' + stars + '/66' && !card.crown && !card.side, W + ': world card by tier: ' + card.t.join(' ') + ', bosses ' + card.b.join('|') + ', ' + card.st);
+      check(/Easy 10 of 10, medium 5 of 5, hard 2 of 5 won\. Boss 1 beaten, Boss 2 not beaten\./.test(card.aria), W + ': the card says it in words');
+      await page.click('.wcard[data-w="0"]'); await page.waitForSelector('#wmap:not([hidden])');
+      const nd = await page.evaluate((ids) => ids.map((n) => { const e = document.querySelector('.node[data-lv="' + n + '"]'); const sp = e.querySelector('.sp'); return [!!e.querySelector('.ok'), sp ? [...sp.querySelectorAll('path')].filter((p) => p.getAttribute('fill') === '#f0b400').length : -1, e.disabled, sp ? sp.getBoundingClientRect().width : 0]; }), [W0.ids[0], W0.ids[1], W0.ids[2], W0.ids[17], W0.ids[18], W0.boss[0], W0.boss[1]]);
+      check(nd[0][0] && nd[0][1] === 1 && nd[1][1] === 2 && nd[2][1] === 3 && nd[3][1] === -1 && !nd[3][0] && !nd[3][2] && nd[4][2] && nd[5][1] === 2 && nd[6][1] === -1 && nd[0][3] >= 44, W + ': won stages have a tick and their stars (1, 2, 3, boss 2), the next has none, then locked: ' + JSON.stringify(nd));
+      // Menu: Restart asks, then a fresh try; Leave goes to this world's map
+      await page.click(`.node[data-lv="${W0.ids[17]}"]`); await page.click('#lc-go'); await page.waitForSelector('#v-play:not([hidden])');
+      const mb = await page.evaluate(() => { const b = document.querySelector('#b-menu').getBoundingClientRect(), d = document.querySelector('#board').getBoundingClientRect(); return { h: b.height, w: b.width, apart: b.bottom <= d.top, inside: b.right <= innerWidth && b.left >= 0 }; });
+      check(mb.h >= 30 && mb.apart && mb.inside, W + ': the Menu button sits above the board: ' + JSON.stringify(mb));
+      const id0 = (await S(page)).id;
+      const h1 = await hint(page); await page.focus(`#grid .cell[data-i="${h1[0]}"]`); await page.keyboard.press('Enter'); await page.keyboard.press(keyDir(h1[0], h1[1])); await idle(page);
+      const m1 = (await S(page)).moves;
+      await page.click('#b-menu'); check(await page.isVisible('#pmenu.show') && !(await page.isVisible('#pm-yes')) && /moves? left/.test(await page.textContent('#pm-text')), W + ': Menu opens: ' + await page.textContent('#pm-text'));
+      await shot(page, 'menu-' + W);
+      await page.click('#pm-restart'); check(await page.isVisible('#pm-yes') && !(await page.isVisible('#pm-resume')) && (await S(page)).moves === m1, W + ': Restart asks first');
+      await page.click('#pm-no'); await page.click('#pm-resume'); check(!(await page.isVisible('#pmenu.show')) && (await S(page)).moves === m1, W + ': No and Resume keep the try');
+      await page.click('#b-menu'); await page.click('#pm-restart'); await page.click('#pm-yes');
+      const r1 = await S(page);
+      check(!(await page.isVisible('#pmenu.show')) && r1.id === id0 && r1.moves === E.level(id0).m && r1.score === 0, W + ': Restart: the same level, all its moves, score 0');
+      await page.click('#b-menu'); await page.click('#pm-leave');
+      await page.waitForSelector('#wmap:not([hidden])');
+      check(await page.isVisible('#wmap') && (await page.textContent('#wm-h')).startsWith('1 '), W + ': Leave: back to World 1\u2019s map');
+      await cx.close();
+    }
+    // a boss restarts on its one board
+    {
+      const { cx, page } = await open({ save: JSON.stringify({ v: 2, best, open: {}, days: {}, cur: null, hint: false, tries: 1 }) });
+      await page.click('.wcard[data-w="0"]'); await page.click(`.node[data-lv="${W0.boss[1]}"]`); await page.click('#lc-go'); await page.waitForSelector('#v-play:not([hidden])');
+      const a = await S(page); await page.click('#b-menu'); await page.click('#pm-restart');
+      check(/Same board/.test(await page.textContent('#pm-text')), 'boss: Restart says same board');
+      await page.click('#pm-yes'); const b = await S(page);
+      check(JSON.stringify(a.p) === JSON.stringify(b.p) && b.moves === E.level(W0.boss[1]).m, 'boss: Restart gives the same board');
+      await cx.close();
+    }
+    // the moves-left bonus with 40 moves left: done in about 1.5 s; a tap skips to the panel; the same score
+    for (const skip of [false, true]) {
+      const { cx, page } = await open({ motion: true });
+      await page.click('#play-next'); await page.waitForSelector('#v-play:not([hidden])');
+      await page.evaluate(() => { const S = window.__pipswap.state(); S.score = 4999; S.moves = 40; window.PipSwapUI.hud(); });
+      const h = await hint(page), p = await center(page, h[0]), q = await center(page, h[1]);
+      await page.touchscreen.tap(p[0], p[1]); await sleep(40);
+      const t0 = Date.now(); await page.touchscreen.tap(q[0], q[1]);
+      await page.waitForFunction(() => window.PipSwapUI.fast, null, { timeout: 6000 });
+      const tf = Date.now();
+      if (skip) { await sleep(200); await page.touchscreen.tap(20, 300); }
+      await page.waitForSelector('#overlay.show', { timeout: 8000 }).catch(() => {});
+      const te = Date.now(), st = await S(page), shown = await page.evaluate(() => document.querySelector('#ov-text').textContent);
+      const pts = Math.round(st.score).toLocaleString('en');
+      if (!skip) check(st.over === 'won' && st.left === 39 && st.finish === 39 && te - tf < 2100 && shown.includes(pts + ' points'), '39 moves left after the swap: the bonus takes ' + (te - tf) + ' ms (under 2.1 s with the panel), ' + st.finish + ' Zips, ' + pts + ' points');
+      else check(st.over === 'won' && te - tf < 700 && shown.includes(pts + ' points') && (await page.textContent('#score')) === pts, 'a tap skips the bonus: the panel in ' + (te - tf) + ' ms, the full score ' + pts);
+      void t0;
+      await cx.close();
+    }
+  }
+
   check(outside.size === 0, '0 outside requests' + (outside.size ? ': ' + [...outside].join(' ') : ''));
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();

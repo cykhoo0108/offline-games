@@ -142,3 +142,14 @@ test('boss tricks: a belt turns its pieces one square, a moth walks and waits, a
   L.score = 100; E.lidLift(L);
   assert.equal(L.lid[at(7, 0)], 0, 'the lid lifts when its key is met');
 });
+
+test('tierWon: won/total a tier, each boss, stars and all, for the world cards', () => {
+  const W = E.WORLDS[0];
+  const sv = won(W.ids.slice(0, 10).concat(W.ids.slice(10, 15), W.ids.slice(15, 17), [W.boss[0]]));
+  sv.best[W.ids[0]].st = 3;
+  const t = E.tierWon(sv, 0);
+  assert.deepEqual([t.easy, t.medium, t.hard, t.boss], [[10, 10], [5, 5], [2, 5], [true, false]]);
+  assert.equal(t.stars, 20); assert.equal(t.max, 66); assert.equal(t.all, false);
+  assert.equal(E.tierWon(won(W.ids), 0).all, true);
+  assert.deepEqual(E.tierWon(won([]), 1).easy, [0, 10]);
+});

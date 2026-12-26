@@ -23,12 +23,34 @@
     }
     next();
   }
-  function next() {
+  // The moves-left bonus (the 'finish' steps on): user 'if i have many moves left, it takes quite a while'. From the
+  // first finish step every step left shares what is left of BONUS seconds (sped up, several a frame when need be), and
+  // a tap or a key skips to the end panel. Same steps, same score: only the time changes.
+  var BONUS = 1.5;
+  ui.fast = null; ui.spd = 1;
+  function next(at) {
     ui.cur = ui.queue.shift();
     if (!ui.cur) { var w = ui.queue.words; ui.cur = null; done(w); return; }
-    enter(ui.cur); build(ui.cur); ui.t0 = performance.now();
+    var now = at != null ? at : performance.now();
+    if (ui.cur.type === 'finish' && !ui.fast) ui.fast = { end: now + BONUS * 1000 };
+    enter(ui.cur);
+    var nf = ui.fxs.length;
+    build(ui.cur); ui.t0 = now; ui.spd = 1;
+    if (ui.fast) {
+      var budget = Math.max(0, ui.fast.end - now) / 1000 / (ui.queue.length + 1);
+      ui.spd = budget > 0.001 ? Math.max(1, ui.dur / budget) : 1e6;
+      var base = now / 1000;
+      for (var i = nf; i < ui.fxs.length; i++) { var f = ui.fxs[i]; f.t = base + (f.t - base) / ui.spd; f.life /= ui.spd; }
+    }
     loop();
   }
+  function skipBonus() {
+    if (!ui.fast || !ui.busy) return false;
+    var w = ui.queue.words; finishAnim(); done(w, true); return true;
+  }
+  // capture: the tap that skips does nothing else (no pick on the board)
+  document.addEventListener('pointerdown', function (e) { if (ui.fast && ui.busy && !vPlay.hidden && skipBonus()) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('keydown', function (e) { if (ui.fast && ui.busy && !vPlay.hidden && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') && skipBonus()) { e.preventDefault(); e.stopPropagation(); } }, true);
   // words and tags when a step starts
   function enter(s) {
     if (s.type === 'clear') {
@@ -54,19 +76,19 @@
   function hudShown() {
     var m = +$('moves').textContent; hud(); $('moves').textContent = m; starsHud(m);
   }
-  function done(words) {
-    ui.busy = false; ui.cur = null;
+  function done(words, now) {
+    var wf = !!ui.fast; ui.busy = false; ui.cur = null; ui.fast = null; ui.spd = 1;
     ui.view = TU.view({ p: ui.S.p.slice(), felt: ui.S.felt.slice(), lint: ui.S.lint.slice(), mold: ui.S.mold.slice() }, { dye: ui.S.dye, thr: TU.fronts(ui.S), lid: ui.S.lid });
     ui.shownScore = ui.S.score; ui.shownGot = ui.S.goals.map(function (q) { return q.got; });
     hud(); starsHud(ui.S.moves); labelAll(); draw();
     if (words) say(words);
-    if (ui.S.over) setTimeout(endPanel, calm() ? 0 : 350);
+    if (ui.S.over) setTimeout(endPanel, calm() || now ? 0 : wf ? 120 : 350);
     else armHint();
   }
   function finishAnim() {
     if (!ui.busy) return;
     while (ui.cur || ui.queue.length) { if (ui.cur) land(ui.cur); ui.cur = ui.queue.shift() || null; if (ui.cur) enter(ui.cur); }
-    cancelAnimationFrame(ui.raf); ui.raf = 0; ui.busy = false; ui.fxs = [];
+    cancelAnimationFrame(ui.raf); ui.raf = 0; ui.busy = false; ui.fxs = []; ui.fast = null; ui.spd = 1;
   }
 
   // sprites: { v, keys: [{ t, r, c, s, a, v, e }] }, cover: squares not drawn from the board under them
@@ -179,8 +201,14 @@
   function frame(now) {
     ui.raf = 0;
     if (ui.cur) {
-      var T = (now - ui.t0) / 1000;
-      if (T >= ui.dur) { land(ui.cur); next(); if (!ui.cur) { draw(); if (ui.fxs.length) loop(); return; } T = 0; }
+      var T = (now - ui.t0) / 1000 * ui.spd;
+      if (T >= ui.dur && !ui.fast) { land(ui.cur); next(); if (!ui.cur) { draw(); if (ui.fxs.length) loop(); return; } T = 0; }
+      while (ui.fast && ui.cur && T >= ui.dur) {   // the bonus: as many steps as fit in this frame, carrying the time over
+        var over = (T - ui.dur) / ui.spd;
+        land(ui.cur); next(now - over * 1000);
+        if (!ui.cur) { draw(); if (ui.fxs.length) loop(); return; }
+        T = (now - ui.t0) / 1000 * ui.spd;
+      }
       draw(T);
     } else draw();
     ui.fxs = ui.fxs.filter(function (f) { return now / 1000 < f.t + f.life; });
@@ -289,6 +317,6 @@
   };
 
   // shared with the other parts
-  ui.play = play; ui.next = next; ui.land = land; ui.done = done; ui.finishAnim = finishAnim; ui.key = key;
+  ui.play = play; ui.next = next; ui.skipBonus = skipBonus; ui.land = land; ui.done = done; ui.finishAnim = finishAnim; ui.key = key;
   ui.loop = loop; ui.draw = draw;
 })(window);

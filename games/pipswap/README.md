@@ -26,6 +26,8 @@ Light mode only, like Pip Climb and Bug Path (`<html data-theme-only="light">`):
 | `ui/map-art.js` | Map v2 drawings (`window.PipSwapMapArt`): each world's scene and set pieces, its road style, the boss road, Pip, the gate, the ambient bits |
 | `ui/map-live.js` | Map v2 live layer (`window.PipSwapMapLive`): one frame loop for Pip's walk, the ambient bits and the fx (Pip lands, the gate opens); sleeps when still, hidden or off screen |
 | `map.css` | Map v2 layers: scene, ambient, stages, Pip, fx; the gate and its tag |
+| `ui/progress.js`, `progress.css` | v1.219.0 progress at a glance (`offline-apps-design/pipswap-progress/`): world cards by tier (`E.tierWon`: Easy, Medium, Hard as segment bars with won/total, Boss 1 / Boss 2 chips, stars, a crown at 100%); a won stage's tick and 3-star pill |
+| `ui/menu.js` | v1.219.0 the Menu in play: Resume, Restart level (asks; `ui.again`, a boss keeps its board), Leave to the map (the try is kept) |
 | `items.js` | Items (v1.184.0, `window.PipSwapItems`, also `require`): the item table, the bag (`readBag`), use, Pip Farm mail. No drawing. |
 | `items-ui.js` | The item buttons by the goals, the level card's Bag line, Use on the Out of moves panel, the mail toast (`PSItemsUI(ctx)`) |
 | `items.css` | Item buttons, Bag line, Use button |
@@ -164,6 +166,12 @@ them (one goes grey and a tag says so when the moves drop below its mark), goals
 board, one live line. Motion follows `anim.html`: swap 0.36 s with a lift, match
 swell and pop with bits, special made 0.5 s with a gold ring, falls with a small bounce, a Zip band, a shake on blasts,
 Chain tags. Reduced motion or Effects off: each step lands at once; the words still say it.
+v1.219.0: the moves-left bonus (finish steps) shares 1.5 s however many moves are left (steps sped up, several a frame
+when need be; `ui.fast`, `ui.spd` in `ui/steps.js`), and a tap, Enter, Space or Esc skips to the end panel. Same steps,
+same score. A Menu button on the level line (above the board) opens Resume, Restart and Leave.
+World cards (v1.219.0): Easy n/10, Medium n/5, Hard n/5 as segment bars in the tier colours, Boss 1 and Boss 2 chips
+(plum when beaten), the world's stars, a gold crown and edge when all 22 are won. On the road a won stage has a green
+tick and a pill of 3 stars (gold for won, outlines for the rest); an open one has neither; a locked one is grey.
 
 The canvas is `aria-hidden`; a `role="grid"` of 64 cells sits over it. Each cell says what it holds ("Row 3, column 4:
 red round button, on felt"). Arrow keys move, Space or Enter picks, an arrow then swaps, Esc drops it (Esc again: the
@@ -189,4 +197,5 @@ Pip Swap toast and bag -> level card -> use in a level -> Out of moves -> the Da
 `tests/logic-pipswap.test.js` (rules, swipe to fire, combos, each blocker, levels and worlds, the human-like bot in its
 band on every level, Daily, save and old saves) and `tests/e2e-pipswap.js` (Worlds and a world's road, the level card,
 touch, mouse, keys, swipe-fire, a combo and its hint, World 3 and 4 boards, win, loss, Again, 3 sizes, reduced motion,
-offline requests).
+offline requests; v1.219.0: world-card tier counts, won-stage marks, Menu Restart / Leave at 390 and 320, a boss restart on
+its board, the bonus with 39 moves under about 1.5 s and a tap that skips it with the same score).
