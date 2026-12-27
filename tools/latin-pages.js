@@ -77,6 +77,7 @@ function page(g) {
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="../../css/latin.css">
+  <link rel="stylesheet" href="../../css/link-hint.css">
 </head>
 <body>
   <!-- Made by tools/latin-pages.js: edit there, then run it. -->
@@ -94,7 +95,7 @@ ${sizes}
       <span id="mistakes">Mistakes: 0</span>
     </div>
     <div class="board-wrap">
-      <div id="board" class="board" role="grid" aria-label="${g.name} board"></div>
+      <div id="board" class="board no-zoom" role="grid" aria-label="${g.name} board"></div>
       <div id="pause-ov" class="pause-ov" role="region" aria-labelledby="pause-title" hidden>
         <h2 id="pause-title">Paused</h2>
         <dl class="result">
@@ -112,7 +113,8 @@ ${g.afterBoard ? g.afterBoard + '\n' : ''}    <div class="tools">
       <button id="notes" class="btn" type="button" aria-pressed="false" title="Notes (N)">${ICON.notes} Notes</button>
       <button id="new" class="btn" type="button">New</button>
     </div>
-    <div id="pad" class="pad" aria-label="Number pad"></div>
+    <div id="pad" class="pad no-zoom" aria-label="Number pad"></div>
+    <div class="ln-hint-row" id="ln-hint-row" hidden><button id="ln-hint" class="btn ln-hint" type="button">Pip hint</button></div>
     <div class="tools tools-3">
       <button id="daily" class="btn" type="button" title="Today's puzzle, same for everyone">${ICON.daily} Daily</button>
       <button id="enter" class="btn" type="button" title="Play a puzzle code">Enter puzzle #</button>
@@ -166,10 +168,15 @@ ${g.settings ? g.settings + '\n' : ''}    </div>
   </div>
   <p id="pause-live" class="sr-only" aria-live="polite"></p>
   <p id="status" class="toast" role="status" aria-live="polite"></p>
+  <script src="../../js/mail.js"></script>
+  <script src="../../js/link-data.js"></script>
+  <script src="../../js/link.js"></script>
+  <script src="../../js/link-week.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="../../js/latin.js"></script>
   <script src="${g.id}.js"></script>
+  <script src="../../js/link-hint.js"></script>
   <script src="../../js/latin-ui.js"></script>
   <script src="${g.id}-ui.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>

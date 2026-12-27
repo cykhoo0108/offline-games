@@ -429,6 +429,25 @@ One shared coin, the **Pip Penny**, a **Pip Passport** (`passport/`) and gifts b
 - The task pages (Chess, Chinese Chess, Animal Chess, Gomoku, Word, Nonogram, Car Park, Sudoku) load `js/link-toast.js`
   too: "<name> is open" with Open. The Passport lists every open with its task, progress and Go.
 
+### Phase 3 (v1.227.0): Weekly Tour, day streak, Pip hints
+
+Design and mocks: `offline-apps-design/linked-games/phase3/`. Logic is part 2 of `OGLink`, `js/link-week.js` (every page
+that loads `js/link.js` loads it right after; node loads it from `js/link.js`). Tables in `js/link-data.js` (`TOUR` ...).
+
+- **Weekly Tour**: 5 tasks a week from 5 of the 8 pages, picked by a seeded shuffle of the ISO week key (`2026-W53`), so
+  every phone has the same week. A task only reads what `Stats.record` sends (games, a win, the daily, a count, Word
+  guesses). +2 a task and +10 for all 5, outside the day cap. One swap a week for 4 Pennies (the next task of that page).
+- **Day streak**: a day with any win or finished game. Every 7th day +5 (inside the cap). A **freeze** (8, hold 2) saves
+  one missed day at the next win.
+- **Pip hint** (2, 3 buys a day, hold 9): in Sudoku and the Latin trio (the grids with no Hint of their own),
+  `js/link-hint.js` + `css/link-hint.css`. It fills one right digit (the picked cell, or the easiest open one). Never in
+  a daily or a Sudoku Challenge. Helped: Sudoku turns Assist on for that game; the Latin trio records level `s<n>-h` (its
+  own Stats column) and `extra.hints`.
+- Passport: `js/passport-week.js`, `css/passport-week.css` (Tour card with a 5-stop trail, Streak card, the Pip hint
+  tile). The pages with `js/link-toast.js` say "Tour task done: +2".
+- Switch off pauses it all: nothing ticks, no buys, no hints in games, and on again skips the off days for the streak.
+- Not yet: the missed daily (DESIGN 3.2) moved to Phase 4.
+
 ## Effects
 
 `js/fx.js` (about 10 KB, no libraries, no images or sounds) draws small celebrations:

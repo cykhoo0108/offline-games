@@ -301,6 +301,7 @@
     // v1.226.0 a clean Challenge says so (extra.challenge: Linked games opens Marked Deck in Pip Climb on the first one).
     var ex = S.assist ? { mistakes: S.mistakes, assist: true } : { mistakes: S.mistakes };
     if (S.challenge && Sudoku.challengeState(S) === 'won') ex.challenge = true;
+    if (S.phints) ex.hints = S.phints;   // v1.227.0 Pip hints used (the game also counts as Assist)
     var rec = window.Stats ? Stats.record('sudoku', { result: 'win', timeMs: S.elapsed, level: bk, extra: ex, daily: !!S.daily && S.daily === Sudoku.dateKey() }) : null;
     showResult(isBest && prev ? ' (new best!)' : '');
     if (S.challenge) {
@@ -371,6 +372,7 @@
 
   // ---- render ----
   function render() {
+    if (hintUI) hintUI.refresh();
     var sv = S.values[sel];
     var ad = aOn() ? (sv || pick) : 0;
     var sh = aOn() ? Sudoku.assistShade(S.values, S.solution, ad) : null;
@@ -616,6 +618,26 @@
     else handled = false;
     if (handled) e.preventDefault();
   });
+
+  // ---- v1.227.0 Pip hint (Linked games, js/link-hint.js): a token fills one right digit. Not in a daily or a Challenge.
+  // A hinted game counts as Assist (its own best, Stats counts it), so bests stay honest.
+  function pipHint() {
+    var i = OGLinkHint.target(sel, S.values, S.solution, S.puzzle, function (j) { return PEERS[j]; });
+    if (i < 0) return null;
+    startClock();
+    var v = S.solution[i], bit = 1 << v, changed = [i];
+    PEERS[i].forEach(function (p) { if (S.notes[p] & bit) changed.push(p); });
+    record(changed);
+    S.values[i] = v; S.notes[i] = 0;
+    PEERS[i].forEach(function (p) { S.notes[p] &= ~bit; });
+    S.assist = true; S.phints = (S.phints || 0) + 1;
+    Sudoku.countEntry(S.counted, i, true);
+    sel = i;
+    checkWin(); save(); render();
+    return cells[i];
+  }
+  var hintUI = window.OGLinkHint ? OGLinkHint.mount({ game: 'sudoku', fill: pipHint, say: function (t) { toast(t, 4000); },
+    can: function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused; } }) : null;
 
   // ---- start ----
   // A link like ./?p=M-48213 opens that puzzle. The service worker ignores the

@@ -211,9 +211,11 @@
       stopClock();
       S.solved = true;
       var prev = bestTime();
-      if (window.Stats) Stats.record(cfg.id, { result: 'win', timeMs: S.elapsed, level: 's' + S.size, extra: { mistakes: S.mistakes },
+      // v1.227.0 a win with Pip hints is helped: its own best (level 's5-h', the Stats 'Pip hint' column) and extra.hints.
+      var ex = S.phints ? { mistakes: S.mistakes, hints: S.phints } : { mistakes: S.mistakes };
+      if (window.Stats) Stats.record(cfg.id, { result: 'win', timeMs: S.elapsed, level: 's' + S.size + (S.phints ? '-h' : ''), extra: ex,
         daily: !!S.daily && S.daily === Logic.dateKey() });
-      showResult(prev && S.elapsed < prev ? ' (new best!)' : '');
+      showResult(prev && S.elapsed < prev && !S.phints ? ' (new best!)' : '');
       return true;
     }
     function showResult(note) {
@@ -266,6 +268,7 @@
 
     // ---- render ----
     function render() {
+      if (hintUI) hintUI.refresh();
       var sv = S.values[sel], N = n * n, placed = new Array(n + 1).fill(0), i, j;
       var focused = document.activeElement && document.activeElement.classList.contains('cell');
       // Row/column duplicates: both cells get a clash mark.
@@ -432,6 +435,26 @@
         (el.querySelector('.v') || el).textContent = Logic.EXAMPLE.solution[i];
       });
     }
+
+    // ---- v1.227.0 Pip hint (Linked games, js/link-hint.js): a token fills one right digit. Not in a daily.
+    function pipHint() {
+      var N = n * n, i = window.OGLinkHint.target(sel, S.values, P.solution, P.givens, function (a) {
+        var out = []; for (var b = 0; b < N; b++) if (b !== a && sameLine(a, b)) out.push(b); return out;
+      });
+      if (i < 0) return null;
+      startClock();
+      var v = P.solution[i], bit = 1 << v, changed = [i], j;
+      for (j = 0; j < N; j++) if (j !== i && sameLine(i, j) && S.notes[j] & bit) changed.push(j);
+      record(changed);
+      S.values[i] = v; S.notes[i] = 0;
+      for (j = 0; j < N; j++) if (j !== i && sameLine(i, j)) S.notes[j] &= ~bit;
+      S.phints = (S.phints || 0) + 1;
+      sel = i;
+      checkWin(); save(); render();
+      return cells[i];
+    }
+    var hintUI = window.OGLinkHint ? window.OGLinkHint.mount({ game: cfg.id, fill: pipHint, say: toast,
+      can: function () { return !!S && !S.daily && !S.solved && !S.paused; } }) : null;
 
     // ---- start ----
     // ./?p=C5-01234 opens that puzzle (works offline: the service worker ignores the query).

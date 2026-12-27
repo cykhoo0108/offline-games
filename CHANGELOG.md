@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.227.0
+
+- Linked games Phase 3 (it_dbec24a6; notes, static and animated mocks in `offline-apps-design/linked-games/phase3/`).
+- Hub part 2 `js/link-week.js` (pure; `OGLink._p` hooks in `js/link.js` `clean`, `note`): `og.link.v1` gains `tour`, `streak`, `hint`, `t.hbuy`. Weekly Tour (`D.TOUR`, 32 tasks, 4 a page; 5 a week from the ISO week key; +2 each, +10 all 5, outside the cap; `reroll` 4 once a week), day streak (any win or `end`; +5 each 7th day, in the cap; `buyFreeze` 8, hold 2, used at the next win), Pip hints (`buyHint` 2, 3 a day, hold 9; `useHint`), `setOn` pauses the streak.
+- Passport: Weekly Tour card (trail, tasks with Go and swap), Day streak card (count, last 7 days, freezes, Freeze 8), shop tile Pip hint, log rows, How it works lines (`js/passport-week.js`, `css/passport-week.css`). Toast "Tour task done: +2" on the `js/link-toast.js` pages.
+- Sudoku, CalcuDoku, Futoshiki, Skyscrapers: Pip hint button (`js/link-hint.js`, `css/link-hint.css`; `tools/latin-pages.js` updated and now matches the pages again: link scripts, `no-zoom`). Not in a daily or Challenge, hidden when off. Sudoku: a hint turns Assist on for the game, `extra.hints`; Latin: level `s<n>-h` (Stats "Pip hint" column), `extra.hints`. Stats sums "Pip hints used".
+- Every page with `js/link.js` loads `js/link-week.js`. What's new entry; posters: Sudoku feature poster `sudoku-v1.227.0`.
+- Tests: `logic-link3` (week keys, pick, ticks, near misses, re-roll, streak, freeze, off pause, hints, clean, page tags), `e2e-link3` at 390 and 320; `logic-link` counts Phase 1 pays apart from Tour pays.
+
 ## v1.226.0
 
 - Linked games Phase 2 (it_dcf3e081; design `offline-apps-design/linked-games/DESIGN.md` section 4, mock and shots in `offline-apps-design/linked-games/phase2/`). The user's only-way links: some things open ONLY with a task in another game.

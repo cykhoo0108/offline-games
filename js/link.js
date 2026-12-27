@@ -29,12 +29,15 @@
   function tally(t) {
     t = obj(t);
     return { coins: Math.min(D.CAP, num(t.coins)), win: ids(t.win, isGame), daily: ids(t.daily, isGame), cat3: ids(t.cat3, isPage),
-      snap: t.snap ? 1 : 0, spool: t.spool ? 1 : 0, buy: Math.min(D.BUY_CAP, num(t.buy)), trade: t.trade ? 1 : 0 };
+      snap: t.snap ? 1 : 0, spool: t.spool ? 1 : 0, buy: Math.min(D.BUY_CAP, num(t.buy)), trade: t.trade ? 1 : 0, hbuy: Math.min(D.HINT_BUY, num(t.hbuy)) };
   }
   function fresh() {
     return { v: 1, on: 1, coins: 0, life: 0, day: '', hi: '', t: tally(), stamps: {}, dsticks: {}, pages: {}, wait: {}, iseq: 0, hid: null, seq: 0, seen: 0, log: [],
-      open: {}, looks: {}, marks: {}, rails: {}, prog: { carpark: [] } };   // v1.226.0 Phase 2
+      open: {}, looks: {}, marks: {}, rails: {}, prog: { carpark: [] },   // v1.226.0 Phase 2
+      tour: null, streak: { n: 0, best: 0, last: '', frz: 0, off: '', days: [], ice: [] }, hint: 0 };   // v1.227.0 Phase 3 (js/link-week.js)
   }
+  // v1.227.0: later parts of OGLink (js/link-week.js) hook into clean and note here: { clean(o, s), note(s, statsId, r, d, out, res) }.
+  var EXT = [];
   // The save, cleaned: unknown ids drop, bad numbers read as 0. Another v or junk starts fresh.
   function clean(o) {
     var s = fresh();
@@ -63,6 +66,7 @@
       if (Array.isArray(e.w)) x.w = e.w.filter(function (y) { return typeof y === 'string' && /^[a-z0-9]{1,8}$/.test(y); }).slice(0, 4);
       return x;
     }).slice(-D.LOG_MAX);
+    EXT.forEach(function (x) { if (x.clean) x.clean(o, s); });
     return s;
   }
   function read(store) { var o = null; try { o = JSON.parse(store.getItem(KEY)); } catch (e) { o = null; } return clean(o); }
@@ -141,7 +145,8 @@
       }
     }
     if (c) { log(s, { d: d, g: g.id, k: 'coin', n: c, w: why }); out.coins += c; }
-    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length) { write(store, s); return null; }
+    EXT.forEach(function (x) { if (x.note) x.note(s, statsId, r, d, out, res); });
+    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length)) { write(store, s); return null; }
     return write(store, s) ? out : null;
   }
 
@@ -263,6 +268,8 @@
   var OGLink = { KEY: KEY, DATA: D, BY_ID: BY_ID, BY_STATS: BY_STATS, PAGE_OF: PAGE_OF, ITEM: ITEM, today: today, fresh: fresh, clean: clean,
     read: read, write: write, note: note, waiting: waiting, cardShown: cardShown, hide: hide, claim: claim, markSeen: markSeen, rows: rows,
     buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf, mark: mark, isOpen: isOpen, openKeys: openKeys, opensOf: opensOf, OPEN: OPEN, LOOK: LOOK };
-  if (typeof module !== 'undefined' && module.exports) module.exports = OGLink;
+  // Shared with later parts only (not enumerable, so Object.keys(OGLink) does not change).
+  Object.defineProperty(OGLink, '_p', { value: { EXT: EXT, num: num, obj: obj, roll: roll, pay: pay, log: log, BY_STATS: BY_STATS } });
+  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); }   // node: part 2 too
   else root.OGLink = OGLink;
 })(typeof window !== 'undefined' ? window : globalThis);

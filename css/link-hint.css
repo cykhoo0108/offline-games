@@ -1,0 +1,10 @@
+/* The Pip hint button (v1.227.0, js/link-hint.js) on Sudoku, CalcuDoku, Futoshiki and Skyscrapers: a Linked games token
+   fills one right digit. Shown only with tokens held, Linked games on, and not in a daily or a Challenge. */
+.ln-hint-row { display: flex; justify-content: center; margin: 8px 0 0; }
+.ln-hint-row[hidden] { display: none; }
+.ln-hint { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.ln-hint .ln-penny { width: 18px; height: 18px; }
+.ln-hint b { font-variant-numeric: tabular-nums; }
+.ln-hinted { animation: ln-glow 1s ease-out; }
+@keyframes ln-glow { 0% { box-shadow: inset 0 0 0 3px #d9a63a; background-color: #f6e6b0; } 100% { box-shadow: inset 0 0 0 0 #d9a63a; } }
+@media (prefers-reduced-motion: reduce) { .ln-hinted { animation: none; box-shadow: inset 0 0 0 3px #d9a63a; } }

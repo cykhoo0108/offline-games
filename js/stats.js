@@ -209,7 +209,7 @@
     // v1.20.0: games won with Assist on keep their own best times, as level '<id>-assist'
     // (Sudoku.bestKey). Older bests stay plain: no record said whether Assist was used.
     split: { suffix: '-assist', label: 'Assist', main: 'Normal' },
-    sums: [{ key: 'assist', label: 'Solved with Assist' }]
+    sums: [{ key: 'assist', label: 'Solved with Assist' }, { key: 'hints', label: 'Pip hints used' }]
   });
   register({
     id: '2048', name: '2048', href: 'games/2048/',
@@ -553,7 +553,8 @@
     register({
       id: g[0], name: g[1], href: 'games/' + g[0] + '/',
       fields: ['played', { id: 'won', label: 'Solved' }, 'winPct', 'streak', 'bestStreak'],
-      best: 'time', levels: SIZE_LEVELS, sums: [{ key: 'mistakes', label: 'Mistakes' }]
+      best: 'time', levels: SIZE_LEVELS, sums: [{ key: 'mistakes', label: 'Mistakes' }, { key: 'hints', label: 'Pip hints used' }],
+      split: { suffix: '-h', label: 'Pip hint', main: 'Normal' }   // v1.227.0 wins with a Pip hint keep their own best
     });
   });
 

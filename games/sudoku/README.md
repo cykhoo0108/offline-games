@@ -132,3 +132,10 @@ The Challenge button deals a Master or Extreme list puzzle run through `transfor
 mistake ends the try (`Sudoku.challengeState`, saved as `lost`, so a reload does not reset it); leaving it for another
 game loses it; the next try is a new deal. A clean win records `extra: { challenge: true }`, which opens Pip Climb's
 Marked Deck pact (Linked games, `js/link.js`). Stats and bests count it as its level.
+
+## Pip hint (v1.227.0)
+
+With Linked games on and a Pip hint token held (bought in the Pip Passport, 2 Pennies), a **Pip hint** button shows under
+the number pad (`js/link-hint.js`). It fills one right digit: the picked cell when it is empty or wrong, else the open cell
+with the most filled peers. It is hidden in a daily, a Challenge, a paused or solved game. A hinted game counts as Assist
+(its own best, Stats "Solved with Assist") and records `extra.hints`.

@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.219.0', date: '2026-12-26', items: [
+      { g: ['pipswap'], h: 'Restart, Leave and clear stars', t: 'Pip Swap: a new Menu button above the board. Restart the level for a fresh try, or leave to the world map. A boss restarts on its same board.' },
+      { g: ['pipswap'], t: 'Pip Swap: on the world map, a won level has a green tick and a star tag under it. Gold stars are the ones you have; empty ones are still to get.' },
+      { g: ['pipswap'], t: 'Pip Swap: each world card shows Easy, Medium and Hard as little bars, like Easy 10/10, Hard 2/5. It also shows Boss 1 and Boss 2, beaten or not. A world with every level won gets a gold crown.' },
+      { g: ['pipswap'], t: 'Pip Swap: the end-of-level bonus, where moves left turn into Zips, now takes about 1.5 seconds however many moves you have. Tap to skip it. Your score is the same.' }
+    ] },
     { version: 'v1.218.1', date: '2026-12-26', items: [
       { g: ['gomoku', 'chess', 'xiangqi'], h: 'Big boards on tablets', t: 'Gomoku, Chess and Chinese Chess: on an iPad or tablet the board now fills the screen. It grows to the widest size that still leaves the buttons in view, so you never scroll.' },
       { g: ['gomoku'], h: 'New: Hints On or Off', t: 'Gomoku: a new Hints switch, On or Off, in New game and under the ! button. Off hides every threat mark, for you and the other side, against a friend or the computer. Your pick is kept.' }
