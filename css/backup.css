@@ -1,0 +1,24 @@
+/* v1.225.1 Save backup and restore: the Saves part of Configuration and the #bk-sheet panel (js/backup-ui.js). */
+#cfg-bk .tag { margin-left: 4px; font-size: .7rem; }
+.bk-help { margin: 0 0 8px; font-size: .85rem; line-height: 1.35; }
+.bk-undo { margin-top: 8px; align-items: center; }
+.bk-undo[hidden], .bk-ok[hidden], #bk-o[hidden], #bk-i[hidden], #bk-toast[hidden], #bk-toast-undo[hidden] { display: none; }
+.bk-sheet { width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px)); overflow-y: auto; }
+.bk-sum { margin: 10px 0 6px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.bk-steps { margin: 0 0 10px; padding-left: 1.3em; font-size: .9rem; line-height: 1.4; }
+.bk-steps li + li { margin-top: 4px; }
+.bk-sheet .cfg-row .btn { flex: 1 1 auto; }
+.bk-code {
+  display: block; width: 100%; box-sizing: border-box; margin: 10px 0 0; padding: 8px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--fg);
+  font: .75rem/1.3 ui-monospace, Menlo, Consolas, monospace; resize: vertical; word-break: break-all;
+}
+.bk-code:focus { border-color: var(--fg); }
+#bk-paste { font-size: 16px; }   /* 16px: iOS does not zoom in on the box */
+#bk-i .cfg-row + .bk-code, #bk-paste + .cfg-row { margin-top: 8px; }
+.bk-ok { margin-top: 6px; padding: 8px 10px 10px; border: 1.5px solid var(--fg); border-radius: var(--radius); }
+.bk-ok .bk-sum { margin-top: 0; }
+.bk-warn { margin: 0 0 8px; font-size: .85rem; line-height: 1.35; }
+.bk-say { display: block; margin: 8px 0 0; font-size: .85rem; line-height: 1.35; }
+.bk-say:empty { margin: 0; }
+.bk-undo .bk-say { margin: 0; }

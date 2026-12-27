@@ -9,6 +9,13 @@ in the menu footer):
 
 
 
+## v1.225.1
+
+- Save backup and restore (iPhone: each Add to Home Screen icon has its own storage, so the new Pip Games icon started empty). ☰ > Configuration > Saves: Back up saves, Restore saves, help line "Moving to a new icon or phone? Back up here, then restore in the new one."
+- Rules (`js/backup.js`, pure): every `og.` localStorage key (not our own `og.backup.*`) into `{ app: 'pip-games', format: 1, version, date, n, sum, keys }`; FNV-1a checksum over sorted keys and values; code text `PG1.` + base64 of the JSON, or `PG1z.` + base64 deflate-raw where CompressionStream exists. Check: app, format, only `og.` keys, string values, count and checksum. Replace all writes an undo copy (`og.backup.undo.v1`) first, then swaps every save; a full phone puts the old saves back; Undo restore; the undo copy goes after 7 days. No IndexedDB in the app.
+- Screens (`js/backup-ui.js`, `css/backup.css`, `#bk-sheet`): Back up shows the games and save count, Share file (navigator.share with a File) or Download file, Copy code (clipboard, else select), the code box; Restore: Pick file or paste the code, the summary ("Pip Climb, Pip Swap, ... · 214 saves · backed up 27 Dec 2026"), Replace all / Cancel, then reload with a "Saves restored" toast and Undo. Nothing leaves the phone.
+- Tests: `logic-backup` (round trip file / plain / packed, base64, checksum, unknown keys, replace + undo, full phone, 7-day tidy), `e2e-backup` (390 and 320: back up, wipe, restore from code and from file, saves back, undo, bad code, 0 outside requests).
+
 ## v1.225.0
 
 - Pip Rails: Solo progress on the world chooser, like Pip Swap's world cards. In Solo each world card has a block: Quests as 8 segments and n/8 (the list still opens from "Solo quests on this world"), map A (Day) and B (Night) with the best Solo score and its band (6 pips, that map's own bands), Solo games on the world, and a gold crown and rim at 8/8. The Day / Night buttons show that map's best. Logic `logic/progress.js` (`R.soloRec`, `R.soloAdd`, `R.bandOf`, `R.worldProgress`), UI `ui/progress.js`, `css/progress.css`.

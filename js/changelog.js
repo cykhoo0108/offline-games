@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.225.1', date: '2026-12-27', items: [
+      { g: ['app'], h: 'Back up your saves', t: 'Back up and restore your saves. On iPhone each home screen icon keeps its own saves, so a new Pip Games icon starts empty.' },
+      { g: ['app'], t: 'Moving to a new icon or phone? In the old one open the menu, Configuration, Back up saves, then Share the file or Copy the code. In the new one tap Restore saves.' },
+      { g: ['app'], t: 'Restore saves checks the backup and shows what is in it. Replace all keeps a copy of your old saves, so Undo restore puts them back. Nothing is sent anywhere.' }
+    ] },
     { version: 'v1.225.0', date: '2026-12-27', items: [
       { g: ['piprails'], h: 'Solo progress on every world', t: 'Pip Rails: each world card now shows your Solo progress: quests done out of 8, your best on the Day and Night maps with its rating, and your Solo games there.' },
       { g: ['piprails'], h: 'A crown for all 8 quests', t: 'Pip Rails: finish all 8 quests on a world and its card gets a gold crown. The Day and Night buttons show your best on that map.' },
@@ -54,12 +59,6 @@
       { g: ['gomoku', 'chess', 'xiangqi'], h: 'Big boards on tablets', t: 'Gomoku, Chess and Chinese Chess: on an iPad or tablet the board now fills the screen. It grows to the widest size that still leaves the buttons in view, so you never scroll.' },
       { g: ['gomoku'], h: 'New: Hints On or Off', t: 'Gomoku: a new Hints switch, On or Off, in New game and under the ! button. Off hides every threat mark, for you and the other side, against a friend or the computer. Your pick is kept.' }
     ] },
-    { version: 'v1.218.0', date: '2026-12-26', items: [
-      { g: ['xiangqi'], h: 'Modern board: a meadow camp', t: 'Chinese Chess: the Modern board is now a meadow. Grass, small bushes and a plank bridge over the river. Each palace has two flags in its side\'s colour.' },
-      { g: ['xiangqi'], t: 'Chinese Chess: in dark mode the meadow turns to night: dark grass and a dim river.' },
-      { g: ['xiangqi'], t: 'Chinese Chess: the river shimmers and the flags wave for a moment when the board opens. All still if you turn motion down.' },
-      { g: ['xiangqi'], t: 'Chinese Chess: the scenery stays off the points, so every tap and mark reads as before. Traditional is unchanged.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {
