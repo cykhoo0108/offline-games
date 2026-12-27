@@ -1,10 +1,11 @@
 // Pip Rails: Sundered Shores B, the night map of Sundered Shores (v1.212.0). Tables only; the rest (districts, names, rule) is
 // Sundered Shores's (data/maps/shores.js). Drafted by tools/piprails-mapb.js (seed 7, draft 12): the landmarks, starts, shapes and flyovers moved.
+// v1.222.0 (ver 2): start areas opened up (tools/piprails-startfix.js): green start 0,10 -> 1,7; blue start 4,2 -> 5,2, orange start 0,3 -> 1,3.
 (function (root) {
   'use strict';
   var M = {
-    id: 'shoresb', base: 'shores', ver: 1, name: 'Sundered Shores B', night: true,
-    bands: [95, 115, 135, 155, 175],   // as A: bot mean 149 (A 149)
+    id: 'shoresb', base: 'shores', ver: 2, name: 'Sundered Shores B', night: true,
+    bands: [100, 120, 140, 160, 180],   // v1.222.0: +5 (the new starts lift the bot mean 149 -> 156; A 149)
     shapes: [
       'w--M-dMw',
       'b-wb--k-',
@@ -43,7 +44,7 @@
       { c: 2, r: 11, id: 'starpool', name: 'Star Pool' },
       { c: 5, r: 9, id: 'owlspire', name: 'Owl Spire' }
     ],
-    starts: { blue: [4,2], green: [0,10], orange: [0,3], purple: [6,8] }
+    starts: { blue: [5, 2], green: [1, 7], orange: [1, 3], purple: [6, 8] }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else (root.RailsMaps = root.RailsMaps || {})[M.id] = M;

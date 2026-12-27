@@ -1,10 +1,11 @@
 // Pip Rails: Hollowmere Vale, a map of our own (8 x 12, upright). Tables only. Every name and drawing is ours.
 // Moving stairs: 3 sets of stairs cross Glasswater Lake. Each round only one set is open: Sun, then Moon, then Star (or random). A stair pays +4.
 // Districts: one letter a point; '.' sea or lake; 'K' the hub's 2 x 2 block. Shapes: d k w b, M landmark, '#' hub, '-' gap.
+// v1.222.0 (ver 2): start areas opened up (tools/piprails-startfix.js): swap 3,0 k <-> 0,8 b. Green stays on the Sun Stair (the stairs rule's own start).
 (function (root) {
   'use strict';
   var M = {
-    id: 'vale', ver: 1, name: 'Hollowmere Vale', W: 8, H: 12, place: 'valley', rule: 'stairs', stairPts: 4,
+    id: 'vale', ver: 2, name: 'Hollowmere Vale', W: 8, H: 12, place: 'valley', rule: 'stairs', stairPts: 4,
     ruleText: 'Moving stairs: 3 sets of stairs cross Glasswater Lake. Each round only one set is open: Sun, then Moon, then Star (or random). A stair pays +4.',
     wildName: 'Secret Passage', switchName: 'Side Door',
     bands: [95, 115, 135, 155, 175],   // tuned by sim: bot mean 141 (Malaysia 154)
@@ -23,7 +24,7 @@
       'CWWWVVVE'
     ],
     shapes: [
-      'k-wkd--w',
+      'k-wbd--w',
       '-Mw##dbk',
       'k--##-Mk',
       '---bbMb-',
@@ -31,7 +32,7 @@
       'db....k-',
       '-M....Mk',
       '-w....d-',
-      'bd-wkwkd',
+      'kd-wkwkd',
       'b-M--Md-',
       '--w--bbw',
       'bdddM--d'
@@ -71,7 +72,7 @@
       { c: 5, r: 9, id: 'wandshop', name: 'Wand Shop' },
       { c: 4, r: 11, id: 'stones', name: 'Ring Stones' }
     ],
-    starts: { blue: [1,4], green: [6,5], orange: [0,9], purple: [5,10] },
+    starts: { blue: [1, 4], green: [6, 5], orange: [0, 9], purple: [5, 10] },
     colors: ['blue', 'green', 'orange', 'purple'],
     shapeNames: { d: 'Star', k: 'Potion', w: 'Feather', b: 'Key' },
     look: {sea: '#b5d3ea', land: '#e1ebcc', tint: {G: '#ece6f2', O: '#e8e2f0', T: '#e4efd6', P: '#eef1d2', F: '#d8e6cf', L: '#e2eedd', W: '#f1ead6', V: '#efe4d0'}, corner: '#dbe5c6', hub: '#f3ecfa'}

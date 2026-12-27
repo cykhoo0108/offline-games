@@ -91,6 +91,24 @@ test('every world: from each start, every shape card has a first move, and a lan
   }
 });
 
+// The user (v1.222.0): 'the area around the starting stop and its +1 neighbours is often a dead zone' (Sundered Shores
+// A bottom left, Malaysia A top right). Every start of every map clears the start-area bar of tools/piprails-starts.js:
+// 4+ stops one stretch away, 2+ real shapes and 4+ kinds among them (a landmark or the hub is a kind of its own: it
+// takes any card), 3+ of the 4 shape cards with 2+ first moves, 7+ stops two links away, all 4 shapes within two
+// links, 2.5+ second moves on average. A start north of the Rimewall or on a bridge or stair end is held to the
+// one-stretch part only: it is the map rule's own start (moved off, the rule's quest drops by half or more).
+test('every map: no dead start (each start area clears the start-area bar)', () => {
+  const { startArea, need } = require(path.join(__dirname, '..', 'tools', 'piprails-starts.js'));
+  for (const id of R.ALL_IDS) {
+    R.use(id);
+    for (const col of R.COLORS) {
+      const x = startArea(R, col), n = need(x);
+      assert.deepEqual(n.fails, [], id + ' ' + col + ' start ' + x.at + ': ' + n.fails.map((k) => k + ' ' + (+x[k].toFixed(2))).join(', '));
+    }
+  }
+  R.use('my');
+});
+
 test('Malaysia: unchanged, no map rule, Paris bands', () => {
   R.use('my');
   assert.equal(R.DATA.rule, null);
@@ -182,15 +200,17 @@ test('Hollowmere Vale: fixed stairs Sun, Moon, Star, Sun; only the open set; +4 
   R.hostNextRound(H, () => 0.9); assert.equal(H.open, 'sc');
 });
 
-test('saves: a map id and version on the sheet; v1.199.0-v1.203.0 sheets (map: 2) load as Malaysia', () => {
+test('saves: a map id and version on the sheet; v1.199.0-v1.203.0 sheets (map: 2) read as Malaysia version 2', () => {
   R.use('my');
   const old = R.newSheet('blue', []); old.map = 2; delete old.mv;
   assert.deepEqual(R.sheetMap(old), { id: 'my', ver: 2 });
-  assert.ok(R.sheetMapOk(old));
-  const L = R.load(JSON.stringify(old)); assert.ok(L); assert.equal(L.map, 'my'); assert.equal(L.mv, 2);
+  // v1.222.0 moved Malaysia's orange start (ver 3): a version 2 sheet gets the 'map was updated' note
+  assert.ok(!R.sheetMapOk(old)); assert.equal(R.load(JSON.stringify(old)), null);
+  const now = R.newSheet('blue', []); assert.equal(now.mv, 3);
+  const L = R.load(JSON.stringify(now)); assert.ok(L); assert.equal(L.map, 'my'); assert.equal(L.mv, 3);
   assert.ok(!R.sheetMapOk(Object.assign({}, old, { map: 1 })), 'the v1.197.0 map does not go on');
   R.use('wilds');
-  const W = R.newSheet('orange', []); assert.equal(W.map, 'wilds'); assert.equal(W.mv, 1);
+  const W = R.newSheet('orange', []); assert.equal(W.map, 'wilds'); assert.equal(W.mv, 2);
   assert.ok(R.load(R.save(W)));
   R.use('my'); assert.equal(R.load(R.save(W)), null, 'a Wilds sheet loads only on the Wilds map');
 });

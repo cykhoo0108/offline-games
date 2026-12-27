@@ -31,10 +31,13 @@
     if (H.over) big = '<div class="bigmsg"><h2>Game over</h2><p>Everyone: read your total.' + (G.board ? ' Then type the scores here.' : '') + '</p></div>';
     else if (!last) big = '<div class="bigmsg"><h2>Round ' + (H.round + 1) + '</h2><p>Line ' + (H.round + 1) + ' of 4. Tap <b>Flip next card</b>.</p></div>';
     else {
-      big = (cur.length === 2 ? '<div class="pre">' + A.cardSvg(R.card(cur[0]), 'cardart sm') + '<span>' + U.esc(R.DATA.switchName) + '! The next card:</span></div>' : '') +
-        A.cardSvg(R.card(last), 'cardart big') + '<p class="cname"><b>' + R.cardName(last) + '</b> <span>' + (R.card(last).kind === 'express' ? 'Express' : 'Local') + '</span></p>';
+      big = A.cardSvg(R.card(last), 'cardart big' + (cur.length === 2 ? ' afork' : '')) + '<p class="cname"><b>' + R.cardName(last) + '</b> <span>' + (R.card(last).kind === 'express' ? 'Express' : 'Local') + '</span></p>';
     }
     $('h-card').innerHTML = big;
+    // a Simpang (v1.222.0): a banner the whole table can read, over the card that came with it
+    $('h-fork').hidden = !(cur.length === 2 && !H.over);
+    $('h-fork').innerHTML = cur.length === 2 && !H.over ? U.forkHTML('host') : '';
+    $('h-hist').innerHTML = U.hostHistHTML(H);
     $('h-deck').innerHTML = H.over ? '' : U.deckHTML(flipped, cur);
     $('h-deck').hidden = H.over;
     $('h-goals').innerHTML = G.goals.length ? U.goalsHTML(G.goals) : '';

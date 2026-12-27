@@ -128,6 +128,7 @@
   R.nextRound = function (S, opt) {
     if (S.phase !== 'roundEnd') return false;
     snap(S);
+    S.past = (S.past || []).concat([S.spent.slice()]);   // the card history (v1.222.0): each round's cards, in order
     S.round++; S.spent = []; S.card = null; S.branch = false; S.step = 0; S.mid = -1;
     S.phase = S.round >= 4 ? 'over' : 'play';
     if (S.stairs) S.open = S.stairs === 'fixed' ? R.stairsFixed(S.round) : opt && opt.open || null;
@@ -147,6 +148,7 @@
       if (!ok || !(S.round >= 0 && S.round <= 4) || ['play', 'roundEnd', 'over'].indexOf(S.phase) < 0) return null;
       if (!Array.isArray(S.spent) || !S.spent.every(function (id) { return R.card(id); })) return null;
       if (!Array.isArray(S.hist)) S.hist = [];
+      if (S.past != null && !(Array.isArray(S.past) && S.past.every(function (L) { return Array.isArray(L) && L.every(function (id) { return R.card(id); }); }))) delete S.past;
       if (!Array.isArray(S.goals)) S.goals = [];
       return S;
     } catch (e) { return null; }
@@ -193,9 +195,18 @@
     return true;
   };
   R.hostNextRound = function (H, rng) {
+    H.past = (H.past || []).concat([R.hostFlipped(H)]);
     H.round++; H.n = 0; H.deck = R.newDeck(rng);
     if (H.round >= 4) H.over = true;
     else if (H.stairs) H.open = H.stairs === 'fixed' ? R.stairsFixed(H.round) : R.rollStairs(rng);
+  };
+
+  // The card history (v1.222.0): the cards of each round so far, in the order they came (flipped by a host, or tapped
+  // on a Player phone); the last list is this round's (none once the game is over). X: a host or a sheet.
+  R.history = function (X) {
+    var host = Array.isArray(X.deck), past = Array.isArray(X.past) ? X.past : [];
+    var over = host ? X.over : X.phase === 'over';
+    return past.concat(over ? [] : [host ? R.hostFlipped(X) : X.spent.slice()]);
   };
 
   // The Zoom view: a box [x, y, w, h] (grid units) round the line's open ends and the stops this card reaches, with

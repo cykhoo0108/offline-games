@@ -1,9 +1,10 @@
 // Pip Rails: Pebble Wilds B, the night map of Pebble Wilds (v1.212.0). Tables only; the rest (districts, names, rule) is
 // Pebble Wilds's (data/maps/wilds.js). Drafted by tools/piprails-mapb.js (seed 7, draft 14): the landmarks, starts, shapes and flyovers moved.
+// v1.222.0 (ver 2): start areas opened up (tools/piprails-starts.js): blue 4,2 -> 6,3, orange 0,3 -> 2,2, purple 6,7 -> 6,10 (the set with the smallest pencil spread in the sim, tools/piprails-startpick.js).
 (function (root) {
   'use strict';
   var M = {
-    id: 'wildsb', base: 'wilds', ver: 1, name: 'Pebble Wilds B', night: true,
+    id: 'wildsb', base: 'wilds', ver: 2, name: 'Pebble Wilds B', night: true,
     bands: [110, 130, 150, 170, 190],   // tuned by sim: bot mean 163 (A 157)
     shapes: [
       'b-dwMkdb',
@@ -43,7 +44,7 @@
       { c: 1, r: 6, id: 'a7', name: 'Arena 7: Mist' },
       { c: 3, r: 3, id: 'a8', name: 'Arena 8: Dew' }
     ],
-    starts: { blue: [4,2], green: [2,10], orange: [0,3], purple: [6,7] }
+    starts: { blue: [6, 3], green: [2, 10], orange: [2, 2], purple: [6, 10] }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else (root.RailsMaps = root.RailsMaps || {})[M.id] = M;

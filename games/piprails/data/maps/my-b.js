@@ -1,10 +1,11 @@
 // Pip Rails: Malaysia B, the night map of Malaysia (v1.212.0). Tables only; the rest (districts, names, rule) is
 // Malaysia's (data/maps/my.js). Drafted by tools/piprails-mapb.js (seed 11, draft 17): the landmarks, starts, shapes and flyovers moved.
 // v1.220.0 (ver 2): 4 shape swaps spread each shape over both halves (Bunga Raya was 10 of 11 in the east, Wau 8 in the west).
+// v1.222.0 (ver 3): start areas opened up (tools/piprails-startfix.js): blue start 9,5 -> 5,7.
 (function (root) {
   'use strict';
   var M = {
-    id: 'myb', base: 'my', ver: 2, name: 'Malaysia B', night: true,
+    id: 'myb', base: 'my', ver: 3, name: 'Malaysia B', night: true,
     bands: [100, 120, 140, 160, 180],   // the Paris bands, as Malaysia A: bot mean 155 (A 154)
     shapes: [
       'b-b-w-wk-w',
@@ -40,7 +41,7 @@
       { c: 4, r: 6, id: 'fort', name: 'A Famosa' },
       { c: 6, r: 8, id: 'peak', name: 'Gunung Ledang' }
     ],
-    starts: { blue: [9,5], green: [8,1], orange: [1,6], purple: [4,1] }
+    starts: { blue: [5, 7], green: [7, 2], orange: [1, 6], purple: [2, 0] }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else (root.RailsMaps = root.RailsMaps || {})[M.id] = M;

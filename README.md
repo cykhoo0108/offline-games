@@ -122,6 +122,7 @@ tools/rollbrick-levels.js writes the 60 Roll Brick levels (games/rollbrick/rollb
 tools/pipswap-sim.js    Pip Swap levels: the greedy bot plays every level on many seeds and sets moves and star marks (--write) (not shipped)
 tools/pipdefenders-sim.js Pip Defenders balance: the greedy bot (tools/pipdefenders-bot.js) plays each hero x villain x mode (not shipped)
 tools/pipflip-sim.js    Pip Flip deck check: our number table vs n copies of n (bust %, stay rules, bot rounds to 150) (not shipped)
+tools/piprails-starts.js Pip Rails start-area audit (every map and start; startfix.js and startpick.js fix and pick starts) (not shipped)
 tools/piprails-sim.js    Pip Rails balance: a careful greedy solo bot plays seeded games (--map <id> [--stairs random] --games 200 --jobs 2 [--goals]): mean, bands, first pencil, best-line routes, the map rule (not shipped)
 tools/pipparade-sim.js   Pip Parade balance: the bot (tools/pipparade-bot.js) plays each stage with each charm (not shipped)
 tools/pipparade-casual-sim.js  Pip Parade v1.187.0: a casual first-time bot (tools/pipparade-casual.js), careers, set search (not shipped)

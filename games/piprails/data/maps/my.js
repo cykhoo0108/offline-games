@@ -1,9 +1,10 @@
 // Pip Rails: Malaysia, the classic map (Paris rules, no extra rule). Tables only (our own layout, not any published map).
 // A 10 x 10 grid of points (52 stops and KL Sentral, 44 gaps, 11 sea points), column c (0-9, west to east) and row r (0-9, north to south).
+// v1.222.0 (ver 3): start areas opened up (tools/piprails-startfix.js): swap 4,0 b <-> 5,1 w; orange start 2,6 -> 4,7, swap 6,0 d <-> 4,6 w.
 (function (root) {
   'use strict';
   var M = {
-    id: 'my', ver: 2, name: 'Malaysia', W: 10, H: 10, place: 'peninsula', rule: null,
+    id: 'my', ver: 3, name: 'Malaysia', W: 10, H: 10, place: 'peninsula', rule: null,
     wildName: 'Jalan-Jalan', switchName: 'Simpang',
     // solo bands: the top score of each of the first 5 bands (the 6th is above): Paris's bands
     bands: [100, 120, 140, 160, 180],
@@ -23,13 +24,13 @@
     // Shape per point: d Durian, k Ketupat, w Wau, b Bunga Raya; M landmark (no shape); # KL Sentral; '-' a gap
     // (land with no stop: the dotted guides run straight through it to the next stop).
     shapes: [
-      'k-w-b-dk-w',
-      '-d-kMwb-Md',
+      'k-w-w-wk-w',
+      '-d-kMbb-Md',
       'bM-w-d-kb.',
       '.-k-b-w-b.',
       '.M-M##-dk.',
       'w-b-##kM-d',
-      '.kd-w-wb-k',
+      '.kd-d-wb-k',
       '.-w-db--w-',
       'dM-k-Mw-db',
       'b-..k-..-d'
@@ -70,7 +71,7 @@
       { c: 5, r: 8, id: 'peak', name: 'Gunung Ledang' }
     ],
     // Start stops, one per pencil colour.
-    starts: { blue: [3, 2], green: [6, 1], orange: [2, 6], purple: [8, 4] },
+    starts: { blue: [3, 2], green: [6, 1], orange: [4, 7], purple: [8, 4] },
     colors: ['blue', 'green', 'orange', 'purple'],
     shapeNames: { d: 'Durian', k: 'Ketupat', w: 'Wau', b: 'Bunga Raya' }
   };

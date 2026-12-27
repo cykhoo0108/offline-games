@@ -242,7 +242,14 @@
     // ends of the current line: a small dot
     var ends = '';
     if (S && S.phase === 'play') R.ends(S).forEach(function (e) { var s = MAP.stops[e]; if (!s.hub) ends += '<circle cx="' + s.x + '" cy="' + f(s.y - 0.42) + '" r="0.07" fill="' + col + '"/>'; });
-    svg.innerHTML = bottom + dyn + via + flys + flyDots + top + ring + pv + ends + (hl ? hlOver(hl) : '');
+    // a Simpang (v1.222.0): a yellow Y badge on each stop of the line the stretch may leave from
+    var forks = '';
+    (o.forks || []).forEach(function (id) {
+      var s = MAP.stops[id], x = s.hub ? D.hub.c0 - 0.05 : s.x - 0.34, y = s.hub ? D.hub.r0 - 0.05 : s.y - 0.36;
+      forks += '<g class="forkb" data-fork="' + id + '"><circle cx="' + f(x) + '" cy="' + f(y) + '" r="0.22" fill="#f2c94c" stroke="' + A.INK + '" stroke-width="0.05"/>' +
+        '<text x="' + f(x) + '" y="' + f(y + 0.1) + '" font-size="0.3" font-weight="900" text-anchor="middle" fill="' + A.INK + '">Y</text></g>';
+    });
+    svg.innerHTML = bottom + dyn + via + flys + flyDots + top + ring + pv + ends + forks + (hl ? hlOver(hl) : '');
   };
 
   // A tap on the map: the move whose target stop is nearest (within 0.62 of a grid step), else null.

@@ -1,0 +1,64 @@
+/* Pip Rails: the card history (v1.222.0) and the Simpang banner and Y badges. */
+.hc { position: relative; display: inline-flex; flex: none; }
+.hc .cardart { display: block; width: auto; height: 30px; border-radius: 5px; }
+.hc.now .cardart { outline: 3px solid var(--sun); outline-offset: 1px; }
+.hc i { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); font-style: normal; font-size: .68rem; color: var(--soft); line-height: 1; }
+.hcs { display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
+.none { font-size: .8rem; color: var(--soft); }
+
+/* the row on the play screen: a button that opens the whole history */
+.histrow { appearance: none; font: inherit; color: var(--ink); width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 0 8px; height: 40px; overflow: hidden;   /* a fixed height: cards coming in never move the map */
+  background: var(--paper); border: 1px solid var(--line2); border-radius: 12px; cursor: pointer; touch-action: manipulation; text-align: left; }
+.histrow .hl { font-size: .74rem; color: var(--soft); white-space: nowrap; }
+.histrow .hcs { flex: 1; overflow: hidden; padding: 3px 2px; }
+.histrow .hc .cardart { height: 26px; }
+.histrow .all { font-size: .74rem; border: 1px solid var(--line2); background: #fffdf6; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+@media (max-height: 600px) { .histrow { height: 34px; padding: 0 6px; margin-top: 3px; } .histrow .hc .cardart { height: 22px; } }
+
+/* the history sheet */
+.overlay .panel.histbox { max-height: calc(100dvh - 24px); overflow-y: auto; text-align: left; }
+.hround { padding: 6px 0 20px; border-top: 1px solid var(--line2); }
+.hround .hrh { margin: 0 0 6px; color: var(--ink); }
+.hround .hrh span { color: var(--soft); font-size: .8rem; }
+.hround .hcs { flex-wrap: wrap; row-gap: 20px; }
+.hround .hc .cardart { height: 40px; }
+
+/* Host only: the cards so far under Flip, the newest biggest; the rounds before in a small row each */
+.hhist { background: var(--paper); border: 1px solid var(--line2); border-radius: 14px; padding: 8px 10px 22px; margin: 8px 0; }
+.hhist:empty { display: none; }
+.hhist h3 { margin: 0 0 8px; font-size: .95rem; display: flex; justify-content: space-between; }
+.hhist h3 span { font-weight: 400; color: var(--soft); font-size: .8rem; }
+.hhist .hcs.big { flex-wrap: wrap; row-gap: 22px; }
+.hhist .hcs.big .hc .cardart { height: 50px; }
+.hhist .hcs.big .hc.now .cardart { height: 84px; }
+.hhist .hold { display: flex; align-items: center; gap: 6px; margin-top: 22px; font-size: .8rem; color: var(--soft); flex-wrap: wrap; }
+.hhist .hold + .hold { margin-top: 8px; }
+.hhist .hold .hcs { flex-wrap: wrap; }
+.hhist .hold .hc .cardart { height: 24px; }
+
+/* the Simpang banner */
+.fork { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 6px 10px; background: var(--ink); color: #fff; border-radius: 12px; font-size: .86rem; line-height: 1.3; }
+.fork[hidden] { display: none; }
+.fork .fart .cardart { height: 40px; width: auto; border-radius: 6px; box-shadow: 0 0 0 2px #f2c94c; }
+.fork .fname { display: inline-block; background: #f2c94c; color: var(--ink); border-radius: 7px; padding: 0 7px; margin-right: 2px; letter-spacing: .03em; text-transform: uppercase; }
+.fork .yb { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #f2c94c; color: var(--ink); font-size: .75rem; }
+.fork.big { font-size: 1rem; padding: 8px 12px; margin: 6px 0 2px; }
+.fork.big .fart .cardart { height: 54px; }
+.cardart.big.afork { box-shadow: 0 0 0 4px #f2c94c; border-radius: 14px; }
+@media (max-height: 600px) { .fork { padding: 4px 8px; font-size: .78rem; } .fork .fart .cardart { height: 30px; } .fork.big .fart .cardart { height: 36px; } }
+
+/* the Y badges on the map: they pulse a little (none under reduced motion) */
+#map .forkb { transform-box: fill-box; transform-origin: center; animation: pr-fork 1.2s ease-in-out infinite; }
+@keyframes pr-fork { 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { #map .forkb { animation: none; } }
+/* Host only: the big card gives up a little room so the history fits under Flip on a phone held upright */
+@media (orientation: portrait) { #v-host .cardart.big { width: min(40vw, 160px); } }
+/* a phone on its side: the banner sits with the cards on the right, the history under everything */
+@media (orientation: landscape) and (max-height: 520px) {
+  #v-host > #h-fork { grid-column: 2; }
+  #v-host > #h-hist { grid-column: 1 / 3; }
+  .fork.big { font-size: .8rem; padding: 2px 8px; margin: 0 0 2px; line-height: 1.2; }
+  .fork.big .fart { display: none; }
+  #v-host > #h-fork:not([hidden]) ~ .deck .tile .cardart { height: 32px; }
+  #v-host > #h-fork:not([hidden]) ~ .deck .tile { min-height: 32px; }
+}
