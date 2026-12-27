@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.225.0', date: '2026-12-27', items: [
+      { g: ['piprails'], h: 'Solo progress on every world', t: 'Pip Rails: each world card now shows your Solo progress: quests done out of 8, your best on the Day and Night maps with its rating, and your Solo games there.' },
+      { g: ['piprails'], h: 'A crown for all 8 quests', t: 'Pip Rails: finish all 8 quests on a world and its card gets a gold crown. The Day and Night buttons show your best on that map.' },
+      { g: ['piprails'], t: 'Pip Rails: best scores and games on each map count from this version on. Quests you already did still show.' }
+    ] },
     { version: 'v1.224.0', date: '2026-12-27', items: [
       { g: ['bugpath'], h: 'World progress at a glance', t: 'Bug Path: see how much of each world is done. Each world card now shows Stages, Swarm and Challenges as small bars, with how many of 5 you have.' },
       { g: ['bugpath'], t: 'Bug Path: a world with every star, every stage won in Swarm and every challenge gold gets a gold crown.' },
@@ -54,11 +59,7 @@
       { g: ['xiangqi'], t: 'Chinese Chess: in dark mode the meadow turns to night: dark grass and a dim river.' },
       { g: ['xiangqi'], t: 'Chinese Chess: the river shimmers and the flags wave for a moment when the board opens. All still if you turn motion down.' },
       { g: ['xiangqi'], t: 'Chinese Chess: the scenery stays off the points, so every tap and mark reads as before. Traditional is unchanged.' }
-    ] },
-    { version: 'v1.217.0', date: '2026-12-26', items: [
-      { g: ['app'], h: 'New name: Pip Games', t: 'The app is now called Pip Games. On your home screen the icon says Pip Games, so it is easy to spot.' },
-      { g: ['app'], t: 'Your games, saves and stats stay just as they were. The web address does not change.' }
-    ] },
+    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

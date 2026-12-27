@@ -1,6 +1,6 @@
 // Pip Rails UI, part 6a: Solo quests. 8 a world (logic/quests.js); a finished Solo game marks the ones it meets, and
-// they stay done (og.piprails.quests.v1). The world chooser shows "Quests 5 / 8" on each world and a Quests button
-// opens the list; the final score lists them, with a tick that pops on the new ones.
+// they stay done (og.piprails.quests.v1). The world chooser shows them in each world's Solo progress (ui/progress.js)
+// and a Quests button opens the list; the final score lists them, with a tick that pops on the new ones.
 (function (root) {
   'use strict';
   var U = root.RailsUI, R = U.R, $ = U.$;
@@ -18,18 +18,6 @@
     }).join('') + '</ul>';
   };
   U.questCountText = function (map) { var c = R.questCount(U.questRec(), map); return 'Quests ' + c[0] + ' / ' + c[1]; };
-  // The world chooser: the counts on each world banner and the Quests button (Solo only: quests are a Solo thing).
-  U.paintQuestChips = function (solo) {
-    Array.prototype.forEach.call(document.querySelectorAll('#maps [data-map]'), function (b) {
-      var c = b.querySelector('.qc'), id = b.getAttribute('data-map');
-      if (!c) return;
-      c.hidden = !solo;
-      var n = R.questCount(U.questRec(), id);
-      c.textContent = 'Quests ' + n[0] + ' / ' + n[1];
-      c.classList.toggle('all', n[0] === n[1]);
-    });
-    var qb = $('b-quests'); if (qb) qb.hidden = !solo;
-  };
   U.openQuests = function (map) {
     $('quests-h').textContent = R.MAPS[map].name + ': Solo quests';
     $('quests-count').textContent = U.questCountText(map) + ' done. Finish a Solo game on this world to tick them.';

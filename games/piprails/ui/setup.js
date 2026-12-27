@@ -35,7 +35,7 @@
         html: '<div class="wcard"><button class="banner wban" type="button" data-map="' + id + '" aria-pressed="false" aria-label="' + U.esc(M.name) + ': ' + U.esc(U.MAPINFO[id][1]) + ' How it works: ' + U.esc(how) + '">' +
           '<span class="wtop"><span class="wthumb' + (M.H > M.W ? ' tall' : '') + '"><svg viewBox="' + svg.getAttribute('viewBox') + '" aria-hidden="true">' + svg.innerHTML + '</svg></span>' +
           '<span class="bt"><b>' + U.esc(M.name) + '</b><span class="mchip' + (id === 'my' ? ' classic' : '') + '">' + U.MAPINFO[id][0] + '</span><small>' + U.MAPINFO[id][1] + '</small>' +
-          '<span class="qc" hidden></span></span></span>' + U.worldHowHTML(id) + '</button>' + U.worldHelpBtn(id) + '</div>' };
+          '</span></span><span class="wprog" hidden></span>' + U.worldHowHTML(id) + '</button>' + U.worldHelpBtn(id) + '</div>' };
     });
     R.use(was);
     return mapSlides;
@@ -60,12 +60,12 @@
       div.appendChild(svg); U.drawMap(svg, null, {}); div.removeChild(svg);
       return '<button class="btn sideb" type="button" data-side="' + sd + '" aria-pressed="false" aria-label="Map ' + sd + ', ' + U.SIDE_INFO[sd][0] + ': ' + U.SIDE_INFO[sd][1] + '">' +
         '<span class="sthumb' + (R.DATA.H > R.DATA.W ? ' tall' : '') + '"><svg viewBox="' + svg.getAttribute('viewBox') + '" aria-hidden="true">' + svg.innerHTML + '</svg></span>' +
-        '<span class="st"><b>' + sd + ' &middot; ' + U.SIDE_INFO[sd][0] + '</b><small>' + U.SIDE_INFO[sd][1] + '</small></span></button>';
+        '<span class="st"><b>' + sd + ' &middot; ' + U.SIDE_INFO[sd][0] + '</b><small class="sdesc">' + U.SIDE_INFO[sd][1] + '</small><small class="sbest" hidden></small></span></button>';
     }).join('');
     R.use(was);
     return (sideCache[world] = h);
   }
-  function paintSide(world) { $('side-pick').innerHTML = sideHTML(world); press('#side-pick [data-side]', 'data-side', pick.side); }
+  function paintSide(world) { $('side-pick').innerHTML = sideHTML(world); press('#side-pick [data-side]', 'data-side', pick.side); U.paintSideBest(pick.role === 'solo', world); }
   U.setupSide = function () { return pick.side; };   // the Day / Night pick (the map preview opens on it)
   // the 3 steps: 'role', 'map', 'pen'
   U.setupStep = function (st) {
@@ -140,7 +140,7 @@
     var r = pick.role;
     press('#roles [data-role]', 'data-role', pick.role);
     press('#maps [data-map]', 'data-map', pick.map);
-    if (U.paintQuestChips) U.paintQuestChips(r === 'solo');
+    U.paintProgress(r === 'solo');
     press('[data-stairs]', 'data-stairs', pick.stairs);
     $('map-same').textContent = r === 'player' ? 'Use the same world and map (Day or Night) as the host.' : r === 'host' || r === 'hostplay' ? 'Everyone picks the world and map you pick: tell the table.' : 'Each world has its own rule, and 2 maps: Day and Night.';
     press('#side-pick [data-side]', 'data-side', pick.side);

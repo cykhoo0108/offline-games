@@ -9,6 +9,12 @@ in the menu footer):
 
 
 
+## v1.225.0
+
+- Pip Rails: Solo progress on the world chooser, like Pip Swap's world cards. In Solo each world card has a block: Quests as 8 segments and n/8 (the list still opens from "Solo quests on this world"), map A (Day) and B (Night) with the best Solo score and its band (6 pips, that map's own bands), Solo games on the world, and a gold crown and rim at 8/8. The Day / Night buttons show that map's best. Logic `logic/progress.js` (`R.soloRec`, `R.soloAdd`, `R.bandOf`, `R.worldProgress`), UI `ui/progress.js`, `css/progress.css`.
+- New save `og.piprails.solo.v1` `{ v: 1, maps: { mapId: { n, best } } }`: a finished Solo game counts on its map from this version on. Older saves kept no score a map (only one Solo best overall), so a world with quests done but no games kept shows "-" and "Best scores and games count from now on". Mock and before/after shots at 390, 320 and 844: `offline-apps-design/rails-progress/`.
+- Tests: logic-piprails-progress (record, bands per map, world sums, crown, old saves); e2e-piprails-progress at 390/320/844 (Player hides it, fresh, old save, a Night game by the real round-end path, the Night button, screen reader words, crown, fits); e2e-piprails-quests reads the count from the block. Poster piprails-v1.225.0.
+
 ## v1.224.0
 
 - Bug Path: world progress at a glance, Pip Swap style (user: see how much of each world is done: stages, stars, Swarm, challenges, a crown). Mock and before/after shots at 390 and 320: `offline-apps-design/bugpath-progress/`. Light only.

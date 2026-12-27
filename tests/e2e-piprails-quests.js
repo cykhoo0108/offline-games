@@ -10,7 +10,8 @@ module.exports = async function quests(p, t) {
     if (await p.isVisible('#ask.show')) await p.click('#ask-yes');
     await p.waitForSelector('#st-role:not([hidden])');
   }
-  const chips = () => p.$$eval('#maps [data-map]', (a) => a.map((b) => { const c = b.querySelector('.qc'); return c.hidden ? '-' : c.textContent; }).join('|'));
+  // the quests count in each world's Solo progress block (ui/progress.js), as 'Quests n / 8'
+  const chips = () => p.$$eval('#maps [data-map]', (a) => a.map((b) => { const w = b.querySelector('.wprog'); return w.hidden ? '-' : 'Quests ' + w.querySelector('.qc').textContent.replace('/', ' / '); }).join('|'));
   await p.evaluate(() => localStorage.removeItem('og.piprails.quests.v1'));
   await open();
   await Pick.role(p, 'player');
