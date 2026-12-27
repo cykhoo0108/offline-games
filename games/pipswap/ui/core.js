@@ -51,13 +51,17 @@
     state: function () { return ui.S; }, save: function () { return sv; }, persist: function () { save(); }, busy: function () { return ui.busy; },
     calm: function () { return calm(); }, levelMoves: function () { return ui.def ? ui.def.m : 0; },
     say: function (t) { say(t); }, toast: function (t) { toast(t); }, tag: function (t) { tag(t); },
-    refresh: function () { stopHint(); hud(); starsHud(ui.S.moves); labelAll(); draw(); armHint(); },
-    afterOut: function () { setFocus(ui.focusI, true); }, recordEnd: function () { recordEnd(); }, overlay: ov
+    refresh: function () { stopHint(); freshView(); hud(); starsHud(ui.S.moves); labelAll(); draw(); armHint(); },
+    afterOut: function () { setFocus(ui.focusI, true); }, recordEnd: function () { recordEnd(); }, overlay: ov,
+    isBoss: function (n) { return E.isBoss(n); },
+    // v1.223.0 a Snap or Spool put on square i: the board shows it at once, with a small pop
+    placed: function (i) { freshView(); stopHint(); labelAll(); draw(); armHint(); if (!calm() && ui.loop) { ui.fxs.push({ type: 'ring', t: performance.now() / 1000, life: 0.45, i: i, n: 0.5 }); ui.loop(); } }
   });
+  function freshView() { ui.view = TU.view({ p: ui.S.p.slice(), felt: ui.S.felt.slice(), lint: ui.S.lint.slice(), mold: ui.S.mold.slice() }, { dye: ui.S.dye, thr: TU.fronts(ui.S), lid: ui.S.lid }); }
 
   function reduced() { return !!(mq && mq.matches); }
   function calm() { return reduced() || (FX && !FX.on()); }
-  function load() { var raw = null; try { raw = localStorage.getItem(E.KEY); } catch (e) { /* blocked */ } var o = E.readSave(raw); o.items = window.PipSwapItems ? PipSwapItems.readBag(raw) : {}; return o; }
+  function load() { var raw = null; try { raw = localStorage.getItem(E.KEY); } catch (e) { /* blocked */ } var o = E.readSave(raw); o.items = window.PipSwapItems ? PipSwapItems.readBag(raw) : {}; if (window.PipSwapItems) { var x = PipSwapItems.readExtra(raw); o.bt = x.bt; o.iused = x.iused; } return o; }
   function save() { sv.cur = ui.S && !ui.S.over ? ui.S : null; try { localStorage.setItem(E.KEY, JSON.stringify(sv)); } catch (e) { /* full or blocked */ } }
   function toast(t) { toastEl.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.textContent = ''; }, 2200); }
   function fmt(n) { return Math.round(n).toLocaleString('en'); }
@@ -130,7 +134,7 @@
     $('lvl').textContent = ui.S.id === 'daily' ? ui.S.day + ' \u00b7 ' + ui.def.goals.length + (ui.def.goals.length > 1 ? ' goals' : ' goal') : (boss ? '\u2605 World ' + (E.worldOf(ui.S.id) + 1) + ' ' + E.label(ui.S.id) : 'Level ' + E.label(ui.S.id) + (innerWidth >= 360 ? ' \u00b7 ' + E.WORLDS[E.worldOf(ui.S.id)].name : '')) + ' \u00b7 ' + ui.def.name;
     vPlay.classList.toggle('bossplay', boss);   // v1.198.0: a boss has its own look (tiers.css)
     $('daily-tag').hidden = ui.S.id !== 'daily';
-    IT.reset();
+    IT.reset(); if (!resumed) IT.started();
     buildGoals(); IT.build(); buildGrid(); layout(); hud(); starsHud(ui.S.moves);
     var intro = resumed ? 'Welcome back. ' + ui.S.moves + ' moves left.' : (newIdea() || '') + (boss ? ' Same board every try.' : '') + ' ' + goalLine() + ' ' + ui.S.moves + ' moves. ' + starTxt(ui.S.ml) + '.';
     say(intro.trim());

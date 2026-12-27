@@ -1,0 +1,64 @@
+/* Linked games (v1.223.0): the coin chip in the top bar, its red badge, the Passport row in ☰, the Rewards card on Home
+   (also the Rewards section at the top of the Passport) and the Linked games switch in Configuration.
+   Follows the app theme (light and dark). js/menu/rewards.js and js/link-ui.js draw it. */
+.ln-chip[hidden], #m-pass[hidden], .rw[hidden] { display: none; }
+.bar.hb .ln-chip { width: auto; gap: 5px; padding: 0 12px 0 6px; margin-right: 2px; border: 1.5px solid var(--fg); border-radius: 99px; height: 44px; box-sizing: border-box; text-decoration: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ln-coin, .ln-penny { display: inline-flex; }
+.ln-coin svg, .ln-chip .ln-penny { width: 24px; height: 24px; }
+.ln-badge { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: #c62828; color: #fff; font: 700 .72rem/20px var(--font); text-align: center; }
+.ln-badge[hidden] { display: none; }
+.ln-chip .ln-badge { position: absolute; top: -7px; right: -7px; box-shadow: 0 0 0 2px var(--bg); }
+.ln-rb { margin-left: auto; }
+.ln-chip.ln-bump .ln-badge { animation: ln-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+.ln-chip.ln-tick .ln-n { animation: ln-tick .35s ease-out; }
+@keyframes ln-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes ln-tick { 40% { transform: translateY(-3px); } }
+
+/* The Rewards card: under Continue on Home; a section at the top of the Passport. */
+.rw { margin: 0 0 18px; border: 2px solid var(--fg); border-radius: 8px; background: var(--card); box-shadow: 4px 4px 0 var(--fg); }
+.rw-top { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 12px; border-bottom: 1.5px dashed var(--line); }
+.rw-top h2 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
+.rw-gift .ic { width: 24px; height: 24px; display: block; }
+.rw-x { margin-left: auto; }
+.rw-list { list-style: none; margin: 0; padding: 0 12px; }
+.rw-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 0; }
+.rw-row + .rw-row { border-top: 1px solid var(--line); }
+.rw-ic { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.rw-ic svg { width: 36px; height: 36px; }
+.rw-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.rw-t b { font-size: 1rem; }
+.rw-t span { color: var(--muted); font-size: .88rem; }
+.rw-claim { flex: none; min-width: 84px; min-height: 44px; }
+.rw-ok { flex: none; color: var(--ok); font-weight: 700; font-size: .9rem; }
+.rw-more { padding: 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+.rw-foot { display: flex; gap: 10px; padding: 10px 12px 12px; border-top: 1.5px dashed var(--line); }
+.rw-foot .btn { flex: 1; min-height: 46px; text-align: center; justify-content: center; }
+.rw-foot a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+/* Claim: the row's icon drops toward the bag, the row fades (off with reduced motion or Effects off). */
+.rw-go .rw-ic { animation: rw-fly .5s ease-in forwards; }
+.rw-go { animation: rw-fade .5s ease-in forwards; }
+@keyframes rw-fly { 30% { transform: translateY(-6px) scale(1.15); } 100% { transform: translate(40px, -24px) scale(.3); opacity: 0; } }
+@keyframes rw-fade { 60% { opacity: 1; } 100% { opacity: .35; } }
+.rw.rw-in { animation: rw-in .28s cubic-bezier(.16, 1, .3, 1); }
+@keyframes rw-in { from { transform: translateY(-6px); opacity: 0; } }
+
+/* Configuration: the Linked games switch. */
+.ln-about { margin: 6px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+#cfg-ln .tag { font-size: .7rem; margin-left: 4px; }
+
+/* The Maths win toast (js/link-toast.js): "+1 Snap for Pip Swap" with Open. */
+.ln-toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 1000;
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box;
+  padding: 8px 8px 8px 12px; border: 2px solid var(--fg); border-radius: 10px; background: var(--card); color: var(--fg); box-shadow: 0 6px 20px rgba(0, 0, 0, .22); }
+.ln-toast[hidden] { display: none; }
+.ln-toast .rw-ic, .ln-toast .rw-ic svg { width: 30px; height: 30px; }
+.ln-toast .lt-t { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.ln-toast .lt-t span { color: var(--muted); font-size: .84rem; }
+.ln-toast .btn { flex: none; min-height: 44px; text-decoration: none; display: inline-flex; align-items: center; }
+.ln-toast .lt-x { flex: none; width: 36px; height: 44px; border: 0; background: none; color: var(--fg); font-size: 1.2rem; cursor: pointer; }
+.ln-toast.lt-in { animation: lt-in .3s cubic-bezier(.16, 1, .3, 1); }
+@keyframes lt-in { from { transform: translate(-50%, 14px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ln-chip.ln-bump .ln-badge, .ln-chip.ln-tick .ln-n, .rw-go, .rw-go .rw-ic, .rw.rw-in, .ln-toast.lt-in { animation: none; }
+}

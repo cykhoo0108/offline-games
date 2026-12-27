@@ -139,6 +139,11 @@
     }
     writeAll(data);
     out.stats = summary(id, now);
+    // v1.223.0 Linked games: the Passport hears every game here (js/link.js); a page shows what came on 'oglink'.
+    try {
+      var L = root.OGLink, paid = L && ls() ? L.note(ls(), id, r, now) : null;
+      if (paid) { out.link = paid; if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('oglink', { detail: paid })); }
+    } catch (e) { /* the Passport never breaks a game */ }
     return out;
   }
 

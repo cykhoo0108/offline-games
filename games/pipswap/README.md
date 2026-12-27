@@ -118,12 +118,16 @@ Merry-go-round (needles ride a ring), The Stirring Pot (two rings turn opposite 
 
 ## Items (v1.184.0)
 
+v1.223.0 Linked games (`offline-apps-design/linked-games/`): Snap and Spool. A plain button is one with no knot, bobbin, lint, mildew or lid (`canPlace`). A placed special never counts to a Make order (only made ones do). Opening Pip Swap claims what waits for it in the Passport (`OGLink.claim(store, 'pipswap')`), then takes the mail. The level card shows a tile an item, with New until the first use (`sv.iused`).
+
 Design: `offline-apps-design/pipswap-items/` (README, mock, PR.md). `PipSwapItems.ITEMS` (`items.js`) is the item table, one row an item:
 `id, name, short, about, when, mail, use(S)` (the art is `PSItemsUI.ART[id]` in `items-ui.js`). A new item is one more row.
 
 | Item | Does | When | From |
 |---|---|---|---|
 | +3 Moves (`moves3`) | 3 more moves in this level | `play`: the button by the goals, any time; `out`: the Out of moves panel brings the level back | Pip Farm Trade, 100M pips, 1 a day |
+| Snap (`snap`), v1.223.0 | `place`: tap it, then a plain button: it turns into a Snap of its colour. No move spent | `play` only; not on a boss's first try (`sv.bt` counts boss tries) | Linked games: the first Maths daily of the day (Passport Rewards, mail box `pipswapsnap`); the Passport shop, 4 Pennies |
+| Spool (`spool`), v1.223.0 | `place`: the same, it turns into a Spool | `play` only; not on a boss's first try | 3 different Maths dailies in a day (`pipswapspool`); the shop, 6 Pennies |
 
 - Levels only, never the Daily. A bobbin that ran out is not saved by moves. A win cannot use one.
 - **Stars count from the level's own moves**: `PipSwap.starLeft(S)` = moves left minus moves items added (`S.bought`),

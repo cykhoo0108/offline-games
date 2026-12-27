@@ -21,7 +21,7 @@ const bagOf = (n) => { const sv = E.blankSave(); if (n) sv.items.moves3 = n; ret
 function playOut(S, cap) { let k = 0; while (!S.over && k++ < (cap || 200)) { const m = E.botPick(S); E.move(S, m[0], m[1]); } return S; }
 
 test('items: the table', () => {
-  assert.deepEqual(I.ITEMS.map((it) => it.id), ['moves3']);
+  assert.deepEqual(I.ITEMS.map((it) => it.id), ['moves3', 'snap', 'spool']);
   const it = I.itemOf('moves3');
   assert.equal(it.name, '+3 Moves'); assert.deepEqual(it.when, ['play', 'out']); assert.equal(it.mail, 'pipswap');
   assert.equal(typeof it.use, 'function'); assert.ok(it.about.length > 10);
@@ -141,4 +141,67 @@ test('items: Pip Farm trade -> mailbox -> Pip Swap bag (once), the wiring', () =
   assert.ok(/Get them in <b>Pip Farm<\/b>/.test(html), 'How to play says where items come from');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   for (const f of ['js/mail.js', 'games/pipswap/items.js', 'games/pipswap/items-ui.js', 'games/pipswap/items.css']) assert.ok(sw.includes(`'./${f}'`), f + ' precached');
+});
+
+// v1.223.0 Linked games: Snap and Spool from Maths dailies (js/link.js), placed on a plain button.
+test('items: Snap and Spool: the rows, their mail boxes, levels only, never on the Out of moves panel', () => {
+  for (const id of ['snap', 'spool']) {
+    const it = I.itemOf(id);
+    assert.equal(it.place, true); assert.deepEqual(it.when, ['play']); assert.equal(it.mail, 'pipswap' + id);
+    assert.ok(M.isId(it.mail));
+  }
+  const sv = E.blankSave(); sv.items = { snap: 2, spool: 1 };
+  const S = E.start(E.level(1), 3);
+  assert.equal(I.canUse(sv, S, 'snap'), true);
+  assert.equal(I.use(sv, S, 'snap'), false, 'a placed item needs a square');
+  const D = E.start(E.daily('2026-12-27'), 1);
+  assert.equal(I.canUse(sv, D, 'snap'), false, 'not in the Daily');
+  S.over = 'lost'; S.why = 'moves';
+  assert.deepEqual(I.usable(sv, S).map((x) => x.id), [], 'the Out of moves panel offers +3 Moves only');
+  assert.deepEqual(I.readBag(JSON.stringify({ v: 2, items: { snap: 3, spool: 'x', moves3: 1 } })), { snap: 3, moves3: 1 });
+});
+
+test('items: placing: plain buttons only; the special lands; no move spent; never counts to a Make order', () => {
+  const sv = E.blankSave(); sv.items = { snap: 1, spool: 1 };
+  const S = E.start(E.level(1), 5), m0 = S.moves;
+  const plain = S.p.findIndex((v, i) => S.mask[i] && v >= 0 && E.kind(v) >= 0 && !E.special(v) && v === E.base(v));
+  const k = E.kind(S.p[plain]);
+  // refused: a hole, a special, a knot, lint
+  const T = JSON.parse(JSON.stringify(S));
+  const hole = T.mask.findIndex((x) => !x);
+  if (hole >= 0) assert.equal(I.canPlace(T, hole), false);
+  T.p[0] = E.make(1, E.SNAP); assert.equal(I.canPlace(T, 0), false, 'a special');
+  T.p[1] = E.make(2, 0) | E.KNOT; assert.equal(I.canPlace(T, 1), false, 'a knot');
+  T.p[2] = E.make(2, 0); T.lint[2] = 1; assert.equal(I.canPlace(T, 2), false, 'lint');
+  assert.equal(I.place(sv, S, 'snap', plain), true);
+  assert.equal(E.spec(S.p[plain]), E.SNAP); assert.equal(E.kind(S.p[plain]), k, 'keeps its colour');
+  assert.equal(S.moves, m0, 'no move spent'); assert.equal(S.placed, 1); assert.equal(I.count(sv, 'snap'), 0);
+  assert.deepEqual(sv.iused, { snap: 1 }, 'the New tag goes');
+  assert.equal(I.place(sv, S, 'snap', plain + 1), false, 'the bag is empty');
+  const j = S.p.findIndex((v, i) => i !== plain && I.canPlace(S, i));
+  assert.equal(I.place(sv, S, 'spool', j), true); assert.equal(E.isSpool(S.p[j]), true);
+  // A Make-order level: a placed Snap fired does not count; only made ones do.
+  const lv = E.LEVELS.find((L) => L.goals.some((q) => q.t === 'make' && q.sp === 'snap'));
+  assert.ok(lv, 'a level that orders Snaps');
+  const R = E.start(lv, 9), sv2 = E.blankSave(); sv2.items = { snap: 1 };
+  const at = R.p.findIndex((v, i) => I.canPlace(R, i));
+  I.place(sv2, R, 'snap', at);
+  const g = R.goals.find((q) => q.t === 'make');
+  const nb = E.nbrs ? E.nbrs(R, at).find((b) => R.p[b] >= 0 && !E.knotted(R.p[b])) : null;
+  if (nb != null) { E.move(R, at, nb); assert.equal(g.got, 0, 'the placed Snap fired, the order did not move'); }
+});
+
+test('items: not on a boss\'s first try; the next try may; save fields read strictly', () => {
+  const boss = E.LEVELS.map((L) => L.n).find((n) => E.isBoss(n));
+  const sv = E.blankSave(); sv.items = { snap: 1 };
+  const S = E.start(E.level(boss), 1);
+  I.started(sv, S);
+  assert.equal(sv.bt[boss], 1);
+  assert.equal(I.bossFirst(sv, S), true); assert.equal(I.canUse(sv, S, 'snap'), false);
+  I.started(sv, S);
+  assert.equal(I.canUse(sv, S, 'snap'), true, 'a second try');
+  const L1 = E.start(E.level(1), 1); I.started(sv, L1);
+  assert.equal(I.bossFirst(sv, L1), false); assert.equal(sv.bt[1], undefined, 'levels are not counted');
+  assert.deepEqual(I.readExtra(JSON.stringify({ bt: { [boss]: 2, 1: 5, x: 3 }, iused: { snap: 1, gold: 1 } })), { bt: { [boss]: 2 }, iused: { snap: 1 } });
+  assert.deepEqual(I.readExtra('junk'), { bt: {}, iused: {} });
 });

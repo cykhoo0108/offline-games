@@ -83,7 +83,7 @@ function lastMove() { const g = E.start(E.level(1), 7); g.moves = 1; g.used = g.
 
       // ---- 3 the level card ----
       await page.click('.wcard[data-w="0"]'); await page.click('.node[data-lv="1"]');
-      check((await page.textContent('#lc-bag')).includes('Bag: +3 Moves \u00d71'), tag + ': the level card shows the bag');
+      check((await page.textContent('#lc-bag [data-item="moves3"] .n')) === '1' && (await page.textContent('#lc-bag')).includes('+3 Moves'), tag + ': the level card shows the bag (v1.223.0 a tile an item)');
       check(await wide(), tag + ': map no side scroll');
       await page.screenshot({ path: path.join(OUT, `card-${tag}.png`) });
 
