@@ -80,18 +80,19 @@
     };
   }
 
-  // ---- background: small faint sewing things (hidden where space is tight) ----
+  // ---- background: small faint sewing things (hidden where space is tight). v1.221.1: no thin loose thread (it read as a
+  //      hair on a phone): the thread is a short thick stitched strand, the pins are thicker, and How to play dims it all ----
   function deco() {
     var d = $('deco'), tight = innerHeight < 700 && innerWidth < innerHeight, ink = '#9b8f78', o = 0.5;
-    d.innerHTML = (tight ? '' : '<svg width="120" height="90" style="right:-8px;bottom:56px;opacity:' + o + '" viewBox="0 0 120 90"><path d="M20 70 L104 14" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/><ellipse cx="98" cy="18" rx="4" ry="1.6" transform="rotate(-34 98 18)" fill="#ebebe8"/><path d="M98 18 C 70 40, 90 70, 50 80 S 10 60, 4 86" fill="none" stroke="#d8433b" stroke-width="1.6"/></svg>') +
-      (tight ? '' : '<svg width="70" height="70" style="left:2px;bottom:70px;opacity:' + o + '" viewBox="0 0 70 70"><path d="M10 60 L40 22" stroke="' + ink + '" stroke-width="1.6"/><circle cx="41" cy="21" r="5" fill="#2f6fc0"/><path d="M24 64 L56 34" stroke="' + ink + '" stroke-width="1.6"/><circle cx="57" cy="33" r="5" fill="#e6ad1f"/></svg>') +
+    d.innerHTML = (tight ? '' : '<svg width="120" height="90" style="right:-8px;bottom:56px;opacity:' + o + '" viewBox="0 0 120 90"><path d="M20 70 L104 14" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/><ellipse cx="98" cy="18" rx="4" ry="1.6" transform="rotate(-34 98 18)" fill="#ebebe8"/><path d="M98 18 C 84 34, 96 52, 80 62" fill="none" stroke="#d8433b" stroke-width="5" stroke-linecap="round"/><path d="M98 18 C 84 34, 96 52, 80 62" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 4" opacity=".8"/></svg>') +
+      (tight ? '' : '<svg width="70" height="70" style="left:2px;bottom:70px;opacity:' + o + '" viewBox="0 0 70 70"><path d="M10 60 L40 22" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="41" cy="21" r="5" fill="#2f6fc0"/><path d="M24 64 L56 34" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="57" cy="33" r="5" fill="#e6ad1f"/></svg>') +
       '<svg width="150" height="40" style="right:-10px;bottom:4px;opacity:' + o + '" viewBox="0 0 150 40"><path d="M0 30 C 40 10, 90 40, 150 14" fill="none" stroke="#e6c35a" stroke-width="12"/><path d="M0 30 C 40 10, 90 40, 150 14" fill="none" stroke="' + ink + '" stroke-width="12" stroke-dasharray="1.2 7" opacity=".7"/></svg>' +
       '<svg width="40" height="40" style="left:6px;bottom:150px;opacity:' + o + '" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="none" stroke="' + ink + '" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="' + ink + '"/><circle cx="24" cy="16" r="2" fill="' + ink + '"/><circle cx="16" cy="24" r="2" fill="' + ink + '"/><circle cx="24" cy="24" r="2" fill="' + ink + '"/></svg>';
   }
 
   // ---- screens ----
   function show(v) {
-    vMap.hidden = v !== 'map'; vPlay.hidden = v !== 'play'; vHow.hidden = v !== 'how';
+    vMap.hidden = v !== 'map'; vPlay.hidden = v !== 'play'; vHow.hidden = v !== 'how'; document.body.classList.toggle('on-how', v === 'how');
     if (!window.OGBack) return;
     if (v === 'map') { if (ui.mapW >= 0) OGBack.set(showWorldsFocus); else OGBack.clear(); }
     else if (v === 'play') OGBack.set(toMap, { esc: false });

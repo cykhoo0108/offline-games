@@ -8,7 +8,7 @@
 .track .mapfx { z-index: 4; }
 .track .amb { position: absolute; left: 0; top: 0; will-change: transform; }
 .track .amb canvas { display: block; }
-.track .amb-th { position: absolute; left: 50%; top: 0; width: 1px; background: #8b939c; display: block; }
+.track .amb-th { position: absolute; left: 50%; top: 0; width: 4px; margin-left: -2px; border-radius: 2px; background: repeating-linear-gradient(#d8433b 0 5px, #f28b82 5px 8px); display: block; }   /* a thick stitched red thread, not a 1 px hair */
 .track .amb .amb-th + canvas { margin-top: 60px; }
 .track .node { z-index: 2; background: none; }
 .track .pip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
