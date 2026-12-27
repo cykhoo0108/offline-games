@@ -322,7 +322,7 @@
   // ---- Grudge and Thorns (v1.28.0, the Guardian) ----
   // Grudge max now: the class number, 15 with Old Scar.
   // v1.29.0: + the hero tree (Long Memory, perk grudgeMax).
-  D.grudgeMax = function (s) { return (has(s, 'heart') ? D.SCAR_MAX : D.cls('guardian').grudgeMax) + T(s, 'grudgeMax') + W(s, 'grudgeMax'); };   // v1.32.0 + Long Grudge (Mace tree)
+  D.grudgeMax = function (s) { return (has(s, 'heart') ? D.SCAR_MAX : D.cls('guardian').grudgeMax) + T(s, 'grudgeMax') + W(s, 'grudgeMax') - P(s, 'grudgeCut'); };   // v1.226.0 Last Grudge (linked pact)   // v1.32.0 + Long Grudge (Mace tree)
   D.hasGrudge = function (s) { return s.cls === 'guardian' && !s.tut; };
   function addGrudge(s, f, n) {
     var a = Math.max(0, Math.min(n, D.grudgeMax(s) - f.grudge)), was = f.grudge; f.grudge += a;

@@ -29,7 +29,23 @@
     // v1.85.0 the shop's pact (user pick): 3 item types into a run, at full strength; no Herbs (dice.js D.herbMax).
     { id: 'p-pack', name: 'Packrat', fx: { pack: 1, noHerb: 1 }, up: 'Carry 3 shop item types into a run, not 2 (still 2 of each).', down: 'No Herbs in a run: none to start, none to find. A Herbs reward is +5 max health instead.' },
     { id: 'p-sentry', name: 'Sentry Oath', cls: ['warrior', 'archer', 'mage', 'druid', 'magician'], fx: { sentry: 1, noDie: 1 }, up: 'From level 2: the Sentry Die in every fight (1 more d4 each turn, foe dice only).', down: 'Dice you gain are d4s (the Mage and the Magician: you never gain a die).' }
-  ];
+  ].concat(M.LINKED = [
+    // v1.226.0 Linked games Phase 2 (offline-apps-design/linked-games/DESIGN.md 4): one 2nd pact a class, each opened ONLY
+    // by a task in another game (the user's only-way rule). js/link.js sets og.link.v1 open['dice.pact.<id>']; ui/start.js
+    // copies it into st.ach (M.linkSync), so it stays open with Linked games off. link: the game to Go to.
+    { id: 'p-temper', name: 'Short Temper', cls: ['warrior'], fx: { temper: 2, temperDrop: 1 }, up: 'Each fight starts with Fury 2.', down: 'Fury \u22121 after every foe move.',
+      link: { go: 'chess', task: 'Beat the computer on Medium or Hard in Chess, Chinese Chess, Animal Chess or Gomoku.' } },
+    { id: 'p-steady', name: 'Steady Draw', cls: ['archer'], fx: { aimUp: 1, rrCut: 1 }, up: 'Your Aim die counts 1 more.', down: '1 re-roll less in every fight.',
+      link: { go: 'word', task: 'Solve a Word in 4 guesses or fewer.' } },
+    { id: 'p-spark', name: 'Spark Well', cls: ['mage'], fx: { firstCut: 1, wardCut: 2 }, up: 'The first spell each turn costs 1 less mana.', down: 'Ward gives 2 less Aura.',
+      link: { go: 'piprails', task: 'Finish 2 solo quests on Sundered Shores in Pip Rails.' } },
+    { id: 'p-spite', name: 'Last Grudge', cls: ['guardian'], fx: { sstrike: 1, grudgeCut: 3 }, up: 'Spite Strike deals 3 for each Grudge, not 2.', down: 'Grudge goes up to 3 less (10 \u2192 7).',
+      link: { go: 'carpark', task: 'Win 5 different Car Park levels in Medium or harder.' } },
+    { id: 'p-bloom', name: 'Late Bloom', cls: ['druid'], fx: { boostUse: 1, lateGrove: 1 }, up: 'Each beast boost lasts 1 more use of its card.', down: 'The Grove opens 1 turn late in every fight (shut on turn 1).',
+      link: { go: 'nonogram', task: 'Paint any 10 \u00d7 10 Nonogram picture.' } },
+    { id: 'p-marked', name: 'Marked Deck', cls: ['magician'], fx: { marked: 1, hpCut: 3 }, up: 'High Card plays as One Pair (of its top die).', down: 'Max health \u22123.',
+      link: { go: 'sudoku', task: 'Win a Sudoku Challenge: Master or Extreme, shuffled fresh, Assist off, 2 mistakes at most, first try.' } }
+  ]);
   // ---- v1.87.0 signature boxes (pacts round 2, design offline-apps-design/research-pacts/ROUND2.md c2): each class tree has
   // one locked box, its Great power (Wild Fury, Thorn Oath, Lean Spells and Feral Oath moved out of the pact list; Volley
   // and the Magician's box are new). It opens with a task done as a DIFFERENT class (by), then costs Pips like a box and
@@ -76,7 +92,15 @@
     // v1.85.0 Packrat suits the Guardian best (block and Thorns, few heals); its challenge is the Mage's.
     { id: 'p-pack', need: 1, lbl: 'Done', text: 'As the Mage, win level 2 or up and use 3 shop items in that run.', test: function (s, a) { return won(s) && s.cls === 'mage' && s.level >= 2 && (a.items || 0) >= 3; } },
     { id: 'p-small', need: 3, lbl: 'Runs ended with 100+ gold', text: 'End 3 runs (won or lost) with 100 gold or more.', test: function (s, a) { return (s.gold || 0) >= 100; } }
-  ].concat(M.SIGS.map(function (x) { return { id: x.id, need: 1, lbl: 'Task', sig: true, text: x.task, test: function (s, a) { return !!(a.sig && a.sig[x.id]); } }; }));
+  ].concat(M.SIGS.map(function (x) { return { id: x.id, need: 1, lbl: 'Task', sig: true, text: x.task, test: function (s, a) { return !!(a.sig && a.sig[x.id]); } }; }),
+    M.LINKED.map(function (x) { return { id: x.id, need: 1, lbl: 'Opens in another game', link: x.link.go, text: 'Unlock: ' + x.link.task, test: function () { return false; } }; }));
+  // v1.226.0 the linked pacts: ids the Passport opened (og.link.v1 open, 'dice.pact.<id>') go into st.ach once. Returns the newly opened ids.
+  M.linkSync = function (st, open) {
+    var got = [];
+    st.ach = st.ach || {};
+    M.LINKED.forEach(function (x) { if (open && open['dice.pact.' + x.id] && !(st.ach[x.id] >= 1)) { st.ach[x.id] = 1; got.push(x.id); } });
+    return got;
+  };
   M.ach = function (id) { for (var i = 0; i < M.ACH.length; i++) if (M.ACH[i].id === id) return M.ACH[i]; return null; };
   M.achN = function (st, id) { var a = M.ach(id); if (a.box) return st.own && st.own.indexOf(a.box) >= 0 ? 1 : 0; return Math.min(a.need, (st.ach && st.ach[id]) || 0); };
   M.achDone = function (st, id) { var a = M.ach(id); return !a || M.achN(st, id) >= a.need; };
@@ -88,7 +112,7 @@
     if (!s || !s.ach || typeof s.ach !== 'object' || s.tut || s.level === D.ZEN || !s.over) return out;
     st.ach = st.ach || {};
     M.ACH.forEach(function (a) {
-      if (a.box || M.achDone(st, a.id) || !a.test(s, s.ach)) return;
+      if (a.box || a.link || M.achDone(st, a.id) || !a.test(s, s.ach)) return;
       st.ach[a.id] = M.achN(st, a.id) + 1;
       out.got.push(a.id);
       if (M.achDone(st, a.id)) out.done.push(a.id);

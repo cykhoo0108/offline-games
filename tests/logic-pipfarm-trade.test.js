@@ -15,10 +15,13 @@ function mem(init) {
 
 test('trade: the design numbers', () => {
   assert.equal(P.TRADE_PRICE, 1e8);
-  assert.deepEqual(P.TRADES.map((t) => [t.id, t.n, t.unit]), [['dice', 5, 'Pips'], ['bugpath', 5, 'crumbs'], ['pipparade', 2, 'dust'], ['pipswap', 1, '+3 Moves item']]);
-  assert.deepEqual(M.GAMES, P.TRADES.map((t) => t.id));
+  assert.deepEqual(P.TRADES.map((t) => [t.id, t.n, t.unit]), [['dice', 5, 'Pips'], ['bugpath', 5, 'crumbs'], ['pipparade', 2, 'dust'], ['pipswap', 1, '+3 Moves item'], ['pennies', 2, 'Pip Pennies']]);
+  const mailed = P.TRADES.filter((t) => !t.link);
+  assert.deepEqual(M.GAMES, mailed.map((t) => t.id));
   // Each row is the whole trade: an id mail can carry, a name, a count, a unit, a link.
-  for (const t of P.TRADES) { assert.ok(M.isId(t.id) && t.name && t.n >= 1 && t.unit && /^\.\.\/[a-z0-9]+\/$/.test(t.href), t.id); }
+  for (const t of mailed) { assert.ok(M.isId(t.id) && t.name && t.n >= 1 && t.unit && /^\.\.\/[a-z0-9]+\/$/.test(t.href), t.id); }
+  // v1.226.0 the Pennies row is paid by the Passport (js/link.js D.TRADE), not by mail.
+  assert.equal(P.TRADES[4].n, require('../js/link-data.js').TRADE);
 });
 
 test('trade: price, one a game a day, a new day opens it again', () => {

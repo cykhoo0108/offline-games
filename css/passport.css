@@ -77,4 +77,11 @@
   .pp-stamps { gap: 10px 6px; }
   .pp-st b { font-size: .74rem; }
 }
+/* v1.226.0 Linked unlocks and Keepsakes */
+.pp-sub { margin: 0 0 6px; color: var(--muted); font-size: .88rem; }
+.pp-links .btn { flex: none; min-height: 40px; padding: 6px 12px; text-decoration: none; }
+.pp-links .rw-t { flex: 1; min-width: 0; }
+.pp-kh { margin: 10px 0 4px; font-size: 1rem; }
+.pp-looks { margin: 0 0 6px; color: var(--muted); }
+.pp-chip { display: inline-block; margin: 0 4px 4px 0; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--fg); font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { .pp-st.thump .pp-art, .pp-st.thump .pp-art::after { animation: none; } }

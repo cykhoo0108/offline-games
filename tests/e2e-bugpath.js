@@ -2630,7 +2630,7 @@ async function pickPort() {
       if (SHOTS) await pt.screenshot({ path: path.join(SHOTS, `tree-pin-${W}.png`) });
       await pt.click('.ttab[data-br="common"]');
       const cv2 = await pt.evaluate(() => ({ rows: document.querySelectorAll('.trow').length, three: document.querySelectorAll('.trow.three').length, last: [...document.querySelectorAll('.trow')].pop().querySelector('.th small').textContent }));
-      check(cv2.rows === 10 && cv2.three === 1 && /opens after row 9/.test(cv2.last), `${W} trees v2: Common: 10 rows, row 5 pick 1 of 3 (${JSON.stringify(cv2)})`);
+      check(cv2.rows === 11 && cv2.three === 2 && /opens after row 10/.test(cv2.last), `${W} trees v2: Common: 11 rows (v1.226.0 Pen Pals), rows 5 and 11 pick 1 of 3 (${JSON.stringify(cv2)})`);
       if (SHOTS) { await pt.evaluate(() => scrollTo(0, document.querySelectorAll('.trow')[4].getBoundingClientRect().top + scrollY - 120)); await pt.screenshot({ path: path.join(SHOTS, `tree-common-${W}.png`) }); }
       // Free Move and Aim All in a run (the boxes put in the save's tree)
       await pt.evaluate(() => { const U = BugPath.ui; Object.assign(U.save.tree, { 'common:0': 'a', 'common:1': 'a', 'common:2': 'a', 'common:3': 'a', 'common:4': 'a', 'common:5': 'a', 'common:6': 'a', 'common:7': 'a' }); U.setMode('pick'); });

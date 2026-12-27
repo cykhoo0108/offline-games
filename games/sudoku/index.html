@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="sudoku.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
 </head>
 <body>
   <header class="bar">
@@ -30,7 +31,7 @@
   </header>
   <main class="sudoku">
     <div class="info">
-      <span class="code-wrap"><span class="lbl">Puzzle <span id="daily-tag" class="tag" hidden>Daily</span><span id="assist-tag" class="tag tag-line" hidden title="Assist shading is on">Assist</span></span><b id="code" class="code">&ndash;</b></span>
+      <span class="code-wrap"><span class="lbl">Puzzle <span id="daily-tag" class="tag" hidden>Daily</span><span id="assist-tag" class="tag tag-line" hidden title="Assist shading is on">Assist</span><span id="ch-tag" class="tag tag-ch" hidden title="Sudoku Challenge: Assist off, 2 mistakes at most">Challenge</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="mistakes">Mistakes: 0</span>
     </div>
@@ -60,6 +61,7 @@
     </div>
     <div id="pad" class="pad no-zoom" aria-label="Number pad"></div>
     <div class="settings">
+      <button id="challenge" class="btn" type="button" title="A shuffled Master or Extreme puzzle: Assist off, 2 mistakes at most, first try">Challenge</button>
       <button id="assist" class="btn" type="button" aria-pressed="false" title="Shade full rows, columns and boxes, and where the chosen digit cannot go">Assist</button>
       <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
@@ -79,6 +81,16 @@
         <button id="ov-new" class="btn primary" type="button">New game</button>
         <button id="ov-share" class="btn" type="button">Share result</button>
         <button id="ov-close" class="btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="ch-ov" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ch-title">
+    <div class="panel">
+      <h2 id="ch-title">Challenge over</h2>
+      <p id="ch-text"></p>
+      <div class="row">
+        <button id="ch-new" class="btn primary" type="button">New Challenge</button>
+        <button id="ch-close" class="btn" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -106,6 +118,8 @@
   <script src="../../js/link-data.js"></script>
   <script src="../../js/link.js"></script>
   <script src="../../js/stats.js"></script>
+  <script src="../../js/link-ui.js"></script>
+  <script src="../../js/link-toast.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="sudoku.js"></script>
   <script src="sudoku-ui.js"></script>

@@ -1,5 +1,5 @@
 // Pip Climb balance: a simple greedy bot plays many seeds (not shipped).
-// Run: node tools/dice-sim.js [runs] [level(s) 0,1,3] [weapon letter S/D/L/F, AS/AL/AX/AA for the Archer's bows, MO/MF/MR/MS for the Mage's wells; add N for rules 3: SN] [tree: full | fullx] [threats: all]   (tests/logic-dice.test.js uses bot() and sim())
+// Run: node tools/dice-sim.js [runs] [level(s) 0,1,3] [weapon letter S/D/L/F, AS/AL/AX/AA for the Archer's bows, MO/MF/MR/MS for the Mage's wells; add N for rules 3: SN] [tree: full | fullx | empty] [threats: all | -] [pacts: id,id]   (tests/logic-dice.test.js uses bot() and sim())
 const D = require('../games/dice/dice.js');
 const M = require('../games/dice/dice-meta.js');
 
@@ -928,7 +928,10 @@ if (require.main === module) {
   const tm = /^full-([a-z+]+)$/.exec(args[3] || ''), kinds = tm ? (tm[1] === 'all' ? ['common', 'class', 'sub'] : tm[1].split('+')) : null;
   if (kinds && kinds.some((k) => ['common', 'class', 'sub'].indexOf(k) < 0)) { console.error('tree off: common, class, sub or all'); process.exit(1); }
   const own = kinds ? M.dropTrees(TREES.full, null, kinds) : Object.hasOwn(TREES, args[3]) ? TREES[args[3]] : null, all = args[4] === 'all';
-  const meta = own || all ? { own: own || [], thr: all ? Object.fromEntries(M.THREATS.map((x) => [x.id, x.ranks])) : null } : null;
+  // Phase 2 linked pacts: args[5] = pact ids to hold too (p-temper,p-steady), '-' for none.
+  const pk = args[5] && args[5] !== '-' ? args[5].split(',') : [];
+  const own2 = own || pk.length ? (own || []).concat(pk) : null;
+  const meta = own2 || all ? { own: own2 || [], thr: all ? Object.fromEntries(M.THREATS.map((x) => [x.id, x.ranks])) : null } : null;
   const rows = [];
   ws.forEach((w) => lvs.forEach((lv) => rows.push({ n, lv, w, meta })));
   const t = Date.now();

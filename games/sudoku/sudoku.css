@@ -47,6 +47,7 @@
 .pause-btn .ic { width: 18px; height: 18px; }
 .tag { background: var(--spot); color: var(--spot-fg); border-radius: 2px; padding: 0 5px; font-size: .75rem; font-weight: 700; }
 .tag.tag-line { background: none; color: var(--fg); border: 1px solid var(--fg); padding: 0 4px; }
+.tag.tag-ch { background: none; color: var(--accent, var(--fg)); border: 1px dashed currentColor; padding: 0 4px; }   /* v1.226.0 Sudoku Challenge */
 .tag[hidden] { display: none; }
 
 .board {

@@ -366,6 +366,7 @@
   if (back && back.crumbs) bsay.push('Star bonus: +' + back.crumbs + ' crumbs for your ' + back.stars + (back.stars === 1 ? ' star' : ' stars'));
   if (mback && mback.crumbs) bsay.push('Mark bonus: +' + mback.crumbs + ' crumbs for your best marks');
   if (farm) bsay.push('Pip Farm sent you ' + farm + ' crumbs');
+  if (UI.linkNew && UI.linkNew.length) bsay.push('Pen Pals: ' + UI.linkNew.map(function (k) { return BP.TREE.common.rows[10].filter(function (b) { return b.link === k; })[0].name; }).join(', ') + ' open in the Common tree');   // v1.226.0
   if (bsay.length && UI.homeToast) UI.homeToast(bsay.join('. '), 5000);
   fit();
   requestAnimationFrame(frame);

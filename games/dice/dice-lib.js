@@ -361,7 +361,7 @@
     var pg = group('pacts', 'Pacts', M.PACT_COST + ' Pips each, ' + M.PACT_MAX + ' on at a time (switch them on or off for free). Each opens with its challenge.');
     M.PACTS.forEach(function (x) {
       var fit = M.pactFor(x).replace(/\.$/, '');
-      pg.rows.push({ key: 'p:' + x.id, name: x.name, tags: fit ? [fit] : ['Every class'], lines: ['Up: ' + x.up, 'But: ' + x.down, 'Challenge: ' + M.ach(x.id).text] });
+      pg.rows.push({ key: 'p:' + x.id, name: x.name, tags: fit ? [fit] : ['Every class'], lines: ['Up: ' + x.up, 'But: ' + x.down, x.link ? M.ach(x.id).text : 'Challenge: ' + M.ach(x.id).text] });
     });
     var tg = group('pacts', 'Threats', 'Level 3 only, after a level 3 win. Foe numbers only.');
     M.THREATS.forEach(function (x) { tg.rows.push({ key: 't:' + x.id, name: x.name, tags: [x.ranks + (x.ranks === 1 ? ' rank' : ' ranks'), x.pts + ' pt a rank'], lines: [x.text] }); });

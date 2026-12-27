@@ -6,7 +6,7 @@
       howtoTypes = priv.howtoTypes, howtoV133 = priv.howtoV133, live = priv.live, load = priv.load,
       metaRead = priv.metaRead, metaWrite = priv.metaWrite, recSync = priv.recSync, render = priv.render,
       seenGet = priv.seenGet, seenPut = priv.seenPut, startClock = priv.startClock, toCover = priv.toCover,
-      toast = priv.toast, turnHello = priv.turnHello;
+      toast = priv.toast, turnHello = priv.turnHello, Mt = priv.Mt;
   // ---- start ----
   howtoTypes();
   howtoLevels();
@@ -20,6 +20,9 @@
     var st = metaRead(), n = st.wupBack, sp = st.split, fm = window.OGMail ? OGMail.take(localStorage, 'dice') : 0;
     // v1.167.0 Pip Farm Trade (js/mail.js): Pips waiting in the mailbox go in the wallet once.
     if (fm) { st.pips += fm; st.earned += fm; metaWrite(st); setTimeout(function () { toast('Pip Farm sent you ' + fm + ' Pips.'); }, n || sp ? 6000 : 300); }
+    // v1.226.0 linked pacts opened in another game (og.link.v1 open): kept in this save for good, said once.
+    var lp = window.OGLink ? Mt.linkSync(st, OGLink.openKeys(localStorage)) : [];
+    if (lp.length) { metaWrite(st); setTimeout(function () { toast((lp.length === 1 ? Mt.node(lp[0]).name + ' is open' : lp.length + ' linked pacts are open') + ' in the Pacts tab. Buy it with Pips.'); }, fm ? 3200 : 500); }
     if (!n && !sp) return;
     delete st.wupBack; delete st.split; metaWrite(st);
     if (n) setTimeout(function () { toast('Honed is a Common box now. ' + n + ' Pips back.'); }, 400);

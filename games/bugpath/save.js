@@ -15,7 +15,7 @@
   function blankSave() { return { v: 2, best: {}, run: null, crumbs: 0, tree: {} }; }
   function snap(s) {
     return { map: s.map, wave: s.wave, lives: s.lives, gold: s.gold, leaked: s.leaked, kills: s.kills, bi: s.bites || {},   // review fix 4: the bite log
-             tree: s.tree || {}, kit: s.kit, pf: s.pinFree ? 1 : 0, uf: s.upFree ? 1 : 0, ka: s.killAcc || 0, mv: s.moved ? 1 : 0, wu: s.windUsed ? 1 : 0,   // v1.144.0 Free Move used, Second Wind used
+             tree: s.tree || {}, kit: s.kit, pf: s.pinFree ? 1 : 0, uf: s.upFree ? 1 : 0, ka: s.killAcc || 0, mv: s.moved ? 1 : 0, wu: s.windUsed ? 1 : 0, ku: s.keyUsed ? 1 : 0,   // v1.144.0 Free Move used, Second Wind used
              mk: s.mk || 0, ga: s.gAcc || 0,   // v1.129.0 the run's marks (bits) and Lean Purse's part gold
              ex: s.towers.map(function (t, i) { return t.k === 'sugar' ? [i, Math.round(t.hp * 100) / 100, 0] : t.k === 'honey' ? [i, 0, t.paid || 0] : null; }).filter(Boolean),   // v1.128.0 cube health, pot paid
              bases: Object.keys(s.bases || {}).map(function (q) { var b = s.bases[q]; return [b.k, b.c, b.r, b.spent]; }),   // v1.124.0
@@ -47,7 +47,7 @@
     s.wave = w; s.lives = lives; s.gold = gold; s.leaked = int(run.leaked, 0, 1e6) || 0; s.kills = int(run.kills, 0, 1e7) || 0;
     if (run.bi && typeof run.bi === 'object') Object.keys(run.bi).forEach(function (k) { var v = int(run.bi[k], 1, 1e6); if (DATA.BUGS[k] && v) s.bites[k] = v; });
     if (run.pf != null) s.pinFree = s.pinFree && run.pf ? 1 : 0;
-    if (run.mv) s.moved = 1; if (run.wu) s.windUsed = 1;   // v1.144.0
+    if (run.mv) s.moved = 1; if (run.wu) s.windUsed = 1; if (run.ku) s.keyUsed = 1;   // v1.144.0; v1.226.0 Spare Key used
     if (run.uf != null) s.upFree = s.upFree && run.uf ? 1 : 0;
     s.killAcc = +run.ka >= 0 && +run.ka < 1 ? +run.ka : 0;
     if (s.mkGold) s.gAcc = +run.ga >= 0 && +run.ga < 1 ? +run.ga : 0;
@@ -75,6 +75,7 @@
       var nt = { k: a[0], c: c, r: r, lvl: lvl, cd: 0, spent: spent == null ? full : Math.min(spent, full), id: s.nextId++, fresh: !!a[5], mods: s.mods, n: 0 };
       if (q != null) nt.q = q;
       if (q == null && s.win && s.win[c + ',' + r]) nt.win = 1;   // v1.126.0 a window light square
+      if (q == null && s.bend && s.bend[c + ',' + r]) nt.bend = 1;   // v1.226.0 next to a road bend (Ruler)
       if (q == null && s.bsq && s.bsq[c + ',' + r]) nt.sq = s.bsq[c + ',' + r];   // v1.127.0 a top, shelf or vent
       if (fork) nt.fork = fork;
       if ((a[8] === 's' || a[8] === 'l') && BugPath.aimOk(nt)) nt.aim = a[8];   // a 9th slot: the target mode (v1.106.0); none: First (v1.144.0 Aim All: any shooter)
@@ -104,6 +105,7 @@
     }
     if (o.v === 2) {
       out.crumbs = int(o.crumbs, 0, 1e7) || 0; out.tree = cleanTree(o.tree);
+      if (o.link && typeof o.link === 'object') Object.keys(DATA.LINKS).forEach(function (k) { if (o.link[k] === 1) (out.link = out.link || {})[k] = 1; });   // v1.226.0 Pen Pals opened (Linked games)
       if (o.starBack) out.starBack = 1;
       if (o.mkBack) out.mkBack = 1;   // review fix 6: the old-save best-marks back pay is done (BugPath.markBackPay)   // v1.123.0: the old-save star back pay is done (BugPath.starBackPay)
       if (Array.isArray(o.kit)) out.kit = o.kit.filter(function (k) { return typeof k === 'string'; }).slice(0, KIT);   // towers of later worlds stay

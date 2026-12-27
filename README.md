@@ -415,6 +415,20 @@ One shared coin, the **Pip Penny**, a **Pip Passport** (`passport/`) and gifts b
   keep what you have. Every page that loads `js/stats.js` loads `js/mail.js`, `js/link-data.js` and `js/link.js` first
   (`tests/logic-link.test.js` checks it, and that `GAMES` matches the menu).
 
+### Phase 2 (v1.226.0): only-way links
+
+- **Opens** (`D.OPENS`, `og.link.v1.open`): a won record can open something in another game, once and for good:
+  6 Pip Climb pacts (one a class) and 3 Bug Path boxes (Common row 11, Pen Pals). The rules are in `wins()` of
+  `js/link.js` (levels and `extra` the games already send; Car Park adds `link: <level id>`). The game reads the open
+  key and copies it into its own save (Pip Climb `M.linkSync` into `st.ach`, Bug Path `save.link`), then it is bought
+  with that game's own coin. Switch off: nothing new opens; what is open stays.
+- **`Stats.link(game, key)`** (`js/stats.js` -> `OGLink.mark`): Pip Rails solo quests (`q.<world>.<quest>`, prizes at 2,
+  4 and 8 a world, `D.RAILS`; `games/piprails/ui/link.js` tells every done quest on load and after a Solo game),
+  milestones once each (`D.MARKS`: Pip Swap and Pip Parade bosses, Bug Path worlds, Pip Climb classes), Pip Farm's
+  Trade row (`pipfarm`, `trade`: 2 Pennies once a day). One-time pays are outside the day cap.
+- The task pages (Chess, Chinese Chess, Animal Chess, Gomoku, Word, Nonogram, Car Park, Sudoku) load `js/link-toast.js`
+  too: "<name> is open" with Open. The Passport lists every open with its task, progress and Go.
+
 ## Effects
 
 `js/fx.js` (about 10 KB, no libraries, no images or sounds) draws small celebrations:

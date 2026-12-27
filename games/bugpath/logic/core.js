@@ -18,7 +18,7 @@
   priv.owned = owned; priv.pickSide = pickSide; priv.posAt = posAt; priv.pushTo = pushTo; priv.quarterXY = quarterXY;
   priv.required = required; priv.respec = respec; priv.respecBranch = respecBranch; priv.rowCost = rowCost;
   priv.sideOk = sideOk; priv.starBackPay = starBackPay; priv.starCr = starCr; priv.starsOf = starsOf;
-  priv.towerPos = towerPos; priv.treeKey = treeKey; priv.treeMods = treeMods; priv.treeSideOk = treeSideOk;
+  priv.towerPos = towerPos; priv.treeKey = treeKey; priv.treeMods = treeMods; priv.treeSideOk = treeSideOk; priv.boxOpen = boxOpen;
   priv.treeSpent = treeSpent; priv.upAt = upAt; priv.waveBonus = waveBonus; priv.worldOf = worldOf;
   priv.worldOpen = worldOpen; priv.worldStarCrLeft = worldStarCrLeft; priv.worldStars = worldStars;
   // Node (tests, tools/bugpath-sim.js): the data files first; in the page index.html loads them before this file.
@@ -73,15 +73,18 @@
     BRANCHES.forEach(function (br) { TREE[br].rows.forEach(function (row, i) { if (tree && tree[treeKey(br, i)]) n += rowCost(br, i); }); });
     return n;
   }
+  // v1.226.0 a linked box (box.link, Pen Pals) can be picked only once the Passport opened it (save.link[id]).
+  function boxOpen(save, br, row, side) { var R0 = TREE[br] && TREE[br].rows[row], b = R0 && R0[SIDES.indexOf(side)]; return !!b && (!b.link || !!(save && save.link && save.link[b.link])); }
+  function firstOpen(save, br, row) { for (var i = 0; i < SIDES.length; i++) if (treeSideOk(br, row, SIDES[i]) && boxOpen(save, br, row, SIDES[i])) return SIDES[i]; return null; }
   function canBuyRow(save, br, row) {
-    return !!(TREE[br] && TREE[br].rows[row]) && !save.tree[treeKey(br, row)] && (row === 0 || !!save.tree[treeKey(br, row - 1)]) && save.crumbs >= rowCost(br, row);
+    return !!(TREE[br] && TREE[br].rows[row]) && !save.tree[treeKey(br, row)] && (row === 0 || !!save.tree[treeKey(br, row - 1)]) && save.crumbs >= rowCost(br, row) && !!firstOpen(save, br, row);
   }
   function buyRow(save, br, row, side) {
     if (!canBuyRow(save, br, row)) return false;
-    save.crumbs -= rowCost(br, row); save.tree[treeKey(br, row)] = treeSideOk(br, row, side) ? side : 'a'; return true;
+    save.crumbs -= rowCost(br, row); save.tree[treeKey(br, row)] = treeSideOk(br, row, side) && boxOpen(save, br, row, side) ? side : firstOpen(save, br, row); return true;
   }
   function pickSide(save, br, row, side) {
-    var k = treeKey(br, row); if (!save.tree[k] || !treeSideOk(br, row, side)) return false;
+    var k = treeKey(br, row); if (!save.tree[k] || !treeSideOk(br, row, side) || !boxOpen(save, br, row, side)) return false;
     save.tree[k] = side; return true;
   }
   // Respec: every row back, 70% of the Crumbs spent (rounded down).

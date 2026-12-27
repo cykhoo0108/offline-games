@@ -43,6 +43,8 @@
     save();
     if (window.Stats) Stats.record('pipswap', { result: won ? 'win' : 'loss', level: 'chain', score: ui.S.chain, daily: daily && won,
       extra: won ? { stars: ui.S.stars, daily: daily ? 1 : 0, zips: ui.S.finish } : {} });
+    // v1.226.0 Linked games milestone: a world boss beaten pays +3 Pennies once (js/link.js).
+    if (won && !daily && E.isBoss(ui.S.id) && window.Stats && Stats.link) Stats.link('pipswap', 'boss.' + String(ui.S.id).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 16));
   }
   function endPanel() {
     if (!ui.S || !ui.S.over || vPlay.hidden) return;

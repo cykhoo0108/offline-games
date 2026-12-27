@@ -17,6 +17,8 @@
     (PAGE_OF[o.page] = PAGE_OF[o.page] || []).push(o.id);
   });
   var ITEM = {}; D.ITEMS.forEach(function (it) { ITEM[it.id] = it; });
+  var OPEN = {}, LOOK = {}; D.OPENS.forEach(function (o) { OPEN[o.u] = o; }); D.LOOKS.forEach(function (o) { LOOK[o.id] = o; });
+  var QID = /^[a-z0-9-]{1,12}$/, LVID = /^[A-Za-z0-9-]{1,8}$/, MKEY = /^([a-z]+\.[a-z]+)\.[a-z0-9-]{1,16}$/;
 
   function today(d) { d = d || new Date(); var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function num(x) { x = +x; return isFinite(x) && x > 0 ? Math.min(MAXN, Math.floor(x)) : 0; }
@@ -27,10 +29,11 @@
   function tally(t) {
     t = obj(t);
     return { coins: Math.min(D.CAP, num(t.coins)), win: ids(t.win, isGame), daily: ids(t.daily, isGame), cat3: ids(t.cat3, isPage),
-      snap: t.snap ? 1 : 0, spool: t.spool ? 1 : 0, buy: Math.min(D.BUY_CAP, num(t.buy)) };
+      snap: t.snap ? 1 : 0, spool: t.spool ? 1 : 0, buy: Math.min(D.BUY_CAP, num(t.buy)), trade: t.trade ? 1 : 0 };
   }
   function fresh() {
-    return { v: 1, on: 1, coins: 0, life: 0, day: '', hi: '', t: tally(), stamps: {}, dsticks: {}, pages: {}, wait: {}, iseq: 0, hid: null, seq: 0, seen: 0, log: [] };
+    return { v: 1, on: 1, coins: 0, life: 0, day: '', hi: '', t: tally(), stamps: {}, dsticks: {}, pages: {}, wait: {}, iseq: 0, hid: null, seq: 0, seen: 0, log: [],
+      open: {}, looks: {}, marks: {}, rails: {}, prog: { carpark: [] } };   // v1.226.0 Phase 2
   }
   // The save, cleaned: unknown ids drop, bad numbers read as 0. Another v or junk starts fresh.
   function clean(o) {
@@ -44,6 +47,12 @@
     var ds = obj(o.dsticks); Object.keys(ds).forEach(function (g) { var a = ids(ds[g], function (d) { return DAY.test(d); }).slice(-D.STICKS); if (isGame(g) && a.length) s.dsticks[g] = a; });
     var pg = obj(o.pages); Object.keys(pg).forEach(function (p) { if (isPage(p) && DAY.test(pg[p])) s.pages[p] = pg[p]; });
     var w = obj(o.wait); D.ITEMS.forEach(function (it) { var n = num(w[it.id]); if (n) s.wait[it.id] = Math.min(999, n); });
+    // v1.226.0 Phase 2: opens (keys of D.OPENS), looks, milestones, Pip Rails quests a world, Car Park levels toward Last Grudge.
+    var op = obj(o.open); D.OPENS.forEach(function (x) { if (DAY.test(op[x.key])) s.open[x.key] = op[x.key]; });
+    var lk = obj(o.looks); D.LOOKS.forEach(function (x) { if (DAY.test(lk[x.id])) s.looks[x.id] = lk[x.id]; });
+    var mk = obj(o.marks); Object.keys(mk).forEach(function (k) { var m = MKEY.exec(k); if (m && D.MARKS[m[1]] && DAY.test(mk[k])) s.marks[k] = mk[k]; });
+    var rl = obj(o.rails); Object.keys(D.RAILS).forEach(function (wd) { var a = ids(rl[wd], function (q) { return typeof q === 'string' && QID.test(q); }).slice(0, D.RAILS_PER); if (a.length) s.rails[wd] = a; });
+    s.prog.carpark = ids(obj(o.prog).carpark, function (q) { return typeof q === 'string' && LVID.test(q); }).slice(0, D.CARPARK_N);
     s.seq = num(o.seq); s.iseq = Math.min(s.seq, num(o.iseq)); s.seen = Math.min(s.seq, num(o.seen));
     var h = obj(o.hid); if (DAY.test(h.d)) s.hid = { s: Math.min(s.seq, num(h.s)), d: h.d };
     if (Array.isArray(o.log)) s.log = o.log.filter(function (e) {
@@ -74,7 +83,33 @@
   }
   function addWait(s, id, d, why) { s.wait[id] = Math.min(999, (s.wait[id] || 0) + 1); var e = log(s, { d: d, k: id, n: 1, w: [why] }); s.iseq = e.s; }
 
-  // One Stats.record. Returns what it paid ({ coins, stamp, page, snap, spool, game }) or null (off, a loss, clock back, unknown game).
+  // v1.226.0 Phase 2: what a won record opens in another game (D.OPENS u ids). Car Park counts different levels (r.link).
+  var TWO = ['chess', 'xiangqi', 'animalchess', 'gomoku'];
+  function wins(s, statsId, r) {
+    var x = obj(r.extra), lv = String(r.level == null ? '' : r.level), out = [];
+    if (TWO.indexOf(statsId) >= 0 && (x.medium || x.hard)) out.push('temper');
+    if (statsId === 'word' && +x.guesses >= 1 && +x.guesses <= 4) out.push('steady');
+    if (statsId === 'nonogram' && /^[sh]10$/.test(lv) && !x.random) out.push('bloom');
+    if (statsId === 'sudoku' && x.challenge === true && !x.assist && +x.mistakes >= 0 && +x.mistakes <= 2) out.push('marked');
+    if (statsId === 'target' && lv === 'l2') out.push('tally');
+    if ((statsId === 'anglehunt' || statsId === 'shapearea') && (lv === 'l6' || lv === 'lC')) out.push('ruler');
+    if (statsId === 'carpark' && !r.daily && D.CARPARK_BANDS.indexOf(lv) >= 0 && typeof r.link === 'string' && LVID.test(r.link)) {
+      var cp = s.prog.carpark;
+      if (cp.length < D.CARPARK_N && cp.indexOf(r.link) < 0) cp.push(r.link);
+      if (cp.length >= D.CARPARK_N) out.push('spite');
+    }
+    return out;
+  }
+  // Opens u (once): the flag the other game reads, and a log line. True when it is new.
+  function opens(s, u, d) {
+    var o = OPEN[u];
+    if (!o || s.open[o.key]) return false;
+    s.open[o.key] = d; log(s, { d: d, g: u, k: 'open', n: 0 });
+    return true;
+  }
+  function looks(s, id, d) { if (!LOOK[id] || s.looks[id]) return false; s.looks[id] = d; log(s, { d: d, g: id, k: 'look', n: 0 }); return true; }
+
+  // One Stats.record. Returns what it paid ({ coins, stamp, page, snap, spool, game, open: [u] }) or null (off, a loss, clock back, unknown game).
   function note(store, statsId, r, now) {
     r = r || {};
     var g = BY_STATS[statsId], res = r.result === 'win' ? 'win' : r.result === 'loss' ? 'loss' : 'end';
@@ -83,7 +118,8 @@
     if (!s.on) return null;
     var d = today(now);
     if (!roll(s, d)) return null;
-    var out = { game: g.id, coins: 0, stamp: false, page: '', snap: 0, spool: 0, daily: false }, why = [], c = 0, n;
+    var out = { game: g.id, coins: 0, stamp: false, page: '', snap: 0, spool: 0, daily: false, open: [] }, why = [], c = 0, n;
+    if (res === 'win') wins(s, statsId, r).forEach(function (u) { if (opens(s, u, d)) out.open.push(u); });
     if (!s.stamps[g.id]) {
       s.stamps[g.id] = d; pay(s, D.PAY.stamp, false); out.stamp = true; out.coins += D.PAY.stamp;
       log(s, { d: d, g: g.id, k: 'stamp', n: D.PAY.stamp });
@@ -105,9 +141,49 @@
       }
     }
     if (c) { log(s, { d: d, g: g.id, k: 'coin', n: c, w: why }); out.coins += c; }
-    if (!out.coins && !out.snap && !out.spool && !out.daily) { write(store, s); return null; }
+    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length) { write(store, s); return null; }
     return write(store, s) ? out : null;
   }
+
+  // v1.226.0 Phase 2: a game's one-line hook (js/stats.js Stats.link). Pays once a key, outside the day cap:
+  //   ('pipswap', 'boss.w2') a milestone (D.MARKS); ('pipfarm', 'trade') the Trade row, once a day;
+  //   ('piprails', 'q.<world>.<quest id>') a solo quest met: the world's prizes at 2, 4 and 8 (D.RAILS), all 40 (D.RAILS_ALL).
+  // Returns { game, coins, open: [u], looks: [id], trade } or null (off, clock back, nothing new, bad key).
+  function mark(store, game, key, now) {
+    if (!store || typeof game !== 'string' || typeof key !== 'string') return null;
+    var s = read(store), d = today(now);
+    if (!s.on || !roll(s, d)) return null;
+    var out = { game: game, coins: 0, open: [], looks: [], trade: false }, n;
+    var prize = function (p, why) {
+      if (p.coins) { pay(s, p.coins, false); out.coins += p.coins; log(s, { d: d, g: game, k: 'mark', n: p.coins, w: [why] }); }
+      if (p.open && opens(s, p.open, d)) out.open.push(p.open);
+      if (p.look && looks(s, p.look, d)) out.looks.push(p.look);
+    };
+    if (game === 'pipfarm' && key === 'trade') {
+      if (s.t.trade) return null;
+      s.t.trade = 1; pay(s, D.TRADE, false); out.coins = D.TRADE; out.trade = true;
+      log(s, { d: d, g: 'pipfarm', k: 'mark', n: D.TRADE, w: ['trade'] });
+    } else if (game === 'piprails') {
+      var q = /^q\.([a-z]+)\.([a-z0-9-]{1,12})$/.exec(key), list = q && D.RAILS[q[1]];
+      if (!list) return null;
+      var a = s.rails[q[1]] || (s.rails[q[1]] = []);
+      if (a.indexOf(q[2]) >= 0 || a.length >= D.RAILS_PER) return null;
+      a.push(q[2]);
+      list.forEach(function (p) { if (a.length === p.n) prize(p, 'q' + q[1].slice(0, 7)); });
+      n = 0; Object.keys(s.rails).forEach(function (wd) { n += s.rails[wd].length; });
+      if (n === D.RAILS_ALL.n) prize(D.RAILS_ALL, 'qall');
+    } else {
+      var full = game + '.' + key, m = MKEY.exec(full);
+      if (!m || !D.MARKS[m[1]] || s.marks[full]) return null;
+      s.marks[full] = d; prize({ coins: D.MARKS[m[1]] }, key.split('.')[0].slice(0, 8));
+    }
+    return write(store, s) ? out : null;
+  }
+  // Is an open key set ('dice.pact.p-temper', 'bugpath.box.tally')? Off keeps what is open.
+  function isOpen(store, key) { try { return !!read(store).open[key]; } catch (e) { return false; } }
+  function openKeys(store) { try { return read(store).open; } catch (e) { return {}; } }
+  // Rows of the Phase 2 opens for the Passport: { u, name, what, task, go, game, day }.
+  function opensOf(s) { return D.OPENS.map(function (o) { return { u: o.u, name: o.name, what: o.what, task: o.task, go: o.go, game: o.game, key: o.key, day: s.open[o.key] || '' }; }); }
 
   function waiting(s) { var n = 0; D.ITEMS.forEach(function (it) { n += s.wait[it.id] || 0; }); return n; }
   // The Home Rewards card shows when items wait, unless x hid it today and no item came since.
@@ -157,7 +233,7 @@
     for (var j = s.log.length - 1; j >= 0; j--) {
       var e = s.log[j];
       if (e.s <= s.seen) break;
-      if (e.k === 'coin' || e.k === 'stamp' || e.k === 'page') out.push({ kind: e.k, g: e.g, n: e.n, s: e.s, why: e.w ? e.w.join(',') : '' });
+      if (e.k === 'coin' || e.k === 'stamp' || e.k === 'page' || e.k === 'open' || e.k === 'look' || e.k === 'mark') out.push({ kind: e.k, g: e.g, n: e.n, s: e.s, why: e.w ? e.w.join(',') : '' });
     }
     return out;
   }
@@ -186,7 +262,7 @@
 
   var OGLink = { KEY: KEY, DATA: D, BY_ID: BY_ID, BY_STATS: BY_STATS, PAGE_OF: PAGE_OF, ITEM: ITEM, today: today, fresh: fresh, clean: clean,
     read: read, write: write, note: note, waiting: waiting, cardShown: cardShown, hide: hide, claim: claim, markSeen: markSeen, rows: rows,
-    buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf };
+    buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf, mark: mark, isOpen: isOpen, openKeys: openKeys, opensOf: opensOf, OPEN: OPEN, LOOK: LOOK };
   if (typeof module !== 'undefined' && module.exports) module.exports = OGLink;
   else root.OGLink = OGLink;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -30,7 +30,7 @@
   }
   function startWave(s) {
     if (s.running || s.over || s.wave >= s.waves) return false;
-    s.wave++; s.running = true; s.waveTime = 0; s.outAt = null;
+    s.wave++; s.running = true; s.waveTime = 0; s.outAt = null; s.wl = s.lives;   // v1.226.0 Tally: lives at the wave's start
     if (s.lean && s.wave >= s.lean[0] && !s.mkGold) { s.mkGold = 1 - s.lean[1]; s.gAcc = s.gAcc || 0; }   // v1.148.1 a challenge's lean waves: bugs and waves pay lean[1] (earn())
     s.towers.forEach(function (t) { if (t.k === 'factory') facFill(s, t); });   // v1.146.0 every soldier back and healed
     s.towers.forEach(function (t) {
@@ -44,6 +44,7 @@
   // A held wave's pay: its wave gold, the Saver, Honey Pots, Sugar Cube refills. At the wave's end, or when the next
   // wave is called early (review fix 12: then the board-clear pays only the last wave called).
   function wavePay(s) {
+    if (s.mods && s.mods.cTally && s.wl != null && s.lives >= s.wl) earn(s, s.mods.cTally);   // v1.226.0 Tally (Pen Pals): no life lost this wave
     earn(s, waveGold(s, s.wave)); if (s.mods && s.mods.cSave) earn(s, Math.min(bps.SAVER_MAX, Math.floor(s.gold * s.mods.cSave))); s.gold += honeyPay(s);   // v1.144.0 Saver   // (Lean Purse: not the Honey Pot)   // v1.128.0 + Honey Pot gold
     if (s.mods && s.mods.sugRefill) s.towers.forEach(function (t) { if (t.k === 'sugar') { var mx = stats(t).hp; t.hp = Math.min(mx, t.hp + mx * s.mods.sugRefill); } });
   }

@@ -357,7 +357,30 @@
     return { done: done, zone: zone };
   }
 
+  // ---- v1.226.0 Sudoku Challenge (Linked games: it opens Pip Climb's Marked Deck pact) ----
+  // A Master or Extreme list puzzle, run through transform with a fresh random seed (digits, rows, columns, bands and
+  // maybe a flip), so a remembered answer does not carry over. No code: it cannot be dealt again. It counts only with
+  // Assist off and CHALLENGE.mistakes at most; one more ends the try (a new deal next time). rnd: () -> [0, 1).
+  var CHALLENGE = { levels: ['master', 'extreme'], mistakes: 2 };
+  function challengeDeal(rnd) {
+    rnd = rnd || Math.random;
+    var lv = CHALLENGE.levels[Math.floor(rnd() * CHALLENGE.levels.length)], l = list(lv);
+    if (!l.length) return null;
+    var index = Math.floor(rnd() * l.length), seed = Math.floor(rnd() * 4294967296) >>> 0;
+    var puzzle = transform(l[index].split('').map(Number), mulberry32(seed));
+    return { difficulty: lv, puzzle: puzzle, solution: solve(puzzle).solution, clues: puzzle.filter(Boolean).length };
+  }
+  // 'lost' once the mistakes pass the limit; 'won' when a clean try is solved; else 'play'. g: { mistakes, assist, solved }.
+  function challengeState(g) {
+    if (!g) return 'play';
+    if ((g.mistakes || 0) > CHALLENGE.mistakes || g.assist) return 'lost';
+    return g.solved ? 'won' : 'play';
+  }
+
   var api = {
+    CHALLENGE: CHALLENGE,
+    challengeDeal: challengeDeal,
+    challengeState: challengeState,
     COMBO_MS: COMBO_MS,
     COMBO_MIN: COMBO_MIN,
     comboStep: comboStep,

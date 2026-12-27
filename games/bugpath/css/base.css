@@ -168,5 +168,11 @@ header.bar .hud { grid-column: 1 / -1; }
 .kith small { font-weight: 400; color: var(--muted); }
 .kitb.req { position: relative; border: 2px solid var(--fg); }
 .kitb .pinr { position: absolute; top: 4px; right: 5px; width: 8px; height: 8px; border-radius: 50% 50% 50% 0; background: var(--fg); transform: rotate(-45deg); }
+/* v1.226.0 Pen Pals (row 11): its name tag; a box still locked (opens in another game) shows a lock and its task */
+.trow .pals-n { display: inline-block; margin-left: 4px; font-family: var(--serif); }
+.side.lk { border-style: dashed; background: #efece2; opacity: 1; color: var(--muted); }
+.side.lk b { color: var(--fg); }
+.side .lki { width: 12px; height: 12px; vertical-align: -1px; }
+.side .unl { color: var(--fg); font-size: .68rem; margin-top: 2px; }
 
 

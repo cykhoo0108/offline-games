@@ -2577,7 +2577,7 @@ async function worker() {
     check(clip.length === 0 && await sw() <= W, W + ' px tree tabs with Pacts fit' + (clip.length ? ': ' + clip : ''));
     // v1.34.0: a pact is a node; its sheet shows the upside, the downside and who it fits; only the sheet's Buy buys.
     const pbuy = async (id) => { await tapc('.tnode[data-node="' + id + '"]'); await p.waitForSelector('#tsheet:not([hidden])'); if (await p.isEnabled('#tsh-buy')) await tapc('#tsh-buy'); else await tapc('#tsh-close'); await p.waitForSelector('#tsheet', { state: 'hidden' }); };
-    check(await p.locator('#tr-grid .tnode').count() === pn.length && await p.isHidden('#tr-sub') && /0\/10\*/.test(await p.$eval('#tr-tabs [data-tab="pact"] .tab-n', (e) => e.textContent + (e.querySelector('.tab-dot') ? '*' : ''))), W + ' px Pacts: nodes, no subtabs, tab count 0/10 + red dot');
+    check(await p.locator('#tr-grid .tnode').count() === pn.length && await p.isHidden('#tr-sub') && /0\/16\*/.test(await p.$eval('#tr-tabs [data-tab="pact"] .tab-n', (e) => e.textContent + (e.querySelector('.tab-dot') ? '*' : ''))), W + ' px Pacts: nodes, no subtabs, tab count 0/16 + red dot (v1.226.0 + 6 linked pacts)');
     await tapc('.tnode[data-node="p-small"]'); await p.waitForSelector('#tsheet:not([hidden])');
     const psh = await p.textContent('#tsh-rows');
     check(/Up\+1 die/.test(psh) && /ButTwo of your d6/.test(psh) && /Only: Sword/.test(psh) && (await p.textContent('#tsh-buy')) === 'Locked', W + ' px a pact\u2019s sheet shows its upside, downside and who it fits (v1.38.0: locked, 2/3): ' + psh);
@@ -5767,7 +5767,7 @@ async function worker() {
   }
   });
   sec('progress', async (SEC_W) => {
-  // ---- v1.154.0 Your progress (review rank 14): the cover button opens Stats at one progress view (boxes of 341, Pips
+  // ---- v1.154.0 Your progress (review rank 14): the cover button opens Stats at one progress view (boxes of 347 (v1.226.0: + 6 linked pacts), Pips
   // spent, weapons won of 22, signature tasks of 6, best level by class, the Daily of the last 7 days); Record stats is on
   // for a brand-new player and stays as it was on a phone that played before. ----
   for (const W of SEC_W) {
@@ -5796,11 +5796,11 @@ async function worker() {
       localStorage.setItem('og.dice.results.v1', JSON.stringify(res));
     });
     await p.goto(GAME); await p.waitForSelector('#cover.on');
-    check(/^3 of 341 boxes · 2 weapons won$/.test(await p.textContent('#prog-sub')), W + ' px the cover: Your progress ' + await p.textContent('#prog-sub'));
+    check(/^3 of 347 boxes · 2 weapons won$/.test(await p.textContent('#prog-sub')), W + ' px the cover: Your progress ' + await p.textContent('#prog-sub'));
     await p.click('#prog-open'); await p.waitForSelector('#stats.on');
     const pr = await p.evaluate(() => ({ rows: [...document.querySelectorAll('#prog li')].map((l) => l.textContent), cls: [...document.querySelectorAll('table[aria-label="Best level by class"] tbody tr')].map((r) => r.textContent),
       day: [...document.querySelectorAll('table[aria-label^="Daily, last 7 days"] tbody tr')].map((r) => r.textContent), cap: (document.querySelector('table[aria-label^="Daily, last 7 days"]') || {}).ariaLabel, focus: document.activeElement.id, sw: document.documentElement.scrollWidth }));
-    check(pr.rows.join('|') === 'Hero tree boxes3 of 341|Pips spent' + (5 + 10 + 5) + ' · 12 to spend|Weapons won2 of 22|Signature tasks0 of 6', W + ' px Your progress rows: ' + pr.rows.join(' | '));
+    check(pr.rows.join('|') === 'Hero tree boxes3 of 347|Pips spent' + (5 + 10 + 5) + ' · 12 to spend|Weapons won2 of 22|Signature tasks0 of 6', W + ' px Your progress rows: ' + pr.rows.join(' | '));
     check(pr.cls[0] === 'WarriorLevel 1' && pr.cls[1] === 'ArcherZen only' && pr.cls.slice(2).every((x) => /locked$/.test(x)), W + ' px best level by class: ' + pr.cls.join(' | '));
     check(pr.day.length === 7 && /^Today, .*floor 2 · 900$/.test(pr.day[0]) && /won · 2,400$/.test(pr.day[1]) && pr.day.slice(2).every((x) => /not played$/.test(x)) && /2 of 7 played/.test(pr.cap), W + ' px the Daily, last 7 days: ' + pr.day.slice(0, 3).join(' | '));
     check(pr.focus === 'prog-h' && pr.sw <= W, W + ' px Your progress takes focus, no sideways scroll (' + pr.sw + ')');

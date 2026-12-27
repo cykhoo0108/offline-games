@@ -53,6 +53,8 @@
         if (s.cls === 'druid' && s.level > (lv.wonD == null ? -1 : lv.wonD)) lv.wonD = s.level;   // opens beasts (v1.58.0) and the Magician (v1.70.0)
         if (s.cls === 'magician' && s.level > (lv.wonK == null ? -1 : lv.wonK)) lv.wonK = s.level;   // v1.70.0
         lvWrite(lv);
+        // v1.226.0 Linked games milestone: each class that is open (past the Warrior) pays +3 Pennies once (js/link.js).
+        if (window.Stats && Stats.link) D.CLASSES.forEach(function (k) { if (k.open >= 0 && clsOpen(k)) Stats.link('dice', 'class.' + k.id); });
       }
       R.addResult('dice', s.code, { who: 'You', won: o.won, reached: o.won ? D.FLOORS : o.floor, score: o.score, time: D.mmss(s.elapsed), restarts: s.restarts || 0 });
     }

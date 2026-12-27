@@ -46,7 +46,44 @@
       { id: 'moves3', name: '+3 Moves', price: 5, box: 'pipswap' }
     ],
     BUY_CAP: 3,
-    LOG_MAX: 40, STICKS: 7
+    LOG_MAX: 40, STICKS: 7,
+    // ---- Phase 2 (v1.226.0, DESIGN.md 4): opens won in one game for another (the user's only-way links). Kept for good,
+    // paid once, never sold. u: the short id (log), key: the og.link.v1 open key the other game reads, game: where it opens.
+    // How each is won is in js/link.js (WINS); the task words here are the Passport's.
+    OPENS: [
+      { u: 'temper', key: 'dice.pact.p-temper', game: 'dice', name: 'Short Temper', what: 'Warrior pact', task: 'Beat the computer on Medium or Hard in Chess, Chinese Chess, Animal Chess or Gomoku', go: 'chess' },
+      { u: 'steady', key: 'dice.pact.p-steady', game: 'dice', name: 'Steady Draw', what: 'Archer pact', task: 'Solve a Word in 4 guesses or fewer', go: 'word' },
+      { u: 'spark', key: 'dice.pact.p-spark', game: 'dice', name: 'Spark Well', what: 'Mage pact', task: 'Finish 2 solo quests on Sundered Shores in Pip Rails', go: 'piprails' },
+      { u: 'spite', key: 'dice.pact.p-spite', game: 'dice', name: 'Last Grudge', what: 'Guardian pact', task: 'Win 5 different Car Park levels in Medium or harder', go: 'carpark' },
+      { u: 'bloom', key: 'dice.pact.p-bloom', game: 'dice', name: 'Late Bloom', what: 'Druid pact', task: 'Paint any 10 \u00d7 10 Nonogram picture', go: 'nonogram' },
+      { u: 'marked', key: 'dice.pact.p-marked', game: 'dice', name: 'Marked Deck', what: 'Magician pact', task: 'Win a Sudoku Challenge (Assist off, 2 mistakes at most, first try)', go: 'sudoku' },
+      { u: 'tally', key: 'bugpath.box.tally', game: 'bugpath', name: 'Tally', what: 'Bug Path box', task: 'Win a Hard Target Sums', go: 'target' },
+      { u: 'ruler', key: 'bugpath.box.ruler', game: 'bugpath', name: 'Ruler', what: 'Bug Path box', task: 'Win a P6 or Challenge Angle Hunt or Shape Area', go: 'anglehunt' },
+      { u: 'sparekey', key: 'bugpath.box.sparekey', game: 'bugpath', name: 'Spare Key', what: 'Bug Path box', task: 'Finish 4 solo quests on Pebble Wilds in Pip Rails', go: 'piprails' }
+    ],
+    CARPARK_N: 5, CARPARK_BANDS: ['medium', 'hard', 'expert'],
+    // Keepsakes: stickers on a Passport page, frames; 'soon' ones are kept now and shown in their game in a later update.
+    LOOKS: [
+      { id: 'durian', name: 'Durian sticker', page: 'cards' }, { id: 'anvil', name: 'Anvil sticker', page: 'cards' },
+      { id: 'crown', name: 'Crown sticker', page: 'cards' }, { id: 'star', name: 'Star sticker', page: 'cards' },
+      { id: 'klsentral', name: 'KL Sentral Passport frame', frame: true }, { id: 'railpass', name: 'Rail Pass page prize', frame: true },
+      { id: 'leaf', name: 'Leaf pencil for Pip Rails', soon: true }, { id: 'banner', name: 'Banner hat', soon: true },
+      { id: 'starcliff', name: 'Starcliff door frame for Pip Climb', soon: true }
+    ],
+    // Pip Rails solo quests (8 a world, kept by the game): prizes at 2, 4 and 8 in a world, and at all 40. One-time, outside the cap.
+    RAILS: {
+      my: [{ n: 2, coins: 3 }, { n: 4, look: 'durian' }, { n: 8, coins: 10, look: 'klsentral' }],
+      wilds: [{ n: 2, coins: 3 }, { n: 4, open: 'sparekey' }, { n: 8, coins: 10, look: 'leaf' }],
+      shores: [{ n: 2, open: 'spark' }, { n: 4, coins: 5 }, { n: 8, coins: 10, look: 'anvil' }],
+      realms: [{ n: 2, coins: 3 }, { n: 4, look: 'crown' }, { n: 8, coins: 10, look: 'banner' }],
+      vale: [{ n: 2, coins: 3 }, { n: 4, look: 'star' }, { n: 8, coins: 10, look: 'starcliff' }]
+    },
+    RAILS_WORLD: { my: 'Malaysia', wilds: 'Pebble Wilds', shores: 'Sundered Shores', realms: 'Banner Realms', vale: 'Hollowmere Vale' },
+    RAILS_ALL: { n: 40, coins: 25, look: 'railpass' }, RAILS_PER: 8,
+    // Big-game milestones (Stats.link(game, key)): game.kind -> Pennies, once a key (pipswap.boss.w2). Outside the cap.
+    MARKS: { 'pipswap.boss': 3, 'pipparade.boss': 3, 'bugpath.world': 5, 'dice.class': 3 },
+    // Pip Farm's Trade row: pips for Pennies, once a local day (the farm takes its trade slot).
+    TRADE: 2
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.OGLinkData = D;

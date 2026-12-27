@@ -17,6 +17,7 @@
   var pauseBtn = $('pause'), pauseOv = $('pause-ov'), resumeBtn = $('resume'), liveEl = $('pause-live');
   var mainEl = document.querySelector('.sudoku');
   var assistBtn = $('assist'), assistTag = $('assist-tag');
+  var chOv = $('ch-ov'), chTag = $('ch-tag');   // v1.226.0 Sudoku Challenge
 
   // Row, column and box neighbours of each cell.
   var PEERS = [];
@@ -83,7 +84,7 @@
         // Cells that already gave their combo (v1.20.0); older saves: every right digit on the board.
         if (!Array.isArray(s.counted) || s.counted.length !== 81) s.counted = Sudoku.countedFrom(s.values, s.puzzle, s.solution);
         // Opening the app mid-game always starts paused, so the clock waits for the player.
-        s.paused = !s.solved;
+        s.paused = !s.solved && !s.lost;
         return s;
       }
     } catch (e) { /* corrupt save: start fresh */ }
@@ -134,6 +135,31 @@
 
   function newRandom(diff) { newGame(Sudoku.randomCode(diff)); }
 
+  // v1.226.0 Sudoku Challenge (Sudoku.challengeDeal): a fresh shuffle of a Master or Extreme puzzle, Assist off, at most
+  // Sudoku.CHALLENGE.mistakes mistakes. One more ends the try; leaving it for a new game counts as a lost try too.
+  function newChallenge() {
+    stopClock();
+    if (inProgress() && window.Stats) Stats.record('sudoku', { result: 'loss', level: S.difficulty, extra: S.challenge ? { challenge: false } : undefined });
+    hideOverlay(); chOv.classList.remove('show');
+    var g = Sudoku.challengeDeal();
+    if (!g) return;
+    S = { code: null, daily: null, challenge: 1, elapsed: 0, difficulty: g.difficulty, puzzle: g.puzzle, solution: g.solution, values: g.puzzle.slice(),
+      notes: new Array(81).fill(0), counted: new Array(81).fill(0), history: [], mistakes: 0, solved: false, lost: false, paused: false, assist: false };
+    combo = null; sel = firstEmpty(); diffSel.value = g.difficulty;
+    save(); render(); startClock();
+    toast('Challenge: ' + label(g.difficulty) + ', shuffled. Assist is off. ' + Sudoku.CHALLENGE.mistakes + ' mistakes at most.', 6000);
+  }
+  function challengeLost() {
+    stopClock();
+    S.lost = true;
+    if (window.Stats) Stats.record('sudoku', { result: 'loss', level: S.difficulty, extra: { challenge: false } });
+    save(); render();
+    $('ch-title').textContent = 'Challenge over';
+    $('ch-text').textContent = (Sudoku.CHALLENGE.mistakes + 1) + ' mistakes end a Challenge. The next try deals a new shuffled puzzle.';
+    chOv.classList.add('show');
+    $('ch-new').focus();
+  }
+
   function label(diff) { return Sudoku.LABELS[diff] || diff; }
 
   // ---- timer ----
@@ -178,8 +204,10 @@
   }
 
   function inProgress() {
-    return S && !S.solved && S.history.length > 0;
+    return S && !S.solved && !S.lost && S.history.length > 0;
   }
+  // v1.226.0 Assist as it works now: always off in a Challenge (the setting stays as it is for other games).
+  function aOn() { return assist && !(S && S.challenge); }
 
   function record(idxs) {
     S.history.push(idxs.map(function (j) { return [j, S.values[j], S.notes[j]]; }));
@@ -193,7 +221,7 @@
     locked: 'Assist: this digit is right, so it stays.'
   };
   function input(v) {
-    if (!S || S.solved || S.paused || S.puzzle[sel]) return;
+    if (!S || S.solved || S.lost || S.paused || S.puzzle[sel]) return;
     startClock();
     var i = sel, entered = 0, fresh = false;
     if (v) pick = v;
@@ -203,7 +231,7 @@
       S.notes[i] ^= (1 << v);
     } else {
       // v1.20.0: a digit never replaces another one (erase first); Assist locks right digits.
-      var why = Sudoku.blockEntry(S.values, S.puzzle, S.solution, i, v, assist);
+      var why = Sudoku.blockEntry(S.values, S.puzzle, S.solution, i, v, aOn());
       if (why) { toast(BLOCKED[why], 2500); render(); return; }
       if (!v && !S.values[i] && !S.notes[i]) return;
       var bit = 1 << v;
@@ -215,6 +243,7 @@
       if (v) {
         PEERS[i].forEach(function (p) { S.notes[p] &= ~bit; });
         if (v !== S.solution[i]) S.mistakes++;
+        if (S.challenge && Sudoku.challengeState(S) === 'lost') { save(); render(); challengeLost(); return; }
         entered = v;
         fresh = Sudoku.countEntry(S.counted, i, v === S.solution[i]);
       }
@@ -249,7 +278,7 @@
   }
 
   function undo() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.lost || S.paused) return;
     var h = S.history.pop();
     if (!h) return;
     h.forEach(function (e) { S.values[e[0]] = e[1]; S.notes[e[0]] = e[2]; });
@@ -269,15 +298,24 @@
       best[bk] = S.elapsed;
       try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch (e) { /* ignore */ }
     }
-    if (window.Stats) Stats.record('sudoku', { result: 'win', timeMs: S.elapsed, level: bk, extra: S.assist ? { mistakes: S.mistakes, assist: true } : { mistakes: S.mistakes },
-      daily: !!S.daily && S.daily === Sudoku.dateKey() });
+    // v1.226.0 a clean Challenge says so (extra.challenge: Linked games opens Marked Deck in Pip Climb on the first one).
+    var ex = S.assist ? { mistakes: S.mistakes, assist: true } : { mistakes: S.mistakes };
+    if (S.challenge && Sudoku.challengeState(S) === 'won') ex.challenge = true;
+    var rec = window.Stats ? Stats.record('sudoku', { result: 'win', timeMs: S.elapsed, level: bk, extra: ex, daily: !!S.daily && S.daily === Sudoku.dateKey() }) : null;
     showResult(isBest && prev ? ' (new best!)' : '');
+    if (S.challenge) {
+      var op = rec && rec.link && rec.link.open && rec.link.open.indexOf('marked') >= 0;
+      $('ov-title').textContent = 'Challenge won!';
+      $('ov-text').textContent = 'You beat a shuffled ' + label(S.difficulty) + ' puzzle with ' + S.mistakes + (S.mistakes === 1 ? ' mistake.' : ' mistakes.') +
+        (op ? ' Marked Deck is open for the Magician in Pip Climb.' : '');
+    }
     return true;
   }
 
   function showResult(bestNote) {
     var best = loadBest()[Sudoku.bestKey(S.difficulty, S.assist)];
     var lv = label(S.difficulty) + (S.assist ? ' Assist' : '');
+    $('ov-title').textContent = 'Solved!';
     $('ov-text').textContent = 'You solved ' + (S.daily ? "today's " : 'a ') + label(S.difficulty) + ' puzzle' + (S.assist ? ' with Assist.' : '.');
     $('ov-time').textContent = fmt(S.elapsed);
     $('ov-mistakes').textContent = String(S.mistakes);
@@ -334,8 +372,8 @@
   // ---- render ----
   function render() {
     var sv = S.values[sel];
-    var ad = assist ? (sv || pick) : 0;
-    var sh = assist ? Sudoku.assistShade(S.values, S.solution, ad) : null;
+    var ad = aOn() ? (sv || pick) : 0;
+    var sh = aOn() ? Sudoku.assistShade(S.values, S.solution, ad) : null;
     var placed = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     var focused = document.activeElement && document.activeElement.classList.contains('cell');
     for (var i = 0; i < 81; i++) {
@@ -350,7 +388,7 @@
       else if (sv && v === sv) cls += ' same';
       else if (PEERS[sel].indexOf(i) >= 0) cls += ' rel';
       if (sh) { if (sh.done[i]) cls += ' a-done'; else if (sh.zone[i]) cls += ' a-zone'; }
-      var locked = assist && v && !S.puzzle[i] && v === S.solution[i];
+      var locked = aOn() && v && !S.puzzle[i] && v === S.solution[i];
       if (locked) cls += ' locked';
       var el = cells[i];
       el.className = cls;
@@ -378,13 +416,16 @@
       b.classList.toggle('done', placed[idx + 1] === 9);
       b.classList.toggle('pick', idx + 1 === ad);
     });
-    assistBtn.setAttribute('aria-pressed', String(assist));
-    assistTag.hidden = !assist;
-    mistakesEl.textContent = 'Mistakes: ' + S.mistakes;
-    codeEl.textContent = S.code || '–';
+    assistBtn.setAttribute('aria-pressed', String(aOn()));
+    assistBtn.disabled = !!S.challenge;   // v1.226.0 a Challenge plays with Assist off
+    assistTag.hidden = !aOn();
+    mistakesEl.textContent = 'Mistakes: ' + S.mistakes + (S.challenge ? ' of ' + Sudoku.CHALLENGE.mistakes : '');
+    codeEl.textContent = S.challenge ? 'Challenge' : S.code || '–';
+    chTag.hidden = !S.challenge;
+    $('share').disabled = !S.code;
     dailyTag.hidden = !(S.daily && S.daily === Sudoku.dateKey());
     renderTime();
-    undoBtn.disabled = S.history.length === 0 || S.solved || S.paused;
+    undoBtn.disabled = S.history.length === 0 || S.solved || S.lost || S.paused;
     notesBtn.setAttribute('aria-pressed', String(notesMode));
     renderPause();
     if (focused && !S.paused) cells[sel].focus();
@@ -506,7 +547,14 @@
   diffSel.addEventListener('change', function () {
     if (!confirmNew(diffSel.value)) diffSel.value = S.difficulty;
   });
-  $('ov-new').addEventListener('click', function () { newRandom(diffSel.value); });
+  $('ov-new').addEventListener('click', function () { if (S && S.challenge) newChallenge(); else newRandom(diffSel.value); });
+  // v1.226.0 Challenge: a new try (leaving a game in progress loses it, as New does).
+  $('challenge').addEventListener('click', function () {
+    if (inProgress() && !window.confirm(S.challenge ? 'Start a new Challenge? This try is lost.' : 'Start a Challenge? Your current game will be lost.')) return;
+    newChallenge();
+  });
+  $('ch-new').addEventListener('click', newChallenge);
+  $('ch-close').addEventListener('click', function () { chOv.classList.remove('show'); });
   $('ov-close').addEventListener('click', hideOverlay);
   $('ov-share').addEventListener('click', function () {
     share('I solved Sudoku ' + S.code + ' in ' + fmt(S.elapsed) + ' with ' + S.mistakes +
@@ -545,6 +593,10 @@
       if (e.key === 'Escape') hideOverlay();
       return;
     }
+    if (chOv.classList.contains('show')) {
+      if (e.key === 'Escape') chOv.classList.remove('show');
+      return;
+    }
     var k = e.key, handled = true;
     var pKey = (k === 'p' || k === 'P') && !e.ctrlKey && !e.metaKey;  // not Ctrl+P (print)
     if (S.paused) {  // only P and Esc work while paused
@@ -571,7 +623,7 @@
   S = load();
   var linked = Sudoku.parseCode(new URLSearchParams(location.search).get('p'));
   if (S) {
-    if (assist && !S.solved) S.assist = true;
+    if (assist && !S.solved && !S.challenge) S.assist = true;
     diffSel.value = S.difficulty;
     sel = firstEmpty();
     if (S.paused) save();  // load() opens a game in progress paused; keep that

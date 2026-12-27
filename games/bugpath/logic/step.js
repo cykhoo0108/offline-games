@@ -165,7 +165,8 @@
         if (b.under <= 0) { b.d += b.crewUp || 0; b.crewUp = 0; var up2 = posAt(s.paths[b.path], Math.min(s.paths[b.path].len, b.d)); s.fx.push({ k: 'popup', x: up2[0], y: up2[1], t: 0.5 }); }
       }
       var p = s.paths[b.path];
-      if (b.d >= p.len) { var bt = B.bite + (b.war ? 1 : 0); if (B.boss && s.mods && s.mods.cSkin) bt = Math.max(1, bt - s.mods.cSkin); s.lives -= bt; secondWind(s); s.leaked += bt; s.bites[b.t] = (s.bites[b.t] || 0) + bt; s.bugs.splice(i, 1); s.fx.push({ k: 'bite', t: 0.5 }); continue; }
+      // v1.226.0 Spare Key (Pen Pals): the first bug through in a stage bites 0.
+      if (b.d >= p.len) { var bt = B.bite + (b.war ? 1 : 0); if (B.boss && s.mods && s.mods.cSkin) bt = Math.max(1, bt - s.mods.cSkin); if (s.mods && s.mods.cKey && !s.keyUsed) { s.keyUsed = 1; bt = 0; s.fx.push({ k: 'key', t: 0.8 }); } s.lives -= bt; secondWind(s); s.leaked += bt; s.bites[b.t] = (s.bites[b.t] || 0) + bt; s.bugs.splice(i, 1); s.fx.push({ k: 'bite', t: 0.5 }); continue; }
       b.pos = posAt(p, Math.max(0, b.d));
       b.tun = p.hide && !(b.under > 0) ? !!hideAt(p, b.d) : false;
     }
@@ -600,7 +601,7 @@
     TOWER_WORLD: TOWER_WORLD, KIT: KIT, REQUIRED: REQUIRED, required: required,
     wavesOf: wavesOf, canCall: canCall, earlyGold: earlyGold, callEarly: callEarly, EARLY_T: EARLY_T, EARLY_MAX: EARLY_MAX, worldOf: worldOf, worldOpen: worldOpen, worldStars: worldStars, starsOf: starsOf, crumbsOf: crumbsOf, heldWaves: heldWaves,
     STAR_CR: STAR_CR, starCr: starCr, newStars: newStars, worldStarCrLeft: worldStarCrLeft, starBackPay: starBackPay, MARK_BEST_CR: MARK_BEST_CR, markBest: markBest, newMarks: newMarks, markBackPay: markBackPay,
-    treeMods: treeMods, treeSpent: treeSpent, treeKey: treeKey, canBuyRow: canBuyRow, buyRow: buyRow,
+    treeMods: treeMods, treeSpent: treeSpent, treeKey: treeKey, canBuyRow: canBuyRow, buyRow: buyRow, boxOpen: priv.boxOpen, LINKS: DATA.LINKS, LINK_GO: DATA.LINK_GO,
     flagSquares: flagSquares, canFlag: canFlag, moveFlag: moveFlag, setMix: setMix, MIXES: MIXES, FAC_BOSS: FAC_BOSS, FAC_REACH: FAC_REACH, FAC_GAP: FAC_GAP, FAC_MAX: FAC_MAX, RUSH_R: RUSH_R,
     pickSide: pickSide, aimOk: aimOk, canMove: canMove, moveTower: moveTower, lightR: lightR, baseCost: baseCost, placeX: placeX, respec: respec, respecBranch: respecBranch, branchSpent: branchSpent, owned: owned, kitOf: kitOf, bansOf: bansOf, keepBanned: keepBanned, BANS: DATA.BANS, costOf: costOf, inKit: inKit, waveGold: waveGold,
     hiddenNow: hiddenNow, inGrass: inGrass, MIRROR_SEE: MIRROR_SEE, HIDE_FROM: HIDE_FROM, WIN_X: WIN_X, WIN_T: WIN_T,
