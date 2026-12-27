@@ -9,6 +9,7 @@ body { overflow-x: hidden; }
 
 .deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .deco svg { position: absolute; }
+.on-how .deco { opacity: .45; }   /* calmer art behind the How to play text */
 .ps { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 6px 10px 16px; box-sizing: border-box; }
 .ps[hidden] { display: none; }
 .tag { font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 9px; border: 1.5px solid currentColor; white-space: nowrap; }

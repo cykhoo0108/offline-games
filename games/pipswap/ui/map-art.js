@@ -51,7 +51,7 @@
     },
     function bench(x, R, W, H, r) {   // wood planks, pattern paper with its dashed lines, a ruler down the side, chalk
       for (var y = 0; y < H; y += 46) { x.fillStyle = (y / 46) % 2 ? 'rgba(120,80,40,.07)' : 'rgba(255,255,255,.06)'; x.fillRect(0, y, W, 46); x.fillStyle = 'rgba(90,60,30,.2)'; x.fillRect(0, y, W, 1.2); }
-      for (var g = 0; g < 18; g++) { x.strokeStyle = 'rgba(110,70,30,.12)'; x.lineWidth = 1; var gy = r() * H; x.beginPath(); x.moveTo(0, gy); x.bezierCurveTo(W / 3, gy + 6, W * 2 / 3, gy - 6, W, gy + 2); x.stroke(); }
+      for (var g = 0; g < 18; g++) { x.strokeStyle = 'rgba(110,70,30,.07)'; x.lineWidth = 3; var gy = r() * H; x.beginPath(); x.moveTo(0, gy); x.bezierCurveTo(W / 3, gy + 6, W * 2 / 3, gy - 6, W, gy + 2); x.stroke(); }
       [[14, 20, W - 28, R.y15 * 0.5], [24, R.y15 * 0.48, W - 40, R.y15 * 0.6]].forEach(function (p, i) {
         x.save(); x.translate(p[0] + p[2] / 2, p[1] + p[3] / 2); x.rotate(i ? 0.03 : -0.025);
         x.fillStyle = 'rgba(246,238,214,.9)'; x.fillRect(-p[2] / 2, -p[3] / 2, p[2], p[3]);
@@ -99,7 +99,7 @@
   }
   function flower(x, X, Y, s, c) { x.fillStyle = c; for (var i = 0; i < 5; i++) { var a = i * TAU / 5; x.beginPath(); x.ellipse(X + Math.cos(a) * s, Y + Math.sin(a) * s, s * 0.7, s * 0.45, a, 0, TAU); x.fill(); } x.fillStyle = '#f3d36a'; x.beginPath(); x.arc(X, Y, s * 0.5, 0, TAU); x.fill(); }
   function skein(x, X, Y, c) { x.fillStyle = c; rr(x, X - 14, Y - 6, 28, 12, 6); x.fill(); x.fillStyle = '#f5ecd7'; x.fillRect(X - 4, Y - 7, 8, 14); x.strokeStyle = 'rgba(0,0,0,.2)'; x.lineWidth = 1; for (var i = -12; i < 12; i += 3) { if (Math.abs(i) < 5) continue; x.beginPath(); x.moveTo(X + i, Y - 5); x.lineTo(X + i + 2, Y + 5); x.stroke(); } }
-  function pin(x, X, Y, c) { x.strokeStyle = '#8b939c'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 8, Y + 14); x.stroke(); x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.arc(X + 1, Y + 2, 6, 0, TAU); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(X, Y, 6, 0, TAU); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(X - 2, Y - 2, 2, 0, TAU); x.fill(); }
+  function pin(x, X, Y, c) { x.strokeStyle = '#8b939c'; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 8, Y + 14); x.stroke(); x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.arc(X + 1, Y + 2, 6, 0, TAU); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(X, Y, 6, 0, TAU); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(X - 2, Y - 2, 2, 0, TAU); x.fill(); }
   function pot(x, X, Y, s) {
     x.save(); x.translate(X, Y); x.scale(s, s); x.fillStyle = 'rgba(0,0,0,.15)'; x.beginPath(); x.ellipse(0, 22, 24, 6, 0, 0, TAU); x.fill();
     x.fillStyle = '#5a5f6a'; x.beginPath(); x.moveTo(-22, -8); x.quadraticCurveTo(-24, 22, 0, 22); x.quadraticCurveTo(24, 22, 22, -8); x.closePath(); x.fill();
@@ -199,7 +199,9 @@
   }
   // ---- ambient bits: a few small sprites a world, each a drawing and a closed-form path in time ----
   // each: { s: box size, n: how many, draw(x, s, k), at(t, k, W, H, R) -> [x, y, turn, alpha] }
-  function wisp(c) { return function (x, s) { x.strokeStyle = c; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); x.moveTo(s * 0.1, s * 0.6); x.bezierCurveTo(s * 0.35, s * 0.1, s * 0.6, s * 0.9, s * 0.9, s * 0.4); x.stroke(); }; }
+  // a snip of thick stitched thread (v1.221.1: was a 2 px curl that read as a hair on the screen)
+  function wisp(c) { return function (x, s) { function p() { x.beginPath(); x.moveTo(s * 0.18, s * 0.6); x.quadraticCurveTo(s * 0.5, s * 0.2, s * 0.82, s * 0.5); }
+    x.lineCap = 'round'; x.strokeStyle = c; x.lineWidth = 5; p(); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.4; x.setLineDash([2.5, 3.5]); p(); x.stroke(); x.setLineDash([]); }; }
   function drift(speed, sway) {   // falls slowly down the whole scene, swaying; wraps
     return function (t, k, W, H) { var y = ((t * speed + k * H / 3.3) % (H + 40)) - 20, x = ((k * 97) % (W - 40)) + 20 + Math.sin(t * 0.7 + k) * sway; return [x, y, Math.sin(t * 0.9 + k) * 0.6, 0.8]; };
   }

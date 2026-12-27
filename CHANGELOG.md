@@ -9,6 +9,10 @@ in the menu footer):
 
 
 
+## v1.221.1
+
+- Pip Swap: nothing reads as a hair on the screen (user: on a phone the How to play needle thread looked like a real hair and he tried to swipe it away). Background deco (`ui/core.js`): the loose 1.6 px red strand is a short 5 px red thread with white stitches; pins 2.6 px; How to play dims the deco to 45% (`body.on-how`, `pipswap.css`). Map (`ui/map-art.js`, `map.css`): drifting 2 px thread curls (Sewing Tin, Pincushion) are 5 px stitched snips; the swinging needle hangs on a 4 px stitched red thread (was 1 px grey); Tailor’s Bench wood grain 3 px at 7% (was 1 px at 12%); map pins 2.4 px. Light only. Before/after shots at 390 and 320: `offline-apps-design/pipswap-hair/`.
+
 ## v1.221.0
 
 - Pip Farm: Tend adds 1 and farm props (user: "each tend should just increase the dice value instead of randomise", "Can we have some accessories added to the UI when we improve our upgrades on each level?"). Design, sims and shots `offline-apps-design/pipfarm-accessories/`.

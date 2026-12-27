@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.221.1', date: '2026-12-27', items: [
+      { g: ['pipswap'], h: 'No more hair on the screen', t: 'Pip Swap: no more thin thread lines that look like a hair on your screen. The thread behind How to play is now short, thick and stitched, and the art there is softer so the words stand out.' },
+      { g: ['pipswap'], t: 'Pip Swap: on the world maps the floating thread snips are thick stitched bits, the needle hangs on a thick red thread, and the wood lines in The Tailor’s Bench are softer.' }
+    ] },
     { version: 'v1.221.0', date: '2026-12-26', items: [
       { g: ['pipfarm'], h: 'Tend adds +1', t: 'Pip Farm: Tend now adds 1 to a die instead of rolling it. A 4 becomes a 5, and a gold +1 pops up on the die.' },
       { g: ['pipfarm'], t: 'Pip Farm: tend a 5 and it becomes a 6 with a gold lock: it stays a 6 for the first 5 rolls of the next harvest.' },
@@ -52,12 +56,6 @@
       { g: ['xiangqi'], t: 'Chinese Chess: Modern also brings a clean sand board with a blue river and shaded palaces. Red and Black keep their colours, and each side faces the other.' },
       { g: ['xiangqi'], t: 'Chinese Chess: pick Pieces: Traditional or Modern in the New game box, or under the board. Your pick is kept. Traditional stays the default.' },
       { g: ['xiangqi'], t: 'Chinese Chess: How to play shows which Modern figure is which piece, for both sides. Works in light and dark.' }
-    ] },
-    { version: 'v1.213.0', date: '2026-12-26', items: [
-      { g: ['gomoku'], h: 'New game: Gomoku', t: 'Gomoku: a new two-player game. Put 5 stones in a row to win: across, down or on a slant. Black goes first on a 15 x 15 board.' },
-      { g: ['gomoku'], t: 'Gomoku: play a friend on one phone, or the computer. Easy misses things, Medium blocks your fours, Hard blocks your threes too.' },
-      { g: ['gomoku'], t: 'Gomoku: tap a point to see your stone, tap again to place it. One tap places at once. Numbers shows the order of the moves.' },
-      { g: ['gomoku'], t: 'Gomoku: the ! button rings the points where the other side makes five next move. Undo, pause, face-to-face and stats are there too.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

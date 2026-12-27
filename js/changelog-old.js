@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.213.0', date: '2026-12-26', items: [
+      { g: ['gomoku'], h: 'New game: Gomoku', t: 'Gomoku: a new two-player game. Put 5 stones in a row to win: across, down or on a slant. Black goes first on a 15 x 15 board.' },
+      { g: ['gomoku'], t: 'Gomoku: play a friend on one phone, or the computer. Easy misses things, Medium blocks your fours, Hard blocks your threes too.' },
+      { g: ['gomoku'], t: 'Gomoku: tap a point to see your stone, tap again to place it. One tap places at once. Numbers shows the order of the moves.' },
+      { g: ['gomoku'], t: 'Gomoku: the ! button rings the points where the other side makes five next move. Undo, pause, face-to-face and stats are there too.' }
+    ] },
     { version: 'v1.212.0', date: '2026-12-26', items: [
       { g: ['piprails'], h: 'Night maps for every world', t: 'Pip Rails: every world now has 2 maps. A is the day map you know. B is a night map with its landmarks, start stops and flyovers in new places.' },
       { g: ['piprails'], t: 'Pip Rails: the night maps glow. Each stop sits under a soft lamp, windows are lit and stars are out. Stops, lines and icons stay easy to see.' },
