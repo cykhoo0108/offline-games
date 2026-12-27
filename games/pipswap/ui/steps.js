@@ -287,6 +287,12 @@
       g.save(); g.strokeStyle = '#24548a'; g.lineWidth = 3; g.beginPath();
       A.roundRect(g, ui.ox + (ui.sel % N) * ui.cell + 2, ui.oy + Math.floor(ui.sel / N) * ui.cell + 2, ui.cell - 4, ui.cell - 4, ui.cell * 0.2); g.stroke(); g.restore();
     }
+    // v1.223.0 placing a Snap or Spool (items-ui.js): the squares it can go on, ringed in blue
+    if (ui.IT && ui.IT.placing() && !ui.cur) {
+      g.save(); g.strokeStyle = '#2f6fc0'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath();
+      for (i = 0; i < N * N; i++) if (ui.IT.canPlace(i)) A.roundRect(g, ui.ox + (i % N) * ui.cell + 3, ui.oy + Math.floor(i / N) * ui.cell + 3, ui.cell - 6, ui.cell - 6, ui.cell * 0.2);
+      g.stroke(); g.restore();
+    }
     if (!calm()) ui.fxs.forEach(function (f) { var p = (now - f.t) / f.life; if (p >= 0 && p <= 1) FXD[f.type](f, p); });
   }
   function ctr(i) { return [ui.ox + (i % N) * ui.cell + ui.cell / 2, ui.oy + Math.floor(i / N) * ui.cell + ui.cell / 2]; }

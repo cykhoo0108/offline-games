@@ -6,6 +6,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.223.0', date: '2026-12-27', items: [
+      { g: ['app'], h: 'New: Pip Passport', t: 'Linked games: your wins now count across the app. Every first win in a game puts its stamp in your new Pip Passport and gives Pip Pennies.' },
+      { g: ['pipswap'], h: 'Maths dailies send Snaps', t: 'Linked games: win any Maths daily and get a Snap for Pip Swap. Win 3 different Maths dailies in a day for a Spool.' },
+      { g: ['pipswap'], h: 'Snap and Spool items', t: 'Pip Swap: new Snap and Spool items. Tap one by the goals, then a plain button, and it turns into that special. Not on a boss\'s first try.' },
+      { g: ['pipswap'], t: 'Linked games: a coin chip by Search shows your Pennies, and a red badge says when items wait. The Rewards card on Home lets you Claim them, or just open Pip Swap.' },
+      { g: ['app'], t: 'Linked games: turn it off in Configuration. You keep what you have, and nothing new comes in.' }
+    ] },
     { version: 'v1.222.0', date: '2026-12-27', items: [
       { g: ['piprails'], h: 'Card history on every phone', t: 'Pip Rails: look back at the cards. Every phone now shows this round\'s cards in the order they came. Tap the row to see every round.' },
       { g: ['piprails'], t: 'Pip Rails: on a Host only phone, the cards so far sit big under Flip. The newest is the biggest. Earlier rounds are listed below.' },
@@ -53,11 +60,6 @@
       { g: ['pipflip'], t: 'Pip Flip: Thorn cards take 2 to 8 points off the player you give them to, and Half halves their numbers. A round never goes below 0.' },
       { g: ['pipflip'], t: 'Pip Flip: Sweep 7 clears your other cards when it lands. Twin 12 lets you hold two 12s. Gust and Nap still never hit a player who stayed.' }
     ] },
-    { version: 'v1.215.0', date: '2026-12-26', items: [
-      { g: ['seabattle'], h: 'New 5 × 5 Classic mode', t: 'Sea Battle: a new 5 × 5 Classic card on the New game screen. A quick, true classic game for 2 players on one phone.' },
-      { g: ['seabattle'], t: 'Sea Battle: 5 × 5 Classic has 3 ships: Cruiser 3, Submarine 2, Destroyer 2. One shot a turn: hit, miss or sunk. No weapons, no defenses.' },
-      { g: ['seabattle'], t: 'Sea Battle: big squares on a small phone. 5 × 5 games and their best accuracy are kept apart from the bigger seas.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

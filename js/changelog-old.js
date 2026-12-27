@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.215.0', date: '2026-12-26', items: [
+      { g: ['seabattle'], h: 'New 5 × 5 Classic mode', t: 'Sea Battle: a new 5 × 5 Classic card on the New game screen. A quick, true classic game for 2 players on one phone.' },
+      { g: ['seabattle'], t: 'Sea Battle: 5 × 5 Classic has 3 ships: Cruiser 3, Submarine 2, Destroyer 2. One shot a turn: hit, miss or sunk. No weapons, no defenses.' },
+      { g: ['seabattle'], t: 'Sea Battle: big squares on a small phone. 5 × 5 games and their best accuracy are kept apart from the bigger seas.' }
+    ] },
     { version: 'v1.214.0', date: '2026-12-26', items: [
       { g: ['xiangqi'], h: 'New: Modern pieces', t: 'Chinese Chess: new Modern pieces. Each piece is a small figure seen from above: the general has a crown, the chariot is a cart, the cannon has a long barrel.' },
       { g: ['xiangqi'], t: 'Chinese Chess: Modern also brings a clean sand board with a blue river and shaded palaces. Red and Black keep their colours, and each side faces the other.' },

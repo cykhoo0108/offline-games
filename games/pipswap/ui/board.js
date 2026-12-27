@@ -106,17 +106,19 @@
     } else if (k === ' ' || k === 'Enter') {
       e.preventDefault(); poke();
       if (ui.busy || ui.S.over) return;
+      if (IT.placeAt(i)) return;   // v1.223.0 placing a Snap or Spool (items-ui.js)
       if (ui.sel === i) { ui.sel = -1; say('Dropped.'); }
       else if (ui.S.mask[i] && ui.S.p[i] >= 0 && !E.knotted(ui.S.p[i])) { ui.sel = i; say('Picked ' + E.pieceName(ui.S.p[i]) + '. An arrow swaps it, Esc drops it.'); }
       else say(ui.S.mask[i] && E.knotted(ui.S.p[i]) ? 'A knot cannot be swapped.' : 'Nothing to pick here.');
       labelAll(); draw();
     } else if (k === 'Escape') {
+      if (IT.placing()) { e.preventDefault(); IT.cancel(); return; }
       if (ui.sel >= 0) { e.preventDefault(); ui.sel = -1; say('Dropped.'); labelAll(); draw(); }
     } else if (k === 'h' || k === 'H') { e.preventDefault(); sayHint(); }
   });
   document.addEventListener('keydown', function (e) {
     if (vPlay.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { e.preventDefault(); toMap(); }
+    if (e.key === 'Escape') { e.preventDefault(); if (!IT.cancel()) toMap(); }
     else if ((e.key === 'h' || e.key === 'H') && document.activeElement && !gridEl.contains(document.activeElement)) sayHint();
   });
   gridEl.addEventListener('focusin', function (e) { var c = e.target.closest('.cell'); if (c) { ui.focusI = +c.dataset.i; setFocus(ui.focusI, false); } });
@@ -135,7 +137,7 @@
     try { gridEl.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
   });
   gridEl.addEventListener('pointermove', function (e) {
-    if (!ui.down || ui.down.done || e.pointerId !== ui.down.id) return;
+    if (!ui.down || ui.down.done || e.pointerId !== ui.down.id || IT.placing()) return;
     var dx = e.clientX - ui.down.x, dy = e.clientY - ui.down.y;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < ui.cell * 0.4) return;
     ui.down.done = true;
@@ -149,6 +151,7 @@
     var d = ui.down; ui.down = null;
     if (d.done || ui.busy || ui.S.over) return;
     var i = d.i;
+    if (IT.placeAt(i)) { ui.sel = -1; setFocus(i, false); labelAll(); draw(); return; }
     if (ui.sel === i) ui.sel = -1;
     else if (ui.sel >= 0 && E.adjacent(ui.sel, i)) { var a = ui.sel; ui.sel = -1; trySwap(a, i); return; }
     else if (ui.S.p[i] >= 0 && !E.knotted(ui.S.p[i])) ui.sel = i;

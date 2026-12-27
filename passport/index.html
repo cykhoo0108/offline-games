@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pip Passport · Pip Games</title>
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/rewards.css">
+  <link rel="stylesheet" href="../css/passport.css">
+</head>
+<body>
+  <!-- v1.223.0 Linked games: the Pip Passport (js/passport-ui.js). Rewards at the top when items wait, the Penny balance,
+       a stamp page per Home group, Maths today, the shop and the log. Follows the app theme. -->
+  <header class="bar">
+    <a class="btn back" href="../" aria-label="Back to Home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Home</a>
+    <h1>Pip Passport</h1>
+    <span></span>
+  </header>
+  <main class="pp" id="pp">
+    <section class="rw" id="rw" aria-labelledby="rw-h" hidden>
+      <div class="rw-top"><span class="rw-gift" aria-hidden="true"></span><h2 id="rw-h">Rewards</h2><span class="ln-badge" id="rw-n" aria-hidden="true"></span></div>
+      <ul class="rw-list" id="rw-list"></ul>
+      <div class="rw-foot"><button type="button" class="btn primary" id="rw-all">Claim all</button></div>
+    </section>
+    <p class="pp-off" id="pp-off" hidden>Linked games is off. You keep what you have; nothing new comes in. <a href="../#config">Turn it on in Configuration</a>.</p>
+    <section class="pp-bal" aria-label="Pip Pennies">
+      <span class="pp-coin" id="pp-coin" aria-hidden="true"></span>
+      <p class="pp-n"><b id="pp-coins">0</b><span>Pip Pennies</span></p>
+      <div class="pp-day"><span>Today</span><b id="pp-today">0 of 20</b><span class="pp-bar" aria-hidden="true"><i id="pp-todaybar"></i></span></div>
+    </section>
+    <div class="pp-tabs" role="tablist" aria-label="Stamp pages" id="pp-tabs"></div>
+    <section class="pp-page" id="pp-page" role="tabpanel" tabindex="0" aria-labelledby="pp-ph">
+      <h2 class="pp-ph"><span id="pp-ph">Maths</span><span class="pp-of" id="pp-of"></span></h2>
+      <ul class="pp-stamps" id="pp-stamps"></ul>
+      <p class="pp-note" id="pp-note"></p>
+    </section>
+    <section class="pp-card" aria-labelledby="pp-mh">
+      <h2 id="pp-mh">Maths today</h2>
+      <ul class="pp-mt" id="pp-mt"></ul>
+    </section>
+    <section class="pp-shop" aria-labelledby="pp-sh">
+      <h2 class="pp-ph"><span id="pp-sh">Shop</span><span class="pp-of" id="pp-left"></span></h2>
+      <div class="pp-tiles" id="pp-tiles"></div>
+      <p class="pp-say" id="pp-say" role="status" aria-live="polite"></p>
+    </section>
+    <details class="pp-log">
+      <summary>Log</summary>
+      <ul id="pp-log"></ul>
+    </details>
+    <details class="pp-how">
+      <summary>How it works</summary>
+      <ul>
+        <li>Win a game for the first time: its stamp, +5 Pip Pennies.</li>
+        <li>The first win of the day in a game: +1. A daily puzzle won: +1 more. 3 dailies in one page on one day: +3.</li>
+        <li>Pennies from play stop at 20 a day. Stamps and full pages (+15) come on top.</li>
+        <li>Your first Maths daily of the day: 1 Snap for Pip Swap. 3 different Maths dailies in a day: 1 Spool.</li>
+        <li>Snaps and Spools wait in Rewards. Claim them, or just open Pip Swap: it takes them.</li>
+        <li>The shop sells Pip Swap items for Pennies, 3 a day. Pennies never buy a game’s own coins, stars or power.</li>
+        <li>No ads, no network: it all stays on this phone.</li>
+      </ul>
+    </details>
+    <p class="pp-foot" id="pp-foot"></p>
+  </main>
+  <script src="../js/mail.js"></script>
+  <script src="../js/link-data.js"></script>
+  <script src="../js/link.js"></script>
+  <script src="../js/fx.js"></script>
+  <script src="../js/link-ui.js"></script>
+  <script src="../js/passport-ui.js"></script>
+  <script src="../js/app.js" data-root="../"></script>
+</body>
+</html>

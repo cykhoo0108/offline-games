@@ -396,6 +396,25 @@ games still write them, and Stats merges them in on every read (best of both),
 so no old best is lost. **Reset** on the Stats page asks first, then clears that
 game's stats and its old best key.
 
+## Linked games (v1.223.0)
+
+One shared coin, the **Pip Penny**, a **Pip Passport** (`passport/`) and gifts between games. Design, mocks and shots:
+`offline-apps-design/linked-games/`. No game talks to another: every game already calls `Stats.record`, and
+`js/stats.js` hands each record to `OGLink.note` (`js/link.js`, pure logic; tables in `js/link-data.js`). One key,
+`og.link.v1`, owned by the Passport.
+
+- Pays: first win of the day in a game +1, a daily +1 more, 3 dailies in one page +3 (at most 20 a day); a first win
+  ever: its stamp, +5; a full page +15. A loss pays nothing. A clock set back pays nothing until it passes the last day.
+- Maths dailies: the first of the day puts 1 Snap in the Rewards box, the 3rd different Maths game 1 Spool. Claim posts
+  them to `og.mail.v1` (`pipswapsnap`, `pipswapspool`); opening Pip Swap claims them too. Pip Farm's `pipswap` box is apart.
+- Home (`js/menu/rewards.js`, `js/link-ui.js`, `css/rewards.css`): the coin chip left of Search with a red badge
+  (items to claim), a Passport row in ☰, the Rewards card under Continue (only when items wait). Its x hides it for now;
+  it comes back with a new item or the next day, and the Passport has Rewards at its top.
+- The Maths game pages load `js/link-toast.js`: "+1 Snap for Pip Swap" with Open.
+- Configuration: Linked games On (default) / Off. Off hides the chip, badge, row and card and stops new rewards; you
+  keep what you have. Every page that loads `js/stats.js` loads `js/mail.js`, `js/link-data.js` and `js/link.js` first
+  (`tests/logic-link.test.js` checks it, and that `GAMES` matches the menu).
+
 ## Effects
 
 `js/fx.js` (about 10 KB, no libraries, no images or sounds) draws small celebrations:
