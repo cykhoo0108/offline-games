@@ -110,7 +110,7 @@
   // v1.144.0 trees v2 (design bug-path-2/trees-v2, the user's picks): tower rows 4-5 (Sugar Cube and Honey Pot: row 4
   // only), Common rows 5-10. Row 4: a new trick; row 5: the capstone (most tied to a fork). A row of 3 boxes is a
   // 3-pick row (side c): row 5 of Pin, Ink Pot, Glue, Lamp, Stamp and Common row 5. Old saves keep every row they had.
-  // Row costs: a tower 10 / 20 / 30 / 50 / 80, Common 10 ... 100 (ROW_COSTS); the full tree is 4380 Crumbs (v1.146.0 the Factory's 5 rows).
+  // Row costs: a tower 10 / 20 / 30 / 50 / 80, Common 10 ... 110 (ROW_COSTS); the full tree is 4490 Crumbs (v1.146.0 the Factory's 5 rows; v1.226.0 Common row 11 Pen Pals).
   var ROWS2 = {
     common: [
       [{ id: 'cBuild', name: 'Builder', text: 'New towers cost 10% less', v: 0.1 },
@@ -125,7 +125,12 @@
       [{ id: 'cPlace', name: 'Map Smart', text: 'Places help your towers 25% more (window, shelf, vent, ink spill)', v: 0.25 },
        { id: 'cCombo', name: 'Long Combos', text: 'Wet and Oiled last 20% longer', v: 0.2 }],
       [{ id: 'cBossSlow', name: 'Slow Start', text: 'A boss walks 15% slower for its first 5 s', v: 0.15 },
-       { id: 'cBossGold', name: 'Boss Bounty', text: 'A boss kill pays 25 more gold', v: 25 }]
+       { id: 'cBossGold', name: 'Boss Bounty', text: 'A boss kill pays 25 more gold', v: 25 }],
+      // v1.226.0 row 11 "Pen Pals" (Linked games, DESIGN.md 4 Bug Path): each box opens ONLY in another game (link: the
+      // Passport's og.link.v1 open 'bugpath.box.<link>', copied into save.link). Pick one, as every row.
+      [{ id: 'cTally', name: 'Tally', text: 'Each wave held with no life lost: +4 gold', v: 4, link: 'tally' },
+       { id: 'cRuler', name: 'Ruler', text: 'Towers next to a road bend: range +0.1', v: 0.1, link: 'ruler' },
+       { id: 'cKey', name: 'Spare Key', text: 'The first bug through in a stage bites 0', link: 'sparekey' }]
     ],
     pin: [
       [{ id: 'pinPack', name: 'Pin Pack', text: 'A Pin within 1.2 of another Pin fires 10% faster', v: 0.1 },
@@ -260,6 +265,9 @@
     ]
   };
   Object.keys(ROWS2).forEach(function (br) { ROWS2[br].forEach(function (row) { TREE[br].rows.push(row); }); });
-  DATA.ROW_COSTS = { tower: [10, 20, 30, 50, 80], common: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] };
+  DATA.ROW_COSTS = { tower: [10, 20, 30, 50, 80], common: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110] };
+  // v1.226.0 Pen Pals: where each linked box opens (the Passport's task words are in js/link-data.js OPENS).
+  DATA.LINKS = { tally: 'Win a Hard Target Sums', ruler: 'Win a P6 or Challenge Angle Hunt or Shape Area', sparekey: 'Finish 4 solo quests on Pebble Wilds in Pip Rails' };
+  DATA.LINK_GO = { tally: 'target', ruler: 'anglehunt', sparekey: 'piprails' };
   var BRANCHES = DATA.BRANCHES = ['common', 'pin', 'ink', 'glue', 'lamp', 'stamp', 'sprinkler', 'sling', 'flytrap', 'factory', 'tack', 'pepper', 'sugar', 'mirror', 'trap', 'candle', 'torch', 'fan', 'sniper', 'rod', 'barrel', 'honey'];
 })(typeof window !== 'undefined' ? window : globalThis);

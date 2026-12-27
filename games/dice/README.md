@@ -1510,3 +1510,26 @@ The user unlocked Sidestep (was the user's 30%). Short Bow, full L3, forced pick
 | 30% | 87.5 / 87.8 | 89 / 85.2 | 2.6 | 1.5 |
 
 The bot's free pick is Barbs, so the free pick and the Archer max-threat mean (7.25) do not move. Barbs 50% unchanged.
+
+## Linked pacts (v1.226.0, Linked games Phase 2)
+
+One 2nd pact a class, each opened ONLY by a task in another game (the user's only-way rule; design
+`offline-apps-design/linked-games/DESIGN.md` 4, sims `offline-apps-design/linked-games/phase2/SIMS.md`). `M.LINKED`
+(in `M.PACTS`, `cls` one class, cost `M.PACT_COST`, `M.PACT_MAX` unchanged). Their `M.ACH` rows have `link` (the game to
+Go to) and never count a run; `ui/start.js` calls `M.linkSync(st, OGLink.openKeys(localStorage))`, which sets
+`st.ach[id] = 1` for each `og.link.v1` open `dice.pact.<id>` (kept for good, Linked games off too). The Pacts tab shows
+them in their own dashed panel; a locked one's sheet says "Unlock: ..." with Go to that game.
+
+| Pact | Class | Up (fx) | Down (fx) | Opens in |
+|---|---|---|---|---|
+| Short Temper | Warrior | Fury 2 at the start of a fight (`temper`) | Fury -1 after every foe move (`temperDrop`) | Medium or Hard win: Chess, Chinese Chess, Animal Chess, Gomoku |
+| Steady Draw | Archer | Aim die +1 (`aimUp`, P) | 1 re-roll less a fight (`rrCut`) | Word in 4 guesses or fewer |
+| Spark Well | Mage | 1st spell a turn -1 mana (`firstCut`) | Ward -2 Aura (`wardCut`) | 2 Pip Rails solo quests, Sundered Shores |
+| Last Grudge | Guardian | Spite Strike 3 a Grudge (`sstrike` +1) | Grudge max -3 (`grudgeCut`) | 5 different Car Park levels, Medium+ |
+| Late Bloom | Druid | Boosts +1 use (`boostUse`) | Grove shut on turn 1 (`lateGrove`, no Rain Bowl heal on that opening) | any 10 x 10 Nonogram picture |
+| Marked Deck | Magician | High Card plays as One Pair of its top die (`marked`) | max health -3 (`hpCut`) | a clean Sudoku Challenge |
+
+Names: the design's Bitter End (a foe trait) and Long Shape (a Druid tree box) clashed in game: Last Grudge, Late Bloom.
+Five of a Kind, Barbs 50% and Sidestep are untouched. Milestone: each class open past the Warrior pays +3 Pennies once
+(`Stats.link('dice', 'class.<id>')` in `ui/over.js`).
+

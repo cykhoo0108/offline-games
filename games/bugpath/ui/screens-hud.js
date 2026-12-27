@@ -103,6 +103,7 @@
       drawTower(g, c.dataset.tic, h / 2, h / 2, h * 0.93, 0); UI.icsDrawn = (UI.icsDrawn || 0) + 1;
     });
   }
+  var LOCK = '<svg class="lki" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';   // v1.226.0 a locked Pen Pals box
   function treeView() {
     mapsEl.className = 'maps tree';
     var B = BP.TREE[treeBr], spent = BP.treeSpent(UI.save.tree);
@@ -117,9 +118,12 @@
       var key = BP.treeKey(treeBr, i), got = UI.save.tree[key], prev = i === 0 || !!UI.save.tree[BP.treeKey(treeBr, i - 1)];
       var can = BP.canBuyRow(UI.save, treeBr, i), cost = BP.rowCost(treeBr, i), three = row.length === 3;   // v1.144.0 a 3-pick row
       var state = got ? 'bought' : !prev ? 'opens after row ' + i : can ? cost + ' crumbs: tap a side' : cost + ' crumbs';
-      return '<div class="trow' + (got ? ' got' : '') + (three ? ' three' : '') + '"><p class="th">Row ' + (i + 1) + (three ? ' <span class="p3">pick 1 of 3</span>' : '') + ' <small>' + state + '</small></p><div class="pair">' +
+      var pals = row.some(function (b) { return b.link; });   // v1.226.0 Pen Pals: boxes opened in other games
+      if (pals && !got && prev && !can && !row.some(function (b, j) { return BP.boxOpen(UI.save, treeBr, i, 'abc'[j]); })) state = 'opens in other games';
+      return '<div class="trow' + (got ? ' got' : '') + (three ? ' three' : '') + (pals ? ' pals' : '') + '"><p class="th">Row ' + (i + 1) + (pals ? ' <b class="pals-n">Pen Pals</b>' : '') + (three ? ' <span class="p3">pick 1 of 3</span>' : '') + ' <small>' + state + '</small></p><div class="pair">' +
         row.map(function (box, j) {
-          var side = 'abc'[j], on = got === side, dis = got ? false : !can;
+          var side = 'abc'[j], on = got === side, lk = !!box.link && !BP.boxOpen(UI.save, treeBr, i, side), dis = lk || (got ? false : !can);
+          if (lk) return '<button class="btn side lk" type="button" data-row="' + i + '" data-side="' + side + '" disabled aria-label="' + esc(box.name + ': ' + box.text + '. Locked. Unlock: ' + BP.LINKS[box.link]) + '"><b>' + LOCK + ' ' + box.name + '</b><small>' + UI.tidy(box.text) + '</small><small class="unl">Unlock: ' + esc(BP.LINKS[box.link]) + '</small></button>';
           return '<button class="btn side" type="button" data-row="' + i + '" data-side="' + side + '" aria-pressed="' + on + '"' + (dis ? ' disabled' : '') +
             ' aria-label="' + box.name + ': ' + box.text + (box.fork ? ', helps ' + box.fork.toUpperCase() + ' ' + BP.FORKS[treeBr][box.fork].name : '') + (on ? ', picked' : got ? ', tap to swap' : can ? ', buy for ' + cost + ' crumbs' : '') + '"><b>' + box.name + (box.fork ? ' <i class="fk" title="Helps the ' + BP.FORKS[treeBr][box.fork].name + ' side">' + box.fork.toUpperCase() + '</i>' : '') + '</b><small class="icl" data-long="' + esc(box.name + ': ' + box.text) + '">' + (W.TREE[box.id] ? ic(W.TREE[box.id]) : UI.tidy(box.text)) + '</small></button>';   // v1.135.0 the icon line; the sentence on a long press and in aria-label
         }).join('') + '</div></div>';

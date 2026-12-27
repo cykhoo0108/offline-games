@@ -11,6 +11,10 @@
     snap: '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#2f6fc0" stroke="#173a66" stroke-width="2"/><circle cx="18" cy="18" r="6.5" fill="#e4e4de" stroke="#4d4d48" stroke-width="1.2"/><circle cx="18" cy="18" r="3" fill="#9d9d96"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M24.4 11.6l2.4-2.4M11.6 11.6 9.2 9.2M24.4 24.4l2.4 2.4M11.6 24.4l-2.4 2.4"/></g></svg>',
     spool: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="10.5" y="8" width="15" height="4" fill="#d8433b"/><rect x="10.5" y="12" width="15" height="4" fill="#e6ad1f"/><rect x="10.5" y="16" width="15" height="4" fill="#3f9a4f"/><rect x="10.5" y="20" width="15" height="4" fill="#2f6fc0"/><rect x="10.5" y="24" width="15" height="4" fill="#8a4fb8"/><ellipse cx="18" cy="7" rx="11" ry="3.2" fill="#c99a62" stroke="#6e4a22" stroke-width="1.2"/><ellipse cx="18" cy="29" rx="11" ry="3.2" fill="#c99a62" stroke="#6e4a22" stroke-width="1.2"/></svg>',
     moves3: '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#f0c060" stroke="#7a6a40" stroke-width="2"/><text x="18" y="23.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#3a2f12">+3</text></svg>',
+    // v1.226.0 Phase 2: an open lock (a pact or box opened for another game) and a keepsake star.
+    open: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="16" width="20" height="15" rx="3" fill="#3c6e47" stroke="#234a2c" stroke-width="1.6"/><path d="M13 16v-4a5 5 0 0 1 10 0" fill="none" stroke="#234a2c" stroke-width="2.4" stroke-linecap="round" transform="rotate(-18 23 12)"/><circle cx="18" cy="23" r="2.2" fill="#fff"/></svg>',
+    lock: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="16" width="20" height="15" rx="3" fill="#efe9da" stroke="#8a8270" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M13 16v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#8a8270" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="23" r="2.2" fill="#8a8270"/></svg>',
+    look: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l4.2 8.8 9.6 1.3-7 6.7 1.7 9.5L18 25.8 9.5 30.3l1.7-9.5-7-6.7 9.6-1.3z" fill="#e6ad1f" stroke="#7a5a1c" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     gift: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1"/><path d="M2.5 9h19M12 9v11M12 9C9 9 7 7.5 8 5.5S12 6 12 9zM12 9c3 0 5-1.5 4-3.5S12 6 12 9z"/></svg>'
   };
   var INK = ['#2f5d9a', '#b8322a', '#2e7d4f', '#6a3d9a'];
@@ -39,6 +43,10 @@
       return { icon: ART[r.id], title: plural(r.n, it.name, it.many), sub: 'For Pip Swap. ' + (r.why === 'three' ? '3 Maths dailies in a day.' : gameName(r.why) ? gameName(r.why) + ' daily.' : 'A Maths daily.') };
     }
     if (r.kind === 'stamp') return { icon: stamp(L.BY_ID[r.g] || { glyph: '?' }, 0), title: 'New stamp', sub: gameName(r.g) + '. +' + r.n + ' Pennies.' };
+    // v1.226.0 Phase 2 rows: an open (a pact or box for another game), a keepsake, a milestone or quest prize.
+    if (r.kind === 'open') { var op = L.OPEN[r.g]; return { icon: ART.open, title: 'Open: ' + (op ? op.name : ''), sub: op ? op.what + (op.game === 'dice' ? ' in Pip Climb' : '') + '. Buy it there.' : '' }; }
+    if (r.kind === 'look') { var lk = L.LOOK[r.g]; return { icon: ART.look, title: lk ? lk.name : 'Keepsake', sub: lk && lk.soon ? 'Kept for a later update.' : 'In your Passport.' }; }
+    if (r.kind === 'mark') return { icon: ART.penny, title: '+' + plural(r.n, 'Penny', 'Pennies'), sub: markWhy(r) };
     if (r.kind === 'page') return { icon: ART.penny, title: 'Page full: ' + (PAGE_NAME[r.g] || ''), sub: '+' + r.n + ' Pennies and a gold edge.' };
     var w = r.why.split(','), bits = [];
     if (w.indexOf('daily') >= 0) bits.push(gameName(r.g) + ' daily'); else if (w.indexOf('first') >= 0) bits.push(gameName(r.g) + ', first win today');
@@ -46,6 +54,13 @@
     return { icon: ART.penny, title: '+' + plural(r.n, 'Penny', 'Pennies'), sub: bits.join('. ') + '.' };
   }
 
+  function markWhy(r) {
+    var w = r.why || '', m = /^q([a-z]+)$/.exec(w);
+    if (w === 'trade') return 'Pip Farm Trade.';
+    if (w === 'qall') return 'All 40 Pip Rails quests.';
+    if (m) return 'Pip Rails quests: ' + (L.DATA.RAILS_WORLD[m[1]] || 'a world') + '.';
+    return (gameName(r.g) || 'A game') + ': ' + (w === 'boss' ? 'a boss beaten' : w === 'world' ? 'a new world' : w === 'class' ? 'a new class' : 'a milestone') + '.';
+  }
   // Draws the Rewards list into ul. o: { max, more (a link for "+ N more"), onChange () after a claim }.
   function list(ul, o) {
     o = o || {};
@@ -89,5 +104,5 @@
     return n;
   }
 
-  root.OGLinkUI = { ART: ART, stamp: stamp, esc: esc, calm: calm, store: store, words: words, list: list, claim: claim, plural: plural, PAGE_NAME: PAGE_NAME };
+  root.OGLinkUI = { ART: ART, stamp: stamp, esc: esc, calm: calm, store: store, words: words, list: list, claim: claim, plural: plural, PAGE_NAME: PAGE_NAME, gameName: gameName };
 })(typeof window !== 'undefined' ? window : globalThis);

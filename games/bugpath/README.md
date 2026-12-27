@@ -837,3 +837,12 @@ Bot, 200 runs a stage, win % (stages 1-5 of each world):
 ## Tag filter on Pick your towers (v1.176.0)
 
 Design: `offline-apps-design/bug-path-2/tower-filter/` (the tag table and the picks). `tags.js` (no DOM, loaded after `bugpath.js`) adds `BP.TAGS` (id, word, icon, words to say, `has(k)`), `towerTags(k)` and `filterTags(list, picked)` (AND). Each tag comes from the data and the threat chips' rules (`KIT_AID`): Slow, Flyers, Bosses, Shells, Crowds, Hidden, Healers, Far, Wet, Gold. `tests/logic-bugpath-tags.test.js` pins the table. Loadout (`ui/screens.js` `tagRow`, `tagTap`, `tagIcs`): a chip row (aria-pressed) over the towers to take, only tags some tower there has; the Filter line counts ("2 of 19 towers · 4 picked hidden"); Clear; a 0 line with Clear; the live line reads the count. Must-take towers are not filtered; banned towers follow the filter and stay greyed. Each card shows its tag icons (12 px), a picked tag ringed, the words in an sr-only span. The filter is kept for the visit (`UI.kitTags`), not saved.
+
+## Pen Pals: Common row 11 (v1.226.0)
+
+Linked games Phase 2 (`offline-apps-design/linked-games/DESIGN.md`). Row 11 of Common, 110 crumbs, pick 1 of 3:
+Tally `cTally` (+4 gold a wave held with no life lost, `wavePay`), Ruler `cRuler` (a tower on a square next to a road
+bend, `s.bend` from each road's inner waypoints: range +0.1), Spare Key `cKey` (the first bug through in a stage bites 0,
+`s.keyUsed`, saved in a run as `ku`). Each box has `link`: it cannot be bought or picked (`BP.boxOpen`) until the
+Passport opened `bugpath.box.<link>`; `ui/state.js` copies that into `save.link` for good. Challenges never use Common
+rows. `tools/bugpath-sim.js` takes `PENPAL=a|b|c` on the `max` tree.

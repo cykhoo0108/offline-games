@@ -130,6 +130,8 @@ function treeOf(kind) {
       const n0 = BOT_SIDES[br].length;
       BOT_SIDES2[br].split('').forEach((side, i) => { if (kind === 'max' || (br !== 'common' && (kind === 'd5' || i === 0))) t[BP.treeKey(br, n0 + i)] = side; });
     }
+    // v1.226.0 PENPAL=a|b|c: Common row 11 (Pen Pals: Tally, Ruler, Spare Key) on top of 'max'.
+    if (kind === 'max' && /^[abc]$/.test(process.env.PENPAL || '')) t[BP.treeKey('common', 10)] = process.env.PENPAL;
     return t;
   }
   if (kind.startsWith('box:')) { kind.slice(4).split('+').forEach((x) => { const [br, row, side] = x.split(':'); t[BP.treeKey(br, +row)] = side; }); return t; }

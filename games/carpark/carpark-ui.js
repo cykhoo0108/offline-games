@@ -161,7 +161,8 @@
         b[lv.id] = { m: old ? Math.min(old.m, m) : m, s: old ? Math.max(old.s, stars) : stars };
         try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* ignore */ }
       }
-      if (window.Stats) Stats.record('carpark', { result: 'win', timeMs: elapsed, level: lv.daily ? 'daily' : lv.band, daily: !!lv.daily,
+      // v1.226.0 link: the level id (Linked games counts different levels toward Pip Climb's Last Grudge; Stats ignores it).
+      if (window.Stats) Stats.record('carpark', { result: 'win', timeMs: elapsed, level: lv.daily ? 'daily' : lv.band, daily: !!lv.daily, link: lv.id,
         extra: { moves: m, stars: stars, hints: st.hints, daily: lv.daily ? 1 : 0 } });
       $('ov-title').textContent = m <= lv.par ? 'Out, on par!' : 'Out!';
       $('ov-stars').textContent = starText(stars);

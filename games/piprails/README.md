@@ -196,3 +196,10 @@ each goal's parts.
 | `css/*.css` | base, cards, map, screens, worldhelp, preview, history, progress |
 
 Tests: `tests/logic-piprails.test.js`, `tests/logic-piprails-worlds.test.js`, `tests/logic-piprails-progress.test.js`, `tests/e2e-piprails.js` (+ `e2e-piprails-history.js`, `e2e-piprails-progress.js`, `e2e-piprails-worlds.js`, `e2e-piprails-zoom.js`, `e2e-piprails-night.js`, `e2e-piprails-setup.js`, `e2e-piprails-whelp.js`). Balance: `tools/piprails-sim.js --map <id>` (B: `--map wildsb`); B drafts: `tools/piprails-mapb.js`. Start areas: `tools/piprails-starts.js` (audit), `tools/piprails-startfix.js`, `tools/piprails-startpick.js` (STARTS=... in `piprails-sim.js`).
+
+## Solo quests -> Linked games (v1.226.0)
+
+`ui/link.js` tells the Passport every Solo quest done (`Stats.link('piprails', 'q.<world>.<quest id>')`) on page load
+and after a Solo game's end screen marks new ones (it wraps `U.questsAtEnd`). `js/link.js` pays each once: per world at
+2, 4 and 8 quests (Pennies, stickers, a Passport frame; Sundered Shores 2 opens Pip Climb's Spark Well, Pebble Wilds 4
+opens Bug Path's Spare Key), all 40: +25 and the Rail Pass. Reads `og.piprails.quests.v1` only.

@@ -124,3 +124,11 @@ NODE_PATH=/path/to/node_modules node tests/e2e-fx.js /tmp/fx-shots
 NODE_PATH=/path/to/node_modules node tests/e2e-sudoku.js /tmp/sudoku-shots
 node --test tests/logic.test.js     # shared: menu, stats, Exit, and the rules of the older games
 ```
+
+## Challenge (v1.226.0)
+
+The Challenge button deals a Master or Extreme list puzzle run through `transform` with a fresh random seed
+(`Sudoku.challengeDeal`), so no code and no remembered answer. Assist is off and locked; Mistakes shows "n of 2"; a 3rd
+mistake ends the try (`Sudoku.challengeState`, saved as `lost`, so a reload does not reset it); leaving it for another
+game loses it; the next try is a new deal. A clean win records `extra: { challenge: true }`, which opens Pip Climb's
+Marked Deck pact (Linked games, `js/link.js`). Stats and bests count it as its level.

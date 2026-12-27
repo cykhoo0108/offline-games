@@ -61,7 +61,7 @@ async function pickPort() {
     const { context, page } = await newPage(390);
     for (let i = 0; i < 20; i++) { const r = await page.goto(GAME).catch(() => null); if (r && r.ok()) break; await sleep(250); }
     await page.waitForSelector('#trade .up');
-    check(await page.locator('#trade .up').count() === 4, 'Trade: 4 rows (v1.183.0 Pip Swap)');
+    check(await page.locator('#trade .up').count() === 5, 'Trade: 5 rows (v1.183.0 Pip Swap; v1.226.0 Pip Passport)');
     check((await page.textContent('#trade')).includes('5 Pips') && (await page.textContent('#trade')).includes('5 crumbs') && (await page.textContent('#trade')).includes('2 dust') && (await page.textContent('#trade')).includes('1 +3 Moves item'), 'Trade: the gifts');
     check(await page.isDisabled('button[data-trade="dice"]') && (await page.textContent('button[data-trade="dice"]')) === '100M', 'a new farm: 100M, off');
     const flag = () => page.evaluate(() => document.getElementById('b-mail-u').getAttribute('href'));

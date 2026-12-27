@@ -3709,7 +3709,7 @@ test('v1.33.0 split cards: the die picks the line', () => {
   assert.equal(D.splitLine('horn', 4), 0); assert.equal(D.splitLine('horn', 3), 1); assert.equal(D.splitLine('forkaxe', 3), 0); assert.equal(D.splitLine('forkaxe', 2), 1);
 });
 test('v1.33.0 pacts: shape, fit, 2 at most, respec, and each rule', () => {
-  assert.ok(M.PACTS.length >= 8 && M.PACTS.length <= 14);   // foe dice round 2: + Sentry Oath; v1.85.0 + Packrat
+  assert.ok(M.PACTS.length >= 8 && M.PACTS.length <= 16);   // foe dice round 2: + Sentry Oath; v1.85.0 + Packrat; v1.226.0 + 6 linked pacts
   assert.ok(M.PACTS.filter((p) => !p.cls && !p.weapons).length >= 5, 'most fit every class');
   M.PACTS.forEach((p) => { assert.ok(p.up && p.down && p.cost === M.PACT_COST, p.id); });
   const sc = M.node('p-small');

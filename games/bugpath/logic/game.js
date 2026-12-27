@@ -40,6 +40,8 @@
     if (m.gutter != null) for (var gx = 0; gx < cols; gx++) { gutter[gx + ',' + m.gutter] = 1; [[gx, m.gutter], [gx, m.gutter - 1]].forEach(function (q) { if (tiles[q[0] + ',' + q[1]]) wetSq[q[0] + ',' + q[1]] = 1; }); }
     var grass = {}; (m.grass || []).forEach(function (q) { var k = q[0] + ',' + q[1]; if (tiles[k]) grass[k] = 1; });   // v1.126.0 tall grass: road squares
     var win = {}; (m.win || []).forEach(function (q) { var k = q[0] + ',' + q[1]; if (!tiles[k]) win[k] = 1; });     // window light: build squares
+    // v1.226.0 Ruler (Pen Pals): road bends = the inner waypoints of each road; a build square next to one (8 around).
+    var bend = {}; m.paths.forEach(function (p) { for (var bi = 1; bi + 1 < p.length; bi++) for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) { var bk = (p[bi][0] + dx) + ',' + (p[bi][1] + dy); if (!tiles[bk]) bend[bk] = 1; } });
     var ink = {}, ring = {}, bsq = {};   // v1.127.0
     (m.ink || []).forEach(function (q) { var k = q[0] + ',' + q[1]; if (tiles[k]) ink[k] = 1; });
     (m.ring || []).forEach(function (q) { var k = q[0] + ',' + q[1]; if (tiles[k]) ring[k] = 1; });
@@ -53,7 +55,7 @@
     function newState() { return { map: mapId, dark: !!m.dark, oil: oil, wetSq: wetSq, gutter: gutter, tiers: m.tiers || null, theme: (DATA.THEMES && DATA.THEMES[mapId]) || [], rain: m.rain || null, tierCr: 0, routes: m.routes || null, paths: paths, pathTiles: tiles, water: water, split: split, laneQ: laneQ, lanes: lanes, air: m.tunnels ? air : null, swap: !!m.swap, roads: m.paths.length, cols: cols, rows: rows, waves: opts.waves || m.waves.length,
              gold: opts.gold != null ? opts.gold : GOLD + (mods.startGold || 0), lives: opts.lives != null ? opts.lives : LIVES + (mods.startLives || 0),
              wave: 0, running: false, over: false, won: false, time: 0, waveTime: 0,
-             towers: [], bugs: [], queue: [], fx: [], nextId: 1, leaked: 0, bites: {}, kills: 0, bases: {}, grass: grass, win: win, ink: ink, ring: ring, bsq: bsq, wind: m.wind ? { t: ENVX.windEvery / 2, n: 0 } : null,
+             towers: [], bugs: [], queue: [], fx: [], nextId: 1, leaked: 0, bites: {}, kills: 0, bases: {}, grass: grass, win: win, bend: bend, ink: ink, ring: ring, bsq: bsq, wind: m.wind ? { t: ENVX.windEvery / 2, n: 0 } : null,
              tree: tree, mods: mods, kit: Array.isArray(opts.kit) ? opts.kit.slice() : ORDER.slice(0, KIT),
              pinFree: mods.freePin ? 1 : 0, upFree: mods.freeUp ? 1 : 0, killAcc: 0, mk: 0 }; }
   }
@@ -118,6 +120,7 @@
       if (m.stampHit) s.dmg += m.stampHit; if (m.stampFast) s.rate = Math.round((s.rate - m.stampFast) * 100) / 100;
       if (m.stampQuake && lv(t) >= 1 && !s.splash) s.splash = m.stampQuake;
     }
+    if (t.bend && m.cRuler && s.range > 0) s.range = Math.round((s.range + m.cRuler) * 100) / 100;   // v1.226.0 Ruler
     if (t.win && WIN_T[t.k]) { var wx = 1 + (WIN_X - 1) * placeX(m); s.range = Math.round(s.range * wx * 100) / 100; if (s.reach) s.reach = Math.round(s.reach * wx * 100) / 100; s.win = 1; }   // window light: +30%
     return s;
   }
@@ -183,6 +186,7 @@
     if (q != null) t.q = q;
     if (TOWERS[k].aim0) t.aim = TOWERS[k].aim0;
     if (q == null && s.win && s.win[c + ',' + r]) t.win = 1;   // v1.126.0 on a window light square
+    if (q == null && s.bend && s.bend[c + ',' + r]) t.bend = 1;   // v1.226.0 next to a road bend (Ruler)
     if (q == null && sqOf(s, c, r)) t.sq = sqOf(s, c, r);       // v1.127.0 a stove top, high shelf or wind vent
     if (k === 'sugar') cubeUp(s, t);   // the Sniper starts on Strongest
     if (k === 'factory') facUp(s, t);
@@ -341,7 +345,7 @@
     var i = s.towers.indexOf(t); s.towers.splice(i, 1); var ok = canBuild(s, c, r, q, t.k); s.towers.splice(i, 0, t);
     if (!ok) return false;
     t.c = c; t.r = r; if (q != null) t.q = q; else delete t.q;
-    delete t.win; delete t.sq; if (q == null && s.win && s.win[c + ',' + r]) t.win = 1; if (q == null && sqOf(s, c, r)) t.sq = sqOf(s, c, r);
+    delete t.win; delete t.sq; delete t.bend; if (q == null && s.win && s.win[c + ',' + r]) t.win = 1; if (q == null && s.bend && s.bend[c + ',' + r]) t.bend = 1; if (q == null && sqOf(s, c, r)) t.sq = sqOf(s, c, r);
     if (t.k === 'sugar') { var hp = t.hp; cubeUp(s, t); t.hp = hp; }
     if (t.k === 'factory') facUp(s, t);   // v1.146.0 its flag: the nearest road in the new ring
     s.moved = 1; return true;

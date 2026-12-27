@@ -139,6 +139,7 @@
     if (!cd.half && D.SPELL_CUT[cd.id]) n -= W(s, D.SPELL_CUT[cd.id]);
     if (f && !f.inked) n -= T(s, 'ink');
     if (f && T(s, 'turnInk') && f.tInk !== f.turn) n -= T(s, 'turnInk');
+    if (f && P(s, 'firstCut') && f.tInk !== f.turn) n -= P(s, 'firstCut');   // v1.226.0 Spark Well (linked pact): the first spell of a turn
     return Math.max(0, n);
   };
   D.SPELL_CUT = { lance: 'lanceCost', arc: 'arcCost', spark: 'joltCost', flame: 'coatCost', ward: 'wardCost' };
@@ -284,7 +285,7 @@
     else if (id === 'siphon') { ev.push({ k: 'dmg', n: hitFoe(f, sp[0]) }); ev.push({ k: 'heal', n: heal(s, sp[1]) }); }
     else if (id === 'overload') ev.push({ k: 'dmg', n: hitFoe(f, Math.floor(all * 1.5) + sp) });
     else if (id === 'ward') {
-      ev.push({ k: 'aura', n: addAura(s, f, Math.max(0, sp + W(s, 'wardAdd') - (f.clumsy > 0 ? 1 : 0))), total: f.aura });   // v1.32.0 Rune Ward
+      ev.push({ k: 'aura', n: addAura(s, f, Math.max(0, sp + W(s, 'wardAdd') - P(s, 'wardCut') - (f.clumsy > 0 ? 1 : 0))), total: f.aura });   // v1.32.0 Rune Ward
       if (W(s, 'wardChill')) ev.push({ k: 'chill', n: addChill(s, f, W(s, 'wardChill')), total: f.chill });   // v1.32.0 Frost Skin
     }
     else if (id === 'hex') { addWeak(f, sp); ev.push({ k: 'sap', n: f.fweak }); }   // v1.56.0: no Rune Well+ Sap +1 (its paths)

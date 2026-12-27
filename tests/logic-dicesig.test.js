@@ -40,7 +40,7 @@ test('Sentry Oath: dice you gain are d4s; the Mage and the Magician never gain a
 });
 
 test('Signature boxes: one a class tree, out of the pact list, a different class opens each', () => {
-  assert.deepStrictEqual(M.PACTS.map((p) => p.id), ['p-glass', 'p-chain', 'p-heavy', 'p-paid', 'p-corner', 'p-bond', 'p-small', 'p-wager', 'p-pack', 'p-sentry']);
+  assert.deepStrictEqual(M.PACTS.map((p) => p.id), ['p-glass', 'p-chain', 'p-heavy', 'p-paid', 'p-corner', 'p-bond', 'p-small', 'p-wager', 'p-pack', 'p-sentry', 'p-temper', 'p-steady', 'p-spark', 'p-spite', 'p-bloom', 'p-marked']);   // v1.226.0 + the 6 linked pacts
   const by = {};
   D.CLASSES.forEach((k) => {
     const b = M.treeNodes(k.id).filter((n) => n.sig);

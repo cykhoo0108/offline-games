@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.218.1', date: '2026-12-26', items: [
+      { g: ['gomoku', 'chess', 'xiangqi'], h: 'Big boards on tablets', t: 'Gomoku, Chess and Chinese Chess: on an iPad or tablet the board now fills the screen. It grows to the widest size that still leaves the buttons in view, so you never scroll.' },
+      { g: ['gomoku'], h: 'New: Hints On or Off', t: 'Gomoku: a new Hints switch, On or Off, in New game and under the ! button. Off hides every threat mark, for you and the other side, against a friend or the computer. Your pick is kept.' }
+    ] },
     { version: 'v1.218.0', date: '2026-12-26', items: [
       { g: ['xiangqi'], h: 'Modern board: a meadow camp', t: 'Chinese Chess: the Modern board is now a meadow. Grass, small bushes and a plank bridge over the river. Each palace has two flags in its side\'s colour.' },
       { g: ['xiangqi'], t: 'Chinese Chess: in dark mode the meadow turns to night: dark grass and a dim river.' },

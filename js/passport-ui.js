@@ -76,6 +76,27 @@
       '<li><span class="rw-ic">' + U.ART.snap + '</span><span class="rw-t"><b>First Maths daily</b><span>1 Snap for Pip Swap</span></span><span class="pp-st8">' + (t.snap ? '\u2713 Sent' : 'Not yet') + '</span></li>' +
       '<li><span class="rw-ic">' + U.ART.spool + '</span><span class="rw-t"><b>3 different Maths dailies</b><span>1 Spool for Pip Swap</span></span><span class="pp-dots" aria-label="' + Math.min(t.maths, D.SPOOL_AT) + ' of ' + D.SPOOL_AT + '">' + (t.spool ? '\u2713 Sent' : dots) + '</span></li>';
   }
+  // v1.226.0 Linked unlocks (D.OPENS): each pact or box, open (Go to the game it is for) or its task (Go to the game that opens it).
+  var GO_NAME = { dice: 'Pip Climb', bugpath: 'Bug Path' };
+  function links(s) {
+    var ul = $('pp-links'), rails = s.rails || {};
+    ul.textContent = '';
+    L.opensOf(s).forEach(function (o) {
+      var li = doc.createElement('li'), on = !!o.day, prog = '';
+      if (!on && o.u === 'spite') prog = ' (' + s.prog.carpark.length + ' of ' + D.CARPARK_N + ')';
+      if (!on && (o.u === 'spark' || o.u === 'sparekey')) { var w = o.u === 'spark' ? 'shores' : 'wilds', need = o.u === 'spark' ? 2 : 4; prog = ' (' + Math.min(need, (rails[w] || []).length) + ' of ' + need + ')'; }
+      li.className = 'pp-ln' + (on ? ' on' : '');
+      li.innerHTML = '<span class="rw-ic">' + (on ? U.ART.open : U.ART.lock) + '</span><span class="rw-t"><b>' + U.esc(o.name) + '</b><span>' +
+        U.esc(o.what + (o.game === 'dice' ? ' in Pip Climb' : '') + '. ' + (on ? 'Open since ' + dayName(o.day) + ' ' + o.day.slice(5) + '.' : o.task + prog + '.')) + '</span></span>' +
+        '<a class="btn' + (on ? ' primary' : '') + '" href="../games/' + (on ? o.game : o.go) + '/">' + (on ? U.esc(GO_NAME[o.game]) : 'Go') + '</a>';
+      li.setAttribute('aria-label', o.name + ', ' + o.what + ', ' + (on ? 'open' : 'locked: ' + o.task + prog));
+      ul.appendChild(li);
+    });
+    var lk = D.LOOKS.filter(function (x) { return s.looks[x.id]; });
+    $('pp-looks').innerHTML = lk.length ? lk.map(function (x) { return '<span class="pp-chip">' + U.esc(x.name) + (x.soon ? ' <small>(soon)</small>' : '') + '</span>'; }).join('') : 'None yet. Pip Rails solo quests give stickers and frames.';
+    var n = 0; Object.keys(rails).forEach(function (w) { n += rails[w].length; });
+    $('pp-rails').textContent = 'Pip Rails solo quests: ' + n + ' of ' + D.RAILS_ALL.n + '. Prizes at 2, 4 and 8 quests in a world.';
+  }
   function shop(s) {
     var t = L.todayOf(s), box = $('pp-tiles');
     $('pp-left').textContent = t.buys + ' of ' + D.BUY_CAP + ' left today';
@@ -104,6 +125,9 @@
       else if (e.k === 'page') txt = 'Page full \u00b7 ' + (U.PAGE_NAME[e.g] || '') + ' +' + e.n;
       else if (e.k === 'snap' || e.k === 'spool') txt = '1 ' + L.ITEM[e.k].name + ' for Pip Swap';
       else if (e.k === 'claim') txt = 'Claimed ' + e.n + ' ' + (L.ITEM[e.g] ? L.ITEM[e.g].name : '');
+      else if (e.k === 'open') txt = 'Open \u00b7 ' + (L.OPEN[e.g] ? L.OPEN[e.g].name : '');
+      else if (e.k === 'look') txt = 'Keepsake \u00b7 ' + (L.LOOK[e.g] ? L.LOOK[e.g].name : '');
+      else if (e.k === 'mark') txt = '+' + e.n + ' \u00b7 ' + U.words({ kind: 'mark', g: e.g, n: e.n, why: (e.w || []).join(',') }).sub.replace(/\.$/, '');
       else if (e.k === 'buy') txt = 'Bought ' + (e.g === 'moves3' ? '+3 Moves' : L.ITEM[e.g] ? L.ITEM[e.g].name : '') + ' ' + e.n;
       else return;
       li.innerHTML = '<time>' + dayName(e.d) + ' ' + e.d.slice(5) + '</time> ' + U.esc(txt);
@@ -118,7 +142,7 @@
     $('pp-coins').textContent = String(s.coins);
     $('pp-today').textContent = t.coins + ' of ' + t.cap;
     $('pp-todaybar').style.width = Math.round(100 * t.coins / t.cap) + '%';
-    tabs(s); page(s); maths(s); shop(s); logList(s);
+    tabs(s); page(s); maths(s); links(s); shop(s); logList(s);
     $('pp-foot').innerHTML = 'Linked games is ' + (s.on ? 'on' : 'off') + '. <a href="../#config">Change in Configuration</a>.';
   }
   draw();

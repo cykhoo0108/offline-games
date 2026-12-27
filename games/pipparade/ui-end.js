@@ -56,6 +56,8 @@
       save.run = null; write(KEY, save);
       var ex = won ? { stars: ui.S.stars } : {}; if (won && ui.S.stage === ST.length - 1) ex.boss = 1; // the Dust King (the stats sum) if (U.loot.got) ex.loot = 1;
       if (window.Stats) Stats.record('pipparade', { result: won ? 'win' : 'loss', level: 's' + PQWorlds.code(ui.S.stage), extra: ex });
+      // v1.226.0 Linked games milestone: a boss stage won pays +3 Pennies once (js/link.js).
+      if (won && PQGear.isBoss(ui.S.stage) && window.Stats && Stats.link) Stats.link('pipparade', 'boss.s' + ui.S.stage);
       if (won && window.FX && FX.confetti) FX.confetti(40);
     }
     var next = won && ui.S.stage + 1 < ST.length;

@@ -33,7 +33,7 @@
     s.fight = { foe: foeId, hp: hp, max: hp, block: 0, burn: 0, rage: 0, stun: false, hex: 0, elite: !!elite, key: !!key,
       add: (FOES[foeId].tut ? 0 : D.HIT_ADD[s.floor - 1]) + (elite ? D.ELITE_HIT + (L(s) >= 3 ? D.L3_ELITE_HIT : 0) + (G(s, 'road') ? D.GIFT_ROAD_HIT : 0) : 0),   // v1.63.0 Bold Detour
       step: start || 0, turn: 0, dice: [], uses: {}, spent: {}, pBlock: 0, turnHp: hp, rr: 0, fixed: null,
-      rrLeft: s.rerolls + P(s, 'rr') + (G(s, 'steady') && (L(s) < 3 || s.cls === 'magician') ? 1 : 0), rrN: 0,   // v1.63.0 Spare Throw   // v1.33.0 Paid Rolls; v1.39.0 the Spare Die gives none (it lifts re-rolls)
+      rrLeft: Math.max(0, s.rerolls + P(s, 'rr') - P(s, 'rrCut') + (G(s, 'steady') && (L(s) < 3 || s.cls === 'magician') ? 1 : 0)), rrN: 0,   // v1.226.0 Steady Draw: 1 less   // v1.63.0 Spare Throw   // v1.33.0 Paid Rolls; v1.39.0 the Spare Die gives none (it lifts re-rolls)
       fx: (s.rules || 1) >= 2, furyOk: D.hasFury(s), fury: 0, weak: 0, clumsy: 0, freeze: 0, frozen: -1, dodge: false, thrown: {},
       // v1.23.0 Archer: Aim (aimV: the die kept for next turn), Dodge (evade: the next hit misses),
       // Trap (fweak: foe hits -1, foe turns), Corrode (stacks: +1 on every hit the foe takes), Long Bow first die (lb).
@@ -45,6 +45,7 @@
     if (P(s, 'hit') || G(s, 'edge')) f.glass = P(s, 'hit') + (G(s, 'edge') ? 1 : 0);   // v1.33.0 Glass Heart; v1.63.0 Sharp Mood
     // v1.29.0 tree: Fury at the start (Hot Blood), a tree re-roll (Lucky Roll); threats: hits +1, elites 3 block, Weak 1.
     if (f.furyOk && D.skillStart(s)) f.fury = Math.min(D.furyMax(s), D.skillStart(s));
+    if (f.furyOk && P(s, 'temper')) f.fury = Math.min(D.furyMax(s), f.fury + P(s, 'temper'));   // v1.226.0 Short Temper (linked pact)
     if (T(s, 'rr')) { f.trr = T(s, 'rr'); f.trrN = 0; }
     if (T(s, 'startWeak') || W(s, 'uWeak')) addWeak(f, T(s, 'startWeak') + W(s, 'uWeak'));   // v1.37.0 First Snare (Archer tree): the foe starts Weak
     // v1.31.0: guard (its block back each turn, from the start) and traits.
@@ -233,7 +234,7 @@
     else if (f.nock && f.nock.drop) { f.nock.n -= f.nock.drop; delete f.nock.drop; }   // v1.33.0 Nock (even): +1 less next turn
     if (f.tcor && f.tcor.until <= f.turn) { f.corrode = Math.max(0, (f.corrode || 0) - f.tcor.n); f.tcor = null; }   // v1.33.0 Trap's Corrode goes
     if (T(s, 'aim2')) f.freeAimUsed = false;   // v1.32.0 Twin Aim: a 2nd Aim every turn
-    if (T(s, 'aimUp')) { if (f.aimV != null) f.aimV = Math.min(D.sides(s), f.aimV + 1); if (f.aimF != null) f.aimF = Math.min(D.sides(s), f.aimF + 1); }   // v1.32.0 Sure Aim
+    if (T(s, 'aimUp') + P(s, 'aimUp')) { var au = T(s, 'aimUp') + P(s, 'aimUp'); if (f.aimV != null) f.aimV = Math.min(D.sides(s), f.aimV + au); if (f.aimF != null) f.aimF = Math.min(D.sides(s), f.aimF + au); }   // v1.32.0 Sure Aim; v1.226.0 + Steady Draw
     if (f.aimV != null) f.dice.push(f.aimS ? { v: f.aimV, on: -1, aim: true, s: f.aimS } : { v: f.aimV, on: -1, aim: true });
     if (f.aimV2 != null) f.dice.push({ v: f.aimV2, on: -1, aim: true });   // Big Quiver
     if (f.aimF != null) f.dice.push(f.aimFS ? { v: f.aimF, on: -1, aim: true, s: f.aimFS } : { v: f.aimF, on: -1, aim: true });     // v1.29.0 Quick Aim: the 2nd aimed die

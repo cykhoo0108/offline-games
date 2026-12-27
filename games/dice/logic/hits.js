@@ -226,7 +226,8 @@
     if (f.openedT === f.turn) return;
     f.openedT = f.turn; f.gdice = 0;
     ev.push({ k: 'groveopen' });
-    if (has(s, 'rainbowl')) ev.push({ k: 'heal', n: heal(s, D.RAIN_HEAL), why: 'rainbowl' });
+    if (f.late) f.late = false;
+    else if (has(s, 'rainbowl')) ev.push({ k: 'heal', n: heal(s, D.RAIN_HEAL), why: 'rainbowl' });
     if (f.grove >= D.groveNeed(s)) transform(s, f, ev);   // Den / Sky Grove: pips put in while it rested
   }
   function addGrove(s, f, n, ev) {
@@ -239,7 +240,7 @@
   // v1.75.0 (UI): what makes a Grove die count double once a fight: 'ripe' (Ripe Grove), 'first' (Early Owl, Lunge), or ''.
   D.groveX2 = function (s) { return D.wmod(s, 'ripe') ? 'ripe' : W(s, 'firstX2') ? 'first' : ''; };
   function transform(s, f, ev) {
-    var over = f.grove - D.groveNeed(s), gd = f.gdice || 0, owl = s.weapon === 'owl', u = 1 + T(s, 'boost2'), nb = 0;
+    var over = f.grove - D.groveNeed(s), gd = f.gdice || 0, owl = s.weapon === 'owl', u = 1 + T(s, 'boost2') + P(s, 'boostUse'), nb = 0;   // v1.226.0 + Late Bloom
     f.grove = 0; f.gdice = 0; f.forms = (f.forms || 0) + 1;
     if (s.ach) s.ach.forms = Math.max(s.ach.forms || 0, f.forms);   // transforms in one fight
     if (f.forms >= D.SIG_TASK.forms && s.cls === 'druid') sigDone(s, 'p-lean');   // v1.87.0 the Lean Spells task
@@ -270,5 +271,6 @@
   function druidFight(s, f) {
     f.grove = has(s, 'acorn') ? Math.min(D.ACORN_KEEP, s.acorn || 0) : 0;
     f.gdice = 0; f.boost = {}; f.restTo = 0; f.forms = 0; f.owl = false; f.immTo = 0; f.seedN = 0;
+    if (P(s, 'lateGrove')) { f.restTo = P(s, 'lateGrove'); f.late = true; }   // v1.226.0 Late Bloom (linked pact): shut on turn 1, opens on turn 2 (no Rain Bowl heal)
   }
 })(typeof window !== 'undefined' ? window : globalThis);

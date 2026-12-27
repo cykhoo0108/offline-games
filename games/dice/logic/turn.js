@@ -60,6 +60,9 @@
     if (f.fd && f.fd.length && s.hp > 0) fdCurseTick(s, f, ev);   // foe dice: Vesicle, Ooze
     if (s.hp > 0) {
       foeMove(s, f, ev);
+      // v1.226.0 Short Temper (linked pact): Fury cools 1 after every foe move (the design's 'a move that misses you' alone
+      // barely cost anything: the bot is hit almost every turn, Sword full L3 97; this: 87, L3 + all threats 4.5).
+      if (P(s, 'temperDrop') && f.furyOk && f.fury > 0 && s.phase === 'fight') f.fury = Math.max(0, f.fury - P(s, 'temperDrop'));
       if (s.phase !== 'fight') return ev;
       if (wasteN && s.hp > 0) { ev.push({ k: 'waste', n: wasteN }); for (var wq = 0; wq < wasteN; wq++) addFd(s, f, 'mote', ev); }
     }

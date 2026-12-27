@@ -104,10 +104,12 @@
   }
   // v1.167.0 Trade: a row a game; Sent for the rest of the day; what waits in its mailbox.
   function store() { try { return localStorage; } catch (e) { return null; } }
+  // v1.226.0 the Pennies row shows only while Linked games is on.
+  function linkOk(t) { return !t.link || !!(window.OGLink && window.Stats && Stats.link && OGLink.isOn(localStorage)); }
   function unitOf(t, n) { return n === 1 ? t.unit : t.units || t.unit; }
   function drawTrade() {
     var day = M.today(), st = store(), price = P.tradePrice(s, day);
-    tradeEl.innerHTML = P.TRADES.map(function (t) {
+    tradeEl.innerHTML = P.TRADES.filter(linkOk).map(function (t) {
       var sent = P.tradedToday(s, t.id, day), wait = st ? M.peek(st, t.id) : 0;
       return '<div class="up' + (sent ? ' sent' : '') + '" data-tr="' + t.id + '"><div class="what"><b>' + t.name + '</b><small>' + t.n + ' ' + unitOf(t, t.n) + '</small><span>' +
         (sent ? 'Sent today. Next trade tomorrow.' : '1 trade a day for this game') + '</span>' +
@@ -128,10 +130,13 @@
   }
   function doTrade(id) {
     if (s.paused || panelKind) return;
+    if (!linkOk(P.tradeOf(id) || {})) return;
     var t = P.trade(s, id, M.today());
     if (!t) return;
+    // v1.226.0 the Pennies row: the Passport pays it (once a day); if it does not, the pips come back.
+    if (t.link && !Stats.link('pipfarm', 'trade')) { s.pips += t.cost; s.tr.done = s.tr.done.filter(function (x) { return x !== t.id; }); drawTop(); drawTrade(); msgEl.textContent = 'The Passport took no Pennies today. Your pips are back.'; return; }
     save();                                  // the trade is paid and marked first, so it is never paid twice
-    var st = store(), ok = st && M.send(st, t.id, t.n);
+    var st = store(), ok = t.link ? true : st && M.send(st, t.id, t.n);
     drawTop(); refreshShop(); drawTrade();
     emit('trade', t);
     msgEl.innerHTML = ok ? 'Sent <b>' + t.n + ' ' + t.unit + '</b> to ' + t.name + '.' : 'Could not send: storage is full.';

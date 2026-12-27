@@ -28,6 +28,12 @@
   function wTrees(id) { return Mt.weaponTrees(id).filter(function (w) { return !D.weapon(w).secret || Mt.armsCheck(metaRead()); }); }
   function tabTrees(id) { return id === 'common' || id === 'pact' ? [id] : [id].concat(wTrees(id)); }
   // Pacts (v1.33.0): no lines, 3 a row in list order.
+  // v1.226.0 a linked pact's Go link to the game that opens it (and a line when Linked games is off).
+  var GO_NAME = { chess: 'Chess', word: 'Word', piprails: 'Pip Rails', carpark: 'Car Park', nonogram: 'Nonogram', sudoku: 'Sudoku' };
+  function linkGo(go) {
+    var off = window.OGLink && !OGLink.isOn(localStorage);
+    return (off ? '<br><b class="tsh-prog">Linked games is off. Switch it on in the Passport first.</b>' : '') + '<br><a class="btn tsh-go" href="../' + go + '/">Go to ' + esc(GO_NAME[go]) + '</a>';
+  }
   function pactLay(nodes) { var pos = {}; nodes.forEach(function (n, i) { pos[n.id] = [[0.17, 0.5, 0.83][i % 3], Math.floor(i / 3)]; }); return { pos: pos, rows: Math.ceil(nodes.length / 3), lane: 0.3 }; }
   // Layout: x = a share of the field, y = a row (84 px apart); 34 px nodes.
   var TR_RH = 84, TR_ND = 34;
@@ -69,7 +75,7 @@
     });
     nodes.forEach(function (n) {
       var p = L.pos[n.id], s = stOf[n.id], tk = s === 'taken' ? Mt.takenBy(st, n.id) : null;
-      var shut = n.sig && s !== 'owned' && !Mt.achDone(st, n.id);   // v1.87.0 a signature box still behind its task
+      var shut = (n.sig || n.link) && s !== 'owned' && !Mt.achDone(st, n.id);   // v1.87.0 a signature box still behind its task; v1.226.0 a linked pact
       var pon = n.tree === 'pact' && s === 'owned' ? (Mt.pactOn(st, n.id) ? ' pon' : ' poff') : '';   // v1.88.2 the pact switch
       var say = n.name + '. ' + (pon ? (pon === ' pon' ? 'Held, on' : 'Held, off') : s === 'owned' ? 'Owned' : s === 'taken' ? 'Taken: ' + tk.name : shut ? 'Locked: ' + Mt.ach(n.id).text : s === 'can' ? n.cost + ' Pips, can buy' : n.cost + ' Pips, locked') + '.';
       html += '<button type="button" class="tnode ' + s + pon + (n.id === L.cap ? ' cap' : '') + (n.sig ? ' sig' : '') + '" data-node="' + n.id + '" style="left:' + p[0] * 100 + '%;top:' + p[1] * TR_RH + 'px" aria-haspopup="dialog" aria-expanded="' + (ui.treeOpenId === n.id) + '" aria-label="' + esc(say) + '">' +
@@ -126,7 +132,10 @@
     if (!open || !Mt.tabOpen(st, lv, ui.treeTab) || !Mt.tabOpen(st, lv, tree)) html = '<div class="tlocknote">' + ic('lock') + '<br>' + esc($('tr-note').textContent) + '</div>';
     else if (tree === 'pact') {
       var held = Mt.pactsHeld(st).length, pon = Mt.pactsOn(st).length;
-      html = '<div class="tmap one"><div class="trbr"><h3 class="trbr-h">Pacts <small id="tr-pon">on ' + pon + '/' + Mt.PACT_MAX + (held > pon ? ' \u00b7 held ' + held : '') + '</small></h3>' + treeField(st, lv, nodes, pactLay(nodes)) + '</div></div>';
+      // v1.226.0 the linked pacts (one a class, opened in another game) in their own panel under the pacts.
+      var own = nodes.filter(function (n) { return !n.link; }), lk = nodes.filter(function (n) { return n.link; }), lo = lk.filter(function (n) { return Mt.achDone(st, n.id); }).length;
+      html = '<div class="tmap one"><div class="trbr"><h3 class="trbr-h">Pacts <small id="tr-pon">on ' + pon + '/' + Mt.PACT_MAX + (held > pon ? ' \u00b7 held ' + held : '') + '</small></h3>' + treeField(st, lv, own, pactLay(own)) + '</div>' +
+        '<div class="trbr trlink"><h3 class="trbr-h">Linked pacts <small>open ' + lo + '/' + lk.length + '</small></h3><p class="trlink-note">One for each class. Each opens only in another game; then buy it here.</p>' + treeField(st, lv, lk, pactLay(lk)) + '</div></div>';
     } else if (!nodes.some(function (n) { return n.br; })) {
       var c = treeCount(st, lv, [tree]);
       html = '<div class="tmap one"><div class="trbr"><h3 class="trbr-h">' + esc(treeName(tree)) + ' <small>' + c.o + '/' + c.all + '</small></h3>' + treeField(st, lv, nodes, { pos: TR_COMMON, rows: 8, lane: 0.3 }) + '</div></div>';
@@ -170,6 +179,7 @@
     // v1.38.0: a pact opens with its challenge (then it still costs Pips).
     var shut = pk && !Mt.owns(st, id) && !Mt.achDone(st, id);
     if (n.sig) rows += '<dt>Open</dt><dd class="tsh-ach' + (shut ? '' : ' ok') + '">' + (shut ? esc(Mt.ach(id).text) + '<br><b class="tsh-prog">Task: not done yet</b>' : 'Task done \u2713') + '</dd>';
+    else if (pact && n.link) rows += '<dt>Open</dt><dd class="tsh-ach' + (shut ? '' : ' ok') + '">' + (shut ? esc(Mt.ach(id).text) + linkGo(n.link.go) : 'Opened in ' + esc(GO_NAME[n.link.go]) + ' \u2713') + '</dd>';   // v1.226.0
     else if (pact) rows += '<dt>Open</dt><dd class="tsh-ach' + (shut ? '' : ' ok') + '">' + (shut ? esc(Mt.ach(id).text) + '<br><b class="tsh-prog">' + esc(Mt.achProgress(st, id)) + '</b>' : Mt.achDone(st, id) ? 'Challenge done \u2713' : 'Held from before. Drop it and it locks.') + '</dd>';
     else rows += '<dt>Needs</dt><dd>' + (pre.length ? pre.join(' + ') : 'Nothing') + '</dd>';
     if (n.pick) { var other = Mt.NODES.filter(function (x) { return x.pick === n.pick && x.id !== id; })[0]; rows += '<dt>Or</dt><dd>' + esc(other.name) + ' (own one, the other shuts)</dd>'; }

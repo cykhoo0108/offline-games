@@ -87,6 +87,8 @@
   // zone (0: A, 1: B); half: the zone clears a foe die this turn (it plays at D.HAND.trade, round down).
   D.handEval = function (s, vals, magic, hn, half) {
     var f = s.fight, H = D.HAND, r = D.handRank(vals, magic), id = r.id;
+    // v1.226.0 Marked Deck (linked pact): High Card plays as One Pair of its top die (the other dice are the rest).
+    if (id === 'high' && r.n && P(s, 'marked')) { var mv = r.v, mr = vals.slice().sort(function (a, b) { return a - b; }); mr.splice(mr.lastIndexOf(mv), 1); r = { id: 'pair', v: mv, v2: 0, rest: mr, odd: mv % 2 === 1, sum: r.sum, n: r.n }; id = 'pair'; }
     var o = { id: id, name: D.HAND_NAME[id], v: r.v, v2: r.v2, hit: 0, blk: 0, heal: 0, burn: 0, chill: 0, weak: 0, pierce: false, clean: false, half: false, muted: false, n: vals.length };
     var st = function (kind, n) { if (kind === 'weak') o.weak += n; else if (kind === 'burn') o.burn += n; else o.chill += n; };
     if (id === 'five') { o.clean = true; o.hit = xOf(H.fiveX, f ? f.max : 0); o.heal = f && f.fiveN ? H.encoreH : H.fiveH; }   // the 2nd (Encore): encoreH

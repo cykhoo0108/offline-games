@@ -147,6 +147,17 @@
     return out;
   }
 
+  // v1.226.0 Linked games Phase 2: a game's one-line hook for a milestone (Stats.link('pipswap', 'boss.w2')), the Pip Farm
+  // Trade row ('pipfarm', 'trade') and a Pip Rails solo quest ('piprails', 'q.shores.q3'). js/link.js pays it once; the
+  // page hears 'oglink' like a record. Returns what it paid or null. Never breaks a game.
+  function link(game, key, now) {
+    try {
+      var L = root.OGLink, paid = L && ls() ? L.mark(ls(), game, key, now) : null;
+      if (paid && root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('oglink', { detail: paid }));
+      return paid;
+    } catch (e) { return null; }
+  }
+
   // Numbers for display. `streak` is 0 once a whole day has passed with no win.
   function summary(id, now) {
     var g = game(readAll(), id), today = dayKey(now || new Date());
@@ -181,7 +192,7 @@
   }
 
   var Stats = {
-    KEY: KEY, record: record, summary: summary, reset: reset, register: register,
+    KEY: KEY, record: record, link: link, summary: summary, reset: reset, register: register,
     games: function () { return REG.slice(); }, get: reg, dayKey: dayKey, dailyDone: dailyDone,
     _setStorage: function (s) { store = s; }  // tests only
   };

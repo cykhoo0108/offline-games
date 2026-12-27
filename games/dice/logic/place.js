@@ -327,7 +327,7 @@
     else if (id === 'retaliate' || id === 'sstrike') {
       var gr = grudgeUse(f);
       if (gr) { f.grudge = 0; ev.push({ k: 'grudge', n: -gr, total: 0 }); }
-      ev.push({ k: 'dmg', n: hitFoe(f, D.GTUNE[id === 'sstrike' ? 'sstrike' : 'hitback'] * gr), grudge: gr });
+      ev.push({ k: 'dmg', n: hitFoe(f, (id === 'sstrike' ? D.GTUNE.sstrike + P(s, 'sstrike') : D.GTUNE.hitback) * gr), grudge: gr });
     }
     else if (id === 'unbreak') { f.unb = true; ev.push({ k: 'unbreak' }); }
     // ---- v1.58.0 Druid ----

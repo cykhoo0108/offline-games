@@ -25,7 +25,10 @@
     { id: 'bugpath', name: 'Bug Path', n: 5, unit: 'crumbs', href: '../bugpath/' },
     { id: 'pipparade', name: 'Pip Parade', n: 2, unit: 'dust', href: '../pipparade/' },
     // v1.184.0 (offline-apps-design/pipswap-items): one +3 Moves item for Pip Swap's bag. units: the word for 2 or more.
-    { id: 'pipswap', name: 'Pip Swap', n: 1, unit: '+3 Moves item', units: '+3 Moves items', href: '../pipswap/' }
+    { id: 'pipswap', name: 'Pip Swap', n: 1, unit: '+3 Moves item', units: '+3 Moves items', href: '../pipswap/' },
+    // v1.226.0 Linked games Phase 2: 2 Pip Pennies for the Passport (link: paid by js/link.js through Stats.link, not mail;
+    // the row hides while Linked games is off).
+    { id: 'pennies', name: 'Pip Passport', n: 2, unit: 'Pip Pennies', href: '../../passport/', link: 1 }
   ];
 
   // ---- upgrades ----

@@ -27,10 +27,20 @@
   function readSaved() {
     try {
       var v2 = localStorage.getItem(KEY);
-      if (v2 != null) return BP.readSave(v2);
+      if (v2 != null) return linkSync(BP.readSave(v2));
       var v1 = localStorage.getItem(OLD_KEY); UI.migrated = v1 != null;
-      return BP.readSave(v1);
+      return linkSync(BP.readSave(v1));
     } catch (e) { return BP.blankSave(); }
+  }
+  // v1.226.0 Pen Pals: boxes the Passport opened (og.link.v1 open 'bugpath.box.<id>') are kept in this save for good.
+  // UI.linkNew: the ones new on this read (a toast on the start screen).
+  function linkSync(sv) {
+    var o = window.OGLink ? OGLink.openKeys(localStorage) : {};
+    Object.keys(BP.LINKS).forEach(function (k) {
+      if (o['bugpath.box.' + k] && !(sv.link && sv.link[k])) { (sv.link = sv.link || {})[k] = 1; (UI.linkNew = UI.linkNew || []).push(k); }
+    });
+    if (UI.linkNew && UI.linkNew.length) { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) { /* storage full */ } }
+    return sv;
   }
   function write() { try { localStorage.setItem(KEY, JSON.stringify(UI.save)); } catch (e) { /* storage full or blocked */ } }
   // Between waves only: a run in a wave keeps the save from before it.
@@ -51,5 +61,7 @@
     if (!window.Stats || !UI.s) return;
     Stats.record('bugpath', { result: won ? 'win' : 'loss', score: won ? UI.s.lives : undefined, level: 'map' + UI.s.map,
       extra: { waves: won ? UI.s.waves : Math.max(0, UI.s.wave - 1), kills: UI.s.kills } });
+    // v1.226.0 Linked games milestone: each world past the first that is open pays once (+5 Pennies, js/link.js).
+    if (won && Stats.link && UI.save) BP.WORLDS.forEach(function (w, i) { if (i && BP.worldOpen(UI.save, w.id)) Stats.link('bugpath', 'world.w' + w.id); });
   }
 })();
