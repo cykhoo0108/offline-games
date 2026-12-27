@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.217.0', date: '2026-12-26', items: [
+      { g: ['app'], h: 'New name: Pip Games', t: 'The app is now called Pip Games. On your home screen the icon says Pip Games, so it is easy to spot.' },
+      { g: ['app'], t: 'Your games, saves and stats stay just as they were. The web address does not change.' }
+    ] },
     { version: 'v1.216.0', date: '2026-12-26', items: [
       { g: ['pipflip'], h: 'New: Thorny mode', t: 'Pip Flip: a new Thorny mode. Pick Cards: Thorny in New game for 11 mean cards. Classic stays the default and does not change.' },
       { g: ['pipflip'], t: 'Pip Flip: in Thorny, a Stay is not safe. Pinch takes a player\'s biggest number, Knock throws it away, and Nudge makes a player flip 1 card, then stay.' },

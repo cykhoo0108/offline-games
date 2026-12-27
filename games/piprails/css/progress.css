@@ -1,0 +1,37 @@
+/* Pip Rails: Solo progress on the world chooser (offline-apps-design/rails-progress, ui/progress.js). Light only.
+   Under each world card's map row: Quests as 8 segments and n/8, map A (Day) and B (Night) with their best Solo score
+   and its band (6 pips: gold by day, indigo at night), Solo games on the world; a gold crown and rim at 8/8.
+   The Day / Night buttons show that map's best in place of the short line. */
+.wcard { position: relative; }
+.wprog { display: block; border-top: 1px dashed var(--line2); padding: 7px 12px 8px; background: #fffaf0; }
+.wprog[hidden] { display: none; }
+.wp-h { display: flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+.wp-h .wall { color: #7a5600; letter-spacing: 0; text-transform: none; font-size: .78rem; }
+.wp-h .gm { margin-left: auto; letter-spacing: 0; text-transform: none; font-size: .74rem; color: var(--ink); background: #eee6d2; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+.wp-g { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; row-gap: 5px; font-size: .82rem; }
+.wp-g .tl { font-weight: 700; white-space: nowrap; }
+.wp-g .tc { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; min-width: 2.2em; }
+.wp-g .tc.full { color: #2f7a3d; }
+.qseg { display: flex; gap: 2px; height: 10px; }
+.qseg i { flex: 1; border-radius: 2px; background: #f1ead8; box-shadow: inset 0 0 0 1px var(--line2); }
+.qseg i.on { background: #4caf6a; box-shadow: none; }
+.wp-g .bd { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wp-g .wbn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--soft); font-size: .78rem; min-width: 0; }
+.pips { display: flex; gap: 2px; flex: none; }
+.pips i { width: 7px; height: 7px; border-radius: 50%; background: #e4dcc8; }
+.pips i.on { background: #f0b429; box-shadow: 0 0 0 1px #9a6c00; }
+.pips.n i.on { background: #6d74b8; box-shadow: 0 0 0 1px var(--ink); }
+.wp-n { display: block; font-size: .74rem; color: var(--soft); margin-top: 4px; }
+.wcrown { position: absolute; right: 8px; top: 6px; width: 34px; height: 26px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); pointer-events: none; }
+.wcrown[hidden] { display: none; }
+.wcard.qall { border-color: #c99a0e; box-shadow: 0 0 0 2px #f0c060; }
+.sideb .st small.sbest em { font-style: normal; font-weight: 700; color: var(--ink); }
+.sideb .st small[hidden] { display: none; }
+@media (max-width: 360px) { .wprog { padding: 6px 8px 7px; } .wp-g { column-gap: 6px; font-size: .78rem; } .pips i { width: 6px; height: 6px; } }
+/* wide and short: the block takes the full width under the map row and How it works */
+@media (min-width: 600px) and (max-height: 600px) {
+  .wcard .banner.wban { flex-wrap: wrap; }
+  .wcard .wtop { flex-basis: 38%; } .wcard .whow { flex-basis: 50%; } .qseg { min-width: 96px; }
+  .wprog { flex: 1 1 100%; order: 3; padding: 4px 52px 5px; }
+  .wp-g { grid-template-columns: auto 1fr auto auto 1fr auto auto 1fr auto; row-gap: 0; }
+}

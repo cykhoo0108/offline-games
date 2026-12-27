@@ -109,9 +109,19 @@ Realms B (Ketupat 9 of 11 in the east) with 4 shape swaps each (`ver: 2`).
 ## Solo quests (v1.20x)
 
 8 quests a world, Solo only, kept for good (`og.piprails.quests.v1`): 1-2 easy, most "some tries", 1-2 hard ("No
-shortcuts": a score without the wild card). The world chooser shows "Quests n / 8" and the list; the final score ticks
-the met ones (a pop on new ones). Logic `logic/quests.js`, UI `ui/quests.js`; tuned with
+shortcuts": a score without the wild card). The world chooser shows them in the world's Solo progress and a button opens the list; the final score
+ticks the met ones (a pop on new ones). Logic `logic/quests.js`, UI `ui/quests.js`; tuned with
 `tools/piprails-sim.js --casual [--nowild]`. Rates and the list: `offline-apps-design/next-station/quests/README.md`.
+
+## Solo progress (v1.225.0)
+
+In Solo, each world card on the chooser has a progress block (`ui/progress.js`, `css/progress.css`, numbers from
+`R.worldProgress` in `logic/progress.js`), like Pip Swap's world cards: Quests as 8 segments and n/8; map A (Day) and
+B (Night) each with the best Solo score and its band (6 pips, the map's own bands, `R.bandOf`); Solo games on the
+world (A + B); a gold crown and rim when all 8 quests are done. The Day / Night buttons show that map's best. A
+finished Solo game is kept a map in `og.piprails.solo.v1` `{ v: 1, maps: { mapId: { n, best } } }` (from v1.225.0;
+older saves kept no score a map, so a world with quests but no games says "Best scores and games count from now on").
+Mock and shots: `offline-apps-design/rails-progress/`.
 
 ## Phones
 
@@ -161,7 +171,7 @@ the classic rules. Every number is read from the map table. Flyovers are spread 
 
 `og.piprails.settings.v1` `{ click: 'normal' | 'quick' }`: Normal (default) previews a stretch (dashed line, ring) and
 places it on Confirm, a second tap on the stop, or Enter; a tap elsewhere or Esc cancels. Quick places it in one tap.
-The game is saved in `og.piprails.v1` after every tap; bests in `og.piprails.best.v1`. A sheet carries `map: 2`; a game
+The game is saved in `og.piprails.v1` after every tap; bests in `og.piprails.best.v1`; Solo games and bests a map in `og.piprails.solo.v1`. A sheet carries `map: 2`; a game
 saved on the v1.197.0 map (no `map`) is cleared on load and the home screen says "The map was updated" (a flip-only host
 game has no map and goes on).
 
@@ -180,8 +190,9 @@ each goal's parts.
 | `logic/map.js` | the 5 maps, `R.use(id)`; builds stops, links (straight through gaps; sea, wall and strait stop them), flyovers and crossing conflicts; the cards |
 | `logic/rules.js` | a sheet: legal moves (gates, stairs), Simpang, Jalan-Jalan, round end, undo, save (map id); the host deck and stairs |
 | `logic/quests.js` | the 8 Solo quests a world: the numbers they read, met, saved, counted |
+| `logic/progress.js` | Solo progress a world: games and best a map (the saved record), the band of a best, quests n/8 |
 | `logic/score.js` | line and game scores (with the map rule's bonus), the 5 goals, each map's bands, the score highlight data |
-| `ui/*.js` | core (state, saves, the stairs state), history (the card history row, sheet and Host only strip; the Simpang banner and Y badges), art-night (the night look), zoom (the board's Zoom, pan and pinch), art, art-worlds, art-setup and art-rules (drawings; art-rules: each rule's banner picture and example turn), mapview, carousel (the banner carousels), worldhelp (each world card's How it works and its (?) help sheet), setup (the 3 New game steps), host, play (active line, bonus panel), sheet (scores), library (the icon key), main (wiring) |
-| `css/*.css` | base, cards, map, screens, worldhelp, preview, history |
+| `ui/*.js` | core (state, saves, the stairs state), history (the card history row, sheet and Host only strip; the Simpang banner and Y badges), art-night (the night look), zoom (the board's Zoom, pan and pinch), art, art-worlds, art-setup and art-rules (drawings; art-rules: each rule's banner picture and example turn), mapview, carousel (the banner carousels), worldhelp (each world card's How it works and its (?) help sheet), setup (the 3 New game steps), host, play (active line, bonus panel), sheet (scores), library (the icon key), main (wiring), quests and progress (the world chooser's Solo progress block) |
+| `css/*.css` | base, cards, map, screens, worldhelp, preview, history, progress |
 
-Tests: `tests/logic-piprails.test.js`, `tests/logic-piprails-worlds.test.js`, `tests/e2e-piprails.js` (+ `e2e-piprails-history.js`, `e2e-piprails-worlds.js`, `e2e-piprails-zoom.js`, `e2e-piprails-night.js`, `e2e-piprails-setup.js`, `e2e-piprails-whelp.js`). Balance: `tools/piprails-sim.js --map <id>` (B: `--map wildsb`); B drafts: `tools/piprails-mapb.js`. Start areas: `tools/piprails-starts.js` (audit), `tools/piprails-startfix.js`, `tools/piprails-startpick.js` (STARTS=... in `piprails-sim.js`).
+Tests: `tests/logic-piprails.test.js`, `tests/logic-piprails-worlds.test.js`, `tests/logic-piprails-progress.test.js`, `tests/e2e-piprails.js` (+ `e2e-piprails-history.js`, `e2e-piprails-progress.js`, `e2e-piprails-worlds.js`, `e2e-piprails-zoom.js`, `e2e-piprails-night.js`, `e2e-piprails-setup.js`, `e2e-piprails-whelp.js`). Balance: `tools/piprails-sim.js --map <id>` (B: `--map wildsb`); B drafts: `tools/piprails-mapb.js`. Start areas: `tools/piprails-starts.js` (audit), `tools/piprails-startfix.js`, `tools/piprails-startpick.js` (STARTS=... in `piprails-sim.js`).
