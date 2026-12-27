@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.224.0', date: '2026-12-27', items: [
+      { g: ['bugpath'], h: 'World progress at a glance', t: 'Bug Path: see how much of each world is done. Each world card now shows Stages, Swarm and Challenges as small bars, with how many of 5 you have.' },
+      { g: ['bugpath'], t: 'Bug Path: a world with every star, every stage won in Swarm and every challenge gold gets a gold crown.' },
+      { g: ['bugpath'], t: 'Bug Path: on a world map, each stage you have won has a green tick and its stars under it. Gold stars are won, outlines are still to get.' }
+    ] },
     { version: 'v1.223.0', date: '2026-12-27', items: [
       { g: ['app'], h: 'New: Pip Passport', t: 'Linked games: your wins now count across the app. Every first win in a game puts its stamp in your new Pip Passport and gives Pip Pennies.' },
       { g: ['pipswap'], h: 'Maths dailies send Snaps', t: 'Linked games: win any Maths daily and get a Snap for Pip Swap. Win 3 different Maths dailies in a day for a Spool.' },
@@ -53,12 +58,6 @@
     { version: 'v1.217.0', date: '2026-12-26', items: [
       { g: ['app'], h: 'New name: Pip Games', t: 'The app is now called Pip Games. On your home screen the icon says Pip Games, so it is easy to spot.' },
       { g: ['app'], t: 'Your games, saves and stats stay just as they were. The web address does not change.' }
-    ] },
-    { version: 'v1.216.0', date: '2026-12-26', items: [
-      { g: ['pipflip'], h: 'New: Thorny mode', t: 'Pip Flip: a new Thorny mode. Pick Cards: Thorny in New game for 11 mean cards. Classic stays the default and does not change.' },
-      { g: ['pipflip'], t: 'Pip Flip: in Thorny, a Stay is not safe. Pinch takes a player\'s biggest number, Knock throws it away, and Nudge makes a player flip 1 card, then stay.' },
-      { g: ['pipflip'], t: 'Pip Flip: Thorn cards take 2 to 8 points off the player you give them to, and Half halves their numbers. A round never goes below 0.' },
-      { g: ['pipflip'], t: 'Pip Flip: Sweep 7 clears your other cards when it lands. Twin 12 lets you hold two 12s. Gust and Nap still never hit a player who stayed.' }
     ] },
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

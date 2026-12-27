@@ -2,6 +2,10 @@
 
 Tower defense on a paper sheet on a wood desk (Adventure). Bugs walk a fixed path to your store; build towers beside it. Hold every wave to win a stage; stages sit in worlds (v1.97.0). Design: `offline-apps-design/tower-defense/README.md`.
 
+## World progress at a glance (v1.224.0)
+
+After Pip Swap's world cards (design, mock and before/after shots: `offline-apps-design/bugpath-progress/`). `BugPath.worldProgress(save, world)` (`progress.js`, no DOM) counts a world from what the save already keeps (`best`, `mk`, `chal`), so old saves show their progress at once: stages won, stars, Swarm (stages won with 1+ marks; open once stage 5 is won), marks, challenges won (silver or gold) and gold, a row a stage, and `done` = every star, Swarm on every stage, every challenge gold. `ui/progress.js` + `css/progress.css`: an open world card has Stages, Swarm and Challenges rows (5 segments each, by stage; challenge segments silver or gold) with n/5, "win stage 5" while Swarm is shut, and a gold crown and edge when done. On a world map a won stage has a green tick and its star pill (only won stages show the pill), and chips for stages and challenges won sit by the marks chip. Tests: `logic-bugpath-progress`, `e2e-bugpath-progress` (390, 320).
+
 ## Fix: Home tap sizes (v1.183.3)
 
 The Worlds back button (`.mhead .wback`) and the marks chip (`.home .wmk`) are 48 px tall, up from exactly 44. Layout rounding sometimes made them 43.9 px, which failed the e2e 44 px tap check.

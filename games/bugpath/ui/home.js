@@ -83,7 +83,7 @@
   function cnext(w) {
     var nx = nextOf(w);
     if (nx) return 'Next: <b>' + (w.stages.indexOf(nx) + 1) + ' ' + esc(BP.MAPS[nx].name) + '</b>';
-    return have(w) >= w.stages.length * 3 ? 'All ' + w.stages.length * 3 + ' stars' : 'All won \u00b7 replay for stars';
+    return UI.prog(w).done ? 'All done' : have(w) >= w.stages.length * 3 ? 'All ' + w.stages.length * 3 + ' stars' : 'All won \u00b7 replay for stars';
   }
   function card(w, k) {
     var head = '<div class="wtop"><span class="wn">' + w.id + '</span><div class="wt"><b>' + esc(w.name) + '</b><small>' + esc(w.about) + '</small></div>';
@@ -95,10 +95,10 @@
         '<div class="wb">' + head + '</div>' + (soon ? '<p class="soonl">Coming soon</p>' : '') +
         '<div class="lockl wst off"><b>' + L.text + '</b><span class="nn">' + L.n + '/' + BP.STARS_TO_OPEN + '</span><span class="pbar"><i data-to="' + (L.n / BP.STARS_TO_OPEN) + '"></i></span></div>' + tags(w) + '</div></section>';
     }
-    var hv = have(w), max = w.stages.length * 3;
-    return '<section class="world wc-' + w.id + '" data-w="' + w.id + '" style="--i:' + k + '" tabindex="0" role="button" aria-label="World ' + w.id + ', ' + esc(w.name) + ', ' + hv + ' of ' + max + ' stars. Open its map.">' +
-      art + '<div class="wb">' + head +
-      '<div class="wst"><span class="sv">' + STAR + '</span> <span class="hv" data-to="' + hv + '">' + hv + '</span>/' + max + '<span class="wbar"><i data-to="' + (hv / max) + '"></i></span></div></div>' +
+    var hv = have(w), max = w.stages.length * 3, P = UI.prog(w), pr = UI.progRows(P);   // progress at a glance (ui/progress.js)
+    return '<section class="world wc-' + w.id + (P.done ? ' done' : '') + '" data-w="' + w.id + '" style="--i:' + k + '" tabindex="0" role="button" aria-label="World ' + w.id + ', ' + esc(w.name) + ', ' + hv + ' of ' + max + ' stars, ' + pr.say + 'Open its map.">' +
+      art + UI.progCrown(P) + '<div class="wb">' + head +
+      '<div class="wst"><span class="sv">' + STAR + '</span> <span class="hv" data-to="' + hv + '">' + hv + '</span>/' + max + '<span class="wbar"><i data-to="' + (hv / max) + '"></i></span></div></div>' + pr.html +
       '<p class="cnext">' + cnext(w) + '</p></div></section>';
   }
   function nextWorld(w) { var all = worlds(); for (var i = 0; i < all.length; i++) if (all[i].id === w.id) return all[i + 1] || null; return null; }
@@ -107,14 +107,14 @@
     var chb = UI.chBadge ? UI.chBadge(m) : { html: '', say: '' };   // v1.140.0 the challenge flag
     return '<button class="btn mapb stg' + (won ? ' won' : '') + (m === nx ? ' next' : '') + (i === 4 ? ' boss' : '') + '" type="button" data-map="' + m + '"' + (ok ? '' : ' disabled') +
       ' aria-label="Stage ' + (i + 1) + ', ' + esc(BP.MAPS[m].name) + (i === 4 ? ', the boss' : '') + (ok ? won ? ', won, ' + n + (n === 1 ? ' star' : ' stars') : ', not won yet' : ', locked') + (sc ? ', ' + sc + ' star crumbs left' : '') + (mo ? ', best ' + bm + (bm === 1 ? ' mark' : ' marks') : '') + (ok ? chb.say : '') + (ok && bansText(m) ? ', bans: ' + esc(bansText(m)) : '') + '">' +
-      '<span class="n">' + (ok ? i + 1 : LOCK.replace('<svg', '<svg class="ic"')) + '</span>' + (i === 4 ? '<span class="bt" aria-hidden="true">Boss</span>' : '') + starRow(n) + (sc ? '<span class="scr" aria-hidden="true">' + CRUMB + '+' + sc + '</span>' : '') + (mo && ok ? UI.markBadge(bm) : '') + (ok ? chb.html : '') + '</button>';
+      '<span class="n">' + (ok ? i + 1 : LOCK.replace('<svg', '<svg class="ic"')) + UI.stageTick(won) + '</span>' + (i === 4 ? '<span class="bt" aria-hidden="true">Boss</span>' : '') + (won ? starRow(n) : '') + (sc ? '<span class="scr" aria-hidden="true">' + CRUMB + '+' + sc + '</span>' : '') + (mo && ok ? UI.markBadge(bm) : '') + (ok ? chb.html : '') + '</button>';
   }
   function mapSection(w) {
     var hv = have(w), max = w.stages.length * 3, mo = BP.marksOpen(UI.save, w.id), mks = w.stages.reduce(function (a, m) { return a + ((UI.save.mk && UI.save.mk[m]) || 0); }, 0), nw = nextWorld(w);
     return '<section class="wmap wc-' + w.id + '" data-w="' + w.id + '" hidden aria-label="World ' + w.id + ', ' + esc(w.name) + ', ' + hv + ' of ' + max + ' stars">' +
       '<div class="mhead"><button class="btn wback" type="button" aria-label="All worlds">' + BACK + '<span>Worlds</span></button><h2 class="mt"><span class="wn">' + w.id + '</span> ' + esc(short(w.name)) + '</h2>' +
       '<div class="wst"><span class="sv">' + STAR + '</span> <span class="hv" data-to="' + hv + '">' + hv + '</span>/' + max + (hv < max ? '<span class="wcl">+' + BP.worldStarCrLeft(UI.save, w) + ' crumbs left</span>' : '') + '</div></div>' +
-      '<div class="mrow">' + markChip(w, mo, mks) + '</div>' +
+      '<div class="mrow">' + UI.progChips(UI.prog(w)) + markChip(w, mo, mks) + '</div>' +
       '<div class="scene" data-scene="' + w.id + '"><div class="sart" aria-hidden="true"></div>' + w.stages.map(function (m, i) { return stageBtn(w, m, i); }).join('') + '<div class="walker" aria-hidden="true">' + House.KID + '</div></div>' +
       '<div class="scard" aria-live="polite"></div>' +
       (nw && isOpen(nw) ? '<button class="btn nextw" type="button" data-to="' + nw.id + '">Next world: ' + nw.id + ' ' + esc(nw.name) + ' \u203a</button>' : '') +

@@ -618,5 +618,6 @@
   if (typeof module !== 'undefined' && module.exports) require('../save.js');   // Node: the save part adds itself to BugPath
   if (typeof module !== 'undefined' && module.exports) require('../data/words.js');   // v1.135.0 the short lines (BugPath.words)
   if (typeof module !== 'undefined' && module.exports) require('../challenge.js');   // v1.140.0 Challenge mode (after save.js: it wraps readSave)
+  if (typeof module !== 'undefined' && module.exports) require('../progress.js');   // world progress at a glance (after challenge.js)
 
 })(typeof window !== 'undefined' ? window : globalThis);
