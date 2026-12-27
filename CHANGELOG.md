@@ -9,6 +9,13 @@ in the menu footer):
 
 
 
+## v1.224.0
+
+- Bug Path: world progress at a glance, Pip Swap style (user: see how much of each world is done: stages, stars, Swarm, challenges, a crown). Mock and before/after shots at 390 and 320: `offline-apps-design/bugpath-progress/`. Light only.
+- `BugPath.worldProgress(save, world)` (`games/bugpath/progress.js`, no DOM): stages won, stars, Swarm (stages won with 1+ marks, open after stage 5), marks, challenges won (silver or gold) and gold; `done` = every star, Swarm won on every stage, every challenge gold. All read from what the save already keeps (`best`, `mk`, `chal`): nothing new is saved, so old saves show their progress at once.
+- World cards (`ui/progress.js`, `css/progress.css`): Stages, Swarm and Challenges rows, a bar of 5 segments each (Swarm and Challenges by stage; challenge segments silver or gold) with n/5; "win stage 5" while Swarm is shut; a gold crown and gold edge when done; the card's label says it all. World map: a green tick on each won stage, the star pill only under won stages (gold stars, outlines still to get); chips for stages and challenges won beside the marks chip.
+- Tests: logic-bugpath-progress (blank, old save, Swarm shut/open, silver vs gold, crown); e2e-bugpath-progress at 390 and 320 (rows, counts, crown, ticks, pills, no side-scroll, offline).
+
 ## v1.223.0
 
 - Linked games Phase 1 (user: "make most games related to each other"; rulings: one coin Pip Penny, Phase 1 = Passport + Rewards box + Maths dailies -> Snap / Spool, Claim on items, x only hides the card for now). Design, static and animated mocks, before/after shots: `offline-apps-design/linked-games/`.

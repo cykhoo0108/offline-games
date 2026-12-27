@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.223.0';
+const CACHE_VERSION = 'v1.224.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -65,12 +65,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/bugpath-v1.224.0.webp',
   './img/posters/pipswap-v1.223.0.webp',
   './img/posters/piprails-v1.222.0.webp',
   './img/posters/pipfarm-v1.221.0.webp',
   './img/posters/xiangqi.webp',
   './img/posters/gomoku.webp',
-  './img/posters/pipflip-v1.216.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -344,6 +344,7 @@ const PRECACHE = [
   './games/bugpath/css/home.css',
   './games/bugpath/css/menus.css',
   './games/bugpath/css/extras.css',
+  './games/bugpath/css/progress.css',
   './games/bugpath/data/towers.js',
   './games/bugpath/data/effects.js',
   './games/bugpath/data/bugs.js',
@@ -358,6 +359,7 @@ const PRECACHE = [
   './games/bugpath/logic/step.js',
   './games/bugpath/save.js',
   './games/bugpath/challenge.js',
+  './games/bugpath/progress.js',
   './games/bugpath/tags.js',
   './games/bugpath/data/words.js',
   './games/bugpath/data/places.js',
@@ -377,6 +379,7 @@ const PRECACHE = [
   './games/bugpath/ui/screens-kit.js',
   './games/bugpath/ui/screens-mode.js',
   './games/bugpath/ui/challenge.js',
+  './games/bugpath/ui/progress.js',
   './games/bugpath/ui/home.js',
   './games/bugpath/ui/main.js',
   './games/bugpath/ui/library.js',

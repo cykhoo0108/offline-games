@@ -1,0 +1,29 @@
+/* Bug Path progress at a glance (offline-apps-design/bugpath-progress, after Pip Swap). Light only.
+   World cards: Stages, Swarm, Challenges as bars of segments (one a stage) with n/5; a gold crown and a gold edge when
+   the world is all done. World map: a green tick on each won stage (the star pill shows only under won stages);
+   chips for stages and challenges won beside the marks chip. */
+.wprog { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; row-gap: 4px; margin: 8px 0 0; font-size: .8rem; }
+.wprog .pl { font-weight: 700; }
+.wprog .pc { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 2.4em; color: #5d5d58; }
+.wprog .pc.full { color: #2f7a3d; }
+.wprog .poff { grid-column: 2 / 4; color: #66665f; }
+.pseg { display: flex; gap: 3px; height: 9px; }
+.pseg i { flex: 1; border-radius: 2px; background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28); }
+.pseg.s i.on { background: #2f8f4e; box-shadow: none; }
+.pseg.m i.on { background: #2a6fb0; box-shadow: none; }
+.pseg.f i.sv { background: #9aa3ad; box-shadow: none; }
+.pseg.f i.gd { background: #d9a520; box-shadow: none; }
+.wcar .world .wcrown { position: absolute; right: 10px; top: 10px; z-index: 1; width: 44px; height: 33px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.wcar .world.done { border-color: #a8720c; box-shadow: 0 0 0 3px #f0c060, 3px 3px 0 rgba(0, 0, 0, .12); }
+
+/* ---- world map ---- */
+.wmap .stg .n { position: relative; }
+.wmap .stg .stok { position: absolute; left: -7px; top: -7px; width: 20px; height: 20px; border-radius: 50%; background: #2f8f4e; box-shadow: 0 0 0 2px #fffdf7; display: flex; align-items: center; justify-content: center; }
+.wmap .stg .stok svg { width: 13px; height: 13px; display: block; }
+.wmap .stg .stars { box-shadow: 0 0 0 1.5px var(--fg); border-radius: 8px; }
+.wmap .mrow { gap: 6px; align-items: center; flex-wrap: wrap; }
+.pchip { display: inline-flex; align-items: center; gap: 3px; font: 700 .76rem/1 var(--font); padding: 5px 8px; border-radius: 10px; border: 1.5px solid #9aa3ad; background: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pchip b { color: #2f8f4e; }
+.pchip .chf { width: 12px; height: 12px; color: #2b5fa8; }
+.pchip.done { padding: 2px 6px; border-color: #a8720c; background: #fff6d6; }
+.pchip .wcrown { width: 24px; height: 18px; }
