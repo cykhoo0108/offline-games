@@ -63,9 +63,9 @@ check of `tests/logic-piprails-worlds.test.js`; the kept draft had the lowest pe
 |---|---|---|
 | Malaysia B | 158 (154) | 100 120 140 160 180 |
 | Pebble Wilds B | 163 (157) | 110 130 150 170 190 |
-| Sundered Shores B | 149 (148) | 95 115 135 155 175 |
+| Sundered Shores B | 149 (148); 156 since v1.222.0 | 100 120 140 160 180 (v1.222.0: +5) |
 | Banner Realms B | 138 (142) | 85 105 125 145 165 |
-| Hollowmere Vale B | 139 (141) | 85 105 125 145 165 |
+| Hollowmere Vale B | 139 (141); 143 since v1.222.0 | 90 110 130 150 170 (v1.222.0: +5) |
 
 Sims and notes: `offline-apps-design/next-station/night/`.
 
@@ -80,6 +80,19 @@ back to the screen's `U.backFn`). `ui/preview.js`, `css/preview.css`.
 Each shape is spread over the map: 3 to 8 of its 11 stops on each half, west / east and north / south
 (tests/logic-piprails-worlds.test.js). v1.220.0 fixed Malaysia B (Bunga Raya 10 of 11 in the east) and Banner
 Realms B (Ketupat 9 of 11 in the east) with 4 shape swaps each (`ver: 2`).
+
+## Card history, Simpang cue, start areas (v1.222.0)
+
+- **Card history**: `R.history(H or S)` gives each round's cards in the order they came (a host's flips, or a Player's
+  taps); sheets keep `S.past`, hosts `H.past`. Player, Flip + play and Solo: a row under the card (`#p-hist`, this
+  round, the newest ringed) opens the Card history sheet (`#hist`). Host only: "Cards so far, in order" under Flip
+  (`#h-hist`), the newest biggest, earlier rounds below. `ui/history.js`, `css/history.css`.
+- **Simpang**: a dark banner says what to do (`#p-fork`, `#h-fork`), and the map puts a yellow Y on each stop of the
+  line a stretch may leave from (`U.forkStops`, `opt.forks` of `U.drawMap`).
+- **Start areas**: `tools/piprails-starts.js` audits every start (stops and shapes one and two links away, cards with a
+  choice, second moves); `tests/logic-piprails-worlds.test.js` holds every start of the 10 maps to its bar. v1.222.0
+  moved starts and swapped a few shapes on every map (each `ver` +1). Audit and sims:
+  `offline-apps-design/rails-history-starts/`.
 
 ## Zoom and valid moves (v1.211.3)
 
@@ -168,7 +181,7 @@ each goal's parts.
 | `logic/rules.js` | a sheet: legal moves (gates, stairs), Simpang, Jalan-Jalan, round end, undo, save (map id); the host deck and stairs |
 | `logic/quests.js` | the 8 Solo quests a world: the numbers they read, met, saved, counted |
 | `logic/score.js` | line and game scores (with the map rule's bonus), the 5 goals, each map's bands, the score highlight data |
-| `ui/*.js` | core (state, saves, the stairs state), art-night (the night look), zoom (the board's Zoom, pan and pinch), art, art-worlds, art-setup and art-rules (drawings; art-rules: each rule's banner picture and example turn), mapview, carousel (the banner carousels), worldhelp (each world card's How it works and its (?) help sheet), setup (the 3 New game steps), host, play (active line, bonus panel), sheet (scores), library (the icon key), main (wiring) |
-| `css/*.css` | base, cards, map, screens, worldhelp |
+| `ui/*.js` | core (state, saves, the stairs state), history (the card history row, sheet and Host only strip; the Simpang banner and Y badges), art-night (the night look), zoom (the board's Zoom, pan and pinch), art, art-worlds, art-setup and art-rules (drawings; art-rules: each rule's banner picture and example turn), mapview, carousel (the banner carousels), worldhelp (each world card's How it works and its (?) help sheet), setup (the 3 New game steps), host, play (active line, bonus panel), sheet (scores), library (the icon key), main (wiring) |
+| `css/*.css` | base, cards, map, screens, worldhelp, preview, history |
 
-Tests: `tests/logic-piprails.test.js`, `tests/logic-piprails-worlds.test.js`, `tests/e2e-piprails.js` (+ `e2e-piprails-worlds.js`, `e2e-piprails-zoom.js`, `e2e-piprails-night.js`, `e2e-piprails-setup.js`, `e2e-piprails-whelp.js`). Balance: `tools/piprails-sim.js --map <id>` (B: `--map wildsb`); B drafts: `tools/piprails-mapb.js`.
+Tests: `tests/logic-piprails.test.js`, `tests/logic-piprails-worlds.test.js`, `tests/e2e-piprails.js` (+ `e2e-piprails-history.js`, `e2e-piprails-worlds.js`, `e2e-piprails-zoom.js`, `e2e-piprails-night.js`, `e2e-piprails-setup.js`, `e2e-piprails-whelp.js`). Balance: `tools/piprails-sim.js --map <id>` (B: `--map wildsb`); B drafts: `tools/piprails-mapb.js`. Start areas: `tools/piprails-starts.js` (audit), `tools/piprails-startfix.js`, `tools/piprails-startpick.js` (STARTS=... in `piprails-sim.js`).

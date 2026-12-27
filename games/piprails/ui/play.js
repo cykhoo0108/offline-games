@@ -64,13 +64,19 @@
       $('p-tray').hidden = !U.trayOpen;
       if (U.trayOpen) $('p-tray').innerHTML = trayHTML(lf);
     }
+    // the card history row (v1.222.0) and the Simpang banner
+    $('p-hist').innerHTML = U.histRowHTML(S);
+    $('p-hist').setAttribute('aria-label', U.histRowLabel(S));
+    var fork = S.branch && S.phase === 'play';
+    $('p-fork').hidden = !fork;
+    $('p-fork').innerHTML = fork ? U.forkHTML(S.card ? 'play' : flips() ? 'flip' : 'wait') : '';
     $('p-map').innerHTML = U.mapStateHTML(S, false);
     $('p-map').hidden = !$('p-map').innerHTML;
     $('mapbox').classList.toggle('tall', R.DATA.H > R.DATA.W);
     var ms = R.moves(S);
     if (pv && !ms.some(function (m) { return m.link === pv.link; })) pv = null;
     var hl = U.playHl ? R.highlight(S, { k: U.playHl }) : null;
-    U.drawMap($('map'), S, { moves: ms, preview: pv, color: color(), hl: hl });
+    U.drawMap($('map'), S, { moves: ms, preview: pv, color: color(), hl: hl, forks: hl ? [] : U.forkStops(S, ms) });
     // hint
     var hint;
     if (S.phase === 'roundEnd') hint = 'Round over.';

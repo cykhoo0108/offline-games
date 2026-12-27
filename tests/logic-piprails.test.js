@@ -425,7 +425,7 @@ test('map: every start reaches a stop of each shape on its first stretch, or a l
       assert.ok(ms.length > 0, col + ' start cannot reach a ' + t + ' stop or a landmark on the first stretch');
     });
   });
-  // orange (2,6) now reaches all 4 shapes itself (it had no Ketupat and no landmark before this fix)
+  // orange (4,7 since v1.222.0; 2,6 before) reaches all 4 shapes itself (2,6 had no Ketupat and no landmark before v1.201.1)
   const S = R.newSheet('orange');
   const shapes = new Set();
   R.SHAPES.forEach((t) => { S.card = 'L' + t; R.moves(S).forEach((m) => { const s = MAP.stops[m.to]; if (s.sym === t) shapes.add(t); }); });
@@ -448,4 +448,36 @@ test('host: cards left this round (flipped, still to come, Express count)', () =
   assert.ok(R.hostLeft(H).left > L.left, 'Back one puts a card back');
   R.hostNextRound(H, rng(4));
   assert.deepEqual([R.hostLeft(H).left, R.hostLeft(H).express], [11, 0], 'a new round: all 11 to come');
+});
+
+// v1.222.0, the user: 'every play mode needs a way to look back at the cards already flipped this round (and
+// earlier rounds), in order'. R.history: each round's cards in the order they came, for a host and for a sheet.
+test('card history: every round in order, on a host and on a sheet; Undo and saves keep it', () => {
+  R.use('my');
+  const H = R.newHost(rng(5));
+  assert.deepEqual(R.history(H), [[]]);
+  const a = R.hostFlip(H).concat(R.hostFlip(H));
+  assert.deepEqual(R.history(H), [a]);
+  while (!R.hostRoundOver(H)) R.hostFlip(H);
+  const r1 = R.hostFlipped(H);
+  R.hostNextRound(H, rng(6));
+  assert.deepEqual(R.history(H), [r1, []]);
+  R.hostFlip(H);
+  assert.equal(R.history(H)[1].length >= 1, true);
+  // a sheet: the cards tapped, a round a list; the next round keeps the last one; Undo takes it back
+  const S = R.newSheet('blue', []);
+  ['Ld', 'Ek', 'Ls', 'Eb', 'Ew', 'Ed', 'Ej'].forEach((id) => { R.pick(S, id); if (S.card) R.skip(S); });
+  assert.equal(S.phase, 'roundEnd');
+  assert.deepEqual(R.history(S), [['Ld', 'Ek', 'Ls', 'Eb', 'Ew', 'Ed', 'Ej']]);
+  R.nextRound(S);
+  assert.deepEqual(R.history(S), [['Ld', 'Ek', 'Ls', 'Eb', 'Ew', 'Ed', 'Ej'], []]);
+  R.pick(S, 'Lw');
+  assert.deepEqual(R.history(S)[1], ['Lw']);
+  const T = R.load(R.save(S));
+  assert.deepEqual(R.history(T), R.history(S), 'a reload keeps the history');
+  R.undo(S); R.undo(S);
+  assert.deepEqual(R.history(S), [['Ld', 'Ek', 'Ls', 'Eb', 'Ew', 'Ed', 'Ej']], 'Undo goes back to round 1, its history as it was');
+  assert.equal(S.past, undefined);
+  const bad = JSON.parse(R.save(T)); bad.past = [['nope']];
+  assert.equal(R.load(bad).past, undefined, 'a bad history is dropped, the game loads');
 });

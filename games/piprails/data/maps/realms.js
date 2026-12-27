@@ -1,10 +1,11 @@
 // Pip Rails: Banner Realms, a map of our own (8 x 12, upright). Tables only. Every name and drawing is ours.
 // Two gates: only Hollow Gate and Ember Gate cross the Rimewall. Each gate holds one line for the whole game.
 // Districts: one letter a point; '.' sea, '=' the Rimewall (no stop, no track); 'K' the hub's 2 x 2 block. Shapes: d k w b, M landmark, '#' hub, '-' gap.
+// v1.222.0 (ver 2): start areas opened up (tools/piprails-startfix.js): swap 6,0 k <-> 0,8 b.
 (function (root) {
   'use strict';
   var M = {
-    id: 'realms', ver: 1, name: 'Banner Realms', W: 8, H: 12, place: 'realm', rule: 'gates', wall: true,
+    id: 'realms', ver: 2, name: 'Banner Realms', W: 8, H: 12, place: 'realm', rule: 'gates', wall: true,
     ruleText: 'Two gates: only Hollow Gate and Ember Gate cross the Rimewall. Each gate holds one line for the whole game.',
     wildName: 'Royal Pass', switchName: 'Side Road',
     bands: [90, 110, 130, 150, 170],   // tuned by sim: bot mean 142 (Malaysia 154)
@@ -23,7 +24,7 @@
       'CIIIIIIE'
     ],
     shapes: [
-      'k--M--kw',
+      'k--M--bw',
       'dd-w-b-k',
       '.M....M.',
       '-M-dwwb-',
@@ -31,7 +32,7 @@
       '.wk##-dd',
       '.---w--d',
       'wkk-wMd-',
-      'bbb-kd-w',
+      'kbb-kd-w',
       '-kM---d-',
       '--bkkbw-',
       'bwb-Mk-d'
@@ -64,7 +65,7 @@
       { c: 2, r: 9, id: 'ford', name: 'Old Ford' },
       { c: 4, r: 11, id: 'dunefort', name: 'Dune Fort' }
     ],
-    starts: { blue: [1,4], green: [5,3], orange: [1,9], purple: [5,10] },
+    starts: { blue: [1, 4], green: [5, 3], orange: [1, 9], purple: [5, 10] },
     colors: ['blue', 'green', 'orange', 'purple'],
     shapeNames: { d: 'Shield', k: 'Crown', w: 'Tower', b: 'Horse' },
     look: {sea: '#c4e2ee', land: '#e8ebd0', tint: {F: '#eef4f6', P: '#e9ecd2', R: '#f1ebcf', S: '#e2ecd6', T: '#efe3d2', N: '#e8efd4', J: '#f4ecc9', I: '#f3e4c6'}, corner: '#dfe3c8', hub: '#fff3c4'}

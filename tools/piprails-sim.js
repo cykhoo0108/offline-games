@@ -10,7 +10,8 @@ const G = path.join(__dirname, '..', 'games', 'piprails', 'logic');
 const R = require(path.join(G, 'map.js'));
 require(path.join(G, 'rules.js')); require(path.join(G, 'score.js')); require(path.join(G, 'quests.js'));
 function arg0(n, d) { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; }
-R.use(arg0('map', 'my'));
+// STARTS='{"blue":[c,r],...}' in the environment tries other starts on the map (tools/piprails-startpick.js)
+{ const id0 = arg0('map', 'my'); if (process.env.STARTS && R.MAPS[id0]) R.MAPS[id0] = Object.assign({}, R.MAPS[id0], { starts: JSON.parse(process.env.STARTS) }); R.use(id0); }
 const MAP = R.MAP, D = R.DATA, STAIRS = arg0('stairs', 'fixed'), CASUAL = process.argv.includes('--casual'), NOWILD = process.argv.includes('--nowild');
 
 function arg(n, d) { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); }

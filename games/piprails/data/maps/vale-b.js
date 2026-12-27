@@ -1,10 +1,11 @@
 // Pip Rails: Hollowmere Vale B, the night map of Hollowmere Vale (v1.212.0). Tables only; the rest (districts, names, rule) is
 // Hollowmere Vale's (data/maps/vale.js). Drafted by tools/piprails-mapb.js (seed 11, draft 6): the landmarks, starts, shapes and flyovers moved.
+// v1.222.0 (ver 2): start areas opened up (tools/piprails-starts.js): blue 6,6 -> 5,9, orange 1,1 -> 1,4, purple 2,11 -> 0,8 (the set with the smallest pencil spread in the sim, tools/piprails-startpick.js).
 (function (root) {
   'use strict';
   var M = {
-    id: 'valeb', base: 'vale', ver: 1, name: 'Hollowmere Vale B', night: true,
-    bands: [85, 105, 125, 145, 165],   // tuned by sim: bot mean 139 (A 141)
+    id: 'valeb', base: 'vale', ver: 2, name: 'Hollowmere Vale B', night: true,
+    bands: [90, 110, 130, 150, 170],   // v1.222.0: +5 (the new starts lift the bot mean 137 -> 143; A 141)
     shapes: [
       'w-Mdd--k',
       '-kd##wkb',
@@ -43,7 +44,7 @@
       { c: 5, r: 8, id: 'wandshop', name: 'Wand Shop' },
       { c: 5, r: 10, id: 'stones', name: 'Ring Stones' }
     ],
-    starts: { blue: [6,6], green: [6,2], orange: [1,1], purple: [2,11] }
+    starts: { blue: [5, 9], green: [6, 2], orange: [1, 4], purple: [0, 8] }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   else (root.RailsMaps = root.RailsMaps || {})[M.id] = M;

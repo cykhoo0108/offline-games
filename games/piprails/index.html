@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/worldhelp.css">
   <link rel="stylesheet" href="css/preview.css">
+  <link rel="stylesheet" href="css/history.css">
 </head>
 <body class="pr-body">
   <header class="bar">
@@ -117,6 +118,7 @@
   <main class="pr wrap" id="v-host" hidden>
     <div class="status"><span class="chip" id="h-status"></span><span id="h-roofs"></span></div>
     <div class="mapstate big" id="h-map" aria-live="polite"></div>
+    <div class="fork big" id="h-fork" role="status" hidden></div>
     <div class="hostcard" id="h-card" aria-live="polite"></div>
     <div class="deck" id="h-deck" aria-label="Cards flipped this round"></div>
     <div class="goals" id="h-goals"></div>
@@ -131,6 +133,7 @@
       <button class="btn primary grow" id="h-flip" type="button">Flip next card</button>
     </div>
     <p class="muted center" id="h-tip"></p>
+    <section class="hhist" id="h-hist" aria-label="Card history"></section>
   </main>
 
   <!-- Play: player, Flip + play, Solo -->
@@ -144,6 +147,8 @@
           <div class="info"><div id="p-cardinfo"></div><button class="leftbtn" id="p-left" type="button" aria-expanded="false" aria-controls="p-tray"></button></div>
           <button class="btn primary" id="p-flip" type="button">Flip</button>
         </div>
+        <div class="fork" id="p-fork" role="status" hidden></div>
+        <button class="histrow" id="p-hist" type="button" aria-haspopup="dialog" aria-controls="hist"></button>
         <div class="tray" id="p-tray" role="group" aria-label="This round's cards" hidden></div>
         <div class="mapstate" id="p-map" role="group" aria-label="Stairs" hidden></div>
       </div>
@@ -188,7 +193,7 @@
       <tr><th scope="row">A stretch</th><td>Go from an end of this round's line along a dotted guide, in a straight line, to the next stop with the card's shape: <span data-w="shapes">Durian, Ketupat, Wau or Bunga Raya</span>. It runs straight through any <b>gap</b> (an empty point) on the way. The first stretch of a line leaves its start stop. Landmarks and <span data-w="hub">KL Sentral</span> take any card.</td></tr>
       <tr><th scope="row">Not allowed</th><td>Passing a stop, a loop back onto the line, a link drawn before, or crossing any track (at a gap too). Only at a <b>flyover</b> may two tracks cross. <span data-w="hub">KL Sentral</span>: in once and out once a line.</td></tr>
       <tr><th scope="row" data-w="wild">Jalan-Jalan</th><td>Pick one. <b>Go anywhere:</b> one stretch to any stop. <b>Landmark tour:</b> one stretch to a landmark, then one more stretch from that landmark, to any stop (or Skip it). Two stretches from one card.</td></tr>
-      <tr><th scope="row" data-w="switch">Simpang</th><td>The host flips the next card at once. That stretch may start from any stop on the line, so the line gets a third end.</td></tr>
+      <tr><th scope="row" data-w="switch">Simpang</th><td>The host flips the next card at once. That stretch may start from any stop on the line, so the line gets a third end. A yellow Y on the map marks each stop it may leave from.</td></tr>
       <tr id="how-rule" hidden><th scope="row">This map</th><td data-w="rule"></td></tr>
       <tr><th scope="row">Round end</th><td>There are 6 Local cards (yellow) and 5 Express cards (red roof). The round ends after the 5th Express card.</td></tr>
     </table>
@@ -230,6 +235,15 @@
   <!-- The flipped card, big, for the table (Flip + play) -->
   <div id="bigcard" class="overlay" role="dialog" aria-modal="true" aria-label="The card, big">
     <div class="panel bigbox"><div id="bigcard-art"></div><div class="row"><button class="btn primary" id="bigcard-x" type="button">Close</button></div></div>
+  </div>
+  <!-- The card history: every round's cards, in order (v1.222.0) -->
+  <div id="hist" class="overlay" role="dialog" aria-modal="true" aria-labelledby="hist-h">
+    <div class="panel histbox">
+      <h2 id="hist-h">Card history</h2>
+      <p class="note">The cards of each round, in the order they came. The newest is ringed.</p>
+      <div id="hist-list"></div>
+      <div class="row"><button class="btn primary" id="hist-x" type="button">Close</button></div>
+    </div>
   </div>
   <!-- In-game menu -->
   <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-h">
@@ -313,6 +327,7 @@
   <script src="ui/setup.js"></script>
   <script src="ui/host.js"></script>
   <script src="ui/play.js"></script>
+  <script src="ui/history.js"></script>
   <script src="ui/zoom.js"></script>
   <script src="ui/preview.js"></script>
   <script src="ui/sheet.js"></script>
