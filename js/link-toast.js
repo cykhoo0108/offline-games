@@ -1,4 +1,4 @@
-// Linked games toast (v1.223.0) on the Maths game pages: a Maths daily won shows "+1 Snap for Pip Swap" (the 3rd
+// Linked games toast (v1.223.0) on the Maths game pages (v1.227.0: also a Weekly Tour task done): a Maths daily won shows "+1 Snap for Pip Swap" (the 3rd
 // different one "+1 Spool"), the Pennies line and Open (to Pip Swap, which claims it on open). Ignoring it is fine:
 // the item waits in the Rewards box. Hears the 'oglink' event js/stats.js sends after OGLink.note. Styles: css/rewards.css.
 (function (root) {
@@ -19,6 +19,18 @@
     var item = d.spool ? 'spool' : 'snap';
     if (!el) build(root.document.querySelector('script[src$="link-toast.js"]').getAttribute('src').replace(/js\/link-toast\.js$/, ''));
     el.querySelector('a').href = BASE + 'games/pipswap/';
+    // v1.227.0 Phase 3: a Weekly Tour task done (and no item or open to show): its words, +2 (+10 for all 5), Open to the Passport.
+    var L = root.OGLink, tt = d.tour && d.tour.length && !d.snap && !d.spool && !(d.open && d.open.length) ? L.TASK[d.tour[0]] : null;
+    if (tt) {
+      el.querySelector('.rw-ic').innerHTML = U.ART.penny;
+      el.querySelector('b').textContent = d.tourAll ? 'Weekly Tour done! +' + (L.DATA.TOUR_PAY + L.DATA.TOUR_ALL) : 'Tour task done: +' + L.DATA.TOUR_PAY;
+      el.querySelector('.lt-t span').textContent = tt.text + '.';
+      el.querySelector('a').href = BASE + 'passport/';
+      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
+      if (!U.calm()) el.classList.add('lt-in');
+      clearTimeout(timer); timer = setTimeout(hide, 7000);
+      return;
+    }
     // v1.226.0 Phase 2: something opened for another game (a Pip Climb pact, a Bug Path box): its name and Open to that game.
     var op = d.open && d.open.length ? root.OGLink.OPEN[d.open[0]] : null;
     if (op) {
@@ -41,7 +53,7 @@
   }
   root.addEventListener('oglink', function (e) {
     var d = e.detail || {};
-    if (!d.snap && !d.spool && !(d.open && d.open.length)) return;
+    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length)) return;
     setTimeout(function () { show(d); }, 700);   // after the win panel is up
   });
 })(typeof window !== 'undefined' ? window : globalThis);

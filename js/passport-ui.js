@@ -129,6 +129,14 @@
       else if (e.k === 'look') txt = 'Keepsake \u00b7 ' + (L.LOOK[e.g] ? L.LOOK[e.g].name : '');
       else if (e.k === 'mark') txt = '+' + e.n + ' \u00b7 ' + U.words({ kind: 'mark', g: e.g, n: e.n, why: (e.w || []).join(',') }).sub.replace(/\.$/, '');
       else if (e.k === 'buy') txt = 'Bought ' + (e.g === 'moves3' ? '+3 Moves' : L.ITEM[e.g] ? L.ITEM[e.g].name : '') + ' ' + e.n;
+      // v1.227.0 Phase 3: the Tour, the streak, freezes and Pip hints (js/link-week.js).
+      else if (e.k === 'tour') txt = 'Tour \u00b7 ' + (L.TASK && L.TASK[e.g] ? L.TASK[e.g].text : '') + ' +' + e.n;
+      else if (e.k === 'tourall') txt = 'Tour \u00b7 all 5 done +' + e.n;
+      else if (e.k === 'reroll') txt = 'Tour swap \u00b7 ' + (L.TASK && L.TASK[e.g] ? L.TASK[e.g].text : '') + ' ' + e.n;
+      else if (e.k === 'streak') txt = 'Day streak \u00b7 ' + ((e.w || [])[0] || '').slice(1) + ' days +' + e.n;
+      else if (e.k === 'freeze') txt = 'Bought a streak freeze ' + e.n;
+      else if (e.k === 'hint') txt = 'Bought a Pip hint ' + e.n;
+      else if (e.k === 'usehint') txt = 'Pip hint used \u00b7 ' + name;
       else return;
       li.innerHTML = '<time>' + dayName(e.d) + ' ' + e.d.slice(5) + '</time> ' + U.esc(txt);
       ul.appendChild(li);
@@ -142,10 +150,14 @@
     $('pp-coins').textContent = String(s.coins);
     $('pp-today').textContent = t.coins + ' of ' + t.cap;
     $('pp-todaybar').style.width = Math.round(100 * t.coins / t.cap) + '%';
-    tabs(s); page(s); maths(s); links(s); shop(s); logList(s);
+    tabs(s); page(s); maths(s); links(s); shop(s);
+    if (root.OGPassportWeek) root.OGPassportWeek.draw(s, API);   // v1.227.0 Tour, streak, Pip hint tile
+    logList(s);
     $('pp-foot').innerHTML = 'Linked games is ' + (s.on ? 'on' : 'off') + '. <a href="../#config">Change in Configuration</a>.';
   }
+  var API = { draw: draw, say: say };
   draw();
   fresh = {};   // the thump plays once
+  if (root.OGPassportWeek) root.OGPassportWeek.done();
   root.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
 })(typeof window !== 'undefined' ? window : globalThis);

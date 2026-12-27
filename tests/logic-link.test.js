@@ -61,6 +61,9 @@ test('pennies: the 20 a day cap; stamps and pages on top', () => {
   assert.equal(b.coins, 5, 'only the stamp');
 });
 
+// v1.227.0: Weekly Tour tasks pay on top (tests/logic-link3.test.js); these tests count the Phase 1 pays only.
+const p1 = (c) => c.coins - (c.tour || []).length * 2 - (c.tourAll ? 10 : 0);
+
 test('pennies: 3 dailies on one page +3, a full page +15 once', () => {
   const st = mem();
   for (const id of ['nonogram', 'dotlanes']) L.note(st, id, win(true), at(D1));
@@ -68,7 +71,7 @@ test('pennies: 3 dailies on one page +3, a full page +15 once', () => {
   assert.equal(c.page, 'pics');
   assert.equal(c.coins, 5 + 15 + 1 + 1 + 3);
   assert.equal(L.read(st).pages.pics, D1);
-  assert.equal(L.note(st, 'spotdiff', win(false), at(D2)).coins, 1, 'the page pays once');
+  assert.equal(p1(L.note(st, 'spotdiff', win(false), at(D2))), 1, 'the page pays once');
 });
 
 test('maths: 1st daily -> 1 Snap, 3rd different -> 1 Spool; same game twice no Spool; hidden-div and hidden-mul are one game', () => {
@@ -98,7 +101,7 @@ test('maths: Snap and Spool still come at the Penny cap', () => {
   st.setItem(L.KEY, JSON.stringify(s));
   for (const id of ['target', 'letters']) L.note(st, id, win(true), at(D1));
   const c = L.note(st, 'barmodels', win(true), at(D1));
-  assert.equal(c.coins, 0); assert.equal(c.spool, 1);
+  assert.equal(p1(c), 0); assert.equal(c.spool, 1);
 });
 
 test('clock set back pays nothing until it passes the latest day', () => {

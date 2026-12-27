@@ -83,7 +83,51 @@
     // Big-game milestones (Stats.link(game, key)): game.kind -> Pennies, once a key (pipswap.boss.w2). Outside the cap.
     MARKS: { 'pipswap.boss': 3, 'pipparade.boss': 3, 'bugpath.world': 5, 'dice.class': 3 },
     // Pip Farm's Trade row: pips for Pennies, once a local day (the farm takes its trade slot).
-    TRADE: 2
+    TRADE: 2,
+    // ---- Phase 3 (v1.227.0, offline-apps-design/linked-games/phase3/NOTES.md): js/link-week.js reads these.
+    // Weekly Tour: 5 tasks a week from 5 different pages, picked from the ISO week key. A task matches a won Stats.record:
+    // st: stats ids (or pg: any game on that page), d: the daily only, n: how many wins, x: [extra key, min, max]. go: the game page.
+    TOUR: [
+      { id: 'g1', page: 'grids', text: 'Win the Sudoku daily', st: ['sudoku'], d: 1, go: 'sudoku' },
+      { id: 'g2', page: 'grids', text: 'Win a CalcuDoku', st: ['calcudoku'], go: 'calcudoku' },
+      { id: 'g3', page: 'grids', text: 'Win a Futoshiki or Skyscrapers', st: ['futoshiki', 'skyscrapers'], go: 'futoshiki' },
+      { id: 'g4', page: 'grids', text: 'Win 2 Minesweeper games', st: ['tiptoe'], n: 2, go: 'tiptoe' },
+      { id: 'p1', page: 'pics', text: 'Win the Nonogram daily', st: ['nonogram'], d: 1, go: 'nonogram' },
+      { id: 'p2', page: 'pics', text: 'Solve 2 Dot Lanes', st: ['dotlanes'], n: 2, go: 'dotlanes' },
+      { id: 'p3', page: 'pics', text: 'Win a Spot the Difference', st: ['spotdiff'], go: 'spotdiff' },
+      { id: 'p4', page: 'pics', text: 'Win 3 Picture games', pg: 'pics', n: 3, go: 'nonogram' },
+      { id: 'm1', page: 'maths', text: 'Win the Target Sums daily', st: ['target'], d: 1, go: 'target' },
+      { id: 'm2', page: 'maths', text: 'Solve an Angle Hunt or Shape Area', st: ['anglehunt', 'shapearea'], go: 'anglehunt' },
+      { id: 'm3', page: 'maths', text: 'Win 3 Maths games', pg: 'maths', n: 3, go: 'hidden' },
+      { id: 'm4', page: 'maths', text: 'Solve a Bar Models', st: ['barmodels'], go: 'barmodels' },
+      { id: 'w1', page: 'word', text: 'Solve a Word in 4 guesses or fewer', st: ['word'], x: ['guesses', 1, 4], go: 'word' },
+      { id: 'w2', page: 'word', text: 'Solve a Codewords', st: ['codewords'], go: 'codewords' },
+      { id: 'w3', page: 'word', text: 'Win a Word Hunt', st: ['wordhunt'], go: 'wordhunt' },
+      { id: 'w4', page: 'word', text: 'Win the Middle Letter daily', st: ['hive'], d: 1, go: 'hive' },
+      { id: 'c1', page: 'cards', text: 'Win a Golf deal', st: ['golf'], go: 'golf' },
+      { id: 'c2', page: 'cards', text: 'Win a Klondike', st: ['klondike'], go: 'klondike' },
+      { id: 'c3', page: 'cards', text: 'Win a FreeCell', st: ['suitsort'], go: 'suitsort' },
+      { id: 'c4', page: 'cards', text: 'Beat a bot at Crazy Eights or Gin Rummy', st: ['eights', 'gin'], go: 'eights' },
+      { id: 'q1', page: 'quick', text: 'Win the Car Park daily', st: ['carpark'], d: 1, go: 'carpark' },
+      { id: 'q2', page: 'quick', text: 'Clear 3 Roll Brick levels', st: ['rollbrick'], n: 3, go: 'rollbrick' },
+      { id: 'q3', page: 'quick', text: 'Win 3 Pip Swap levels', st: ['pipswap'], n: 3, go: 'pipswap' },
+      { id: 'q4', page: 'quick', text: 'Win 2 Hem In games', st: ['fence'], n: 2, go: 'fence' },
+      { id: 'a1', page: 'adventure', text: 'Win a Pip Climb run', st: ['dice'], go: 'dice' },
+      { id: 'a2', page: 'adventure', text: 'Win 2 Bug Path stages', st: ['bugpath'], n: 2, go: 'bugpath' },
+      { id: 'a3', page: 'adventure', text: 'Win 2 Pip Parade stages', st: ['pipparade'], n: 2, go: 'pipparade' },
+      { id: 'a4', page: 'adventure', text: 'Win a Tile Crawler', st: ['tile'], go: 'tile' },
+      { id: 't1', page: 'two', text: 'Beat the computer at Chess', st: ['chess'], go: 'chess' },
+      { id: 't2', page: 'two', text: 'Beat the computer at Mancala', st: ['mancala'], go: 'mancala' },
+      { id: 't3', page: 'two', text: 'Beat the computer at Gomoku or Animal Chess', st: ['gomoku', 'animalchess'], go: 'gomoku' },
+      { id: 't4', page: 'two', text: 'Beat the computer at Chinese Chess', st: ['xiangqi'], go: 'xiangqi' }
+    ],
+    TOUR_N: 5, TOUR_PAY: 2, TOUR_ALL: 10, TOUR_RR: 4,
+    // Day streak: a day with any win or finished game. Every STREAK_AT days: +STREAK_PAY (inside the day cap).
+    STREAK_AT: 7, STREAK_PAY: 5,
+    // Streak freeze: FREEZE Pennies, hold FREEZE_MAX; each saves one missed day at the next win.
+    FREEZE: 8, FREEZE_MAX: 2,
+    // Pip hint: HINT Pennies, HINT_BUY buys a day, hold HINT_MAX. Used in the grids with no Hint button of their own.
+    HINT: 2, HINT_BUY: 3, HINT_MAX: 9, HINT_GAMES: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers']
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.OGLinkData = D;

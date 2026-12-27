@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="../css/common.css">
   <link rel="stylesheet" href="../css/rewards.css">
   <link rel="stylesheet" href="../css/passport.css">
+  <link rel="stylesheet" href="../css/passport-week.css">
 </head>
 <body>
   <!-- v1.223.0 Linked games: the Pip Passport (js/passport-ui.js). Rewards at the top when items wait, the Penny balance,
@@ -35,6 +36,9 @@
       <p class="pp-n"><b id="pp-coins">0</b><span>Pip Pennies</span></p>
       <div class="pp-day"><span>Today</span><b id="pp-today">0 of 20</b><span class="pp-bar" aria-hidden="true"><i id="pp-todaybar"></i></span></div>
     </section>
+    <!-- v1.227.0 Phase 3: the Weekly Tour and the Day streak (js/passport-week.js) -->
+    <section class="pp-card pw-tour" id="pw-tour" aria-labelledby="pw-th"></section>
+    <section class="pp-card pw-streak" id="pw-streak" aria-labelledby="pw-sh"></section>
     <div class="pp-tabs" role="tablist" aria-label="Stamp pages" id="pp-tabs"></div>
     <section class="pp-page" id="pp-page" role="tabpanel" tabindex="0" aria-labelledby="pp-ph">
       <h2 class="pp-ph"><span id="pp-ph">Maths</span><span class="pp-of" id="pp-of"></span></h2>
@@ -56,6 +60,7 @@
     <section class="pp-shop" aria-labelledby="pp-sh">
       <h2 class="pp-ph"><span id="pp-sh">Shop</span><span class="pp-of" id="pp-left"></span></h2>
       <div class="pp-tiles" id="pp-tiles"></div>
+      <p class="pp-sub" id="pw-hints"></p>
       <p class="pp-say" id="pp-say" role="status" aria-live="polite"></p>
     </section>
     <details class="pp-log">
@@ -71,6 +76,10 @@
         <li>Your first Maths daily of the day: 1 Snap for Pip Swap. 3 different Maths dailies in a day: 1 Spool.</li>
         <li>Snaps and Spools wait in Rewards. Claim them, or just open Pip Swap: it takes them.</li>
         <li>The shop sells Pip Swap items for Pennies, 3 a day. Pennies never buy a game’s own coins, stars or power.</li>
+        <li>Weekly Tour: 5 tasks a week, the same on every phone. +2 each, +10 for all 5. Swap one task a week for 4.</li>
+        <li>Day streak: win or finish any game each day. Every 7th day in a row: +5. A freeze (8) saves one missed day; hold 2.</li>
+        <li>Pip hint (2): fills one right digit in Sudoku, CalcuDoku, Futoshiki or Skyscrapers. Not in a daily or a Challenge. A hinted win counts as helped.</li>
+        <li>Turn Linked games off and it all pauses. Your streak waits for you.</li>
         <li>No ads, no network: it all stays on this phone.</li>
       </ul>
     </details>
@@ -79,8 +88,10 @@
   <script src="../js/mail.js"></script>
   <script src="../js/link-data.js"></script>
   <script src="../js/link.js"></script>
+  <script src="../js/link-week.js"></script>
   <script src="../js/fx.js"></script>
   <script src="../js/link-ui.js"></script>
+  <script src="../js/passport-week.js"></script>
   <script src="../js/passport-ui.js"></script>
   <script src="../js/app.js" data-root="../"></script>
 </body>
