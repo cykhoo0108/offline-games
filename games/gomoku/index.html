@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="../../css/facetoface.css">
   <link rel="stylesheet" href="gomoku.css">
+  <link rel="stylesheet" href="gomoku-looks.css">
+  <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/rewards.css">
 </head>
 <body>
@@ -49,6 +51,7 @@
       <button id="ftf" class="btn" type="button" aria-pressed="false" title="Phone flat between two players: White's turn line is drawn upside down">Face-to-face</button>
     </div>
     <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="looks" id="looks"></div>
     <p class="game-info" id="info"></p>
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
@@ -128,6 +131,8 @@
   <script src="../../js/link.js"></script>
   <script src="../../js/link-week.js"></script>
   <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/link-ui.js"></script>
   <script src="../../js/link-toast.js"></script>
@@ -136,6 +141,8 @@
   <script src="gomoku.js"></script>
   <script src="gomoku-ai.js"></script>
   <script src="gomoku-fx.js"></script>
+  <script src="../../js/collect-art.js"></script>
+  <script src="../../js/look-row.js"></script>
   <script src="gomoku-ui.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>

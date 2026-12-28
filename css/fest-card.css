@@ -1,0 +1,23 @@
+/* Linked games Phase 5.0 (v1.229.0): the Home festival week strip and pin line (js/menu/fest-card.js). Follows the theme. */
+.fw { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px; text-decoration: none; color: var(--fg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fwc, #4ea05c) 18%, var(--card)), var(--card)); border: 1.5px solid color-mix(in srgb, var(--fwc, #4ea05c) 55%, var(--line)); }
+.fw[hidden] { display: none; }
+.fw-st { width: 40px; height: 40px; flex: none; }
+.fw-st svg { width: 100%; height: 100%; display: block; }
+.fw-st.got svg { filter: none; }
+.fw-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fw-t b { font: 700 1rem var(--serif); }
+.fw-t small { font-size: .8rem; color: var(--muted); }
+.fw-bar { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 4px; }
+.fw-bar i { width: 10px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 15%, var(--card)); }
+.fw-bar i.on { background: var(--fwc, #4ea05c); }
+.fw-go { font-size: 1.4rem; color: var(--muted); }
+.fw-flag { position: absolute; }
+.fw-pin { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 4px 12px; font-size: .85rem; color: var(--muted); text-decoration: none; }
+.fw-pin[hidden] { display: none; }
+.fw-pin b { color: var(--fg); }
+.fw-pin .ca { width: 24px; height: 24px; flex: none; }
+.fw-pin span:last-child { margin-left: auto; color: var(--pencil); font-weight: 700; }
+.fw.fw-in { animation: fw-in .45s ease-out both; }
+@keyframes fw-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fw.fw-in { animation: none; } }

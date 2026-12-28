@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.228.0';
+const CACHE_VERSION = 'v1.229.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -29,6 +29,15 @@ const PRECACHE = [
   './js/link.js',
   './js/link-week.js',
   './js/link-town.js',
+  './js/collect-data.js',
+  './js/link-collect.js',
+  './js/collect-art.js',
+  './js/collect-ui.js',
+  './js/look-row.js',
+  './js/menu/fest-card.js',
+  './css/collect.css',
+  './css/fest-card.css',
+  './css/look-row.css',
   './js/link-late.js',
   './js/town-art.js',
   './js/town-ui.js',
@@ -84,13 +93,11 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/xiangqi-v1.229.0.webp',
+  './img/posters/mancala.webp',
+  './img/posters/gomoku.webp',
+  './img/posters/piprails.webp',
   './img/posters/sudoku-v1.228.0.webp',
-  './img/posters/calcudoku.webp',
-  './img/posters/futoshiki.webp',
-  './img/posters/skyscrapers.webp',
-  './img/posters/target.webp',
-  './img/posters/dice.webp',
-  './img/posters/bugpath.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -163,6 +170,7 @@ const PRECACHE = [
   './games/chess/',
   './games/chess/index.html',
   './games/chess/chess.css',
+  './games/chess/chess-looks.css',
   './games/chess/chess.js',
   './games/chess/chess-ui.js',
   './games/chess/chess-worker.js',
@@ -171,6 +179,8 @@ const PRECACHE = [
   './games/xiangqi/xiangqi.css',
   './games/xiangqi/xiangqi-modern.css',
   './games/xiangqi/xiangqi-scene.css',
+  './games/xiangqi/xiangqi-looks.css',
+  './games/xiangqi/xiangqi-dryplain.js',
   './games/xiangqi/xiangqi-art.js',
   './games/xiangqi/xiangqi-scene.js',
   './games/xiangqi/xiangqi.js',
@@ -179,6 +189,7 @@ const PRECACHE = [
   './games/animalchess/',
   './games/animalchess/index.html',
   './games/animalchess/animalchess.css',
+  './games/animalchess/animalchess-looks.css',
   './games/animalchess/animalchess.js',
   './games/animalchess/animalchess-draw.js',
   './games/animalchess/animalchess-ui.js',
@@ -228,6 +239,8 @@ const PRECACHE = [
   './games/piprails/css/preview.css',
   './games/piprails/css/history.css',
   './games/piprails/css/progress.css',
+  './games/piprails/css/locks.css',
+  './games/piprails/ui/locks.js',
   './games/piprails/data/maps/my.js',
   './games/piprails/data/maps/wilds.js',
   './games/piprails/data/maps/shores.js',
@@ -267,11 +280,13 @@ const PRECACHE = [
   './games/mancala/',
   './games/mancala/index.html',
   './games/mancala/mancala.css',
+  './games/mancala/mancala-looks.css',
   './games/mancala/mancala.js',
   './games/mancala/mancala-ui.js',
   './games/gomoku/',
   './games/gomoku/index.html',
   './games/gomoku/gomoku.css',
+  './games/gomoku/gomoku-looks.css',
   './games/gomoku/gomoku.js',
   './games/gomoku/gomoku-ai.js',
   './games/gomoku/gomoku-fx.js',

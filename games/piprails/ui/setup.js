@@ -77,7 +77,9 @@
     window.scrollTo(0, 0);
   };
   function chooseRole(id) { pick.role = id; U.set.role = id; U.saveSet(); U.setupStep('map'); }
-  function chooseMap(id) { pick.map = id; U.useMap(R.mapOf(id, pick.side)); U.set.map = id; U.set.side = pick.side; U.saveSet(); goalChips(); U.setupStep('pen'); }
+  // v1.229.0: a locked map (Solo, Host + Play) is not chosen; a Ready one is claimed first (ui/locks.js).
+  function locked(id) { var x = U.lockOf ? U.lockOf(pick.role, id, pick.side) : null; return !!x && !U.claimMap(x); }
+  function chooseMap(id) { if (locked(id)) { paint(); return; } pick.map = id; U.useMap(R.mapOf(id, pick.side)); U.set.map = id; U.set.side = pick.side; U.saveSet(); goalChips(); U.setupStep('pen'); }
 
   U.home = function () {
     var G = U.loadGame();
@@ -106,7 +108,7 @@
       carRole = U.carousel($('car-role'), { slides: slidesOfRoles(), start: U.ROLE_ORDER.indexOf(pick.role), say: $('car-say'),
         onChange: function (id) { $('b-role').textContent = 'Choose: ' + U.ROLE_INFO[id][0]; }, onPick: chooseRole });
       carMap = U.carousel($('car-map'), { slides: slidesOfMaps(), start: R.MAP_IDS.indexOf(pick.map), say: $('car-say'),
-        onChange: function (id) { $('b-map').textContent = 'Choose ' + pick.side + ' \u00b7 ' + U.SIDE_INFO[pick.side][0]; $('stairs-pick').hidden = id !== 'vale'; paintSide(id); }, onPick: chooseMap });
+        onChange: function (id) { $('b-map').textContent = 'Choose ' + pick.side + ' \u00b7 ' + U.SIDE_INFO[pick.side][0]; $('stairs-pick').hidden = id !== 'vale'; paintSide(id); if (U.paintLocks) U.paintLocks(pick.role, id, pick.side); }, onPick: chooseMap });
     }
     U.carMapId = function () { return carMap.id(); };
     carRole.go(Math.max(0, U.ROLE_ORDER.indexOf(pick.role)), false);
@@ -163,10 +165,12 @@
     $('goal-note').textContent = !pick.goalsOn ? 'No goals this game.' : isPlayer ? 'Tap the 2 goals the host shows.' : r === 'solo' ? '2 random goals. Solo with goals: \u221210 at the end.' : '2 random goals, shown to everyone.';
     var ok = !!r && (!plays || !!pick.first) && (!isPlayer || !pick.goalsOn || pick.goals.length === 2);
     $('b-start').disabled = !ok;
+    if (U.paintLocks) U.paintLocks(r, carMap && pick.step === 'map' ? carMap.id() : null, pick.side);
   }
 
   U.startGame = function () {
     var r = pick.role, goals = [];
+    if (U.lockOf && U.lockOf(r, pick.map, pick.side)) { U.setupStep('map'); return; }   // v1.229.0: never start on a locked map
     if (pick.goalsOn) goals = r === 'player' ? pick.goals.slice() : R.dealGoals();
     var mapId = R.mapOf(pick.map, pick.side);
     U.useMap(mapId);

@@ -497,23 +497,24 @@ function check(ok, msg) {
     mp.on('dialog', (d) => d.accept());
     await mp.clock.install();   // fake clock: effects and timers run only when we say
     await mp.goto(BASE + 'credits.html');
-    await mp.evaluate(() => { localStorage.removeItem('og.xiangqi.v1'); localStorage.setItem('og.xiangqi.settings', JSON.stringify({ ftf: false, mode: 'two' })); });
+    // v1.229.0: Modern pieces and the Meadow camp board are Collection looks; own them here (their locks: e2e-link5.js).
+    await mp.evaluate(() => { localStorage.removeItem('og.xiangqi.v1'); localStorage.setItem('og.xiangqi.settings', JSON.stringify({ ftf: false, mode: 'two' }));
+      localStorage.setItem('og.link.v1', JSON.stringify({ v: 1, own: { 'xiangqi.pieces.modern': '2026-12-28', 'xiangqi.board.meadow': '2026-12-28' } })); });
     await mp.goto(GAME); await mp.waitForSelector('.pt .pc');
     if (await mp.isVisible('#setup.show')) await mp.click('#su-x');
     const look = () => mp.evaluate(() => (JSON.parse(localStorage.getItem('og.xiangqi.settings')) || {}).look);
     const shown = (sel) => mp.$eval(sel, (e) => getComputedStyle(e).display !== 'none');
     check(!(await mp.getAttribute('#xq', 'class')).includes('modern') && await shown(`.pt[data-i="${at(9, 4)}"] .pc i`) &&
-      !(await shown(`.pt[data-i="${at(9, 4)}"] .pc .unit`)) && await mp.getAttribute('#look [data-v="trad"]', 'aria-pressed') === 'true',
+      !(await shown(`.pt[data-i="${at(9, 4)}"] .pc .unit`)) && await mp.getAttribute('#look [data-id="xiangqi.pieces.trad"]', 'aria-pressed') === 'true',
     W + ' px: a save with no look is Traditional (characters, no units)');
     // v1.218.0: the meadow scenery is Modern only; the paper board is as it was.
     const tradBg = await mp.$eval('#board', (e) => getComputedStyle(e).backgroundColor);
     check(!(await shown('.lines .mod')) && await mp.$eval('.lines .sc-dk', (e) => e.getBoundingClientRect().width) === 0 && !['rgb(227, 235, 207)', 'rgb(31, 42, 34)'].includes(tradBg),
       W + ' px: Traditional shows no scenery (paper board ' + tradBg + ')');
-    await mp.click('#new');
-    await mp.click('#setup [data-k="look"][data-v="modern"]');
-    await mp.click('#su-go');
-    check((await mp.getAttribute('#xq', 'class')).includes('modern') && await look() === 'modern' &&
-      await mp.getAttribute('#look [data-v="modern"]', 'aria-pressed') === 'true', W + ' px: New game box Pieces Modern turns it on and saves it');
+    await mp.click('#look [data-id="xiangqi.pieces.modern"]');
+    await mp.click('#look [data-id="xiangqi.board.meadow"]');
+    check((await mp.getAttribute('#xq', 'class')).includes('modern') && (await mp.getAttribute('#xq', 'class')).includes('bd-meadow') && await look() === 'modern' &&
+      await mp.getAttribute('#look [data-id="xiangqi.pieces.modern"]', 'aria-pressed') === 'true', W + ' px: the Looks rows turn on Modern pieces and the Meadow camp board and save them');
     const unit = await mp.$eval(`.pt[data-i="${at(9, 4)}"] .pc`, (e) => {
       const u = e.querySelector('.unit'), r = u.getBoundingClientRect();
       return { i: getComputedStyle(e.querySelector('i')).display, w: r.width, href: u.querySelector('use').getAttribute('href'), txt: e.textContent };
@@ -526,13 +527,14 @@ function check(ok, msg) {
     // v1.218.0: meadow scenery (lawn, tufts, bushes, plank bridge, reeds, palace flags), day or night.
     const scn = await mp.evaluate(() => ({
       bg: getComputedStyle(document.getElementById('board')).backgroundColor,
-      flags: document.querySelectorAll('.lines .sc-fg').length, tufts: document.querySelector('.lines .sc-tf').getAttribute('d').split('M').length / 3 | 0,
+      flags: document.querySelectorAll('.lines .mod .sc-fg').length, tufts: document.querySelector('.lines .sc-tf').getAttribute('d').split('M').length / 3 | 0,
       bridge: getComputedStyle(document.querySelector('.lines .sc-dk')).display, anim: getComputedStyle(document.querySelector('.lines .sc-wg')).animationName
     }));
     check(scn.bg === (scheme === 'dark' ? 'rgb(31, 42, 34)' : 'rgb(227, 235, 207)') && scn.flags === 4 && scn.tufts >= 10 && scn.bridge !== 'none',
       W + ' px: Modern shows the ' + (scheme === 'dark' ? 'night' : 'day') + ' meadow (' + scn.bg + ', ' + scn.tufts + ' tufts, bridge, 4 flags)');
     check(scn.anim === 'xq-shimmer', W + ' px: the river shimmers when the board opens');
     // The scenery never takes a tap: the top element at every point is that point's button.
+    await mp.evaluate(() => window.scrollTo(0, 0));   // v1.229.0: the Looks rows are below the board
     const hits = await mp.evaluate(() => [...document.querySelectorAll('.pt')].filter((b) => {
       const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return !(e && e.closest('.pt') === b);
@@ -557,9 +559,9 @@ function check(ok, msg) {
     check(sz >= 30, W + ' px: Modern pieces stay ' + Math.round(sz) + ' px wide (>= 30)');
     await mp.screenshot({ path: path.join(OUT, `xiangqi-modern-${W}-${scheme}.png`) });
     // The row under the board switches back at once, and the choice stays after a reload.
-    await mp.click('#look [data-v="trad"]');
+    await mp.click('#look [data-id="xiangqi.pieces.trad"]');
     check(!(await mp.getAttribute('#xq', 'class')).includes('modern') && await look() === 'trad' && await shown(`.pt[data-i="${at(3, 4)}"] .pc i`), W + ' px: Pieces Traditional under the board switches back');
-    await mp.click('#look [data-v="modern"]');
+    await mp.click('#look [data-id="xiangqi.pieces.modern"]');
     await mp.reload(); await mp.waitForSelector('.pt .pc');
     check((await mp.getAttribute('#xq', 'class')).includes('modern'), W + ' px: Modern is remembered after a reload');
     await mp.click('.howto summary');

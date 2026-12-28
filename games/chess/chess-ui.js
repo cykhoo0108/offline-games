@@ -34,6 +34,8 @@
   } catch (e) { s0 = null; }
   set.ftf = FaceToFace.initial(s0);
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
+  // v1.229.0 Collection looks under the board (js/look-row.js): only an open look is kept; kept in og.chess.settings.
+  var LOOKS = window.OGLookRow ? OGLookRow.attach({ game: 'chess', main: main, el: $('looks'), saved: s0, set: set, save: function () { saveSet(); }, after: function () {  } }) : null;
 
   function startFen(m) { return m.n == null ? C.START : C.shuffled(m.n); }
   function cpu() { return meta.mode === 'cpu'; }

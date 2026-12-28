@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/home-stats.css">
   <link rel="stylesheet" href="css/rewards.css">
   <link rel="stylesheet" href="css/town-card.css">
+  <link rel="stylesheet" href="css/fest-card.css">
   <link rel="stylesheet" href="css/backup.css">
 </head>
 <body>
@@ -111,6 +112,9 @@
       <div class="rw-foot"><a class="btn" href="passport/">Passport</a><button type="button" class="btn primary" id="rw-all">Claim all</button></div>
       <p class="vh" id="rw-say" role="status" aria-live="polite"></p>
     </section>
+    <!-- v1.229.0 Festival week and the pinned item (js/menu/fest-card.js) -->
+    <a class="fw" id="fw" href="passport/#collection" hidden><span class="fw-st" id="fw-st" aria-hidden="true"></span><span class="fw-t"><b id="fw-n"></b><small id="fw-s"></small></span><span class="fw-go" aria-hidden="true">›</span></a>
+    <a class="fw-pin" id="fw-pin" href="passport/#collection" hidden></a>
     <!-- v1.228.0 Pip Town (js/menu/town-card.js): your Pip and your newest buildings; shown once you have a stamp -->
     <a class="twc" id="twc" href="town/" hidden><span class="twc-sky" aria-hidden="true"><span class="twc-pip" id="twc-pip"></span><span class="twc-row" id="twc-row"></span></span><div class="twc-t"><h2>Pip Town</h2><b id="twc-n"></b><span id="twc-r"></span><span class="twc-go">Visit ›</span></div></a>
     <div id="bk-toast" class="toast c-toast" role="status" hidden><span class="ct-text" id="bk-toast-t"></span> <button type="button" class="ct-undo" id="bk-toast-undo">Undo</button></div>
@@ -153,6 +157,8 @@
   <script src="js/link.js"></script>
   <script src="js/link-week.js"></script>
   <script src="js/link-town.js"></script>
+  <script src="js/collect-data.js"></script>
+  <script src="js/link-collect.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/menu/core.js"></script>
   <script src="js/menu/icons.js"></script>
@@ -172,6 +178,8 @@
   <script src="js/menu/rewards.js"></script>
   <script src="js/town-art.js"></script>
   <script src="js/menu/town-card.js"></script>
+  <script src="js/collect-art.js"></script>
+  <script src="js/menu/fest-card.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/backup-ui.js"></script>
   <script src="js/fx.js"></script>

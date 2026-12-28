@@ -2,7 +2,7 @@
 // our own SVG (no images, no web fonts). One <symbol> per piece type in a hidden sprite; a disc
 // shows it with <use>. Drawn facing up (forward); the UI turns the far side's units round.
 // Colours: u = team colour, d = cut-outs in the disc colour, s = team stroke (see paint()).
-// Also the setting: parseLook(raw) reads og.xiangqi.settings' look ('trad' | 'modern').
+// Also the setting: parseLook(raw) reads og.xiangqi.settings' look ('trad' | 'modern' | 'lantern' | 'papercut', v1.229.0).
 (function (root) {
   'use strict';
   function star(n, ro, ri, cy) {
@@ -79,7 +79,7 @@
   function use(t) { return '<svg class="unit" viewBox="0 0 100 100" aria-hidden="true"><use href="#xqm-' + t + '" width="100" height="100"/></svg>'; }
   function inline(t) { return '<svg class="unit" viewBox="-50 -50 100 100" aria-hidden="true">' + paint(t) + '</svg>'; }
   // The saved setting: only 'modern' turns it on; anything else (old saves too) is Traditional.
-  function parseLook(s) { return s && s.look === 'modern' ? 'modern' : 'trad'; }
+  function parseLook(s) { return s && ['modern', 'lantern', 'papercut'].indexOf(s.look) >= 0 ? s.look : 'trad'; }
   var api = { ART: ART, TYPES: TYPES, sprite: sprite, use: use, inline: inline, parseLook: parseLook };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.XiangqiArt = api;

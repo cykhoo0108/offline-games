@@ -61,6 +61,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
       await p.goto(GAME);
       await p.evaluate(() => { localStorage.clear(); localStorage.setItem('og.fx.v1', JSON.stringify({ on: false })); });
+      // v1.229.0: these suites test the worlds themselves, so every map is owned here; the locks have their own test (e2e-link5.js).
+      await p.evaluate(() => { const own = {}; ['myb', 'wilds', 'wildsb', 'shores', 'shoresb', 'realms', 'realmsb', 'vale', 'valeb'].forEach((m) => { own['piprails.map.' + m] = '2026-12-28'; });
+        localStorage.setItem('og.link.v1', JSON.stringify({ v: 1, own })); });
       await p.reload();
       await p.waitForSelector('#v-home:not([hidden])');
       check(await p.evaluate(() => document.documentElement.dataset.theme) === 'light', `${tag} light only`);

@@ -189,6 +189,17 @@ var ACDraw = (function () {
     }
   };
 
+  // Paper Animals look (v1.229.0): a square of torn paper tinted with the side's colour, a soft offset shadow and an
+  // ink edge. Same face and rank badge on top, so nothing but the look changes.
+  var TEAR = [[-1, -.92], [-.6, -1], [-.2, -.93], [.25, -1], [.62, -.94], [1, -1], [.94, -.55], [1, -.12], [.93, .3], [1, .7], [.95, 1],
+    [.55, .94], [.15, 1], [-.3, .93], [-.7, 1], [-1, .95], [-.93, .52], [-1, .1], [-.94, -.32]];
+  function paperTile(ctx, R, side, col) {
+    var k = R * .9;
+    function path(dx, dy) { ctx.beginPath(); TEAR.forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](p[0] * k + dx, p[1] * k + dy); }); ctx.closePath(); }
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; path(R * .08, R * .1); ctx.fill();
+    ctx.fillStyle = side === 'r' ? '#f7d9c9' : '#d3e2f1'; path(0, 0); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, R * .07); ctx.stroke();
+  }
   // One piece. o: { flip, rank0, alpha, scale, lift }
   function piece(ctx, x, y, s, side, kind, o) {
     o = o || {};
@@ -196,10 +207,13 @@ var ACDraw = (function () {
     ctx.save(); ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
     if (o.lift) { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + s * .38, R * .8, R * .25, 0, 0, 7); ctx.fill(); y -= o.lift; }
     ctx.translate(x, y); if (o.flip) ctx.rotate(Math.PI);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.arc(0, R * .07, R, 0, 7); ctx.fill();
-    ctx.fillStyle = C.card; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
-    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, R * .12); ctx.beginPath(); ctx.arc(0, 0, R - ctx.lineWidth / 2, 0, 7); ctx.stroke();
-    ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, R * .8, 0, 7); ctx.stroke();
+    if (API.style === 'paper') paperTile(ctx, R, side, col);
+    else {
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.arc(0, R * .07, R, 0, 7); ctx.fill();
+      ctx.fillStyle = C.card; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, R * .12); ctx.beginPath(); ctx.arc(0, 0, R - ctx.lineWidth / 2, 0, 7); ctx.stroke();
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, R * .8, 0, 7); ctx.stroke();
+    }
     ctx.save(); ctx.scale(R * .78, R * .78); ctx.translate(0, -.08); FACE[kind](ctx); ctx.restore();
     // rank badge: circle for Red, rounded square for Blue (not colour alone)
     var bx = R * .62, by = R * .62, br = Math.max(7, R * .34), rank = o.rank0 ? 0 : KIND[kind];
@@ -269,6 +283,7 @@ var ACDraw = (function () {
     cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
     var g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return g;
   }
-  return { C: C, KIND: KIND, NAME: NAME, START: START, isWater: isWater, trapOf: trapOf, denOf: denOf, G: G, xy: xy, board: board, trap: trap,
+  var API = { style: '', C: C, KIND: KIND, NAME: NAME, START: START, isWater: isWater, trapOf: trapOf, denOf: denOf, G: G, xy: xy, board: board, trap: trap,
     piece: piece, dot: dot, capRing: capRing, sel: sel, last: last, threat: threat, tag: tag, arrow: arrow, arc: arc, cross: cross, denDanger: denDanger, fit: fit };
+  return API;
 })();

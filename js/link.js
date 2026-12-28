@@ -35,7 +35,8 @@
     return { v: 1, on: 1, coins: 0, life: 0, day: '', hi: '', t: tally(), stamps: {}, dsticks: {}, pages: {}, wait: {}, iseq: 0, hid: null, seq: 0, seen: 0, log: [],
       open: {}, looks: {}, marks: {}, rails: {}, prog: { carpark: [] },   // v1.226.0 Phase 2
       tour: null, streak: { n: 0, best: 0, last: '', frz: 0, off: '', days: [], ice: [] }, hint: 0,   // v1.227.0 Phase 3 (js/link-week.js)
-      pd: {}, pdd: {}, dn: 0, town: {}, own: {}, wear: { hat: '', coat: '', badge: '' }, late: { open: {}, done: {} } };   // v1.228.0 Phase 4 (js/link-town.js)
+      pd: {}, pdd: {}, dn: 0, town: {}, own: {}, wear: { hat: '', coat: '', badge: '' }, late: { open: {}, done: {} },   // v1.228.0 Phase 4 (js/link-town.js)
+      cf: {}, bp: 0, pin: '', title: '', fw: { wk: '', n: 0, d: '', dn: 0 }, fs: {} };   // v1.229.0 Phase 5 (js/link-collect.js)
   }
   // v1.227.0: later parts of OGLink (js/link-week.js, v1.228.0 js/link-town.js) hook into clean, note and mark here:
   // { clean(o, s), note(s, statsId, r, d, out, res), mark(s, d, out) }.
@@ -132,7 +133,11 @@
       var pg = g.page, all = PAGE_OF[pg].every(function (id) { return s.stamps[id]; });
       if (all && !s.pages[pg]) { s.pages[pg] = d; pay(s, D.PAY.page, false); out.page = pg; out.coins += D.PAY.page; log(s, { d: d, g: pg, k: 'page', n: D.PAY.page }); }
     }
-    if (s.t.win.indexOf(g.id) < 0) { s.t.win.push(g.id); n = pay(s, D.PAY.first, true); if (n) { c += n; why.push('first'); } }
+    if (s.t.win.indexOf(g.id) < 0) {
+      // v1.229.0: the festival week's group pays +1 more on this first win (js/link-collect.js)
+      var fb = P.firstBonus ? P.firstBonus(s, g.id, d, res) : 0;
+      s.t.win.push(g.id); n = pay(s, D.PAY.first + fb, true); if (n) { c += n; why.push('first'); if (fb && n > D.PAY.first) { why.push('fest'); out.fb = n - D.PAY.first; } }
+    }
     if (r.daily && res === 'win' && s.t.daily.indexOf(g.id) < 0) {
       out.daily = true;
       s.t.daily.push(g.id);
@@ -148,7 +153,7 @@
     }
     if (c) { log(s, { d: d, g: g.id, k: 'coin', n: c, w: why }); out.coins += c; }
     EXT.forEach(function (x) { if (x.note) x.note(s, statsId, r, d, out, res); });
-    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late) { write(store, s); return null; }
+    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late && !(out.fest && out.fest.got)) { write(store, s); return null; }
     return write(store, s) ? out : null;
   }
 
@@ -272,7 +277,8 @@
     read: read, write: write, note: note, waiting: waiting, cardShown: cardShown, hide: hide, claim: claim, markSeen: markSeen, rows: rows,
     buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf, mark: mark, isOpen: isOpen, openKeys: openKeys, opensOf: opensOf, OPEN: OPEN, LOOK: LOOK };
   // Shared with later parts only (not enumerable, so Object.keys(OGLink) does not change).
-  Object.defineProperty(OGLink, '_p', { value: { EXT: EXT, num: num, obj: obj, roll: roll, pay: pay, log: log, BY_STATS: BY_STATS } });
-  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); require('./link-town.js'); }   // node: parts 2 and 3 too
+  var P = { EXT: EXT, num: num, obj: obj, roll: roll, pay: pay, log: log, BY_STATS: BY_STATS };
+  Object.defineProperty(OGLink, '_p', { value: P });
+  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); require('./link-town.js'); require('./link-collect.js'); }   // node: parts 2, 3 and 4 too
   else root.OGLink = OGLink;
 })(typeof window !== 'undefined' ? window : globalThis);

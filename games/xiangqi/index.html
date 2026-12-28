@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="xiangqi.css">
   <link rel="stylesheet" href="xiangqi-modern.css">
   <link rel="stylesheet" href="xiangqi-scene.css">
+  <link rel="stylesheet" href="xiangqi-looks.css">
+  <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/rewards.css">
 </head>
 <body>
@@ -52,11 +54,7 @@
       <button id="rotate" class="btn" type="button" aria-pressed="false" title="Turn the board so the player to move sees it from their side">Rotate each turn</button>
       <button id="ftf" class="btn" type="button" aria-pressed="false" title="Phone flat between two players: the top side is drawn upside down">Face-to-face</button>
     </div>
-    <div class="view look" id="look" role="group" aria-label="Pieces">
-      <span class="look-l" aria-hidden="true">Pieces</span>
-      <button class="btn" type="button" data-v="trad" aria-pressed="true">Traditional</button>
-      <button class="btn" type="button" data-v="modern" aria-pressed="false">Modern</button>
-    </div>
+    <div class="xq-looks" id="look"></div>
     <p class="sr-only" id="say" aria-live="polite"></p>
     <p class="game-info" id="info"></p>
     <details class="howto">
@@ -96,11 +94,6 @@
           <button class="btn" type="button" data-k="you" data-v="r">Red</button>
           <button class="btn" type="button" data-k="you" data-v="b">Black</button>
         </div>
-      </div>
-      <p class="su-label" id="su-l4">Pieces</p>
-      <div class="seg" role="group" aria-labelledby="su-l4">
-        <button class="btn" type="button" data-k="look" data-v="trad">Traditional</button>
-        <button class="btn" type="button" data-k="look" data-v="modern">Modern</button>
       </div>
       <div class="row">
         <button id="su-go" class="btn primary" type="button">Start</button>
@@ -148,6 +141,8 @@
   <script src="../../js/link.js"></script>
   <script src="../../js/link-week.js"></script>
   <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/link-ui.js"></script>
   <script src="../../js/link-toast.js"></script>
@@ -156,6 +151,9 @@
   <script src="xiangqi.js"></script>
   <script src="xiangqi-art.js"></script>
   <script src="xiangqi-scene.js"></script>
+  <script src="xiangqi-dryplain.js"></script>
+  <script src="../../js/collect-art.js"></script>
+  <script src="../../js/look-row.js"></script>
   <script src="xiangqi-ui.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>

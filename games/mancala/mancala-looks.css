@@ -1,0 +1,11 @@
+/* Mancala looks from the Collection (v1.229.0, js/look-row.js). Stone board (.sow.bd-stone): a grey slab, carved pits,
+   pale pebble seeds. Day colours, then night ones for the dark theme. Looks only. */
+.sow .looks { width: min(var(--board), 440px); }
+.sow.bd-stone { --seed: #f0ebdd; }
+.sow.bd-stone .board { background: linear-gradient(160deg, #c3c0b8, #a9a59c); border-color: #5e5b54; }
+.sow.bd-stone .pit, .sow.bd-stone .store { background: #8e8a80; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .35); }
+.sow.bd-stone .cnt { color: #2a2824; }
+:root[data-theme="dark"] .sow.bd-stone { --seed: #d8d2c0; }
+:root[data-theme="dark"] .sow.bd-stone .board { background: linear-gradient(160deg, #45433e, #34322e); border-color: #77736a; }
+:root[data-theme="dark"] .sow.bd-stone .pit, :root[data-theme="dark"] .sow.bd-stone .store { background: #25241f; }
+:root[data-theme="dark"] .sow.bd-stone .cnt { color: #e8e4d8; }

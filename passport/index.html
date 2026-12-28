@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="../css/passport.css">
   <link rel="stylesheet" href="../css/passport-week.css">
   <link rel="stylesheet" href="../css/passport-late.css">
+  <link rel="stylesheet" href="../css/collect.css">
+  <link rel="stylesheet" href="../css/fest-card.css">
 </head>
 <body>
   <!-- v1.223.0 Linked games: the Pip Passport (js/passport-ui.js). Rewards at the top when items wait, the Penny balance,
@@ -37,6 +39,9 @@
       <p class="pp-n"><b id="pp-coins">0</b><span>Pip Pennies</span></p>
       <div class="pp-day"><span>Today</span><b id="pp-today">0 of 20</b><span class="pp-bar" aria-hidden="true"><i id="pp-todaybar"></i></span></div>
     </section>
+    <!-- v1.229.0 Phase 5.0: Stamps | Collection (js/collect-ui.js). Every part below the tabs but the Collection is the Stamps tab. -->
+    <div class="pp-top" id="pp-top" role="tablist" aria-label="Passport"><button type="button" id="pp-tab-s" role="tab" aria-selected="true" aria-controls="pp">Stamps</button><button type="button" id="pp-tab-c" role="tab" aria-selected="false" aria-controls="cl" tabindex="-1">Collection <span class="dot" id="pp-tab-dot" aria-hidden="true" hidden></span></button></div>
+    <section class="cl" id="cl" role="tabpanel" aria-label="Collection" hidden><div class="cl-cover" id="cl-cover"></div><div id="cl-fest"></div><div class="cl-filt" id="cl-filt" role="group" aria-label="Show"></div><div id="cl-list"></div></section>
     <!-- v1.227.0 Phase 3: the Weekly Tour and the Day streak (js/passport-week.js) -->
     <section class="pp-card pw-tour" id="pw-tour" aria-labelledby="pw-th"></section>
     <section class="pp-card pw-streak" id="pw-streak" aria-labelledby="pw-sh"></section>
@@ -86,17 +91,22 @@
         <li>Missed dailies (3): play a Sudoku, CalcuDoku, Futoshiki, Skyscrapers or Target Sums daily from the last 7 days, 1 a day. A win puts a late stick on that day. It is a plain win: no daily Penny.</li>
         <li>Pip Town: each game you have a stamp for gets a lot. Build it (30), light it up after 5 days you played it (40), raise its flag after 12 (60).</li>
         <li>Your Pip: hats, coats and badges. Some are in the Town wardrobe for Pennies; others come from playing other games. Looks never change a game.</li>
-        <li>Turn Linked games off and it all pauses. Your streak waits for you.</li>
+        <li>Collection: every look and map. A locked one shows its task. Its own game opens it (your old wins and quests count); a link task or Pennies can bring it sooner. Tap Claim when it is ready.</li>
+        <li>Festival weeks: one Home group a week. Its first win of the day in a game pays +2. 5 wins in that group that week: the week sticker. It comes back every 8 weeks.</li>
+        <li>Turn Linked games off and it all pauses. Your streak waits for you. Looks a game opens by itself still open.</li>
         <li>No ads, no network: it all stays on this phone.</li>
       </ul>
     </details>
     <p class="pp-foot" id="pp-foot"></p>
   </main>
+  <div class="cl-sheet" id="cl-sheet" role="dialog" aria-modal="true" aria-labelledby="cl-sh" hidden><div class="in"></div></div>
   <script src="../js/mail.js"></script>
   <script src="../js/link-data.js"></script>
   <script src="../js/link.js"></script>
   <script src="../js/link-week.js"></script>
   <script src="../js/link-town.js"></script>
+  <script src="../js/collect-data.js"></script>
+  <script src="../js/link-collect.js"></script>
   <script src="../js/fx.js"></script>
   <script src="../js/link-ui.js"></script>
   <script src="../js/passport-week.js"></script>
@@ -104,6 +114,8 @@
   <script src="../js/link-late.js"></script>
   <script src="../js/passport-late.js"></script>
   <script src="../js/passport-ui.js"></script>
+  <script src="../js/collect-art.js"></script>
+  <script src="../js/collect-ui.js"></script>
   <script src="../js/app.js" data-root="../"></script>
 </body>
 </html>
