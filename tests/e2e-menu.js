@@ -585,8 +585,8 @@ function check(ok, msg) {
       const ms = await page.evaluate(() => ({ open: document.getElementById('menu-sheet').open, exp: document.getElementById('menu-open').getAttribute('aria-expanded'),
         focus: document.activeElement.id, rows: [...document.querySelectorAll('#menu-sheet .m-row')].map((a) => [a.id, a.getBoundingClientRect().height >= 44]),
         fits: (() => { const b = document.getElementById('menu-sheet').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; })() }));
-      check(ms.open && ms.exp === 'true' && ms.focus === 'tab-mine' && JSON.stringify(ms.rows.map((x) => x[0])) === '["tab-mine","tab-cats","m-news","m-stats","m-pass","m-cfg","m-about"]' && ms.rows.every((x) => x[1]) && ms.fits,
-        `${tag} ☰: My games, Categories, What’s new, Stats, Passport (v1.223.0), Configuration, About (44 px rows); focus on My games: ` + JSON.stringify(ms));
+      check(ms.open && ms.exp === 'true' && ms.focus === 'tab-mine' && JSON.stringify(ms.rows.map((x) => x[0])) === '["tab-mine","tab-cats","m-explore","m-news","m-stats","m-pass","m-cfg","m-about"]' && ms.rows.every((x) => x[1]) && ms.fits,
+        `${tag} ☰: My games, Categories, Explore games (v1.247.0), What’s new, Stats, Passport (v1.223.0), Configuration, About (44 px rows); focus on My games: ` + JSON.stringify(ms));
       await page.waitForTimeout(250);   // the sheet fades in
       await shot(`home3-menu-${theme}-${W}`, { fullPage: false });
       let inside = true;
