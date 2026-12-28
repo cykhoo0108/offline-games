@@ -1,0 +1,10 @@
+/* Bug Path: Pantry Raid (v1.235.0, ui/pantry.js). Light only, like the rest of Bug Path's boards. */
+.world.wc-pt { background: #f3ead6; }
+.wc-pt .wn, .wc-pt .wt b { color: #6a4320; }
+.wcar .wart.ptart svg { width: 100%; height: 100%; }
+.wc-pt .ptbest { display: flex; align-items: baseline; gap: 6px; }
+.wc-pt .ptbest b { font-family: var(--serif); font-size: 1.15rem; color: #6a4320; }
+.wc-pt .ptbest small { opacity: .75; }
+.wc-pt .ptline { margin: 4px 0 0; font-size: .85rem; }
+.home .wdots i[data-w="7"] { font-size: .8rem; }
+.maps.ptbox .ptnote { margin: 8px 0 0; font-size: .85rem; text-align: center; opacity: .8; }

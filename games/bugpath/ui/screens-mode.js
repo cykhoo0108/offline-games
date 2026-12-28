@@ -43,8 +43,14 @@
       kitView();
     } else if (paused) {
       pnTitle.textContent = 'Paused';
-      pnText.textContent = BP.MAPS[UI.s.map].name + ' · wave ' + UI.s.wave + ' of ' + UI.s.waves + ' · ' + UI.s.lives + ' lives · ' + UI.s.gold + ' gold';
+      pnText.textContent = BP.MAPS[UI.s.map].name + ' · ' + (UI.s.endless ? UI.pantryText(UI.s) : 'wave ' + UI.s.wave + ' of ' + UI.s.waves) + ' · ' + UI.s.lives + ' lives · ' + UI.s.gold + ' gold';
       goBtn.textContent = 'Resume'; againBtn.textContent = 'Home';
+    } else if (m === 'over' && UI.s.endless) {   // v1.235.0 Pantry Raid: waves held and the best, no stars
+      var pr = opts.pt || UI.pantryEnd();
+      pnTitle.textContent = pr && pr.newBest ? 'New best!' : 'The bugs got in';
+      pnText.textContent = 'You held ' + (pr ? pr.held : 0) + ' waves in the Pantry Raid.';
+      UI.pantryOver(mapsEl, pr);
+      againBtn.textContent = 'Home'; goBtn.hidden = false; goBtn.textContent = 'New run';
     } else if (m === 'over' && UI.s.ch) {   // v1.140.0 a challenge run: a flag, not stars
       pnTitle.textContent = UI.s.won ? 'Challenge held' : 'The bugs got in';
       var chn = BP.MAPS[UI.s.ch].name;

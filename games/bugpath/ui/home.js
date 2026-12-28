@@ -239,8 +239,8 @@
     $('crumbs-n').textContent = UI.save.crumbs;
     body.innerHTML = contCard() +
       '<section class="wpick" id="wpick" hidden aria-labelledby="wpick-h"><h2 id="wpick-h">Worlds</h2>' +
-      '<div class="wcar" id="wcar">' + all.map(card).join('') + '</div>' +
-      '<div class="wdots" aria-hidden="true">' + all.map(function (w) { return '<i data-w="' + w.id + '"' + (isOpen(w) ? '' : ' class="off"') + '>' + w.id + '</i>'; }).join('') + '</div>' +
+      '<div class="wcar" id="wcar">' + all.map(card).join('') + (UI.pantryCard ? UI.pantryCard(all.length) : '') + '</div>' +
+      '<div class="wdots" aria-hidden="true">' + all.map(function (w) { return '<i data-w="' + w.id + '"' + (isOpen(w) ? '' : ' class="off"') + '>' + w.id + '</i>'; }).join('') + (UI.pantryDot ? UI.pantryDot() : '') + '</div>' +
       '<p class="foot">Swipe for the next world. Tap one to open its map.</p></section>' +
       '<div class="wmaps" id="wmaps">' + all.filter(isOpen).map(mapSection).join('') + '</div>';
     body.querySelectorAll('.mapb').forEach(function (b) {
@@ -248,7 +248,7 @@
       b.onkeydown = function (e) { stepKey(e, +b.dataset.map); };
     });
     body.querySelectorAll('.wmk[data-mkw]').forEach(function (b) { b.onclick = function () { openMarks(+b.dataset.mkw); }; });
-    body.querySelectorAll('.wcar .world').forEach(function (c) {
+    body.querySelectorAll('.wcar .world:not(.pantry)').forEach(function (c) {   // (v1.235.0 Pantry Raid: ui/pantry.js binds its own card)
       var go = function () { if (c.classList.contains('locked')) tapLocked(c); else showWorld(+c.dataset.w, true); };
       c.onclick = go;
       c.onkeydown = function (e) {
@@ -260,6 +260,7 @@
         e.preventDefault(); if (to) { to.focus({ preventScroll: true }); carTo(to); }
       };
     });
+    if (UI.pantryBind) UI.pantryBind(body, carTo);
     body.querySelectorAll('.wback').forEach(function (b) { b.onclick = function () { showWorlds(); }; });
     body.querySelectorAll('.nextw').forEach(function (b) { b.onclick = function () { showWorld(+b.dataset.to, true); }; });
     $('wcar').addEventListener('scroll', dotsNow, { passive: true });
@@ -407,11 +408,13 @@
     }
     UI.begin(m);
   }
+  UI.tapStage = tapStage;   // v1.235.0 (ui/pantry.js: the Pantry Raid card)
   function closeLeave() { $('leave').hidden = true; leaveTo = 0; }
   $('leave-keep').onclick = function () { var m = leaveTo; closeLeave(); var b = document.querySelector('#home .mapb[data-map="' + m + '"]'); if (b) b.focus({ preventScroll: true }); };
   $('leave-go').onclick = function () { var m = leaveTo; closeLeave(); UI.begin(m); };
   // A locked tap: the card shakes 4 times (6 px, decaying), the lock turns ink, a toast says what opens it.
   var toastT = 0, taps = 0;
+  UI.homeToast = function (t, ms) { homeToast(t, ms); };
   function homeToast(t, ms) { var e = $('home-toast'); e.textContent = t; clearTimeout(toastT); toastT = setTimeout(function () { e.textContent = ''; }, ms || 2400); }
   UI.homeToast = homeToast;
   function lockText(w) {
