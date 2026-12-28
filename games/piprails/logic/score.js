@@ -20,6 +20,7 @@
   // The map rule's points for one line (Malaysia and Banner Realms: none).
   // Arena run (Pebble Wilds): the longest run of arena numbers in a row on the line, 2 or more, D.chainPts each.
   // Toll (Sundered Shores): D.tollPts a bridge on the line. Stairs (Hollowmere Vale): D.stairPts a stair on the line.
+  // Wind lanes (Kite Coast): D.lanePts a square of track drawn along a wind lane row (D.lanes); n is the squares.
   R.mapBonus = function (L, st) {
     var out = { pts: 0, n: 0, run: [] };
     if (D.rule === 'gyms') {
@@ -35,10 +36,17 @@
       var want = D.rule === 'bridges' ? function (t) { return t === 'bridge'; } : function (t) { return !!t && t.charAt(0) === 's'; };
       out.n = L.filter(function (id) { return want(MAP.links[id].tag); }).length;
       out.pts = out.n * (D.rule === 'bridges' ? D.tollPts : D.stairPts);
+    } else if (D.rule === 'wind') {
+      L.forEach(function (id) { out.n += R.laneSquares(MAP.links[id]); });
+      out.pts = out.n * D.lanePts;
     }
     return out;
   };
-  R.BONUS_NAME = { gyms: 'Arena run', bridges: 'Bridge toll', stairs: 'Stairs', gates: 'Gates' };
+  // Kite Coast: how many squares of a wind lane a link runs along (0 off the lanes, or across one).
+  R.laneSquares = function (l) {
+    return D.lanes && l.xy[1] === l.xy[3] && D.lanes.indexOf(l.xy[1]) >= 0 ? Math.round(Math.abs(l.xy[2] - l.xy[0])) : 0;
+  };
+  R.BONUS_NAME = { gyms: 'Arena run', bridges: 'Bridge toll', stairs: 'Stairs', gates: 'Gates', wind: 'Wind lanes' };
   // The map rule's live row for the bonus panel: [key, name, detail, points, words] (none on Malaysia).
   R.bonusRows = function (S) {
     if (!D.rule) return [];
@@ -49,8 +57,9 @@
     }
     var pts = ls.reduce(function (a, l) { return a + l.bonus; }, 0), n = ls.reduce(function (a, l) { return a + l.bonusN; }, 0);
     var det = D.rule === 'gyms' ? ls.filter(function (l) { return l.run.length; }).map(function (l) { return (l.run[0] + 1) + '-' + (l.run[l.run.length - 1] + 1); }).join(', ') || 'no run yet'
-      : n + ' &times; ' + (D.rule === 'bridges' ? D.tollPts : D.stairPts);
-    var words = D.rule === 'gyms' ? (n ? 'arenas in runs: ' + n : 'no run of 2 arenas in a row yet') : n + (D.rule === 'bridges' ? ' bridges' : ' stairs') + ' used';
+      : n + ' &times; ' + (D.rule === 'bridges' ? D.tollPts : D.rule === 'wind' ? D.lanePts : D.stairPts);
+    var words = D.rule === 'gyms' ? (n ? 'arenas in runs: ' + n : 'no run of 2 arenas in a row yet') : D.rule === 'wind' ? (n === 1 ? '1 square' : n + ' squares') + ' along the wind lanes'
+      : n + (D.rule === 'bridges' ? ' bridges' : ' stairs') + ' used';
     return [['bonus', R.BONUS_NAME[D.rule], det, pts, words]];
   };
   R.junctions = function (lines) {
@@ -182,6 +191,7 @@
       li.forEach(function (i) {
         var L = S.lines[i], b = R.mapBonus(L);
         if (D.rule === 'gyms') b.run.forEach(function (g) { var id = MAP.at[D.landmarks[g].c + ',' + D.landmarks[g].r]; H.stops.push({ id: id, n: g + 1 }); });
+        else if (D.rule === 'wind') L.forEach(function (id) { var l = MAP.links[id]; if (R.laneSquares(l)) { H.stops.push({ id: l.a, n: 0 }); H.stops.push({ id: l.b, n: 0 }); } });
         else L.forEach(function (id) { var l = MAP.links[id]; if (l.tag && (D.rule === 'bridges' ? l.tag === 'bridge' : l.tag.charAt(0) === 's')) { H.stops.push({ id: l.a, n: 0 }); H.stops.push({ id: l.b, n: 0 }); } });
       });
       if (D.rule === 'gates') MAP.stops.forEach(function (s) { if (s.excl) H.stops.push({ id: s.id, n: 0 }); });
