@@ -16,7 +16,7 @@
     var g = root.OGModeGate ? root.OGModeGate.state(ID) : null;
     if (g && (g.open || g.need)) return g;
     var q = U.questRec(), nw = 0;
-    ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) { if (R.questCount(q, w)[0] >= 4) nw++; });
+    R.MAP_IDS.forEach(function (w) { if (R.questCount(q, w)[0] >= 4) nw++; });
     return { open: nw >= 2, have: Math.min(2, nw), need: 2, line: nw >= 2 ? '' : '4 quests on each of 2 worlds to open it. ' + Math.min(2, nw) + ' of 2.' };
   }
   function mapsOpen(w) { return !U.lockOf || (!U.lockOf('solo', w, 'A') && !U.lockOf('solo', w, 'B')); }

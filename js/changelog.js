@@ -6,6 +6,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.238.0', date: '2026-12-28', items: [
+      { g: ['piprails'], h: 'New world: Kite Coast', t: 'Pip Rails: a 6th world, Kite Coast, with Day and Night maps. Two rows carry the wind, a kite at each end. Track along a wind lane scores +2 a square. Open it with 16 solo quests.' },
+      { g: ['pipswap'], h: 'World 8: The Attic Trunk', t: 'Pip Swap: a new World 8, The Attic Trunk, with 20 levels and 2 bosses. Trunks open when you match their colour next to them, or with a blast. Beat a World 7 boss to open it.' },
+      { g: ['bugpath'], h: 'New: Pantry Raid', t: 'Bug Path: Pantry Raid, a pantry map whose waves never end. Your tree counts and your best wave is kept. No Crumbs or stars. Win all 5 stages of The Roof to open it.' },
+      { g: ['spider'], h: 'New: Red & Black', t: 'Spider: new Red & Black mode. A run moves and goes home when its colours take turns, red on black. Win 3 games at 2 or 4 suits to open it.' },
+      { g: ['app'], h: 'Open them sooner', t: 'Pip Passport: the Collection lists Kite Coast, the Attic Trunk, Pantry Raid and Red & Black. Pennies open them sooner. Your old wins and quests count.' }
+    ] },
     { version: 'v1.237.0', date: '2026-12-28', items: [
       { g: ['porch'], h: 'New: Pip Porch', t: 'Pip Porch: a new game of talk cards. Read a card out, answer it, listen. Three levels: First Look, Open Up and Look Back, plus Wild cards. No scores.' },
       { g: ['porch'], h: 'Pass the phone, face to face, or solo', t: 'Pip Porch: pass the phone for 2 to 8, lay it flat for 2, or keep a Solo journal with one card a day. Your notes stay on this phone.' },
@@ -59,13 +66,8 @@
       { g: ['xiangqi', 'piprails'], h: 'Worlds and looks open by play', t: 'Chinese Chess Modern pieces, the Meadow camp board, and the Pip Rails worlds and Night maps now open by play. Your old wins and quests count. Malaysia Day and each default look stay free.' },
       { g: ['piprails'], h: 'Friends see every map', t: 'Pip Rails: Host only opens every world, Day and Night, and a Player phone plays the map the host picks. Only Solo and Host + Play have locks.' },
       { g: ['app'], h: 'New: Festival weeks', t: 'Home: Festival weeks. Each week one group is in the spotlight: its first win of the day in a game pays 2 Pennies. 5 wins that week give its week sticker.' }
-    ] },
-    { version: 'v1.228.0', date: '2026-12-28', items: [
-      { g: ['app'], h: 'New: Pip Town', t: 'Pip Passport: new Pip Town. Every game you have a stamp for gets a lot. Build it for 30 Pip Pennies, light it up after 5 days you played it, and raise its flag after 12.' },
-      { g: ['app'], h: 'Dress up your Pip', t: 'Pip Town: meet your Pip. Dress it in hats, coats and badges. Buy some with Pennies; win others by playing your games on more days. Looks never change a game.' },
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target'], h: 'Play a missed daily', t: 'Sudoku, CalcuDoku, Futoshiki, Skyscrapers and Target Sums: missed a daily? Play one from the last 7 days for 3 Pennies in the Passport, 1 a day. A win puts a late stick on that day.' },
-      { g: ['app'], h: 'Pip Town on Home', t: 'Home: a Pip Town card shows your Pip and your newest buildings. Linked games off pauses building and new looks; your town and your Pip stay.' }
     ] }
+
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

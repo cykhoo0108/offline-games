@@ -117,7 +117,7 @@
     pnText.textContent = 'Take ' + BP.KIT + ' towers into ' + BP.MAPS[UI.kitFor].name + (req.length ? ', ' + req.length + ' must come: ' + picked + ' of ' + free : ': ' + UI.kitPick.length + ' of ' + BP.KIT) + ' picked.' +
       (bans.length ? ' Banned here: ' + bans.map(function (b) { return BP.TOWERS[b.k].name; }).join(', ') + '.' : '');
     goBtn.disabled = !UI.kitPick.length || UI.kitPick.length > BP.KIT;
-    var wid = BP.worldOf(UI.kitFor).id, mo = BP.marksOpen(UI.save, wid);
+    var wid = BP.worldOf(UI.kitFor).id, mo = UI.kitFor !== BP.PANTRY_MAP && BP.marksOpen(UI.save, wid);   // (v1.238.0 Pantry Raid: no marks)
     goBtn.textContent = 'Start';
     if (mo) {   // v1.129.0 Swarm marks under the towers
       var n = BP.markCount(UI.mkPick), best = (UI.save.mk && UI.save.mk[UI.kitFor]) || 0;

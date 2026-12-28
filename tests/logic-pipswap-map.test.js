@@ -7,7 +7,7 @@ const P = require('../games/pipswap/ui/map-path.js');
 
 test('pipswap map: each world has its own road, 22 stages, fork at 15', () => {
   const firsts = new Set();
-  for (let w = 0; w < 7; w++) {
+  for (let w = 0; w < 8; w++) {
     const R = P.road(w, 360);
     assert.equal(R.nodes.length, 22);
     firsts.add(R.nodes.slice(0, 15).map((p) => Math.round(p[0] / 10) + ',' + Math.round(p[1] / 10)).join(' '));
@@ -18,11 +18,11 @@ test('pipswap map: each world has its own road, 22 stages, fork at 15', () => {
     const side = R.right ? 1 : -1;
     assert.ok(R.nodes.slice(20).every((p) => (p[0] - 180) * side > 0) && R.nodes.slice(15, 20).every((p) => (p[0] - 180) * side < 0), 'world ' + (w + 1) + ': bosses one side, 16-20 the other');
   }
-  assert.equal(firsts.size, 7, 'seven different roads');
+  assert.equal(firsts.size, 8, 'eight different roads (v1.238.0 World 8 The Attic Trunk)');
 });
 
 test('pipswap map: 300-360 px wide, stages apart, inside, in order', () => {
-  for (let w = 0; w < 7; w++) for (let W = 300; W <= 360; W += 2) {
+  for (let w = 0; w < 8; w++) for (let W = 300; W <= 360; W += 2) {
     const R = P.road(w, W), tag = 'world ' + (w + 1) + ' at ' + W;
     assert.ok(P.minGap(R) >= 62, tag + ': stages 62 px apart or more (' + P.minGap(R).toFixed(1) + ')');
     assert.deepEqual(P.clash(R), [], tag + ': no stars on a disc');

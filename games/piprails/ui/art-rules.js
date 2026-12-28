@@ -23,6 +23,8 @@
     var d = 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
     return '<g opacity="' + (on ? 1 : 0.35) + '"><path d="' + d + '" stroke="' + STAIRC[tag] + '" stroke-width="9" stroke-linecap="round"/><path d="' + d + '" stroke="#fff" stroke-width="5" stroke-dasharray="2 4"/></g>';
   }
+  // Kite Coast: a wind lane band across the picture at y
+  function lane(y, w) { return '<rect x="0" y="' + (y - 9) + '" width="' + w + '" height="18" fill="#cfe9f7"/><path d="M' + (w * 0.2) + ' ' + (y - 4) + 'q6 -5 12 0M' + (w * 0.7) + ' ' + (y + 5) + 'q6 -5 12 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>'; }
   var W = 96, H = 64;
   // The banner picture: the rule in one look.
   A.rulePic = function (M) {
@@ -34,6 +36,8 @@
     if (M.rule === 'gates') return svg(W, H, 'One line goes through the gate; a second line may not', wall(26, 12) + line([[30, 6], [30, 58]], L.blue) + mon(30, 32, 'gate') + line([[66, 6], [66, 24]], L.orange, true) + stop(66, 56, 'k') + no(66, 37));
     if (M.rule === 'stairs') return svg(W, H, 'Three sets of stairs cross the lake; one is open', '<ellipse cx="48" cy="32" rx="40" ry="22" fill="#a9d6ea"/>' +
       stair(14, 32, 82, 32, 'sa', true) + stair(34, 12, 34, 52, 'sb') + stair(60, 12, 72, 52, 'sc') + txt(82, 14, '+' + M.stairPts, INK, 13));
+    if (M.rule === 'wind') return svg(W, H, 'A line runs along a wind lane, a kite at each end: +' + M.lanePts + ' a square', lane(36, W) + A.windKite(8, 34, 18, '#f29a86') + A.windKite(88, 34, 18, '#5b84c4') +
+      line([[22, 36], [74, 36]], L.blue) + stop(22, 36, 'w') + gapDot(48, 36) + stop(74, 36, 'w') + txt(48, 18, '+' + 2 * M.lanePts, INK, 13));
     return '';
   };
   // The help sheet's example turn, a bit bigger.
@@ -63,6 +67,12 @@
       s = '<ellipse cx="80" cy="48" rx="66" ry="32" fill="#a9d6ea"/>' + stair(20, 48, 140, 48, 'sa') + stair(56, 18, 56, 78, 'sb', true) + stair(104, 18, 116, 78, 'sc') +
         line([[56, 6], [56, 90]], L.green) + stop(56, 8, 'w') + stop(56, 88, 'd') + txt(78, 14, 'Moon: +' + M.stairPts, INK, 10);
       return svg(EW, EH, 'Round 2: the Moon stairs are open; green crosses on them for +' + M.stairPts, s);
+    }
+    if (M.rule === 'wind') {
+      s = lane(44, EW) + A.windKite(8, 42, 22, '#f29a86') + A.windKite(152, 42, 22, '#5b84c4') + guide(26, 44, 134, 44) +
+        line([[26, 44], [134, 44]], L.blue) + stop(26, 44, 'k') + gapDot(62, 44) + gapDot(98, 44) + stop(134, 44, 'w') + txt(80, 30, '3 squares: +' + 3 * M.lanePts, INK, 11) +
+        line([[62, 86], [62, 8]], L.green, true) + stop(62, 86, 'd') + stop(62, 8, 'd') + txt(112, 84, 'crossing: no wind', '#6b6655', 9);
+      return svg(EW, EH, 'Blue runs 3 squares along a wind lane for +' + 3 * M.lanePts + '; green only crosses it and gets nothing', s);
     }
     return '';
   };

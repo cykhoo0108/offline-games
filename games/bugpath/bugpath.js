@@ -2,7 +2,7 @@
 // part exports. The page does not load this file: it has a script tag for each part, in the same order (CODE-STRUCTURE.md).
 'use strict';
 var PARTS = ['./logic/core.js', './logic/game.js', './logic/waves.js', './logic/bugs.js', './logic/factory.js',
-  './logic/step.js'];
+  './logic/step.js', './logic/pantry.js'];
 var last;
 PARTS.forEach(function (p) { last = require(p); });
 module.exports = last;

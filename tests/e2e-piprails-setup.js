@@ -61,7 +61,7 @@ module.exports = async function setup(p, t) {
   await p.waitForSelector('#st-map:not([hidden])');
   check((await p.textContent('#map-same')).includes('tell the table'), `${tag} setup: Host + Play picks the world for the table`);
   const m = await p.evaluate(() => [...document.querySelectorAll('#car-map .car-slide [data-map]')].map((b) => b.getAttribute('data-map') + ':' + !!b.querySelector('.wthumb svg')).join());
-  check(m === 'my:true,wilds:true,shores:true,realms:true,vale:true', `${tag} setup: 5 world banners, Malaysia first, each with a mini map ${m}`);
+  check(m === 'my:true,wilds:true,shores:true,realms:true,vale:true,kite:true', `${tag} setup: 6 world banners, Malaysia first, each with a mini map ${m}`);
   await p.click('#st-map .car-dot[data-dot="4"]');
   check(await p.isVisible('#stairs-pick') && (await p.getAttribute('[data-stairs="fixed"]', 'aria-pressed')) === 'true', `${tag} setup: Vale shows the stairs choice, fixed by default`);
   await shot('setup-world'); await fits('setup world');

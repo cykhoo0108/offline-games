@@ -65,6 +65,7 @@
     if (!ui.S.mask[i]) return head + 'no square';
     var v = ui.S.p[i], bits = [];
     if (ui.S.lint[i] && ui.S.mold[i]) bits.push('mildew');
+    else if (ui.S.lint[i] && ui.S.trunk && ui.S.trunk[i]) { /* a trunk: its words come from ps-attic-ui.js */ }
     else if (ui.S.lint[i]) bits.push((ui.S.lint[i] > 1 ? '2-layer ' : '') + 'lint');
     else if (v >= 0) bits.push(E.pieceName(v));
     else bits.push('empty');

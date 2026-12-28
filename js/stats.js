@@ -475,7 +475,7 @@
   register({
     id: 'spider', name: 'Spider', href: 'games/spider/',
     fields: ['played', { id: 'won', label: 'Won' }, 'winPct', 'streak', 'bestStreak'],
-    best: 'score', levels: [{ id: 's1', label: '1 suit' }, { id: 's2', label: '2 suits' }, { id: 's4', label: '4 suits' }],
+    best: 'score', levels: [{ id: 's1', label: '1 suit' }, { id: 's2', label: '2 suits' }, { id: 's4', label: '4 suits' }, { id: 'two', label: 'Red & Black' }],   // v1.238.0 the Red & Black mode
     sums: [{ key: 'hints', label: 'Hints used' }]
   });
   // Klondike: best time per draw mode; moves = moves made in won deals.

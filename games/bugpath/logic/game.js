@@ -50,6 +50,7 @@
     var mods = treeMods(tree);
     var g = newState();
     var mk = (opts.mk | 0) & 31;
+    if (m.endless) { g.endless = 1; g.waves = Infinity; g.endSeed = (opts.seed >>> 0) || 1; g.endW = []; }   // v1.238.0 Pantry Raid (logic/pantry.js)
     if (mk) { var MS = markSize(worldOf(mapId).id); g.mk = mk; g.mkS = MS; if (mk & 8) g.mkSp = 1 + MS.sp; if (mk & 16) g.mkGold = MS.gold; g.gAcc = 0; }
     return g;
     function newState() { return { map: mapId, dark: !!m.dark, oil: oil, wetSq: wetSq, gutter: gutter, tiers: m.tiers || null, theme: (DATA.THEMES && DATA.THEMES[mapId]) || [], rain: m.rain || null, tierCr: 0, routes: m.routes || null, paths: paths, pathTiles: tiles, water: water, split: split, laneQ: laneQ, lanes: lanes, air: m.tunnels ? air : null, swap: !!m.swap, roads: m.paths.length, cols: cols, rows: rows, waves: opts.waves || m.waves.length,
@@ -249,7 +250,7 @@
   DATA.DIS_AID = DIS_AID;
   function kitAid(save, mapId, kit, mk) {
     var s = newGame(mapId, { mk: mk }), n = {}, bases = save ? ownedBases(save) : [], x = { dig: mapId === 10, roof: worldOf(mapId).id === 6, smell: !!(save && treeMods(save.tree).honSmell) };
-    for (var w = 1; w <= s.waves; w++) queueOf(s, w).forEach(function (q) { var B = BUGS[q.t]; KIT_AID.forEach(function (c) { if (c.has(B, q, s)) n[c.k] = (n[c.k] || 0) + 1; }); });
+    for (var w = 1; w <= Math.min(s.waves, 30); w++) queueOf(s, w).forEach(function (q) { var B = BUGS[q.t]; KIT_AID.forEach(function (c) { if (c.has(B, q, s)) n[c.k] = (n[c.k] || 0) + 1; }); });
     return KIT_AID.map(function (c) {
       var who = kit.filter(function (t) { return TOWERS[t] && c.ok(t, x); });
       if (c.base && bases.indexOf(c.base) >= 0) who.push('base:' + c.base);

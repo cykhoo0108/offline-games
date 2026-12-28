@@ -2,7 +2,7 @@
 // codes (enter, share, ?p= links), daily, score, timer, pause, save, stats. Copied from FreeCell's UI.
 (function () {
   'use strict';
-  var SP = window.Spider;
+  var SP = window.Spider, MO = window.SpiderMode, MU = window.SpiderModeUI;   // MO: Red & Black rules (v1.238.0)
   var KEY = 'og.spider.v1', LVKEY = 'og.spider.level';
   var FX = window.FX || null;
   var $ = function (id) { return document.getElementById(id); };
@@ -12,16 +12,20 @@
   var pauseBtn = $('pause'), pauseOv = $('pause-ov'), resumeBtn = $('resume'), liveEl = $('pause-live');
   var undoBtn = $('undo'), restartBtn = $('restart'), hintBtn = $('hint');
   var mainEl = document.querySelector('.spider');
-  var levelBtns = Array.prototype.slice.call(document.querySelectorAll('.levels .btn'));
+  var levelBtns = Array.prototype.slice.call(document.querySelectorAll('.levels .btn[data-ns]'));
+  var modeBtn = $('mode-btn'), modeLine = $('mode-lk');
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
   var INTRO = 'Tap a card to move it, or drag it. Tap the stock to deal.';
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NC = SP.NCOL, STOCK = SP.STOCK;
 
-  var S = null;   // saved state: { code, ns, daily, moves, undos, hints, elapsed, paused, won }
+  var S = null;   // saved state: { code, ns, mode ('two' for Red & Black, else absent), daily, moves, undos, hints, elapsed, paused, won }
   var D = null;   // the deal for S.code (Spider.fromCode), never saved
   var R = null;   // the board now (Spider.replay)
+  // The rules in play: Red & Black (spider-mode.js) or Spider (spider.js); same API.
+  function G() { return S && S.mode ? MO : SP; }
+  function lvId() { return S.mode || 's' + S.ns; }
   var cardEls = [], pileEls = [], homeEls = [], dressed = 0;
   var runningSince = 0, lastSaved = 0, toastTimer = 0, hintTimer = 0;
 
@@ -67,9 +71,10 @@
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      var d = s && SP.fromCode(s.code);
+      var d = s && (MO.isCode(s.code) ? MO.fromCode(s.code) : SP.fromCode(s.code));
       if (!d || !Array.isArray(s.moves)) return null;
-      var r = SP.replay(d, s.moves);
+      var r = (d.mode ? MO : SP).replay(d, s.moves);
+      if (d.mode) s.mode = d.mode; else delete s.mode;
       s.moves = s.moves.slice(0, r.ok);   // drop anything that does not replay
       s.ns = d.ns;
       s.undos = +s.undos || 0; s.hints = +s.hints || 0;
@@ -80,32 +85,41 @@
       return s;
     } catch (e) { return null; }
   }
+  // The level picked: 1, 2 or 4 suits, or 'two' (Red & Black; counts only while it is open).
   function level() {
     var v = 1;
-    try { v = +localStorage.getItem(LVKEY) || 1; } catch (e) { /* blocked */ }
+    try { v = localStorage.getItem(LVKEY); } catch (e) { /* blocked */ }
+    if (v === MO.LEVEL) return MU.open() ? v : 1;
+    v = +v || 1;
     return SP.LEVELS.indexOf(v) >= 0 ? v : 1;
   }
   function setLevel(ns) { try { localStorage.setItem(LVKEY, String(ns)); } catch (e) { /* blocked */ } }
+  // A code typed or linked: an SPR code is Red & Black (only once open); a bare number uses the level picked.
+  function parse(code) {
+    if (MO.isCode(code) || level() === MO.LEVEL) { var c = MO.parseCode(code); return c && MU.open() ? c : null; }
+    return SP.parseCode(code, level());
+  }
   function started() { return S && !S.won && (S.moves.length > 0 || S.elapsed >= 1000); }
   function isDaily() { return !!S.daily && S.daily === SP.dateKey() && S.code === SP.dailyCode(new Date(), S.ns); }
 
   function newGame(code, daily) {
-    var d = SP.fromCode(code, level());
+    var d = MO.isCode(code) ? MO.fromCode(code) : SP.fromCode(code, level());
     if (!d) return;
     stopClock();
-    if (started() && window.Stats) Stats.record('spider', { result: 'loss', level: 's' + S.ns });
+    if (started() && window.Stats) Stats.record('spider', { result: 'loss', level: lvId() });
     hideOverlay();
     D = d;
-    setLevel(d.ns);
-    S = { code: d.code, ns: d.ns, daily: daily || null, moves: [], undos: 0, hints: 0, elapsed: 0, paused: false, won: false };
+    setLevel(d.mode || d.ns);
+    S = { code: d.code, ns: d.ns, daily: d.mode ? null : daily || null, moves: [], undos: 0, hints: 0, elapsed: 0, paused: false, won: false };
+    if (d.mode) S.mode = d.mode;
     refresh();
     save();
     render(null);
     hintEl.textContent = INTRO;
     startClock();
   }
-  function newRandom() { newGame(SP.randomCode(level())); }
-  function refresh() { R = SP.replay(D, S.moves); }
+  function newRandom() { var lv = level(); newGame(lv === MO.LEVEL ? MO.randomCode() : SP.randomCode(lv)); }
+  function refresh() { R = G().replay(D, S.moves); }
 
   // ---- timer ----
   function syncClock() {
@@ -167,7 +181,7 @@
     // Home: A first, K on top.
     for (f = 0; f < 8; f++) fill(homeEls[f], b.home[f] ? b.home[f].slice().reverse() : []);
     for (var i = 0; i < NC; i++) {
-      var col = b.cols[i], n = col.length, dn = b.down[i], run = SP.runLen(b, i);
+      var col = b.cols[i], n = col.length, dn = b.down[i], run = G().runLen(b, i);
       var up = z.up, dd = z.dn, need = dn * dd + Math.max(0, n - dn - 1) * up;
       if (need > z.room && need > 0) {
         var k2 = z.room / need;
@@ -214,7 +228,10 @@
     countsEl.textContent = 'Score ' + score() + ' \u00b7 Moves ' + S.moves.length;
     $('code').textContent = S.code;
     $('daily-tag').hidden = !isDaily();
-    levelBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.ns === S.ns)); });
+    levelBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(!S.mode && +x.dataset.ns === S.ns)); });
+    MU.render(modeBtn, modeLine, !!S.mode);
+    mainEl.classList.toggle('rb', !!S.mode);
+    $('daily').disabled = !!S.mode;
     undoBtn.disabled = lock || !S.moves.length;
     restartBtn.disabled = lock || !S.moves.length;
     hintBtn.disabled = lock;
@@ -279,7 +296,7 @@
       if (auto.home.length) {
         hintEl.textContent = 'A run went home! ' + R.board.home.length + ' of 8.';
         if (FX && FX.vibrate) FX.vibrate(15);
-      } else if (SP.stuck(R.board)) hintEl.textContent = 'No moves left. Undo, or Restart this deal.';
+      } else if (G().stuck(R.board)) hintEl.textContent = 'No moves left. Undo, or Restart this deal.';
       else hintEl.textContent = INTRO;
     }
   }
@@ -292,7 +309,7 @@
   function noMoveText(p, k) {
     var b = R.board, col = b.cols[p];
     if (k < b.down[p]) return 'That card is face down.';
-    if (col.length - k > SP.runLen(b, p)) return 'Only cards in order and of one suit move together.';
+    if (col.length - k > G().runLen(b, p)) return S.mode ? 'Only cards in order and in alternating colours move together.' : 'Only cards in order and of one suit move together.';
     return 'No place for the ' + cardEls[col[k]].dataset.name + ' yet.';
   }
   function tapCard(c) {
@@ -301,13 +318,13 @@
     if (p === 'h' || p == null) return;
     p = +p;
     startClock();
-    var m = SP.bestMove(R.board, p, k);
+    var m = G().bestMove(R.board, p, k);
     if (!m) { toast(noMoveText(p, k)); nudge(e); return; }
     doMove(m);
   }
   function dealRow() {
     if (!canPlay()) return;
-    var why = SP.check(R.board, [STOCK]);
+    var why = G().check(R.board, [STOCK]);
     if (why === 'stock') { toast('The stock is empty.'); return; }
     if (why === 'empty') { toast('Fill every empty column before you deal.'); nudge(stockEl); return; }
     startClock();
@@ -341,7 +358,7 @@
   function showHint() {
     if (!canPlay()) return;
     clearHint();
-    var m = SP.hint(R.board);
+    var m = G().hint(R.board);
     S.hints++;
     save();
     if (!m) { hintEl.textContent = 'No useful moves. Undo, or Restart this deal.'; return; }
@@ -363,19 +380,20 @@
     stopClock();
     S.won = true;
     var prev = bestScore(), pts = score();
-    if (window.Stats) Stats.record('spider', { result: 'win', level: 's' + S.ns, score: pts, timeMs: S.elapsed, daily: isDaily(),
-      extra: { hints: S.hints } });
+    // A Red & Black win records under its own level ('two') and does not count toward w2.
+    if (window.Stats) Stats.record('spider', { result: 'win', level: lvId(), score: pts, timeMs: S.elapsed, daily: isDaily(),
+      extra: { hints: S.hints, w2: !S.mode && S.ns >= 2 } });   // v1.238.0 w2: wins at 2+ suits (Two Decks' route, js/link-collect.js)
     hintEl.textContent = 'All eight runs are home!';
     setTimeout(function () { showResult(pts > prev ? ' (new best!)' : ''); }, REDUCED ? 0 : 1100);
     if (FX) { setTimeout(function () { FX.confetti(); FX.vibrate(30); }, REDUCED ? 0 : 800); }
   }
   function bestScore() {
     if (!window.Stats) return 0;
-    var b = Stats.summary('spider').best['s' + S.ns];
+    var b = Stats.summary('spider').best[lvId()];
     return b && b.score || 0;
   }
   function showResult(note) {
-    $('ov-text').textContent = 'You won ' + (isDaily() ? "today's deal" : 'deal ' + S.code) + ', ' + S.ns + (S.ns === 1 ? ' suit.' : ' suits.');
+    $('ov-text').textContent = 'You won ' + (isDaily() ? "today's deal" : 'deal ' + S.code) + ', ' + (S.mode ? MU.NAME + '.' : S.ns + (S.ns === 1 ? ' suit.' : ' suits.'));
     $('ov-score').textContent = String(score());
     $('ov-time').textContent = fmt(S.elapsed);
     $('ov-moves').textContent = String(S.moves.length);
@@ -399,7 +417,7 @@
     p = +p;
     var src = R.board.cols[p];
     drag = { c: +el.dataset.c, p: p, k: k, x: e.clientX, y: e.clientY, on: false, id: e.pointerId,
-      els: src.slice(k).map(function (x) { return cardEls[x]; }), ok: k >= R.board.down[p] && src.length - k <= SP.runLen(R.board, p), over: null };
+      els: src.slice(k).map(function (x) { return cardEls[x]; }), ok: k >= R.board.down[p] && src.length - k <= G().runLen(R.board, p), over: null };
     try { el.setPointerCapture(e.pointerId); } catch (er) { /* old browsers */ }
   });
   boardEl.addEventListener('pointermove', function (e) {
@@ -416,7 +434,7 @@
     var t = colAt(e.clientX, e.clientY);
     if (t !== drag.over) {
       if (drag.over != null) pileEls[drag.over].classList.remove('drop-ok');
-      drag.over = t != null && !SP.check(R.board, [drag.p, t, drag.els.length]) ? t : null;
+      drag.over = t != null && !G().check(R.board, [drag.p, t, drag.els.length]) ? t : null;
       if (drag.over != null) pileEls[drag.over].classList.add('drop-ok');
     }
     e.preventDefault();
@@ -440,7 +458,7 @@
     var t = cancel ? null : colAt(e.clientX, e.clientY);
     var before = {};
     d.els.forEach(function (x) { before[+x.dataset.c] = x.getBoundingClientRect(); x.classList.remove('drag'); x.style.transform = ''; });
-    var why = t == null ? 'pick' : SP.check(R.board, [d.p, t, d.els.length]);
+    var why = t == null ? 'pick' : G().check(R.board, [d.p, t, d.els.length]);
     if (t != null && !why) { doMove([d.p, t, d.els.length]); return; }
     if (t != null && t !== d.p) toast(why === 'fit' ? 'A card goes on one a rank higher.' : 'That card cannot go there.');
     // Slide back.
@@ -484,8 +502,8 @@
 
   // ---- codes, share, levels ----
   function playCode(code, daily) {
-    var c = SP.parseCode(code, level());
-    if (!c) return false;
+    var c = parse(code);
+    if (!c) { if (MO.isCode(code)) toast(MU.NAME + ' is locked. ' + MU.line()); return false; }
     if (S && S.code === c.code) {
       hideOverlay();
       if (daily) { S.daily = daily; save(); render(null); }
@@ -503,11 +521,18 @@
   levelBtns.forEach(function (x) {
     x.addEventListener('click', function () {
       var ns = +x.dataset.ns;
-      if (S && ns === S.ns) return;
+      if (S && !S.mode && ns === S.ns) return;
       if (started() && !window.confirm('Start a new ' + x.textContent + ' deal? Your current game will be lost.')) return;
       setLevel(ns);
       newRandom();
     });
+  });
+  modeBtn.addEventListener('click', function () {
+    if (!MU.open()) { MU.shake(modeLine); toast(MU.NAME + ' is locked. ' + MU.line()); return; }
+    if (S && S.mode) return;
+    if (started() && !window.confirm('Start a new ' + MU.NAME + ' deal? Your current game will be lost.')) return;
+    setLevel(MO.LEVEL);
+    newRandom();
   });
   function toast(msg) {
     statusEl.textContent = msg;
@@ -545,6 +570,7 @@
   });
   $('share').addEventListener('click', function () { share('Play Spider deal ' + S.code + ' with me.'); });
   $('daily').addEventListener('click', function () {
+    if (S && S.mode) { toast(MU.NAME + ' has no daily deal.'); return; }
     var now = new Date();
     playCode(SP.dailyCode(now, S ? S.ns : level()), SP.dateKey(now));
   });
@@ -552,9 +578,9 @@
   $('code-cancel').addEventListener('click', closeCodeDialog);
   $('code-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var c = SP.parseCode(codeInput.value, level());
+    var c = parse(codeInput.value);
     if (!c) {
-      codeErr.textContent = 'That is not a deal code. Use a code like SP1-01234, or a number.';
+      codeErr.textContent = MO.isCode(codeInput.value) ? MU.NAME + ' is locked. ' + MU.line() : 'That is not a deal code. Use a code like SP1-01234, or a number.';
       codeInput.setAttribute('aria-invalid', 'true');
       codeInput.focus();
       return;
@@ -588,7 +614,9 @@
   // ---- start ----
   // ./?p=SP1-01234 opens that deal (works offline: the service worker ignores the query).
   S = load();
-  var linked = SP.parseCode(new URLSearchParams(location.search).get('p'), level());
+  var linkP = new URLSearchParams(location.search).get('p');
+  var linked = linkP == null ? null : parse(linkP);
+  if (linkP != null && !linked && MO.isCode(linkP)) toast(MU.NAME + ' is locked. ' + MU.line());
   if (S) {
     refresh();
     if (S.paused) save();

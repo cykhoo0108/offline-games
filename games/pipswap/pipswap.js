@@ -20,8 +20,9 @@
   'use strict';
   var N = 8, EMPTY = -1, SPOOL = 40, THIMBLE = 48, NEEDLE = 56, MOTH = 57, KNOT = 64, KNOT2 = 128, BOB = 256;
   // Hooks the level-type files add to: start(S, def), ready(S) once filled, fillAt(S, i) -> piece, canSwap(S, a, b, x, y) -> bool, hit(S, i, v,
-  // ev, line), count(S, ev, g), afterMove(S, steps), afterGrow(S, steps), combo(S, ev) a swapped combo, clone(S, C), value(S, ev, a, b, x, y) -> n, snap(S, o).
-  var HK = { start: [], ready: [], fillAt: [], canSwap: [], hit: [], count: [], afterMove: [], afterGrow: [], combo: [], clone: [], value: [], snap: [] };
+  // ev, line), count(S, ev, g), afterMove(S, steps), afterGrow(S, steps), combo(S, ev) a swapped combo, clone(S, C), value(S, ev, a, b, x, y) -> n, snap(S, o),
+  // near(S, j, v) -> false: a match of v next to the lint at j leaves it (v1.238.0 trunks), lint(S, i, ev) -> true: the layer taken at i is not lint.
+  var HK = { start: [], ready: [], fillAt: [], canSwap: [], hit: [], count: [], afterMove: [], afterGrow: [], combo: [], clone: [], value: [], snap: [], near: [], lint: [] };
   function hook(name) { var a = HK[name], r, args = Array.prototype.slice.call(arguments, 1); for (var k = 0; k < a.length; k++) { var o = a[k].apply(null, args); if (o !== undefined) r = typeof o === 'number' && typeof r === 'number' ? r + o : o; } return r; }
   var ZH = 1, ZV = 2, SNAP = 3;
   var PSFall = root.PSFall || (typeof require === 'function' && typeof module === 'object' ? require('./ps-fall.js') : null);
@@ -57,7 +58,7 @@
   // 8 rows of 8: '#' square, '.' hole, 'f' felt, 'F' 2-layer felt, 'l' lint, 'L' 2-layer lint, 'k' knot,
   // 'K' knot on felt, 'd' double knot, 't' thimble at the start, 'm' mildew, 'b' bobbin, 'z' row Zip, 'v' column
   // Zip, 's' Snap, 'o' Spool at the start. def.eyes: [[r, c, r2, c2]] buttons fall out of (r, c) into (r2, c2).
-  var CH = /^[#.fFlLkKtdmbzvsony]{8}$/;   // v1.193.0: 'n' needle (ps-needle.js), 'y' indigo cloth (ps-indigo.js)
+  var CH = /^[#.fFlLkKtdmbzvsony0-5]{8}$/;   // v1.193.0: 'n' needle (ps-needle.js), 'y' indigo cloth (ps-indigo.js); v1.238.0 '0'-'5' a trunk (ps-attic.js)
   var PRE = { z: ZH, v: ZV, s: SNAP, o: 4 };
   function parse(def) {
     var L = { mask: [], felt: [], lint: [], mold: [], knot: [], th: [], bob: [], pre: {}, eyes: [] }, r, c;
@@ -251,7 +252,7 @@
     function lint(i) {
       if (!S.lint[i] || lintDone[i] || (S.lid && S.lid[i])) return;
       lintDone[i] = 1; S.lint[i]--;
-      if (S.mold && S.mold[i]) { if (!S.lint[i]) { S.mold[i] = 0; ev.mold.push(i); } } else ev.lint.push(i);
+      if (S.mold && S.mold[i]) { if (!S.lint[i]) { S.mold[i] = 0; ev.mold.push(i); } } else if (!(HK.lint.length && hook('lint', S, i, ev))) ev.lint.push(i);
     }
     while (q.length) {
       var i = q.shift();
@@ -268,7 +269,7 @@
       var k = kind(v); if (k >= 0) ev.kinds[k]++;
     }
     // lint next to a matched square loses a layer (blasts hit lint directly, above)
-    (matched || []).forEach(function (i) { nbrs(S, i).forEach(function (j) { if (S.p[j] < 0 && S.lint[j]) lint(j); }); });
+    (matched || []).forEach(function (i) { nbrs(S, i).forEach(function (j) { if (S.p[j] < 0 && S.lint[j] && !(HK.near.length && hook('near', S, j, S.p[i]) === false)) lint(j); }); });
     ev.cleared.forEach(function (i) { S.p[i] = EMPTY; });
     spots.forEach(function (s) { S.p[s.i] = s.v; ev.made.push({ i: s.i, v: s.v }); });
     // lint gone: the square is empty and will fill
@@ -673,7 +674,7 @@
     }
   };
   // the level-type files: in the page they load before this file and wait in root.PSTypes; in Node they are required here
-  var TYPES = root.PSTypes || (typeof require === 'function' && typeof module === 'object' ? ['./ps-tiers.js', './ps-thread.js', './ps-needle.js', './ps-indigo.js', './ps-belt.js', './ps-moth.js', './ps-lid.js'].map(function (p) { return require(p); }) : []);
+  var TYPES = root.PSTypes || (typeof require === 'function' && typeof module === 'object' ? ['./ps-tiers.js', './ps-thread.js', './ps-needle.js', './ps-indigo.js', './ps-belt.js', './ps-moth.js', './ps-lid.js', './ps-attic.js'].map(function (p) { return require(p); }) : []);
   TYPES.forEach(function (t) { t(E, HK); });
   if (typeof module === 'object' && module.exports) module.exports = E;
   else root.PipSwap = E;

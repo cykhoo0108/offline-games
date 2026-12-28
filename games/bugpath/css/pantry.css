@@ -1,0 +1,21 @@
+/* Bug Path: Pantry Raid (v1.238.0, ui/pantry.js). Light only, like the rest of Bug Path's boards. Its card is a .ptw
+   (not a .world, so no world rule or count sees it), drawn like the world cards (css/home.css, css/extras.css). */
+.home .ptw { position: relative; border: 1px solid var(--fg); border-radius: var(--radius); overflow: hidden; box-shadow: 2px 2px 0 rgba(0, 0, 0, .08); text-align: left; scroll-margin-top: 128px; background: #f3ead6; }
+.wcar .ptw { flex: 0 0 82%; max-width: 340px; scroll-snap-align: center; border: 2px solid var(--fg); border-radius: 14px; box-shadow: 3px 3px 0 rgba(0, 0, 0, .12); cursor: pointer; }
+.wcar .ptw:focus-visible { outline: 3px solid var(--pencil); outline-offset: 3px; }
+.wcar .ptw .wb { padding: 9px 12px 12px; }
+.wcar .ptw .lockb { width: 40px; height: 40px; }
+.home .ptw.locked { border-style: dashed; box-shadow: none; }
+.wcar .ptw.locked .ptart { filter: grayscale(.7) brightness(1.06); opacity: .7; }
+.home.enter .ptw { animation: hIn .32s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+@media (prefers-reduced-motion: reduce) { .home.enter .ptw { animation: none; } }
+@media (orientation: landscape) and (min-width: 560px) { .wcar .ptw { flex-basis: 300px; } .wcar .ptart { height: 120px; } }
+.wc-pt .wn, .wc-pt .wt b { color: #6a4320; }
+.wcar .ptart { display: block; height: clamp(130px, 30vh, 230px); overflow: hidden; border-bottom: 1.5px solid var(--fg); }
+.wcar .ptart svg { display: block; width: 100%; height: 100%; }
+.wc-pt .ptbest { display: flex; align-items: baseline; gap: 6px; }
+.wc-pt .ptbest b { font-family: var(--serif); font-size: 1.15rem; color: #6a4320; }
+.wc-pt .ptbest small { opacity: .75; }
+.wc-pt .ptline { margin: 4px 0 0; font-size: .85rem; }
+.home .wdots i[data-w="7"] { font-size: .8rem; }
+.maps.ptbox .ptnote { margin: 8px 0 0; font-size: .85rem; text-align: center; opacity: .8; }

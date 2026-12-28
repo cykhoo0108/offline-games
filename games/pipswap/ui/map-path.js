@@ -84,6 +84,21 @@
       var o = [], cx = W / 2, A = W / 2 - EDGE, H = 600 + (360 - W) * 1.6;   // taller on a narrow phone, so the bends keep their room
       curve(o, function (t) { return [cx + A * Math.cos(3.5 * Math.PI * t), TOP + H * t]; }, 360);
       return o;
+    },
+    // 7 The Attic Trunk (v1.238.0): a stair of floorboards, down and across, two steps a flight, a round turn at each
+    function (W) {
+      var o = [], L = EDGE, R = W - EDGE, y = TOP, run = (R - L) / 2, drop = 104, r = 30;
+      seg(o, [L, y], [L, y]);
+      for (var f = 0; f < 3; f++) {
+        var x = f % 2 === 0 ? L : R, s = f % 2 === 0 ? 1 : -1;
+        for (var k = 0; k < 2; k++) {
+          seg(o, last(o), [x + s * (run - r), y]);
+          arc(o, x + s * (run - r), y + r, r, -Math.PI / 2, s > 0 ? 0 : -Math.PI, s > 0 ? 1 : 1);
+          seg(o, last(o), [x + s * run, y + drop]);
+          x += s * run; y += drop;
+        }
+      }
+      return o;
     }
   ];
   function arcLen(pts, all) { var s = 0; pts[0].s = 0; pts[0].sw = 0; var sw = 0; for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); s += d; if (pts[i][2]) sw += d; pts[i].s = s; pts[i].sw = sw; } return all ? s : sw; }
@@ -105,7 +120,7 @@
     }
     return o;
   }
-  var LEG = ['curve', 'line', 'curve', 'square', 'curve', 'curve', 'curve'];
+  var LEG = ['curve', 'line', 'curve', 'square', 'curve', 'curve', 'curve', 'square'];
   // The whole road of world wi in a scene W wide:
   // { W, H, main: [[x, y, w] ...] (1 -> 20), branch: [...] (15 -> gate -> Boss 1 -> Boss 2), nodes: 22 x [x, y, line, s],
   //   gate: [x, y, s], right: the boss road's side }   line 0 = main, 1 = branch; s = length along that line

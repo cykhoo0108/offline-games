@@ -49,7 +49,8 @@ Stats: played, won, win %, streaks, best score per level, hints used. Leaving a 
 ## Files
 
 ```
-games/spider/   index.html (suit symbols), spider.css, spider.js (rules, hint, solver, codes), spider-ui.js
+games/spider/   index.html (suit symbols), spider.css, spider.js (rules, hint, solver, codes), spider-ui.js,
+                spider-mode.js (Red & Black rules, SPR codes), spider-mode-ui.js (its button and lock)
 ```
 
 ## Tests
@@ -61,4 +62,14 @@ node --test tests/logic-spider.test.js   # suits per level, the deal, codes, dai
 # menu, tap, face-down tap, hint, deal, undo, restart, the solver's answer played by drag and stock taps to a win,
 # levels, reload paused, keys, Enter #, daily, 390 + 320 px light and dark, Continue, stats, offline:
 NODE_PATH=/path/to/node_modules E2E_PORTS=8650-8674 node tests/e2e-spider.js <outDir>
+node --test tests/logic-spider-mode.test.js   # Red & Black: alternating runs, home, codes, hint, replay, sim probe parity
+NODE_PATH=/path/to/node_modules E2E_PORTS=8760-8779 node tests/e2e-spider-mode.js <outDir> [shotsDir]
+THINK=150 node tools/spider-sim.js 200 2 s1,s2,s4,alt4   # casual-bot win rates
 ```
+
+## Red & Black (v1.238.0, Linked games Phase 7.2)
+
+A gated mode (item `spider.mode.two`): 4 suits, but a run moves together and goes home when its colours alternate
+(red on black), like Klondike. Opens after 3 wins at 2 or 4 suits, or once claimed in the Passport Collection
+(`js/mode-gate.js`). Codes `SPR-01234`, no daily, Stats level `two`; a mode win does not count toward `w2`.
+Design and sim: `offline-apps-design/linked-games/phase7-2/spider/NOTES.md`.

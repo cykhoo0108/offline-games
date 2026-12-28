@@ -6,7 +6,7 @@
   var R = {};
   // The 5 worlds, each with 2 maps (v1.212.0): A, the day map (its id is the world's), and B, the night map (id + 'b',
   // data/maps/<id>-b.js): the same districts, names and rule, other landmark, start, shape and flyover spots.
-  R.MAP_IDS = ['my', 'wilds', 'shores', 'realms', 'vale'];
+  R.MAP_IDS = ['my', 'wilds', 'shores', 'realms', 'vale', 'kite'];
   R.B_IDS = R.MAP_IDS.map(function (id) { return id + 'b'; });
   R.ALL_IDS = R.MAP_IDS.concat(R.B_IDS);
   var MAPS = root.RailsMaps || {};

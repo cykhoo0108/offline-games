@@ -38,7 +38,7 @@
   function facts(store, s, now) {
     var st = json(store, 'og.stats.v1'), q = json(store, 'og.piprails.quests.v1'), so = json(store, 'og.piprails.solo.v1');
     return { s: s || L.read(store), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now),
-      climb: climbOf(json(store, 'og.dice.meta.v1'), json(store, 'og.dice.level.v1')), swap: swapOf(json(store, 'og.pipswap.v1')) };
+      climb: climbOf(json(store, 'og.dice.meta.v1'), json(store, 'og.dice.level.v1')), swap: swapOf(json(store, 'og.pipswap.v1')), bp: json(store, 'og.bugpath.v2') || {} };
   }
   // v1.231.0 Pip Climb Mastery: what Pip Climb's own record proves (og.dice.meta.v1 won.w, games/dice/meta/player.js M.winAdd and,
   // for old saves, M.winFill). { w: { weapon: the most threat points of an L3 win, or -1 }, arms: the Armsmaster is open }.
@@ -65,7 +65,8 @@
   }
   function climbMet(f, id, t) { var p = f.climb.w[id]; return p >= 0 && (t !== 2 || p >= C.CLIMB.PTS); }
   function qcount(f, w) { var m = obj(f.quests[w]), n = 0; Object.keys(m).forEach(function (k) { if (m[k]) n++; }); return n; }
-  function qall(f) { var n = 0; ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) { n += qcount(f, w); }); return n; }
+  var RW = ['my', 'wilds', 'shores', 'realms', 'vale', 'kite'];   // the Pip Rails worlds (v1.238.0 + Kite Coast)
+  function qall(f) { var n = 0; RW.forEach(function (w) { n += qcount(f, w); }); return n; }
   // One route: [have, need].
   function route(f, it, r) {
     if (r.cpu) { var g = obj(f.stats[it.game]), sm = obj(g.sums), h = 0; r.cpu.forEach(function (k) { h += num(sm[k]); }); return [Math.min(h, r.n), r.n]; }
@@ -86,7 +87,9 @@
     if (r.stamps) return [Math.min(Object.keys(f.s.stamps || {}).length, r.stamps), r.stamps];
     if (r.swapBoss) return [swapBoss(f, r.swapBoss), 1];   // v1.234.0
     if (r.climbLv) return [f.climb.top >= r.climbLv ? 1 : 0, 1];
-    if (r.qworlds) { var nw = 0; ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) { if (qcount(f, w) >= r.n) nw++; }); return [Math.min(nw, r.qworlds), r.qworlds]; }
+    if (r.qworlds) { var nw = 0; RW.forEach(function (w) { if (qcount(f, w) >= r.n) nw++; }); return [Math.min(nw, r.qworlds), r.qworlds]; }
+    if (r.bpWorld) { var bb = obj(f.bp.best), k5 = 0; for (var i = 1; i <= 5; i++) if (obj(bb[5 * (r.bpWorld - 1) + i]).won) k5++; return [k5, 5]; }   // v1.238.0 stages 5(w-1)+1..5w
+    if (r.spider2) { var sp = obj(f.stats.spider), sb = obj(sp.best), o2 = sb.s2 || sb.s4 ? 1 : 0; return [Math.min(Math.max(num(obj(sp.sums).w2), o2), r.spider2), r.spider2]; }
     if (r.climbAll) {
       var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;
       ws.forEach(function (w) { if (climbMet(f, w, r.t)) n++; });

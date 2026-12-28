@@ -27,7 +27,7 @@
   // the world to start on: the one with the next level to play (the last open world when all is won)
   function curWorld() { var n = E.nextUp(sv); if (n) return E.worldOf(n); for (var w = E.WORLDS.length - 1; w > 0; w--) if (E.worldOpen(sv, w)) return w; return 0; }
   function firstNext() { return E.nextUp(sv) || E.idAt(curWorld(), 1); }
-  function lockWords(wi) { return 'Win level ' + E.label(E.idAt(wi - 1, 10)) + ' to open'; }
+  function lockWords(wi) { return E.WORLDS[wi].gate ? ui.gateLine(wi) : 'Win level ' + E.label(E.idAt(wi - 1, 10)) + ' to open'; }
   function playWords(n) { return E.isBoss(n) ? 'Play ' + E.label(n) + ' \u00b7 World ' + (E.worldOf(n) + 1) : 'Play level ' + E.label(n); }
   function worldArt(wi) {
     var BG = ['#c9b48a', '#d9a77a', '#9fc3dc', '#b89a7a'].concat(TU.BG);
@@ -48,15 +48,16 @@
     var car = $('wcar'); car.innerHTML = '';
     E.WORLDS.forEach(function (w, wi) {
       var open = E.worldOpen(sv, wi), c = document.createElement('section');
-      var prev = E.WORLDS[wi - 1], lockTxt = prev ? lockWords(wi) : '', got = prev ? E.worldWon(sv, wi - 1, prev.ids.slice(0, 10)) : 0;
+      var prev = E.WORLDS[wi - 1], lockTxt = prev ? lockWords(wi) : '', got = prev ? E.worldWon(sv, wi - 1, prev.ids.slice(0, 10)) : 0, gated = !!w.gate;   // v1.238.0 a gated world (ui/attic.js): its line says it all
       c.className = 'wcard' + (open ? '' : ' locked'); c.dataset.w = wi; c.tabIndex = 0; c.setAttribute('role', 'button');
       var tw = E.tierWon(sv, wi);   // progress at a glance (ui/progress.js): a row a tier, the bosses, a crown at 100%
       if (open && tw.all) c.classList.add('done');
-      c.setAttribute('aria-label', 'World ' + (wi + 1) + ', ' + w.name + '. ' + w.about + ' ' + (open ? ui.cardWords(tw) + ' Open its map.' : 'Locked. ' + lockTxt + ', ' + got + ' of its first 10 won.'));
+      c.setAttribute('aria-label', 'World ' + (wi + 1) + ', ' + w.name + '. ' + w.about + ' ' + (open ? ui.cardWords(tw) + ' Open its map.' : 'Locked. ' + lockTxt + (gated ? '' : ', ' + got + ' of its first 10 won.')));
+      if (gated) c.classList.add('gated');
       var art = document.createElement('canvas'); art.className = 'wart'; art.setAttribute('aria-hidden', 'true'); c.appendChild(art);
       if (open && tw.all) c.insertAdjacentHTML('beforeend', ui.CROWN);
       c.insertAdjacentHTML('beforeend', '<div class="wb"><b class="wn">' + (wi + 1) + ' \u00b7 ' + w.name + '</b><small>' + w.about + '</small>' +
-        (open ? ui.cardBody(tw) : '<span class="wsr lk">' + LOCK + ' ' + lockTxt + ' \u00b7 ' + got + '/10</span>') + '</div>');
+        (open ? ui.cardBody(tw) : '<span class="wsr lk">' + LOCK + ' ' + lockTxt + (gated ? '' : ' \u00b7 ' + got + '/10') + '</span>') + '</div>');
       car.appendChild(c);
     });
     paintCards();
@@ -182,7 +183,7 @@
     var wi = +c.dataset.w;
     if (c.classList.contains('locked')) {
       c.classList.remove('shake'); void c.offsetWidth; if (!reduced()) c.classList.add('shake');
-      toast('Win level ' + E.label(E.idAt(wi - 1, 10)) + ' in World ' + wi + ' to open World ' + (wi + 1) + '.'); return;
+      toast(E.WORLDS[wi].gate ? E.WORLDS[wi].name + ': ' + ui.gateLine(wi) : 'Win level ' + E.label(E.idAt(wi - 1, 10)) + ' in World ' + wi + ' to open World ' + (wi + 1) + '.'); return;
     }
     showWorld(wi, true);
   }

@@ -7,15 +7,15 @@ const path = require('path');
 const G = path.join(__dirname, '..', 'games', 'piprails', 'logic');
 const R = require(path.join(G, 'map.js'));
 require(path.join(G, 'rules.js')); require(path.join(G, 'score.js'));
-const WORLDS = ['wilds', 'shores', 'realms', 'vale', 'myb', 'wildsb', 'shoresb', 'realmsb', 'valeb'];
+const WORLDS = ['wilds', 'shores', 'realms', 'vale', 'kite', 'myb', 'wildsb', 'shoresb', 'realmsb', 'valeb', 'kiteb'];
 
 function at(c, r) { const s = R.stopAt(c, r); assert.ok(s >= 0, 'a stop at ' + c + ',' + r); return s; }
 function linkOf(a, b) { const l = R.MAP.links.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a)); assert.ok(l, 'a link ' + a + '-' + b); return l; }
 // a sheet whose line i (this round) already holds links ids
 function sheet(first, lines, round) { const S = R.newSheet(first || 'blue', []); S.lines = lines.map((x) => x.slice()); S.round = round || 0; return S; }
 
-test('maps: 5, Malaysia first; R.use switches the map in place and falls back to Malaysia', () => {
-  assert.deepEqual(R.MAP_IDS, ['my', 'wilds', 'shores', 'realms', 'vale']);
+test('maps: 6 worlds (v1.238.0 + Kite Coast), Malaysia first; R.use switches the map in place and falls back to Malaysia', () => {
+  assert.deepEqual(R.MAP_IDS, ['my', 'wilds', 'shores', 'realms', 'vale', 'kite']);
   const M = R.MAP, D = R.DATA;
   R.use('wilds'); assert.equal(R.MAP_ID, 'wilds'); assert.equal(R.MAP, M); assert.equal(D.name, 'Pebble Wilds'); assert.equal(D.W, 8); assert.equal(D.H, 12);
   R.use('nope'); assert.equal(R.MAP_ID, 'my'); assert.equal(R.MAP.links.length, 128); assert.equal(R.DATA.names.K, 'KL Sentral');

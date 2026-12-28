@@ -1,4 +1,4 @@
-// Pip Swap levels: 140 hand-made shapes and goals and 14 bosses, in play order (ps-tiers.js): 22 a world, 10 easy (each
+// Pip Swap levels: 160 hand-made shapes and goals and 16 bosses, in play order (ps-tiers.js): 22 a world, 10 easy (each
 // brings one new thing; tip: the words it opens with), 5 medium (odd board shapes), 5 hard (2-3 goals), then Boss 1 and
 // Boss 2. n is the level's id: stars are saved by it, so a level kept its stars when v1.198.0 moved it. World 1 (ids 1-20)
 // has 5 kinds, the rest 6 unless kinds: 5. Buttons fill from a seed, a new one each try; a boss (fixed: its seed) is the
@@ -349,7 +349,57 @@
     { n: 153, name: 'The Stirring Pot', tip: 'Boss: two rings turn opposite ways after every move. Stir up 2 combos and dye the cloth.', boss: 1, fixed: 15301, belt: [{ path: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [7, 6], [7, 5], [7, 4], [7, 3], [7, 2], [7, 1], [7, 0], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0]] }, { path: [[2, 2], [3, 2], [4, 2], [5, 2], [5, 3], [5, 4], [5, 5], [4, 5], [3, 5], [2, 5], [2, 4], [2, 3]] }], rows: ['########', '#yyyyyy#', '#y####y#', '#y#yy#y#', '#y#yy#y#', '#y####y#', '#yyyyyy#', '########'],
       goals: [{ t: 'combo', n: 2 }, { t: 'dye' }], m: 23, s: [5, 10], hs: 1 },
     { n: 154, name: 'The Last Pot', tip: 'Boss: two lids. A combo lifts the felt lid; all the felt lifts the dye lid.', boss: 2, fixed: 15401, lid: [{ at: [0, 0, 1, 7], key: [0, 1] }, { at: [5, 0, 7, 7], key: [1, 0] }], rows: ['..####..', '#ffffff#', '########', 'l##zs##l', 'l######l', '#yyyyyy#', '.yyyyyy.', '..####..'],
-      goals: [{ t: 'combo', n: 1 }, { t: 'felt' }, { t: 'dye' }], m: 40, s: [10, 18], hs: 1 }
+      goals: [{ t: 'combo', n: 1 }, { t: 'felt' }, { t: 'dye' }], m: 40, s: [10, 18], hs: 1 },
+    // World 8, The Attic Trunk (v1.238.0, Linked games Phase 7.2; offline-apps-design/linked-games/phase7-2/attic/): a gated
+    // world, open once a World 7 boss is beaten (or Attic Trunk is claimed or bought in the Passport). Trunks '0'-'5'
+    // (ps-attic.js): a match of the trunk's colour next to it, or a blast on it, opens it. Easy: one new thing each
+    { n: 155, name: 'The trunk', tip: 'New: trunks. A trunk opens when you match its colour next to it. A blast opens it too.', rows: ['########', '########', '########', '###00###', '########', '########', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 14, s: [8, 11] },
+    { n: 156, name: 'Two colours', rows: ['########', '########', '##0##3##', '########', '########', '##3##0##', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 27, s: [13, 19] },
+    { n: 157, name: 'Blast it open', tip: 'A Zip or Snap opens every trunk it hits, any colour. Swipe the Zip.', rows: ['########', '########', '########', '########', '#12z345#', '########', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 30, s: [27, 28] },
+    { n: 158, name: 'Red row', rows: ['########', '########', '########', '##0000##', '########', '########', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 24, s: [14, 17] },
+    { n: 159, name: 'Felt and trunks', rows: ['########', '#ffffff#', '#f2ff2f#', '#ffffff#', '#ffffff#', '#f4ff4f#', '#ffffff#', '########'],
+      goals: [{ t: 'trunk' }, { t: 'felt' }], m: 41, s: [17, 24] },
+    { n: 160, name: 'Top and bottom', rows: ['###00###', '########', '########', '########', '########', '########', '########', '###33###'],
+      goals: [{ t: 'trunk' }], m: 37, s: [21, 27] },
+    { n: 161, name: 'Stacked trunks', rows: ['########', '###0####', '###1####', '###2####', '###3####', '########', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 22, s: [10, 15] },
+    { n: 162, name: 'Blue for blue', rows: ['########', '########', '##3##3##', '########', '########', '##3##3##', '########', '########'],
+      goals: [{ t: 'trunk' }, { t: 'collect', k: 3, n: 15 }], m: 30, s: [13, 18] },
+    { n: 163, name: 'Trunk wall', rows: ['########', '########', '########', '01234501', '########', '########', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 47, s: [22, 30] },
+    { n: 164, name: 'Knotted latch', rows: ['########', '#k####k#', '###00###', '#k#55#k#', '########', '###22###', '########', '########'],
+      goals: [{ t: 'trunk' }, { t: 'knot' }], m: 49, s: [23, 29] },
+    // World 8, The Attic Trunk, medium: odd board shapes
+    { n: 165, name: 'Attic beams', rows: ['#.####.#', '#.#00#.#', '########', '##1##1##', '########', '#.#22#.#', '#.####.#', '########'],
+      goals: [{ t: 'trunk' }], m: 24, s: [7, 11] },
+    { n: 166, name: 'Round window', rows: ['..####..', '.######.', '##4##4##', '########', '########', '##4##4##', '.######.', '..####..'],
+      goals: [{ t: 'trunk' }], m: 19, s: [6, 11] },
+    { n: 167, name: 'Under the eaves', rows: ['...##...', '..####..', '.##00##.', '#5####5#', '########', '##1##1##', '########', '########'],
+      goals: [{ t: 'trunk' }], m: 26, s: [9, 13] },
+    { n: 168, name: 'Hat boxes', rows: ['.######.', '.######.', '##2##3##', '#..##..#', '#..##..#', '##3##2##', '.######.', '.######.'],
+      goals: [{ t: 'trunk' }], m: 35, s: [13, 21] },
+    { n: 169, name: 'Rafters', rows: ['##.##.##', '##.##.##', '########', '#0#..#3#', '#0#..#3#', '########', '##.##.##', '##.##.##'],
+      goals: [{ t: 'trunk' }], m: 33, s: [10, 17] },
+    // World 8, The Attic Trunk, hard: 2-3 goals
+    { n: 170, name: 'Dusty trunks', rows: ['########', '#l####l#', '##0##0##', '########', '########', '##5##5##', '#L####L#', '########'],
+      goals: [{ t: 'trunk' }, { t: 'lint' }], m: 27, s: [10, 15] },
+    { n: 171, name: 'Bobbins in the attic', bob: 14, rows: ['########', '##b##b##', '########', '#1####2#', '#2####1#', '########', '########', '########'],
+      goals: [{ t: 'trunk' }, { t: 'bobbin', n: 2 }], m: 22, s: [8, 12] },
+    { n: 172, name: 'Damp attic', rows: ['...##...', '..m##m..', '.######.', '#3####3#', '########', '##0##0##', '########', '########'],
+      goals: [{ t: 'trunk' }, { t: 'mold' }], m: 23, s: [7, 11] },
+    { n: 173, name: 'Trunk orders', rows: ['########', '########', '##4##4##', '########', '########', '##1##1##', '########', '########'],
+      goals: [{ t: 'trunk' }, { t: 'make', sp: 'snap', n: 2 }], m: 45, s: [18, 28] },
+    { n: 174, name: 'The attic', rows: ['########', '#ff##ff#', '#f0##3f#', '########', '########', '#f3##0f#', '#ff##ff#', '########'],
+      goals: [{ t: 'trunk' }, { t: 'felt' }], m: 25, s: [8, 13] },
+    // World 8, The Attic Trunk, bosses: open when 15 is won, the same board and drops every try
+    { n: 175, name: 'The Locked Trunk', tip: 'Boss: a glass lid holds the trunks and felt. Make a Zip to lift it, then open every trunk.', boss: 1, fixed: 17501, lid: [{ at: [4, 0, 7, 7], key: [0, 0] }], rows: ['..####..', '.######.', '########', '########', '#f1ff4f#', '#ffffff#', '#f4ff1f#', '########'],
+      goals: [{ t: 'make', sp: 'zip', n: 1 }, { t: 'trunk' }, { t: 'felt' }], m: 18, s: [2, 4], hs: 1 },
+    { n: 176, name: 'Moths in the Attic', tip: 'Boss: two moths pace the attic floor. Nothing falls past a moth, and the felt under it is safe. Open the trunks too.', boss: 2, fixed: 17601, moth: [{ path: [[2, 1], [2, 2], [2, 3], [3, 3], [4, 3], [5, 3], [5, 2], [5, 1], [4, 1], [3, 1]] }, { path: [[2, 6], [2, 5], [2, 4], [3, 4], [4, 4], [5, 4], [5, 5], [5, 6], [4, 6], [3, 6]] }], rows: ['.##33##.', '#2####2#', '##FFFF##', '##FFFF##', '##FFFF##', '##FFFF##', '#0####0#', '.##44##.'],
+      goals: [{ t: 'trunk' }, { t: 'felt' }], m: 26, s: [4, 6], hs: 1 }
   ];
   if (typeof module === 'object' && module.exports) module.exports = L;
   else root.PipSwapLevels = L;

@@ -45,7 +45,7 @@
   function write() { try { localStorage.setItem(KEY, JSON.stringify(UI.save)); } catch (e) { /* storage full or blocked */ } }
   // Between waves only: a run in a wave keeps the save from before it.
   // v1.140.0 a challenge run is never saved (no Continue)
-  function saveRun() { if (UI.s && !UI.s.running && !UI.s.over && !UI.s.ch) { UI.save.run = BP.snap(UI.s); write(); } }
+  function saveRun() { if (UI.s && !UI.s.running && !UI.s.over && !UI.s.ch && !UI.s.endless) { UI.save.run = BP.snap(UI.s); write(); } }
   try { var sp = JSON.parse(localStorage.getItem(SET_KEY)).speed; UI.speed = sp === 2 || sp === 3 ? sp : 1; } catch (e) { UI.speed = 1; }   // review fix 3: 1x, 2x or 3x
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify({ speed: UI.speed })); } catch (e) { /* ignore */ } }
 

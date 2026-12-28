@@ -215,7 +215,7 @@ const saveWith = (ids, extra) => JSON.stringify(Object.assign({ v: 2, best: Obje
     const best = {}; for (let n = 1; n <= 20; n++) best[n] = { st: 1 + (n % 3), sc: 5000 };
     const { cx, page } = await open({ save: JSON.stringify({ v: 1, best, days: {}, cur: null, hint: true, tries: 1 }) });
     const total = Object.values(best).reduce((x, y) => x + y.st, 0);
-    check((await page.textContent('#m-sum')).startsWith(total + ' of 462 stars'), 'v1 save: every star kept: ' + await page.textContent('#m-sum'));
+    check((await page.textContent('#m-sum')).startsWith(total + ' of 528 stars'), 'v1 save: every star kept: ' + await page.textContent('#m-sum'));
     await page.click('.wcard[data-w="0"]');
     check(await page.locator('#worlds .node.t-b:not([disabled])').count() === 2 && await page.locator('#worlds .node.t-e[disabled], #worlds .node.t-m[disabled], #worlds .node.t-h[disabled]').count() === 0, 'v1 save: World 1 all open, its bosses too');
     await cx.close();

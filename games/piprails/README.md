@@ -6,6 +6,20 @@ the name, the map of Peninsular Malaysia, the shapes and all the art are our own
 
 Design and research: `offline-apps-design/next-station/DESIGN-malaysia.md`.
 
+## Kite Coast (v1.238.0, Linked games Phase 7.2)
+
+The 6th world (`data/maps/kite.js`, Night `kite-b.js`, id `kite` / `kiteb`): an 8 x 12 coast with a bay on the east,
+hub Kite Harbour, shapes Shell, Gull, Sun, Anchor, wild Sea Breeze, switch Tide Turn. **Wind lanes**: rows 3 and 8
+(`D.lanes`) are wind lanes, a sky band with a kite at each end (`A.windKite`, ui/art-worlds.js; drawn in ui/mapview.js).
+A link that runs along a lane row scores `D.lanePts` (+2) a square for its line (`R.laneSquares`, `R.mapBonus`,
+logic/score.js); a link that only crosses a lane scores nothing. Quests (8, `R.QUESTS.kite`) add two lane stats,
+`lanes` (squares in the game) and `laneLine` (the most on one line). Locks: `piprails.map.kite` (Day: 16 solo quests
+in all, or 40 Pennies) and `piprails.map.kiteb` (Night: 4 Kite Coast quests, or 30 Pennies, needs Day), read by
+ui/locks.js like the other worlds; Host only opens every map, a Player phone can draw any map. Long Trip counts it.
+Drafted with `offline-apps-design/linked-games/phase7-2/kite/gen.js` (A) and `tools/piprails-mapb.js` (B); sims and
+picks in `offline-apps-design/linked-games/phase7-2/kite/NOTES.md`. Tests: `tests/logic-piprails-kite.test.js`,
+`tests/e2e-piprails-kite.js`.
+
 ## Long Trip (v1.234.0, Linked games Phase 7.1)
 
 A gated Solo mode (`offline-apps-design/linked-games/phase7-1/NOTES.md`, `ui/trip.js`, `css/trip.css`): at New game step

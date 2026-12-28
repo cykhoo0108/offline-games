@@ -11,7 +11,8 @@
     wilds: ['Arena runs', 'Arenas with numbers in a row on one line, any order: +3 each.'],
     shores: ['Bridges', 'Only 3 bridges cross the strait. +5, one line each.'],
     realms: ['Two gates', 'Only 2 gates cross the ice wall. One line each.'],
-    vale: ['Moving stairs', 'Each round one set of stairs over the lake is open.']
+    vale: ['Moving stairs', 'Each round one set of stairs over the lake is open.'],
+    kite: ['Wind lanes', 'Track along the 2 wind lanes, kites at each end: +2 a square.']
   };
   // The 4 phone roles, in the user's order.
   U.ROLE_ORDER = ['player', 'hostplay', 'solo', 'host'];

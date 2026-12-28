@@ -141,6 +141,7 @@
       });
       s.felt.forEach(function (i) { fx('puff', 0.12 + delay(i), i, { life: 0.45 }); });
       s.lint.forEach(function (i) { fx('fluff', 0.1 + delay(i), i, { life: 0.4 }); });
+      (s.trunk || []).forEach(function (i, j) { fx('trunk', 0.08 + delay(i), i, { life: 0.5, k: s.trunkK[j] }); fx('gleam', 0.2 + delay(i), i, { life: 0.4 }); });   // v1.238.0 a trunk opens (ps-attic-ui.js)
       ui.swapFelt = 0.15;
       s.fired.forEach(function (f) {
         if (f.sp === 1 || f.sp === 2) fx('zip', 0, f.i, { v: f.sp === 2, life: 0.6 });
@@ -297,6 +298,7 @@
   }
   function ctr(i) { return [ui.ox + (i % N) * ui.cell + ui.cell / 2, ui.oy + Math.floor(i / N) * ui.cell + ui.cell / 2]; }
   var FXD = {
+    trunk: function (f, p) { var q = ctr(f.i), e = 1 - Math.pow(1 - p, 3); window.PSAtticUI.trunk(g, q[0], q[1], ui.cell, f.k, { open: e, lift: e, a: 1 - p * p }); },
     pop: function (f, p) {
       if (f.k < 0) return; var q = ctr(f.i), K = A.KINDS[f.k];
       g.save(); g.globalAlpha = 1 - p; g.fillStyle = K.c; g.strokeStyle = K.rim; g.lineWidth = 1;

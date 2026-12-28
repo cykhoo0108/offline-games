@@ -32,7 +32,9 @@
       <button class="btn" type="button" data-ns="1" aria-pressed="true">1 suit</button>
       <button class="btn" type="button" data-ns="2" aria-pressed="false">2 suits</button>
       <button class="btn" type="button" data-ns="4" aria-pressed="false">4 suits</button>
+      <button id="mode-btn" class="btn mode" type="button" data-mode="two" aria-pressed="false">Red &amp; Black</button>
     </div>
+    <p id="mode-lk" class="mode-lk" hidden></p>
     <div class="info">
       <span class="code-wrap"><span class="lbl">Deal <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
@@ -81,6 +83,7 @@
           <p>Stuck? Tap the stock, top left, to deal one more card on each column. You get 5 deals. You cannot deal while a column is empty.</p>
           <p>Score: you start with 500. Each move or deal takes 1, each Undo takes 1, each run home adds 100.</p>
           <p>1 suit is the easy level. 2 and 4 suits are much harder.</p>
+          <p><b>Red &amp; Black</b> (opens after 3 wins at 2 or 4 suits): 4 suits, but a run moves together, and goes home, when its colours alternate, like Klondike: a red 6 on a black 7 on a red 8. A card still goes on any card a rank higher. No daily deal.</p>
           <p class="muted">Most 1-suit deals can be won; some 4-suit deals cannot. Same code, same deal: share it and compare scores.</p>
         </div>
       </div>
@@ -128,9 +131,12 @@
   <script src="../../js/link-town.js"></script>
   <script src="../../js/collect-data.js"></script>
   <script src="../../js/link-collect.js"></script>
+  <script src="../../js/mode-gate.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="spider.js"></script>
+  <script src="spider-mode.js"></script>
+  <script src="spider-mode-ui.js"></script>
   <script src="spider-ui.js"></script>
   <script src="../../js/collect-art.js"></script>
   <script src="../../js/collect-art6.js"></script>

@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.237.0';
+const CACHE_VERSION = 'v1.238.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -36,6 +36,7 @@ const PRECACHE = [
   './js/looks-auto.js',
   './js/collect-art7.js',
   './js/collect-art71.js',
+  './js/collect-art72.js',
   './js/mode-gate.js',
   './js/mastery-art.js',
   './js/collect-ui.js',
@@ -106,12 +107,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/piprails.webp',
+  './img/posters/pipswap.webp',
+  './img/posters/bugpath.webp',
+  './img/posters/spider.webp',
   './img/posters/porch.webp',
   './img/posters/pipatlas.webp',
   './img/posters/piprows.webp',
-  './img/posters/pipswap.webp',
-  './img/posters/dice-v1.234.0.webp',
-  './img/posters/piprails.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -175,6 +177,9 @@ const PRECACHE = [
   './games/pipswap/ps-moth.js',
   './games/pipswap/ps-lid.js',
   './games/pipswap/ps-boss-ui.js',
+  './games/pipswap/ps-attic.js',
+  './games/pipswap/ps-attic-ui.js',
+  './games/pipswap/ui/attic.js',
   './games/pipswap/map.css',
   './games/pipswap/ui/map-path.js',
   './games/pipswap/ui/map-art.js',
@@ -269,6 +274,8 @@ const PRECACHE = [
   './games/piprails/data/maps/shores-b.js',
   './games/piprails/data/maps/realms-b.js',
   './games/piprails/data/maps/vale-b.js',
+  './games/piprails/data/maps/kite.js',
+  './games/piprails/data/maps/kite-b.js',
   './games/piprails/logic/map.js',
   './games/piprails/logic/rules.js',
   './games/piprails/logic/score.js',
@@ -497,6 +504,10 @@ const PRECACHE = [
   './games/bugpath/ui/library-tabs.js',
   './games/bugpath/ui/library-cards.js',
   './games/bugpath/ui/library-anim.js',
+  './games/bugpath/data/pantry.js',
+  './games/bugpath/logic/pantry.js',
+  './games/bugpath/ui/pantry.js',
+  './games/bugpath/css/pantry.css',
   './games/tile/',
   './games/tile/index.html',
   './games/tile/tile.css',
@@ -522,6 +533,8 @@ const PRECACHE = [
   './games/spider/spider.css',
   './games/spider/spider.js',
   './games/spider/spider-ui.js',
+  './games/spider/spider-mode.js',
+  './games/spider/spider-mode-ui.js',
   './games/klondike/',
   './games/klondike/index.html',
   './games/klondike/klondike.css',

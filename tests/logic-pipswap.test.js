@@ -319,10 +319,11 @@ test('pipswap: no swap left: the board shuffles itself (a small 3 x 3 board)', (
 });
 
 // v1.198.0: 154 levels in play order, 22 a world (tests/logic-pipswap-tiers.test.js checks the tiers and bosses).
+// v1.238.0: World 8 The Attic Trunk adds ids 155-174 and bosses 175, 176 (no old id moves).
 const W0 = (lv) => E.worldOf(lv.n);
-test('pipswap: the 154 levels are valid: 8 x 8 text, goals that exist on the board, moves and moves-left star marks', () => {
-  assert.equal(E.LEVELS.length, 154);
-  E.WORLDS.forEach((w, wi) => assert.deepEqual(w.ids.slice().sort((a, b) => a - b), Array.from({ length: 20 }, (_, k) => 20 * wi + k + 1).concat([141 + 2 * wi, 142 + 2 * wi]), 'World ' + (wi + 1) + ' keeps its own ids'));
+test('pipswap: the 176 levels are valid: 8 x 8 text, goals that exist on the board, moves and moves-left star marks', () => {
+  assert.equal(E.LEVELS.length, 176);
+  E.WORLDS.forEach((w, wi) => assert.deepEqual(w.ids.slice().sort((a, b) => a - b), wi < 7 ? Array.from({ length: 20 }, (_, k) => 20 * wi + k + 1).concat([141 + 2 * wi, 142 + 2 * wi]) : Array.from({ length: 22 }, (_, k) => 155 + k), 'World ' + (wi + 1) + ' keeps its own ids'));
   E.LEVELS.forEach((lv) => {
     assert.ok(lv.name);
     assert.equal(lv.rows.length, 8); lv.rows.forEach((r) => assert.ok(E.CH.test(r), lv.n + ': ' + r));
@@ -330,7 +331,7 @@ test('pipswap: the 154 levels are valid: 8 x 8 text, goals that exist on the boa
     assert.ok(open >= 30, lv.n + ': enough squares');
     assert.ok(lv.goals.length >= 1 && lv.goals.length <= 3);
     lv.goals.forEach((g) => {
-      assert.ok(['score', 'collect', 'felt', 'lint', 'knot', 'thimble', 'mold', 'bobbin', 'make', 'thread', 'needle', 'dye', 'combo'].includes(g.t));
+      assert.ok(['score', 'collect', 'felt', 'lint', 'knot', 'thimble', 'mold', 'bobbin', 'make', 'thread', 'needle', 'dye', 'combo', 'trunk'].includes(g.t));
       if (g.t === 'felt') assert.ok(L.felt.some(Boolean)); if (g.t === 'lint') assert.ok(L.lint.some((x, i) => x && !L.mold[i])); if (g.t === 'knot') assert.ok(L.knot.some(Boolean));
       if (g.t === 'mold') assert.ok(L.mold.some(Boolean)); if (g.t === 'bobbin') assert.ok(L.bob.length > 0 && g.n >= L.bob.length);
       if (g.t === 'make') assert.ok(['zip', 'snap', 'spool'].includes(g.sp) && g.n > 0);
@@ -340,6 +341,7 @@ test('pipswap: the 154 levels are valid: 8 x 8 text, goals that exist on the boa
       if (g.t === 'thread') assert.ok(lv.thread && lv.thread.length, lv.n + ': a thread goal has paths');
       if (g.t === 'needle') assert.ok(lv.cushion && lv.rows.join('').includes('n'), lv.n + ': needles and a cushion');
       if (g.t === 'dye') assert.ok(lv.rows.join('').includes('y'), lv.n + ': indigo cloth');
+      if (g.t === 'trunk') assert.ok(/[0-5]/.test(lv.rows.join('')), lv.n + ': trunks');
       if (g.t === 'combo') assert.ok(g.n > 0 && (!g.c || ['zip+zip', 'zip+snap', 'snap+snap', 'spool', 'spool+zip', 'spool+snap', 'spool+spool', 'any'].includes(g.c)));
     });
     if (!lv.goals.some((g) => g.t === 'felt')) assert.ok(!L.felt.some(Boolean), lv.n + ': felt only with a felt goal');
@@ -351,6 +353,7 @@ test('pipswap: the 154 levels are valid: 8 x 8 text, goals that exist on the boa
     if (W0(lv) === 0) assert.ok(!L.lint.some(Boolean) && !L.knot.some(Boolean) && !L.th.length && !L.bob.length && (!L.eyes.length || lv.n === 17), lv.n + ': World 1 is lines, specials and felt (1.17: its right side fills from the left)');
     if (W0(lv) <= 3) assert.ok(!lv.thread && !lv.cushion && !/[ny]/.test(lv.rows.join('')) && !lv.goals.some((g) => g.t === 'combo'), lv.n + ': World 5-7 things wait');
     if (W0(lv) <= 1) assert.ok(!L.mold.some(Boolean) && !L.bob.length && (!L.eyes.length || lv.n === 17) && !lv.goals.some((g) => g.t === 'make') && !L.knot.some((k) => k > 1), lv.n + ': World 3 and 4 things wait');
+    if (W0(lv) < 7) assert.ok(!/[0-5]/.test(lv.rows.join('')), lv.n + ': trunks wait for World 8');
     (lv.eyes || []).forEach((e) => { assert.ok(L.mask[e[0] * 8 + e[1]] && L.mask[e[2] * 8 + e[3]], lv.n + ': eyes on squares'); });
     L.lint.forEach((x, i) => { if (x) assert.equal(L.felt[i], 0, 'no felt under lint'); });
   });
