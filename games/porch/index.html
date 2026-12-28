@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pip Porch · Pip Games</title>
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
+  <link rel="stylesheet" href="css/porch.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <link rel="stylesheet" href="css/talk.css">
+  <link rel="stylesheet" href="css/journal.css">
+</head>
+<body>
+  <div class="deco" id="deco" aria-hidden="true"></div>
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1 id="title">Pip Porch</h1>
+    <button id="b-how" class="btn end how-b" type="button" aria-label="How to play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
+  </header>
+
+  <main class="pp" id="pp">
+    <!-- Setup -->
+    <section class="view" id="v-setup" aria-labelledby="su-mode-t">
+      <div class="resume" id="resume" hidden>
+        <p><b>A talk is open.</b> <span id="resume-t"></span></p>
+        <div class="row2"><button id="b-resume" class="btn primary" type="button">Go on</button><button id="b-drop" class="btn" type="button">End it</button></div>
+      </div>
+      <section class="sec"><h2 id="su-mode-t">How you sit</h2>
+        <div class="modes" id="modes" role="radiogroup" aria-labelledby="su-mode-t"></div>
+      </section>
+      <section class="sec" id="su-names-s"><h2 id="su-names-t">Who is here</h2>
+        <div class="names" id="names" role="list" aria-labelledby="su-names-t"></div>
+        <form class="addname" id="addname" autocomplete="off">
+          <label class="sr" for="name-in">Add a name</label>
+          <input id="name-in" class="btn" type="text" maxlength="16" placeholder="Add a name" enterkeyhint="done">
+          <button class="btn" type="submit" id="name-add">+ Add</button>
+        </form>
+      </section>
+      <section class="sec"><h2 id="su-deck-t">Deck</h2>
+        <div class="seg" role="group" aria-labelledby="su-deck-t">
+          <button class="btn" type="button" data-deck="family">Family</button>
+          <button class="btn" type="button" data-deck="adults">Adults</button>
+        </div>
+        <p class="small" id="deck-note"></p>
+      </section>
+      <section class="sec sws" id="sws"></section>
+      <button class="btn primary go" id="b-start" type="button">Start the talk</button>
+      <div class="tools">
+        <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Card draws, flips and small stars (all games)">Effects</button>
+      </div>
+      <p class="foot">No scores. Skip any card. Nothing leaves this phone.</p>
+    </section>
+
+    <!-- A card on the table (pass the phone and face to face) -->
+    <section class="view talk" id="v-talk" hidden aria-label="Talk">
+      <div class="meta" id="meta">
+        <div class="steps" id="steps"></div>
+        <span id="meta-t"></span>
+      </div>
+      <div class="far" id="far" hidden aria-hidden="true">
+        <div class="tcard big" id="card2"></div>
+        <div class="acts one"><button class="btn skip" type="button" id="b-skip2">Skip</button></div>
+      </div>
+      <p class="turn" id="turn"></p>
+      <div class="table" id="table"><article class="tcard big" id="card" aria-live="polite"></article></div>
+      <div class="acts" id="acts">
+        <button class="btn skip" type="button" id="b-skip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM18 5v14"/></svg> Skip</button>
+        <button class="btn primary next" type="button" id="b-next">Next</button>
+      </div>
+      <div class="sub" id="sub">
+        <button class="link" type="button" id="b-level">Next level</button>
+        <button class="link quiet" type="button" id="b-pass" hidden>Pass to someone</button>
+      </div>
+    </section>
+
+    <!-- Level change -->
+    <section class="view lvchange" id="v-level" hidden aria-labelledby="lv-name">
+      <p class="was" id="lv-was"></p>
+      <div class="big" id="lv-big"><span class="num" id="lv-num"></span><span class="ic2" id="lv-ic"></span></div>
+      <h2 id="lv-name"></h2>
+      <p class="what" id="lv-what"></p>
+      <ol class="lvlist" id="lv-list"></ol>
+      <p class="small" id="lv-soft"></p>
+      <button class="btn primary go" id="b-lv-go" type="button"></button>
+      <button class="btn go2" id="b-lv-more" type="button"></button>
+    </section>
+
+    <!-- End of a talk -->
+    <section class="view fin" id="v-end" hidden aria-labelledby="end-t">
+      <div class="stampwrap" id="end-stamp"></div>
+      <h2 id="end-t">Talk done</h2>
+      <p class="new" id="end-new"></p>
+      <div class="unlock" id="end-unlock" hidden></div>
+      <ul class="stats" id="end-stats"></ul>
+      <div class="acts"><a class="btn" href="../../">Menu</a><button class="btn primary next" id="b-again" type="button">New talk</button></div>
+    </section>
+
+    <!-- Solo journal -->
+    <section class="view journal" id="v-journal" hidden aria-labelledby="j-date">
+      <p class="date" id="j-date"></p>
+      <article class="tcard lv2" id="j-card"></article>
+      <div class="jdone" id="j-done" hidden></div>
+      <div id="j-edit">
+        <label class="note" for="j-text"><span>Your note <small>(only on this phone)</small></span></label>
+        <textarea id="j-text" class="ta" rows="4" maxlength="2000"></textarea>
+        <div class="acts"><button class="btn skip" type="button" id="b-nonote">No note</button><button class="btn primary next" type="button" id="b-save">Save note</button></div>
+      </div>
+      <div class="sub"><button class="link" type="button" id="b-another">Pick another card</button><span class="dots" id="j-dots"></span></div>
+      <section class="earlier" aria-labelledby="j-earlier-t"><h2 id="j-earlier-t">Earlier</h2>
+        <ul id="j-list"></ul>
+        <p class="small" id="j-empty">Your notes show here, newest first.</p>
+        <button class="link danger" type="button" id="b-delall">Delete all notes</button>
+      </section>
+      <p class="foot">Notes stay on this phone. They are never sent or shared.</p>
+    </section>
+
+    <!-- How to play -->
+    <section class="view how" id="v-how" hidden aria-labelledby="how-t">
+      <h2 id="how-t">How to play</h2>
+      <p>Pip Porch is a deck of talk cards. There are no points and nobody wins. Read a card out, answer it, and listen.</p>
+      <table class="rules">
+        <tr><th scope="row">First Look</th><td>Guess about the one who reads the card out. They say how close you were.</td></tr>
+        <tr><th scope="row">Open Up</th><td>Share about you. Honest and warm.</td></tr>
+        <tr><th scope="row">Look Back</th><td>About this talk and each other.</td></tr>
+        <tr><th scope="row">Wild</th><td>A small act, not a question: Swap, Both answer, Quiet minute and more. About one in seven cards.</td></tr>
+        <tr><th scope="row">Turns</th><td>One reads the card out, the next answers. Next passes it on: the one who answered reads next. Hold Next (or tap Pass to someone) to pick who answers.</td></tr>
+        <tr><th scope="row">Levels</th><td>10 cards of First Look, 10 of Open Up, 6 of Look Back, then a last card. Next level moves on any time.</td></tr>
+        <tr><th scope="row">Skip</th><td>Skip any card. No reason, no count.</td></tr>
+      </table>
+      <p><b>Face to face:</b> lay the phone flat between two of you. The card shows twice, one copy upside down.</p>
+      <p><b>Solo journal:</b> one Open Up card a day. Write a note, or not. Notes stay on this phone; Delete all notes clears them.</p>
+      <p><b>Decks:</b> Family has no cards about love, money or loss. Adults adds them. <b>Soft mode</b> (on at first) hides the deep cards.</p>
+      <p class="muted"><b>Passport:</b> your first finished talk, or 3 journal days, gives the Pip Porch stamp and the Porch Lamp card back. No Pennies here: talking is not a chore.</p>
+      <div class="row"><button id="how-back" class="btn primary" type="button">Back</button></div>
+    </section>
+  </main>
+
+  <div id="pass" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pass-t">
+    <div class="panel">
+      <h2 id="pass-t">Pass to</h2>
+      <p>Who answers the next card?</p>
+      <div class="passlist" id="pass-list"></div>
+      <div class="row"><button id="pass-x" class="btn" type="button">Cancel</button></div>
+    </div>
+  </div>
+  <div id="confirm" class="overlay" role="dialog" aria-modal="true" aria-labelledby="cf-t">
+    <div class="panel">
+      <h2 id="cf-t"></h2>
+      <p id="cf-p"></p>
+      <div class="row"><button id="cf-yes" class="btn primary" type="button"></button><button id="cf-no" class="btn" type="button">Cancel</button></div>
+    </div>
+  </div>
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+  <script src="../../js/mail.js"></script>
+  <script src="../../js/link-data.js"></script>
+  <script src="../../js/link.js"></script>
+  <script src="../../js/link-week.js"></script>
+  <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
+  <script src="../../js/stats.js"></script>
+  <script src="../../js/link-ui.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="data/wilds.js"></script>
+  <script src="porch.js"></script>
+  <script src="porch-art.js"></script>
+  <script src="porch-fx.js"></script>
+  <script src="ui/core.js"></script>
+  <script src="ui/setup.js"></script>
+  <script src="ui/talk.js"></script>
+  <script src="ui/journal.js"></script>
+  <script src="ui/main.js"></script>
+  <script src="../../js/app.js" data-root="../../"></script>
+</body>
+</html>

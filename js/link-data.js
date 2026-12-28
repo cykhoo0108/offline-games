@@ -27,11 +27,15 @@
       ['chess', 'two', 'Chess', '\u265e'], ['xiangqi', 'two', 'Chinese Chess', '\u5e25'], ['animalchess', 'two', 'Animal Chess', '\u2740'],
       ['stacktac', 'two', 'Cup Cover', '\u00d7'], ['fivemoves', 'two', 'Five Moves', '5'], ['seabattle', 'two', 'Sea Battle', '\u2693'],
       ['kingdoms', 'two', 'Map Rivals', '\u2691'], ['mancala', 'two', 'Mancala', '\u2237'], ['gomoku', 'two', 'Gomoku', '\u25cf'],
+      ['porch', 'two', 'Pip Porch', '\u201c'],
       ['dice', 'adventure', 'Pip Climb', '\u2684'], ['pipburrow', 'adventure', 'Pip Burrow', '\u2229'], ['tile', 'adventure', 'Tile Crawler', '\u2b23'],
       ['bugpath', 'adventure', 'Bug Path', '\u2731'], ['pipparade', 'adventure', 'Pip Parade', '\u2691'], ['pipswirl', 'adventure', 'Pip Swirl', '\u25cc']
     ],
     // Pip Pennies. CAP: most a day from play (first win, daily, 3 dailies in a page). Stamps and pages are on top.
     PAY: { first: 1, daily: 1, cat3: 3, stamp: 5, page: 15 },
+    // Games that give a stamp only, never Pennies or other rewards (Pip Porch: talking must not be a farm). A stamp-only
+    // game does not hold back its page: the page is full when every other game in it has its stamp.
+    STAMP_ONLY: ['porch'],
     CAP: 20,
     // Maths dailies: the 1st of the day sends a Snap, the 3rd different game a Spool (DESIGN 7.2; Q3 same day).
     MATHS: 'maths', SPOOL_AT: 3,

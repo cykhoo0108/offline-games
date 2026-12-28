@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.237.0', date: '2026-12-28', items: [
+      { g: ['porch'], h: 'New: Pip Porch', t: 'Pip Porch: a new game of talk cards. Read a card out, answer it, listen. Three levels: First Look, Open Up and Look Back, plus Wild cards. No scores.' },
+      { g: ['porch'], h: 'Pass the phone, face to face, or solo', t: 'Pip Porch: pass the phone for 2 to 8, lay it flat for 2, or keep a Solo journal with one card a day. Your notes stay on this phone.' },
+      { g: ['porch'], h: 'Family or Adults, skip any card', t: 'Pip Porch: pick the Family or Adults deck. Soft mode hides the deep cards. Skip any card, no reason needed.' },
+      { g: ['porch'], h: 'A stamp, no Pennies', t: 'Pip Porch: your first talk, or 3 journal days, gives its Passport stamp and the Porch Lamp card back. No Pennies here.' }
+    ] },
     { version: 'v1.236.0', date: '2026-12-28', items: [
       { g: ['pipatlas'], h: 'New game: Pip Atlas', t: 'Pip Atlas: a new map game in Card games. Each turn a card flips. Draw its shape on your own map, turned or flipped, as woods, farm, water or homes.' },
       { g: ['pipatlas'], h: '4 seasons, 4 goals', t: 'Pip Atlas: each season scores 2 of 4 goal cards. Coins pay every season. Moles dig in, and each empty square next to them costs a star.' },
@@ -59,14 +65,7 @@
       { g: ['app'], h: 'Dress up your Pip', t: 'Pip Town: meet your Pip. Dress it in hats, coats and badges. Buy some with Pennies; win others by playing your games on more days. Looks never change a game.' },
       { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target'], h: 'Play a missed daily', t: 'Sudoku, CalcuDoku, Futoshiki, Skyscrapers and Target Sums: missed a daily? Play one from the last 7 days for 3 Pennies in the Passport, 1 a day. A win puts a late stick on that day.' },
       { g: ['app'], h: 'Pip Town on Home', t: 'Home: a Pip Town card shows your Pip and your newest buildings. Linked games off pauses building and new looks; your town and your Pip stay.' }
-    ] },
-    { version: 'v1.227.0', date: '2026-12-28', items: [
-      { g: ['app'], h: 'New: a Weekly Tour', t: 'Pip Passport: new Weekly Tour. 5 tasks a week, the same on every phone. Each task gives 2 Pip Pennies, all 5 give 10 more. Swap one task a week for 4.' },
-      { g: ['app'], h: 'Day streak and freezes', t: 'Pip Passport: a new Day streak. Win or finish any game each day. Every 7th day in a row gives 5 Pennies. A streak freeze for 8 Pennies saves a missed day.' },
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers'], h: 'Pip hints for number grids', t: 'Sudoku, CalcuDoku, Futoshiki and Skyscrapers: buy a Pip hint in the Passport for 2 Pennies. It fills one right digit. Not in a daily or a Challenge, and the win counts as helped.' },
-      { g: ['app'], t: 'Linked games off pauses the Tour, the streak and Pip hints. Your streak waits for you.' }
     ] }
-
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

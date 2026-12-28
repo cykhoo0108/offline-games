@@ -21,6 +21,7 @@
     chess: 'chess ' + TWO, xiangqi: 'chess xiangqi ' + TWO, animalchess: 'chess jungle dou shou qi ' + TWO,
     stacktac: 'tic tac toe noughts crosses ' + TWO, fivemoves: 'cards strategy ' + TWO, seabattle: 'ships guess ' + TWO,
     kingdoms: 'strategy map ' + TWO, mancala: 'oware sowing ' + TWO, gomoku: 'five in a row gobang renju ' + TWO,
+    porch: 'talk questions party journal ' + TWO,
     dice: 'roguelite roguelike dungeon dice', pipburrow: 'maze labyrinth dungeon crawler first person map dice', tile: 'roguelike dungeon hex', bugpath: 'tower defence defense bugs', pipparade: 'rpg party heroes blocks chain match action adventure boss', pipswirl: 'orbs match puzzle rpg heroes drag combo'
   };
   var GAMES = [
@@ -211,6 +212,11 @@
       open: function (get) {
         var s = get('og.gomoku.v1');
         return s && !s.result && s.moves && s.moves.length ? { code: s.mode === 'cpu' ? 'vs computer' : '', time: 'Move ' + s.moves.length } : null;
+      } },
+    { id: 'porch', name: 'Pip Porch', sub: 'Talk cards for 2-8, or a solo journal.', group: 'two',
+      open: function (get) {
+        var s = get('og.porch.v1'), t = s && s.talk;
+        return t && t.v === 1 && !t.done && t.answered > 0 ? { code: ['First Look', 'Open Up', 'Look Back'][(t.lv | 0) - 1] || '', time: t.answered + (t.answered === 1 ? ' card' : ' cards') } : null;
       } },
     { id: 'dice', name: 'Pip Climb', sub: 'Roll dice, beat foes, climb 3 floors.', group: 'adventure', daily: true,
       open: function (get) {

@@ -1,0 +1,27 @@
+/* Pip Porch: the Solo journal. After css/porch.css. */
+.journal { gap: 8px; }
+.date { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; }
+.journal .tcard .q { font-size: 1.32rem; margin: 12px 0 6px; }
+.note { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; font-weight: 700; margin-bottom: 4px; }
+.note small { font-weight: 400; color: var(--muted); }
+.ta { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--fg); background: var(--card); border: 1.5px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; resize: vertical; margin-bottom: 8px; line-height: 24px;
+  background-image: repeating-linear-gradient(transparent 0 23px, color-mix(in srgb, var(--pencil) 18%, transparent) 23px 24px); background-attachment: local; }
+.ta:focus { border-color: var(--pencil); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pencil) 20%, transparent); }
+.jdone { border: 1.5px dashed var(--pp-l2); border-radius: 8px; padding: 8px 10px; font-size: .92rem; background: var(--card); }
+.jdone p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jdone[hidden] { display: none; }
+#j-edit[hidden] { display: none; }
+.dots { display: inline-flex; align-items: center; gap: 4px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--fg); box-sizing: border-box; }
+.dots i.on { background: var(--pencil); border-color: var(--pencil); }
+.earlier h2 { margin: 6px 0 4px; font-family: var(--serif); font-size: 1.05rem; border-bottom: 1.5px solid var(--fg); padding-bottom: 2px; }
+.earlier ul { list-style: none; margin: 0; padding: 0; }
+.earlier li { display: grid; grid-template-columns: 5.4em 1fr; column-gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .86rem; }
+.earlier time { grid-row: span 2; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .78rem; padding-top: 2px; }
+.earlier li span { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.earlier .small[hidden] { display: none; }
+
+@media (max-width: 360px) {
+  .journal .tcard .q { font-size: 1.12rem; }
+}

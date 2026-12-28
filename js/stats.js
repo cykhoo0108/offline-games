@@ -342,6 +342,12 @@
     sums: [{ key: 'black', label: 'Black wins' }, { key: 'white', label: 'White wins' }, { key: 'draws', label: 'Draws' },
       { key: 'easy', label: 'Beat the computer, Easy' }, { key: 'medium', label: 'Beat the computer, Medium' }, { key: 'hard', label: 'Beat the computer, Hard' }]
   });
+  // Pip Porch: talk cards, no wins or scores. A finished talk is level 'pass' or 'face', a journal day 'journal'.
+  register({
+    id: 'porch', name: 'Pip Porch', href: 'games/porch/',
+    fields: ['played'],
+    sums: [{ key: 'talks', label: 'Talks finished' }, { key: 'cards', label: 'Cards answered' }, { key: 'journal', label: 'Journal days' }, { key: 'notes', label: 'Journal notes saved' }]
+  });
   // Pip Climb: a run won = the Bone King beaten; best score over all runs.
   register({
     id: 'dice', name: 'Pip Climb', href: 'games/dice/',

@@ -118,6 +118,15 @@
   }
   function looks(s, id, d) { if (!LOOK[id] || s.looks[id]) return false; s.looks[id] = d; log(s, { d: d, g: id, k: 'look', n: 0 }); return true; }
 
+  // v1.237.0 Pip Porch (D.STAMP_ONLY): its first finished talk, or the record that brings its journal to 3 days
+  // (r.days), lands the stamp with 0 Pennies, once. Nothing else: no first win, daily, page, tour, town or opens.
+  function stampOnly(store, s, g, r, d, out) {
+    var ok = r.level !== 'journal' || +r.days >= 3;
+    if (!ok || s.stamps[g.id]) { write(store, s); return null; }
+    s.stamps[g.id] = d; out.stamp = true;
+    log(s, { d: d, g: g.id, k: 'stamp', n: 0 });
+    return write(store, s) ? out : null;
+  }
   // One Stats.record. Returns what it paid ({ coins, stamp, page, snap, spool, game, open: [u] }) or null (off, a loss, clock back, unknown game).
   function note(store, statsId, r, now) {
     r = r || {};
@@ -128,11 +137,12 @@
     var d = today(now);
     if (!roll(s, d)) return null;
     var out = { game: g.id, coins: 0, stamp: false, page: '', snap: 0, spool: 0, daily: false, open: [] }, why = [], c = 0, n;
+    if (D.STAMP_ONLY.indexOf(g.id) >= 0) return stampOnly(store, s, g, r, d, out);
     if (res === 'win') wins(s, statsId, r).forEach(function (u) { if (opens(s, u, d)) out.open.push(u); });
     if (!s.stamps[g.id]) {
       s.stamps[g.id] = d; pay(s, D.PAY.stamp, false); out.stamp = true; out.coins += D.PAY.stamp;
       log(s, { d: d, g: g.id, k: 'stamp', n: D.PAY.stamp });
-      var pg = g.page, all = PAGE_OF[pg].every(function (id) { return s.stamps[id]; });
+      var pg = g.page, all = PAGE_OF[pg].every(function (id) { return s.stamps[id] || D.STAMP_ONLY.indexOf(id) >= 0; });
       if (all && !s.pages[pg]) { s.pages[pg] = d; pay(s, D.PAY.page, false); out.page = pg; out.coins += D.PAY.page; log(s, { d: d, g: pg, k: 'page', n: D.PAY.page }); }
     }
     if (s.t.win.indexOf(g.id) < 0) {

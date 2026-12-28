@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.227.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'New: a Weekly Tour', t: 'Pip Passport: new Weekly Tour. 5 tasks a week, the same on every phone. Each task gives 2 Pip Pennies, all 5 give 10 more. Swap one task a week for 4.' },
+      { g: ['app'], h: 'Day streak and freezes', t: 'Pip Passport: a new Day streak. Win or finish any game each day. Every 7th day in a row gives 5 Pennies. A streak freeze for 8 Pennies saves a missed day.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers'], h: 'Pip hints for number grids', t: 'Sudoku, CalcuDoku, Futoshiki and Skyscrapers: buy a Pip hint in the Passport for 2 Pennies. It fills one right digit. Not in a daily or a Challenge, and the win counts as helped.' },
+      { g: ['app'], t: 'Linked games off pauses the Tour, the streak and Pip hints. Your streak waits for you.' }
+    ] },
     { version: 'v1.226.0', date: '2026-12-28', items: [
       { g: ['dice'], h: 'Linked pacts in Pip Climb', t: 'Pip Climb: every class gets a new pact. Each one opens only with a task in another game. The Pacts tab says which.' },
       { g: ['sudoku', 'dice'], h: 'New Sudoku Challenge mode', t: 'Sudoku: new Challenge button. A shuffled Master or Extreme puzzle, Assist off, 2 mistakes at most, first try. Win it to open Marked Deck in Pip Climb.' },
