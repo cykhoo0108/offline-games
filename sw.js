@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.234.0';
+const CACHE_VERSION = 'v1.235.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -106,12 +106,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/piprows.webp',
   './img/posters/pipswap.webp',
   './img/posters/dice-v1.234.0.webp',
   './img/posters/piprails.webp',
   './img/posters/sudoku-v1.233.0.webp',
   './img/posters/futoshiki.webp',
-  './img/posters/nonogram.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -396,6 +396,19 @@ const PRECACHE = [
   './games/pipfarm/ui/scene.js',
   './games/pipfarm/ui/props.js',
   './games/pipfarm/ui/fx.js',
+  './games/piprows/',
+  './games/piprows/index.html',
+  './games/piprows/css/base.css',
+  './games/piprows/css/sheet.css',
+  './games/piprows/css/end.css',
+  './games/piprows/piprows.js',
+  './games/piprows/piprows-bot.js',
+  './games/piprows/ui/core.js',
+  './games/piprows/ui/setup.js',
+  './games/piprows/ui/play.js',
+  './games/piprows/ui/end.js',
+  './games/piprows/piprows-fx.js',
+  './games/piprows/ui/start.js',
   './games/fence/',
   './games/fence/index.html',
   './games/fence/fence.css',

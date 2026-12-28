@@ -22,7 +22,7 @@
       ['spider', 'cards', 'Spider', '\u2663'], ['klondike', 'cards', 'Klondike', 'K'], ['gin', 'cards', 'Gin Rummy', '\u2666'],
       ['pipdefenders', 'cards', 'Pip Defenders', '\u26e8'], ['pipflip', 'cards', 'Pip Flip', '\u2665'], ['piprails', 'cards', 'Pip Rails', '\u2261'],
       ['2048', 'quick', '2048', '2k'], ['snake', 'quick', 'Snake', 'S'], ['fence', 'quick', 'Hem In', '\u2b22'], ['tackwheel', 'quick', 'Tack Wheel', '\u25d4'],
-      ['carpark', 'quick', 'Car Park', 'P'], ['rollbrick', 'quick', 'Roll Brick', '\u25a0'], ['pipswap', 'quick', 'Pip Swap', '\u25c9'], ['pipfarm', 'quick', 'Pip Farm', '\u2698'],
+      ['carpark', 'quick', 'Car Park', 'P'], ['rollbrick', 'quick', 'Roll Brick', '\u25a0'], ['pipswap', 'quick', 'Pip Swap', '\u25c9'], ['pipfarm', 'quick', 'Pip Farm', '\u2698'], ['piprows', 'quick', 'Pip Rows', '\u2716'],
       ['chess', 'two', 'Chess', '\u265e'], ['xiangqi', 'two', 'Chinese Chess', '\u5e25'], ['animalchess', 'two', 'Animal Chess', '\u2740'],
       ['stacktac', 'two', 'Cup Cover', '\u00d7'], ['fivemoves', 'two', 'Five Moves', '5'], ['seabattle', 'two', 'Sea Battle', '\u2693'],
       ['kingdoms', 'two', 'Map Rivals', '\u2691'], ['mancala', 'two', 'Mancala', '\u2237'], ['gomoku', 'two', 'Gomoku', '\u25cf'],

@@ -1,0 +1,68 @@
+/* Pip Rows, part 1: row colours (light + dark), page frame, setup screen, how to play. After css/common.css. */
+:root {
+  /* Ink-on-paper row tints. Each row also has a shape mark, so colour is never the only sign. */
+  --berry: #b3263a; --berry-bg: #f6dfe1; --berry-die: #b3263a;
+  --sun: #a86f00;   --sun-bg: #f7ecc9;   --sun-die: #a86f00;
+  --leaf: #2a7446;  --leaf-bg: #dcefe1;  --leaf-die: #2a7446;
+  --sky: #2a5d9e;   --sky-bg: #dde7f4;   --sky-die: #2a5d9e;
+  --dot: rgba(0, 0, 0, .07);
+}
+:root[data-theme="dark"] {
+  --berry: #ff8a96; --berry-bg: #3a1e22; --berry-die: #c23b4c;
+  --sun: #f0c25a;   --sun-bg: #362c14;   --sun-die: #c99318;
+  --leaf: #7fd39b;  --leaf-bg: #1b3324;  --leaf-die: #2f8a52;
+  --sky: #8fb8f0;   --sky-bg: #1c2a3d;   --sky-die: #3a6fb5;
+  --dot: rgba(255, 255, 255, .06);
+}
+body { background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 14px 14px; }
+.bar { position: relative; z-index: 1; }
+.bar .end { font-size: .8rem; color: var(--muted); text-align: right; line-height: 1.2; }
+.pr { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; padding: 10px 8px 24px; display: flex; flex-direction: column; gap: 10px; }
+.pr[hidden] { display: none; }
+.deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; color: var(--fg); }
+.deco svg { position: absolute; opacity: .12; }
+.deco .d1 { top: 64px; right: -14px; width: 58px; transform: rotate(14deg); }
+.deco .d2 { bottom: 10px; left: -10px; width: 50px; transform: rotate(-12deg); }
+.deco .d3 { bottom: 90px; right: 6px; width: 34px; transform: rotate(30deg); }
+.cap { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); margin: 0 0 4px; }
+.muted { color: var(--muted); }
+.wide { width: 100%; font-size: 1.05rem; min-height: 50px; }
+.tag { background: var(--spot); color: var(--spot-fg); border-radius: 2px; padding: 0 5px; font-size: .75rem; font-weight: 700; }
+.note { margin: 0; font-size: .88rem; color: var(--muted); text-align: center; }
+.links, .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btns .primary { grid-column: span 2; }
+
+/* Setup */
+.mode { background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+.mode.picked { box-shadow: 4px 4px 0 var(--fg); }
+.mode:not(.picked) { border-color: var(--line); }
+.mode h2 { margin: 0; font-family: var(--serif); font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+.mode h2 button { all: unset; display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-height: 32px; }
+.mode h2 button:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.mode p { margin: 0; color: var(--muted); font-size: .9rem; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.seg .btn { padding: 8px 4px; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nm { position: relative; }
+.nm input { width: 100%; min-height: 44px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--card); color: var(--fg); font: inherit; font-size: .95rem; padding: 0 34px 0 10px; }
+.nm input:focus { border-style: solid; border-color: var(--pencil); outline: none; }
+.nm .rm { position: absolute; right: 2px; top: 2px; bottom: 2px; width: 32px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.names .add { border-style: dashed; color: var(--muted); }
+.mini-die { width: 28px; height: 28px; border-radius: 6px; }
+
+/* How to play */
+.how h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; }
+.how p { margin: 0; line-height: 1.45; }
+.how ol { margin: 0; padding-left: 1.3em; line-height: 1.45; }
+.how li { margin-bottom: 4px; }
+
+/* Code entry */
+.code-input { width: 100%; min-height: 48px; font: inherit; font-size: 1.2rem; text-align: center; letter-spacing: .08em; border: 1px solid var(--fg); border-radius: var(--radius); background: var(--card); color: var(--fg); margin-bottom: 6px; }
+.err { color: var(--spot); min-height: 1.2em; font-size: .85rem; }
+.overlay .panel.wide-panel { max-width: 420px; padding: 14px; text-align: left; }
+.overlay .panel h2 { text-align: center; }
+
+@media (max-width: 340px) {
+  .bar h1 { font-size: 1.35rem; }
+  .pr { padding-left: 6px; padding-right: 6px; }
+}
