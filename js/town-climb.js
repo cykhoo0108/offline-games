@@ -8,7 +8,7 @@
   var L = root.OGLink, A = root.OGMasteryArt, doc = root.document;
   if (!L || !L.itemsOf || !A || !L.COLLECT || !L.COLLECT.CLIMB) return;
   var CL = L.COLLECT.CLIMB, esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var store = null, cur = '';
+  var store = null, cur = '', jumped = false;
 
   // { id: state } for every Mastery piece.
   function pieces(st) { var o = {}; L.itemsOf(st, 'dice').forEach(function (x) { if (x.kind !== 'mode') o[x.id] = x; }); return o; }   // v1.234.0: the Echo Tower is a mode, not a piece
@@ -82,6 +82,7 @@
     if (adv && adv.parentNode === box) box.insertBefore(sec, adv.nextSibling); else box.appendChild(sec);
     Array.prototype.forEach.call(sec.querySelectorAll('.cy-plot'), function (b) { b.addEventListener('click', function () { open(b.dataset.cls); }); });
     if (cur && sheetEl().open) fill();
+    if (!jumped && root.location && root.location.hash === '#cy') { jumped = true; if (sec.scrollIntoView) sec.scrollIntoView({ block: 'start' }); }   // v1.240.0 the Home card's Climb Yard scene links here
   }
   root.OGTownClimb = { draw: draw, html: html };
 })(typeof window !== 'undefined' ? window : globalThis);
