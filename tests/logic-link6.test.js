@@ -24,7 +24,7 @@ const CARD_WINS = { klondike: 5, golf: 5, eights: 5, spider: 3, gin: 5, suitsort
 const AT = new Date(2026, 11, 28, 10);
 
 test('data: 8 backs + Classic, each won in a card game, art and css for every one', () => {
-  const it = C.ITEMS.filter((x) => x.game === 'cards');
+  const it = C.ITEMS.filter((x) => x.game === 'cards' && !x.fest);   // v1.239.0 the Kite back is a festival piece (tests/logic-link8.test.js)
   assert.deepStrictEqual(it.map((x) => x.id.split('.')[2]), ['classic'].concat(BACKS, ['gold']));
   const cardGames = L.DATA.GAMES.filter((g) => g[1] === 'cards').map((g) => g[0]);
   it.filter((x) => !x.starter).forEach((x) => {
@@ -33,14 +33,14 @@ test('data: 8 backs + Classic, each won in a card game, art and css for every on
     own.forEach((r) => assert.ok(r.set || cardGames.indexOf(r.won) >= 0, x.id + ' own route is a card game'));
     assert.ok(cardGames.indexOf(x.go) >= 0, x.id + ' go is a card game');
   });
-  assert.deepStrictEqual(Object.keys(A6.BACKS).sort(), BACKS.concat('gold').sort());
+  assert.deepStrictEqual(Object.keys(A6.BACKS).sort(), BACKS.concat('gold', 'kite').sort());
   const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'card-backs.css'), 'utf8');
   Object.keys(A6.BACKS).forEach((n) => {
     assert.ok(css.indexOf('html.lk-back-' + n + ' {') >= 0 && css.indexOf('html[data-theme="dark"].lk-back-' + n + ' {') >= 0, n + ' light and dark');
     assert.ok(A6.ART['cards.back.' + n]().startsWith('<svg'), n + ' art');
   });
   assert.doesNotMatch(css, /url\((?!"data:)/, 'no file or web url');
-  C.ITEMS.filter((x) => /^(word|tiptoe|sudoku|passport)\./.test(x.id) && x.id.split('.')[1] !== 'mode').forEach((x) => assert.ok(A6.ART[x.id], x.id + ' art'));   // v1.233.0 modes: js/collect-art7.js
+  C.ITEMS.filter((x) => /^(word|tiptoe|sudoku|passport)\./.test(x.id) && x.id.split('.')[1] !== 'mode' && !x.fest).forEach((x) => assert.ok(A6.ART[x.id], x.id + ' art'));   // v1.233.0 modes: js/collect-art7.js
   ['back', 'tiles', 'hazard', 'paper'].forEach((k) => assert.ok(C.TRY_KINDS.indexOf(k) >= 0));
   assert.ok(C.TRY_KINDS.indexOf('frame') < 0, 'no try for frames');
 });

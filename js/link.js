@@ -38,7 +38,8 @@
       pd: {}, pdd: {}, dn: 0, town: {}, own: {}, wear: { hat: '', coat: '', badge: '' }, late: { open: {}, done: {} },   // v1.228.0 Phase 4 (js/link-town.js)
       cf: {}, bp: 0, pin: '', title: '', fw: { wk: '', n: 0, d: '', dn: 0 }, fs: {},   // v1.229.0 Phase 5 (js/link-collect.js)
       frame: '',   // v1.232.0 Phase 6: the worn frame (js/link-collect.js wearFrame)
-      early: {}, tried: { day: '', id: '', done: 0 }, tf: { g: '', d: '', wk: '' } };   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
+      early: {}, tried: { day: '', id: '', done: 0 }, tf: { g: '', d: '', wk: '' },   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
+      fz: { id: '', y: 0, n: 0, g: [], d: '', dn: 0 }, fy: {} };   // v1.239.0 Phase 8 seasonal festivals (js/link-fest.js)   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
   }
   // v1.227.0: later parts of OGLink (js/link-week.js, v1.228.0 js/link-town.js) hook into clean, note and mark here:
   // { clean(o, s), note(s, statsId, r, d, out, res), mark(s, d, out) }.
@@ -165,7 +166,7 @@
     }
     if (c) { log(s, { d: d, g: g.id, k: 'coin', n: c, w: why }); out.coins += c; }
     EXT.forEach(function (x) { if (x.note) x.note(s, statsId, r, d, out, res); });
-    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late && !(out.fest && out.fest.got) && !out.tfree) { write(store, s); return null; }
+    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late && !(out.fest && out.fest.got) && !(out.season && out.season.done) && !out.tfree) { write(store, s); return null; }
     return write(store, s) ? out : null;
   }
 
@@ -291,6 +292,6 @@
   // Shared with later parts only (not enumerable, so Object.keys(OGLink) does not change).
   var P = { EXT: EXT, num: num, obj: obj, roll: roll, pay: pay, log: log, BY_STATS: BY_STATS };
   Object.defineProperty(OGLink, '_p', { value: P });
-  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); require('./link-town.js'); require('./link-collect.js'); }   // node: parts 2, 3 and 4 too
+  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); require('./link-town.js'); require('./link-collect.js'); require('./link-fest.js'); }   // node: parts 2-5 too
   else root.OGLink = OGLink;
 })(typeof window !== 'undefined' ? window : globalThis);

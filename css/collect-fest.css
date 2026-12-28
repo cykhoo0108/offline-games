@@ -1,0 +1,11 @@
+/* Linked games Phase 8 (v1.239.0): the Collection's Seasonal festivals block (js/collect-fest.js). A row a festival, tinted
+   with its colour; follows the theme (light and dark). */
+.cf-row { margin: 0 0 10px; padding: 8px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--fsc) 55%, var(--line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--fsc) 14%, var(--card)), color-mix(in srgb, var(--fsl) 18%, var(--card))); }
+html[data-theme="dark"] .cf-row { background: linear-gradient(100deg, color-mix(in srgb, var(--fsc) 20%, var(--card)), var(--card) 80%); }
+.cf-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 2px 6px; }
+.cf-h b { font: 700 1rem var(--serif); }
+.cf-h small { color: var(--muted); font-size: .78rem; }
+.cf-st { flex-basis: 100%; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.cf-st.now { color: var(--fg); }
+.cf-st.now::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--fsc); vertical-align: 1px; }

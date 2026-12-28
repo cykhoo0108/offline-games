@@ -41,7 +41,7 @@
       if (s0.marks === 'soft') set.marks = 'soft';
       set.look = ART.parseLook(s0);
       // Before v1.229.0 Modern meant Modern pieces on the meadow board.
-      set.board = ['paper', 'meadow', 'dryplain'].indexOf(s0.board) >= 0 ? s0.board : set.look === 'modern' ? 'meadow' : 'paper';
+      set.board = ['paper', 'meadow', 'dryplain', 'lantern'].indexOf(s0.board) >= 0 ? s0.board : set.look === 'modern' ? 'meadow' : 'paper';
     }
   } catch (e) { s0 = null; }
   // Face-to-face is ON until the player saves another choice.
@@ -109,7 +109,7 @@
       });
     });
     // Modern board only (CSS hides it on the paper board): the meadow scenery from xiangqi-scene.js.
-    return '<svg class="lines" viewBox="0 0 90 100" aria-hidden="true">' + SCENE.mod() + (window.XQDryPlain ? XQDryPlain.dry() : '') +
+    return '<svg class="lines" viewBox="0 0 90 100" aria-hidden="true">' + SCENE.mod() + (window.XQDryPlain ? XQDryPlain.dry() : '') + (window.XQLantern ? XQLantern.svg() : '') +
       '<rect class="ln frame" x="5" y="5" width="80" height="90"/><path class="ln" d="' + d + '"/><path class="ln mk" d="' + mk + '"/>' +
       '<text x="25" y="51.8" text-anchor="middle">楚　河</text><text x="65" y="51.8" text-anchor="middle">漢　界</text></svg>';
   }
@@ -218,7 +218,7 @@
     var pcs = shown.pieces || set.look, bdv = shown.board || set.board;
     main.classList.toggle('modern', pcs === 'modern' || pcs === 'papercut');
     ['lantern', 'papercut'].forEach(function (k) { main.classList.toggle('pc-' + k, pcs === k); });
-    ['meadow', 'dryplain'].forEach(function (k) { main.classList.toggle('bd-' + k, bdv === k); });
+    ['meadow', 'dryplain', 'lantern'].forEach(function (k) { main.classList.toggle('bd-' + k, bdv === k); });   // v1.239.0 + Lantern River
     boardEl.dataset.flipped = fl ? '1' : '0';
     pts.forEach(function (el, idx) {
       var v = view(idx), p = st.board[idx], t = tg.indexOf(idx) >= 0;

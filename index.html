@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/rewards.css">
   <link rel="stylesheet" href="css/town-card.css">
   <link rel="stylesheet" href="css/fest-card.css">
+  <link rel="stylesheet" href="css/fest-season.css">
   <link rel="stylesheet" href="css/backup.css">
 </head>
 <body>
@@ -30,6 +31,7 @@
   <header class="bar hb">
     <h1 class="vh" id="app-title">Pip Games</h1>
     <a class="hb-b hb-home" id="home-btn" href="./" aria-label="Home: My games" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
+    <span class="fsd" id="fsd" aria-hidden="true" hidden></span>
     <a class="hb-b ln-chip" id="ln-chip" href="passport/" hidden aria-label="Pip Passport"><span class="ln-coin" aria-hidden="true"></span><span class="ln-n" id="ln-coins">0</span><span class="ln-badge" id="ln-badge" aria-hidden="true" hidden></span></a>
     <button type="button" class="hb-b" id="q-open" aria-label="Search" aria-expanded="false" aria-controls="home-q"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
     <button type="button" class="hb-b" id="menu-open" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="hb-new" id="menu-new" hidden></span></button>
@@ -112,6 +114,8 @@
       <div class="rw-foot"><a class="btn" href="passport/">Passport</a><button type="button" class="btn primary" id="rw-all">Claim all</button></div>
       <p class="vh" id="rw-say" role="status" aria-live="polite"></p>
     </section>
+    <!-- v1.239.0 Seasonal festival banner (js/menu/fest-season.js) -->
+    <a class="fsn" id="fsn" href="passport/#collection" hidden><span class="fsn-st" id="fsn-st" aria-hidden="true"></span><span class="fsn-t"><b id="fsn-n"></b><small id="fsn-s"></small><span class="fsn-g" id="fsn-g" aria-hidden="true"></span></span><span class="fw-go" aria-hidden="true">›</span></a>
     <!-- v1.229.0 Festival week and the pinned item (js/menu/fest-card.js) -->
     <a class="fw" id="fw" href="passport/#collection" hidden><span class="fw-st" id="fw-st" aria-hidden="true"></span><span class="fw-t"><b id="fw-n"></b><small id="fw-s"></small></span><span class="fw-go" aria-hidden="true">›</span></a>
     <a class="fw-pin" id="fw-pin" href="passport/#collection" hidden></a>
@@ -159,6 +163,7 @@
   <script src="js/link-town.js"></script>
   <script src="js/collect-data.js"></script>
   <script src="js/link-collect.js"></script>
+  <script src="js/link-fest.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/menu/core.js"></script>
   <script src="js/menu/icons.js"></script>
@@ -179,7 +184,10 @@
   <script src="js/town-art.js"></script>
   <script src="js/menu/town-card.js"></script>
   <script src="js/collect-art.js"></script>
+  <script src="js/collect-art6.js"></script>
+  <script src="js/collect-art8.js"></script>
   <script src="js/menu/fest-card.js"></script>
+  <script src="js/menu/fest-season.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/backup-ui.js"></script>
   <script src="js/fx.js"></script>

@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.239.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'Four festivals a year', t: 'Pip Passport: four festivals a year. Kite Week (1-7 Mar), Rain Week (1-7 Jun), Lantern Week (1-7 Sep) and Snow Week (15-21 Dec). Each has its own task and a banner on Home.' },
+      { g: ['klondike', 'spider', 'golf', 'eights', 'gin', 'pipflip', 'tiptoe', 'xiangqi', 'gomoku'], np: 1, h: 'Festival looks', t: 'Card games: a Kite card back. Minesweeper: Raindrops. Chinese Chess: a Lantern River board. Gomoku: Snowball stones. Each comes with a festival sticker and a Pip piece.' },
+      { g: ['app'], h: 'Missed one? Shop or next year', t: 'Pip Passport: a festival look you missed waits in the shop at double price. Or play its task when it comes back next year.' },
+      { g: ['app'], h: 'Festival Book', t: 'Pip Passport: own one piece from each of the 4 festivals for the Festival Book and the title Festival Friend. The 8 week stickers set is now Week Keeper.' }
+    ] },
     { version: 'v1.238.0', date: '2026-12-28', items: [
       { g: ['piprails'], h: 'New world: Kite Coast', t: 'Pip Rails: a 6th world, Kite Coast, with Day and Night maps. Two rows carry the wind, a kite at each end. Track along a wind lane scores +2 a square. Open it with 16 solo quests.' },
       { g: ['pipswap'], h: 'World 8: The Attic Trunk', t: 'Pip Swap: a new World 8, The Attic Trunk, with 20 levels and 2 bosses. Trunks open when you match their colour next to them, or with a blast. Beat a World 7 boss to open it.' },
@@ -59,15 +65,7 @@
       { g: ['pipflip', 'piprails', 'chess', 'xiangqi', 'gomoku', 'animalchess', 'mancala'], h: 'Your Pip at the table', t: 'Pip Flip, Pip Rails, Chess, Chinese Chess, Gomoku, Animal Chess and Mancala: your Pip sits on your seat. Pip Rails: a locked world shows Played with a friend.' },
       { g: ['nonogram', 'codewords', 'letters', 'calcudoku', 'futoshiki', 'skyscrapers'], h: 'More missed dailies', t: 'Nonogram, Codewords and Letter Sums: play a missed daily from the last 7 days in the Passport. CalcuDoku, Futoshiki and Skyscrapers now show the late win note.' },
       { g: ['chess', 'xiangqi', 'gomoku', 'animalchess', 'mancala', 'sudoku', 'dice', 'pipparade'], h: 'Big wins build for free', t: 'Pip Town: a big win gives that game\u2019s lot a free next stage, 1 a week. A win vs Hard, a top Sudoku, a Pip Climb run at L3 or more, or a Pip Parade Hard boss.' }
-    ] },
-    { version: 'v1.229.0', date: '2026-12-28', items: [
-      { g: ['app'], h: 'New: your Collection', t: 'Pip Passport: a new Collection tab. Every look and map in one place. A locked one shows its task and how far you are. Tap Claim when it is ready.' },
-      { g: ['xiangqi', 'chess', 'gomoku', 'animalchess', 'mancala'], h: 'New board and piece looks', t: 'Chinese Chess, Chess, Gomoku, Animal Chess and Mancala: new looks under the board, like Dry Plain, Lantern, Marble and Bamboo. Win games to open them, or buy them sooner with Pennies.' },
-      { g: ['xiangqi', 'piprails'], h: 'Worlds and looks open by play', t: 'Chinese Chess Modern pieces, the Meadow camp board, and the Pip Rails worlds and Night maps now open by play. Your old wins and quests count. Malaysia Day and each default look stay free.' },
-      { g: ['piprails'], h: 'Friends see every map', t: 'Pip Rails: Host only opens every world, Day and Night, and a Player phone plays the map the host picks. Only Solo and Host + Play have locks.' },
-      { g: ['app'], h: 'New: Festival weeks', t: 'Home: Festival weeks. Each week one group is in the spotlight: its first win of the day in a game pays 2 Pennies. 5 wins that week give its week sticker.' }
     ] }
-
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

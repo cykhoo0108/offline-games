@@ -11,7 +11,7 @@
   var MED = ['medium', 'hard'];
   var C = {
     KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker', mode: 'Mode', flag: 'Pennant', trophy: 'Gold trophy', banner: 'Class banner', tower: 'Landmark',
-      back: 'Back', tiles: 'Tiles', hazard: 'Hazards', paper: 'Paper', frame: 'Frame' },
+      back: 'Back', tiles: 'Tiles', hazard: 'Hazards', paper: 'Paper', frame: 'Frame', fest: 'Festival sticker' },
     // Look rows each game shows (in this order) and their default item.
     ROWS: {
       xiangqi: [{ kind: 'pieces', def: 'xiangqi.pieces.trad' }, { kind: 'board', def: 'xiangqi.board.paper' }],
@@ -86,6 +86,17 @@
       { id: 'pipswap.map.attic', game: 'pipswap', name: 'Attic Trunk', task: 'Beat a World 7 boss', routes: [{ own: true, swapBoss: 7 }], price: 60 },
       { id: 'bugpath.map.pantry', game: 'bugpath', name: 'Pantry Raid', task: 'Win all 5 stages of The Roof', routes: [{ own: true, bpWorld: 6 }], price: 50 },
       { id: 'spider.mode.two', game: 'spider', name: 'Red & Black', task: 'Win 3 Spider games at 2 or 4 suits', routes: [{ own: true, spider2: 3 }], price: 30 },
+      // ---- v1.239.0 Phase 8 (offline-apps-design/linked-games/phase8/NOTES.md): seasonal festivals. { fest: id } the festival's
+      // task done (js/link-fest.js; a link route: pauses with Linked games off). fest: the festival; price: the base price, sold
+      // at FEST_X times it only while its festival is not running. Stickers (game 'season') are never for sale.
+      { id: 'season.fest.kite', game: 'season', name: 'Kite Week', fest: 'kite', task: 'Kite Week (1-7 Mar): 5 wins in 3 different groups', routes: [{ fest: 'kite' }], only: 1 },
+      { id: 'season.fest.rain', game: 'season', name: 'Rain Week', fest: 'rain', task: 'Rain Week (1-7 Jun): 5 daily puzzle wins', routes: [{ fest: 'rain' }], only: 1 },
+      { id: 'season.fest.lantern', game: 'season', name: 'Lantern Week', fest: 'lantern', task: 'Lantern Week (1-7 Sep): 5 card or two-player wins', routes: [{ fest: 'lantern' }], only: 1 },
+      { id: 'season.fest.snow', game: 'season', name: 'Snow Week', fest: 'snow', task: 'Snow Week (15-21 Dec): wins in 7 different games', routes: [{ fest: 'snow' }], only: 1 },
+      { id: 'cards.back.kite', game: 'cards', name: 'Kite', fest: 'kite', task: 'Kite Week (1-7 Mar): 5 wins in 3 different groups', routes: [{ fest: 'kite' }], price: 25, go: 'klondike' },
+      { id: 'tiptoe.hazard.rain', game: 'tiptoe', name: 'Raindrops', fest: 'rain', task: 'Rain Week (1-7 Jun): 5 daily puzzle wins', routes: [{ fest: 'rain' }], price: 25 },
+      { id: 'xiangqi.board.lantern', game: 'xiangqi', name: 'Lantern River', fest: 'lantern', task: 'Lantern Week (1-7 Sep): 5 card or two-player wins', routes: [{ fest: 'lantern' }], price: 25 },
+      { id: 'gomoku.stones.snow', game: 'gomoku', name: 'Snowballs', fest: 'snow', task: 'Snow Week (15-21 Dec): wins in 7 different games', routes: [{ fest: 'snow' }], price: 25 },
       // ---- Pip Rails maps (places). Day = the world id, Night = world + 'b'. Malaysia Day is the classic map, free.
       { id: 'piprails.map.my', game: 'piprails', name: 'Malaysia Day', starter: true },
       { id: 'piprails.map.myb', game: 'piprails', name: 'Malaysia Night', task: '2 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 2 }], price: 15 },
@@ -202,6 +213,17 @@
     // v1.233.0 the gated modes, in the Collection's Modes filter (their tiles and sheets say "a mode").
     GATED: ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip', 'pipswap.mode.calm', 'dice.mode.echo', 'piprails.mode.trip', 'spider.mode.two'],   // v1.234.0 + 3, v1.238.0 + 1
     SUDOKU_TOP: ['expert', 'master', 'extreme'],
+    // ---- v1.239.0 Phase 8: the 4 seasonal festivals, 7 local days each (m: month, from / to: days). task: how wins count
+    //   groups: n wins from k different Home groups; daily: n daily wins; pages: n wins in games of those groups; games: wins in n different games.
+    // items: its Collection pieces (sticker first), wear: its Pip item. FEST_DAY: wins counted a day. FEST_X: the shop's
+    // price times. FEST_PAY: Pennies when the task is done again with every piece owned (once a festival a year).
+    FESTS: [
+      { id: 'kite', name: 'Kite Week', m: 3, from: 1, to: 7, task: 'groups', n: 5, k: 3, what: '5 wins in 3 different groups', items: ['season.fest.kite', 'cards.back.kite'], wear: 'avatar.hat.kite', go: '' },
+      { id: 'rain', name: 'Rain Week', m: 6, from: 1, to: 7, task: 'daily', n: 5, what: '5 daily puzzle wins', items: ['season.fest.rain', 'tiptoe.hazard.rain'], wear: 'avatar.hat.umbrella', go: 'sudoku' },
+      { id: 'lantern', name: 'Lantern Week', m: 9, from: 1, to: 7, task: 'pages', pages: ['cards', 'two'], n: 5, what: '5 card or two-player wins', items: ['season.fest.lantern', 'xiangqi.board.lantern'], wear: 'avatar.badge.lantern', go: 'klondike' },
+      { id: 'snow', name: 'Snow Week', m: 12, from: 15, to: 21, task: 'games', n: 7, what: 'wins in 7 different games', items: ['season.fest.snow', 'gomoku.stones.snow'], wear: 'avatar.coat.snow', go: '' }
+    ],
+    FEST_DAY: 5, FEST_X: 2, FEST_PAY: 10,
     // ---- Festival weeks: one Home group a week, from Monday. Week 0 starts on FW_START (a Monday).
     FW_START: '2026-12-21',
     FW_ORDER: ['grids', 'pics', 'maths', 'word', 'cards', 'quick', 'two', 'adventure'],
@@ -217,7 +239,9 @@
         'dice.trophy.short', 'dice.trophy.longbow', 'dice.trophy.cross', 'dice.trophy.acid', 'dice.trophy.oak', 'dice.trophy.firestaff', 'dice.trophy.rune', 'dice.trophy.storm',
         'dice.trophy.tower', 'dice.trophy.spiked', 'dice.trophy.mace', 'dice.trophy.bash', 'dice.trophy.bear', 'dice.trophy.wolf', 'dice.trophy.wyvern', 'dice.trophy.owl',
         'dice.trophy.hands', 'dice.trophy.arms'] },
-      { id: 'festfriend', name: 'Festival Friend', title: 'Festival Friend', stickers: true }
+      // v1.239.0 Phase 8: the 8 week stickers set is Week Keeper now; Festival Friend is the Festival Book's title (no one could own it yet).
+      { id: 'weekkeeper', name: 'Week Keeper', title: 'Week Keeper', stickers: true },
+      { id: 'festbook', name: 'Festival Book', title: 'Festival Friend', fests: true, unit: 'festivals' }
     ]
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = C;

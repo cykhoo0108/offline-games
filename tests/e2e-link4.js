@@ -103,7 +103,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       // 4. Wardrobe: buy a Beanie (10), it goes on; Knight helm (5 Chess days) is ready to claim
       await page.click('#tw-dress');
       check(await page.isVisible('#tw-ward'), tag + ': wardrobe opens');
-      check(await page.locator('#tw-items .tw-item').count() === 6, tag + ': 6 hats');
+      check(await page.locator('#tw-items .tw-item').count() === 8, tag + ': 8 hats');   // v1.239.0 + Kite cap, Umbrella hat
       await page.click('#tw-items .tw-item:has-text("Beanie") .btn');
       check((await link()).wear.hat === 'avatar.hat.beanie' && (await link()).coins === 60, tag + ': Beanie bought and worn');
       check((await page.textContent('#tw-ward-say')).includes('Beanie'), tag + ': said');
@@ -112,7 +112,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await kn.click();
       check(!!(await link()).own['avatar.hat.knight'] && (await link()).wear.hat === 'avatar.hat.knight', tag + ': Knight helm claimed and worn');
       await page.click('#tw-tab-coat');
-      check(await page.locator('#tw-items .tw-item').count() === 5, tag + ': 5 coats');
+      check(await page.locator('#tw-items .tw-item').count() === 6, tag + ': 6 coats');   // v1.239.0 + Snow coat
       check(await page.locator('#tw-items .tw-item:has-text("Climber") a.btn').count() === 1, tag + ': a locked coat has Go');
       await page.click('#tw-tab-hat');
       await shot(page, 'after-wardrobe-' + W, '#tw-ward');

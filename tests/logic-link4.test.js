@@ -24,7 +24,7 @@ test('data: wardrobe ids are <avatar>.<slot>.<name>, a price or a need, real gam
   for (const w of D.WEAR) {
     assert.match(w.id, /^avatar\.(hat|coat|badge)\.[a-z]+$/, w.id);
     assert.ok(!ids.has(w.id), w.id); ids.add(w.id);
-    assert.ok(!!w.price !== !!w.need, w.id + ': a price or a need, not both');
+    assert.ok(w.fest ? !!w.price && w.need.fest === w.fest : !!w.price !== !!w.need, w.id + ': a price or a need, not both (v1.239.0 a festival piece: both)');
     if (w.need && w.need.pd) w.need.pd.forEach((g) => assert.ok(L.BY_ID[g], w.id + ' ' + g));
     if (w.need && w.need.look) assert.ok(L.LOOK[w.need.look], w.id);
     if (w.go) assert.ok(L.BY_ID[w.go], w.id + ' go');

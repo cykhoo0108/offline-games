@@ -54,6 +54,18 @@
       clearTimeout(timer); timer = setTimeout(hide, 7000);
       return;
     }
+    // v1.239.0 Phase 8: a seasonal festival's task done (js/link-fest.js): its pieces are yours (or Pennies, all owned).
+    if (d.season && d.season.done && !d.snap && !d.spool && !(d.open && d.open.length)) {
+      var sx = L.FESTS ? L.FESTS[d.season.id] : null, A8 = root.OGCollectArt8;
+      el.querySelector('.rw-ic').innerHTML = A8 ? A8.sticker(d.season.id) : U.ART.look;
+      el.querySelector('b').textContent = (sx ? sx.name : 'Festival') + ' done!';
+      el.querySelector('.lt-t span').textContent = d.season.got && d.season.got.length ? 'Its sticker, look and Pip piece are yours.' : '+' + U.plural(d.season.coins || 0, 'Pip Penny', 'Pip Pennies') + ': you have every piece.';
+      el.querySelector('a').href = BASE + 'passport/#collection';
+      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
+      if (!U.calm()) el.classList.add('lt-in');
+      clearTimeout(timer); timer = setTimeout(hide, 8000);
+      return;
+    }
     // v1.229.0 Phase 5.0: the festival week sticker won (5 wins in the week's group). Open: the Collection.
     if (d.fest && d.fest.got && !d.snap && !d.spool && !(d.open && d.open.length)) {
       var fn = L.COLLECT ? L.COLLECT.FW_NAME[d.fest.group] : 'Festival week';
@@ -88,7 +100,7 @@
   }
   root.addEventListener('oglink', function (e) {
     var d = e.detail || {};
-    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got) && !d.tfree) return;
+    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got) && !(d.season && d.season.done) && !d.tfree) return;
     setTimeout(function () { show(d); }, 700);   // after the win panel is up
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -90,6 +90,7 @@
     if (r.qworlds) { var nw = 0; RW.forEach(function (w) { if (qcount(f, w) >= r.n) nw++; }); return [Math.min(nw, r.qworlds), r.qworlds]; }
     if (r.bpWorld) { var bb = obj(f.bp.best), k5 = 0; for (var i = 1; i <= 5; i++) if (obj(bb[5 * (r.bpWorld - 1) + i]).won) k5++; return [k5, 5]; }   // v1.238.0 stages 5(w-1)+1..5w
     if (r.spider2) { var sp = obj(f.stats.spider), sb = obj(sp.best), o2 = sb.s2 || sb.s4 ? 1 : 0; return [Math.min(Math.max(num(obj(sp.sums).w2), o2), r.spider2), r.spider2]; }
+    if (r.fest) return P.festRoute ? P.festRoute(f, r.fest) : [0, 1];   // v1.239.0 Phase 8 (js/link-fest.js)
     if (r.climbAll) {
       var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;
       ws.forEach(function (w) { if (climbMet(f, w, r.t)) n++; });
@@ -111,11 +112,11 @@
     });
     var ownMet = played(f, it) || rs.some(function (r) { return r.own && r.met; }), linkMet = on && rs.some(function (r) { return !r.own && r.met; });
     var open = !!it.starter || own || ownMet, best = rs.filter(function (r) { return r.met; })[0] || rs[0] || { have: 0, need: 0 };
-    var needOk = !it.needs || isOpen(f, it.needs);
+    var needOk = !it.needs || isOpen(f, it.needs), price = it.fest && P.festPrice ? P.festPrice(it, f.d) : it.price || 0;   // v1.239.0 festival pieces: x2 out of season, none in it
     return { id: id, name: it.name, game: it.game, kind: it.kind, starter: !!it.starter, own: own || !!it.starter, open: open,
       ready: !it.starter && !own && (ownMet || linkMet), have: best.have, need: best.need, task: it.task || '', routes: rs,
-      price: it.price || 0, needs: it.needs || '', canBuy: !open && !!it.price && on && needOk && s.coins >= it.price,
-      why: open ? '' : !on ? 'off' : !it.price ? '' : !needOk ? 'needs' : s.coins < it.price ? 'coins' : '', only: !!it.only, go: it.go || it.game,
+      price: price, needs: it.needs || '', canBuy: !open && !!price && on && needOk && s.coins >= price, fest: it.fest || '',
+      why: open ? '' : !on ? 'off' : !price ? (it.fest && it.price ? 'season' : '') : !needOk ? 'needs' : s.coins < price ? 'coins' : '', only: !!it.only, go: it.go || it.game,
       secret: !!it.secret && !f.climb.arms && !open && !own };   // v1.231.0 the Armsmaster's pieces stay a secret until Pip Climb opens it
   }
   function isOpen(f, id) { var x = stateOf(f, id); return !!x && x.open; }
@@ -146,10 +147,10 @@
   }
   // Buys an item sooner with Pennies (once). { ok } or { ok: false, why: 'item' | 'open' | 'sale' | 'off' | 'clock' | 'needs' | 'coins' }.
   function buyItem(store, id, now) {
-    var f = facts(store), x = stateOf(f, id), s = f.s, d = L.today(now);
+    var f = facts(store, null, now), x = stateOf(f, id), s = f.s, d = L.today(now);
     if (!x || !ITEM[id]) return { ok: false, why: 'item' };
     if (x.open) return { ok: false, why: 'open' };
-    if (!x.price) return { ok: false, why: 'sale' };
+    if (!x.price) return { ok: false, why: x.why === 'season' ? 'season' : 'sale' };
     if (!s.on) return { ok: false, why: 'off' };
     if (!P.roll(s, d)) return { ok: false, why: 'clock' };
     if (x.needs && !isOpen(f, x.needs)) return { ok: false, why: 'needs' };
@@ -164,7 +165,8 @@
     var f = facts(store);
     return C.SETS.map(function (st) {
       var have = 0, need;
-      if (st.stickers) { need = C.FW_ORDER.length; C.FW_ORDER.forEach(function (g) { if (f.s.fs[g]) have++; }); }
+      if (st.fests) { var fb = P.festBook ? P.festBook(f, isOpen) : [0, 4]; have = fb[0]; need = fb[1]; }   // v1.239.0 Festival Book
+      else if (st.stickers) { need = C.FW_ORDER.length; C.FW_ORDER.forEach(function (g) { if (f.s.fs[g]) have++; }); }
       else { need = st.items.length; st.items.forEach(function (id) { if (isOpen(f, id)) have++; }); }
       return { id: st.id, name: st.name, title: st.title, have: have, need: need, done: have >= need, items: st.items || [], unit: st.unit || (st.stickers ? 'week stickers' : '') };
     });
