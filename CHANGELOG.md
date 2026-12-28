@@ -9,6 +9,23 @@ in the menu footer):
 
 
 
+## v1.250.0
+
+- Service worker: delta updates and lazy games (it_7adb488c; critic 2026-12-29, CTO points 1 and 2).
+- `tools/sw-files.js` (run at release) writes `sw-files.json`: hash (16 hex of SHA-256), size, games and gzip size of
+  each precached file. `sw-plan.js` is the worker's pure plan (node tested, `tests/logic-sw.test.js`).
+- Install copies each file whose hash did not change from the old cache (it hashes the cached bytes) and downloads
+  only the rest; the old cache stays until the new one is complete. A stale manifest is never trusted.
+- `./x/` and `./x/index.html` are one entry and one download (59 doubles gone); the fetch handler maps `/x/` to
+  `/x/index.html`. Runtime caching keeps a known file only when its bytes match the manifest.
+- First install = shell (110 files) + My games; other games are cached when first opened (`CACHE_GAMES` from
+  `js/app.js`); a game page goes in after its files. Offline, a game never opened goes to `offline.html`.
+- Configuration > Offline: "Make all games work offline" (`js/offline-ui.js`, `css/offline.css`), with a progress bar
+  and the gzip size of the rest; later updates keep every game. The Configuration sheet scrolls on short phones.
+- Measured (`tests/e2e-sw-delta.js`, local server with ETag): a one-file update was 776 downloads, 3858 KB gzip;
+  now 4 downloads (sw.js, sw-plan.js, sw-files.json, the file), 31 KB gzip. First install was 3858 KB gzip; now
+  1099 KB gzip (shell 469 KB + default My games 596 KB, Pip Climb most of it).
+
 ## v1.249.0
 
 - Pip Porch v2 (it_0e2e8f07; design note, static and animated mocks in `offline-apps-design/new-ideas/porch/v2/`).

@@ -217,6 +217,28 @@
     });
   }
 
+  // v1.250.0: the worker caches a game's files the first time the game is opened, and Home asks for My games.
+  // Resolves true once they are cached. A worker from before v1.250.0 does not answer: it holds every game.
+  function cacheMine(reg) {
+    var ids = [];
+    if (gameId) ids = [gameId];
+    else {
+      try { var d = JSON.parse(localStorage.getItem('og.mygames.v1')); if (d && Array.isArray(d.ids)) ids = d.ids; } catch (e) { /* none */ }
+    }
+    var worker = reg.active;
+    return new Promise(function (done) {
+      if (!worker || !ids.length) { done(true); return; }
+      var ch = new MessageChannel(), started = false;
+      var t = setTimeout(function () { if (!started) done(true); }, 3000);
+      ch.port1.onmessage = function (e) {
+        var m = e.data || {};
+        if (m.started) started = true;
+        if (m.done || m.failed) { clearTimeout(t); done(!!m.done); }
+      };
+      worker.postMessage({ type: 'CACHE_GAMES', ids: ids }, [ch.port2]);
+    });
+  }
+
   window.addEventListener('load', function () {
     var regd;
     // Default updateViaCache ('imports'): sw.js itself is never read from the HTTP cache.
@@ -224,11 +246,13 @@
       regd = reg;
       watch(reg);
       return sw.ready;
-    }).then(function () {
-      var el = document.getElementById('offline-status');
-      if (el) el.textContent = 'Ready to play offline';
+    }).then(function (reg) {
       showVersion(regd);
       setupCheck(regd);
+      return cacheMine(reg);
+    }).then(function (ok) {
+      var el = document.getElementById('offline-status');
+      if (el) el.textContent = ok ? 'Ready to play offline' : 'Some games need the internet once';
     }).catch(function (err) {
       console.warn('Service worker registration failed:', err);
     });

@@ -44,7 +44,8 @@ function startServer() {
 
   // ---- menu + service worker ----
   await page.goto(BASE);
-  await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller !== null || document.getElementById('offline-status').textContent.includes('Ready'), null, { timeout: 15000 });
+  // v1.250.0: Ready once the shell and My games are cached (the worker takes control a little before that).
+  await page.waitForFunction(() => document.getElementById('offline-status').textContent.includes('Ready'), null, { timeout: 15000 });
   check((await page.textContent('#offline-status')).includes('Ready'), 'service worker registered and ready');
   const nCards = require('../js/menu.js').GAMES.length;
   check(await page.locator('.card').count() === nCards && nCards >= 2, `menu shows ${nCards} game cards`);
@@ -66,9 +67,13 @@ function startServer() {
   check(swInfo.names.length === 1 && swInfo.names[0].startsWith('offline-games-'), 'one versioned cache: ' + swInfo.names.join(','));
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const precache = JSON.parse(swSrc.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1].replace(/^\s*\/\/.*$/gm, '').replace(/'/g, '"'));
-  const expected = precache.map((p) => new URL(p, BASE).href);
+  // v1.250.0: the first install caches the shell and My games (folders as their index.html); other games when opened.
+  const SP = require('../sw-plan.js'), man = JSON.parse(fs.readFileSync(path.join(ROOT, 'sw-files.json'), 'utf8'));
+  const plan = SP.list(precache), mineIds = ['sudoku', 'dice', 'word'];
+  const expected = SP.wanted(plan, man, mineIds, true).map((p) => new URL(p, BASE).href);
   const missing = expected.filter((u) => !swInfo.keys.includes(u));
-  check(missing.length === 0, `all ${expected.length} precache entries cached` + (missing.length ? ' missing: ' + missing : ''));
+  check(missing.length === 0, `the shell and My games (${expected.length} files) are cached` + (missing.length ? ' missing: ' + missing : ''));
+  check(!swInfo.keys.some((u) => u.endsWith('/')), 'no folder duplicates in the cache');
   const onDisk = precache.filter((p) => !p.endsWith('/')).filter((p) => !fs.existsSync(path.join(ROOT, p)));
   check(onDisk.length === 0, 'every precache entry exists on disk' + (onDisk.length ? ': ' + onDisk : ''));
 
@@ -373,7 +378,7 @@ function startServer() {
   // ---- no external network ----
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`));
   check(external.length === 0, 'no external network requests' + (external.length ? ': ' + external : ''));
-  const notPrecached = [...requested].filter((u) => u.startsWith(BASE) && u !== BASE + 'sw.js' && !expected.includes(u.split('?')[0]));
+  const notPrecached = [...requested].filter((u) => u.startsWith(BASE) && u !== BASE + 'sw.js' && !precache.map((x) => new URL(x, BASE).href).includes(u.split('?')[0]));
   check(notPrecached.length === 0, 'every requested file is precached' + (notPrecached.length ? ': ' + notPrecached : ''));
 
   // ---- offline: stop the server AND go offline, then reload every page ----

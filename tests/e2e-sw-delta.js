@@ -1,0 +1,224 @@
+// Browser test of the v1.250.0 service worker: delta updates, lazy games, the "all games offline" button.
+// Serves a COPY of the app from a scratch folder with a tiny Node server (127.0.0.1 only) that logs every
+// request and its bytes, so the test can count exactly what the worker downloads.
+//  1. First install: the shell plus My games only (sudoku, dice, word for a new player), no folder duplicates.
+//  2. A game opened online is cached whole and works offline after.
+//  3. Update: one file changes (and the version); the new worker downloads only that file (and sw files).
+//  4. Offline: Home, a My game and an opened game work; a game never opened shows "needs the internet once".
+//  5. A second phone: Configuration > "Make all games work offline": progress, then every game offline.
+//  6. 0 outside requests.
+// Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-sw-delta.js [outDir]
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const http = require('http');
+const zlib = require('zlib');
+const { chromium } = require('playwright');
+const T = require('../tools/sw-files.js');
+const P = require('../sw-plan.js');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = process.argv[2] || path.join(process.env.KIROCREW_SCRATCH || os.tmpdir(), 'out-sw-delta');
+const PORT = require('./e2e-port').freePortSync();
+const SRV = fs.mkdtempSync(path.join(process.env.KIROCREW_SCRATCH || os.tmpdir(), 'og-swdelta-'));
+const NAME = path.basename(ROOT);
+const APP = path.join(SRV, NAME);
+const BASE = `http://127.0.0.1:${PORT}/${NAME}/`;
+const NOT_SHIPPED = new Set(['.git', 'tests', 'tools', 'node_modules']);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
+
+let failures = 0;
+function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) failures++; }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const kb = (n) => (n / 1e3).toFixed(1) + ' KB';
+
+// The request log: [app path, bytes, gzip bytes] for each 200. Like GitHub Pages: an ETag and max-age=600,
+// so a revalidation that finds the same file is a 304 with no body (not logged).
+let log = [];
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, BASE).pathname);
+  if (!p.startsWith('/' + NAME + '/')) { res.writeHead(404); res.end(); return; }
+  let rel = p.slice(NAME.length + 2);
+  let file = path.join(APP, rel);
+  if (!file.startsWith(APP)) { res.writeHead(403); res.end(); return; }
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+    if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' }); res.end(); return; }
+    file = path.join(file, 'index.html'); rel += 'index.html';
+  }
+  if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+  const body = fs.readFileSync(file);
+  const etag = '"' + T.hashOf(body) + '"';
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag, 'Cache-Control': 'max-age=600' }); res.end(); return; }
+  log.push(['./' + rel, body.length, zlib.gzipSync(body).length]);
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'max-age=600', ETag: etag });
+  res.end(body);
+});
+
+function edit(rel, from, to) {
+  const p = path.join(APP, rel), s = fs.readFileSync(p, 'utf8');
+  if (!s.includes(from)) throw new Error(rel + ': "' + from + '" not found');
+  fs.writeFileSync(p, s.replace(from, to));
+}
+const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.cpSync(ROOT, APP, { recursive: true, filter: (src) => !NOT_SHIPPED.has(path.relative(ROOT, src).split(path.sep)[0]) });
+  T.write(APP);
+  await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
+  const startVer = T.readSw(APP).version;
+  const man = JSON.parse(fs.readFileSync(path.join(APP, 'sw-files.json'), 'utf8'));
+  const LIST = Object.keys(man.files);
+  // What the worker before v1.250.0 downloaded for any install or update: every PRECACHE line, folders twice.
+  const pre = T.readSw(APP).precache;
+  const oldRows = pre.map((u) => { const f = P.norm(u); const b = fs.readFileSync(path.join(APP, f)); return [f, b.length, zlib.gzipSync(b).length]; });
+  console.log(`before v1.250.0: every install and update = ${pre.length} downloads, ${kb(sum(oldRows, 1))} raw, ${kb(sum(oldRows, 2))} gzip`);
+
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  const errors = [], requested = new Set();
+  async function phone() {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+    context.on('request', (r) => requested.add(r.url()));
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    return { context, page };
+  }
+  const ready = (page) => page.waitForFunction(() => /Ready/.test((document.getElementById('offline-status') || {}).textContent || ''), null, { timeout: 30000 });
+  const cached = (page) => page.evaluate(async (base) => {
+    const out = [];
+    for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(k + ' ./' + r.url.slice(base.length));
+    return out;
+  }, BASE);
+  const has = async (page, files) => { const c = new Set((await cached(page)).map((x) => x.split(' ')[1])); return files.filter((f) => !c.has(f)); };
+
+  try {
+    // ---- 1. first install ----
+    const A = await phone();
+    log = [];
+    await A.page.goto(BASE);
+    await ready(A.page);
+    await sleep(300);
+    const first = log.slice();
+    const shell = LIST.filter((u) => P.isShell(u, man));
+    const mine = ['sudoku', 'dice', 'word'];
+    const mineFiles = [...new Set(mine.flatMap((id) => P.gameFiles(LIST, man, id)))];
+    const keys = await cached(A.page);
+    check(keys.every((k) => k.startsWith('offline-games-' + startVer + ' ')), 'one cache, offline-games-' + startVer);
+    check((await has(A.page, shell)).length === 0, `first install: the whole shell is cached (${shell.length} files)`);
+    check((await has(A.page, mineFiles)).length === 0, 'first install: My games (sudoku, dice, word) are cached');
+    const other = LIST.filter((u) => P.gameOf(u) && !mineFiles.includes(u));
+    check((await has(A.page, other)).length === other.length, 'first install: no other game is cached (' + other.length + ' files wait)');
+    check(!keys.some((k) => /\/ $|\/$/.test(k)), 'no folder duplicates in the cache');
+    // Twice on purpose: sw-plan.js (the worker imports it by version, sw-plan.js?v..., and caches it), and the
+    // first page (Chromium keeps a page load apart from the worker's fetches in its HTTP cache).
+    const dup = first.map((r) => r[0]).filter((u, i, a) => a.indexOf(u) !== i && u !== './sw-plan.js' && u !== './index.html');
+    check(dup.length === 0, 'first install downloads each file once' + (dup.length ? ': ' + dup.slice(0, 5).join(' ') : ''));
+    console.log(`first install, after: ${first.length} downloads, ${kb(sum(first, 1))} raw, ${kb(sum(first, 2))} gzip ` +
+      `(shell ${kb(P.bytes(shell, man, true))} gzip + My games ${kb(P.bytes(mineFiles, man, true))} gzip)`);
+    await A.page.screenshot({ path: path.join(OUT, 'home-first-install.png') });
+
+    // ---- 2. a game opened online is cached whole ----
+    await A.page.goto(BASE + 'games/2048/');
+    await A.page.waitForSelector('.tile');
+    const g2048 = P.gameFiles(LIST, man, '2048');
+    for (let i = 0; i < 50 && (await has(A.page, g2048)).length; i++) await sleep(100);
+    check((await has(A.page, g2048)).length === 0, 'opening 2048 caches all its files');
+
+    // ---- 3. update: one file changes ----
+    await A.page.goto(BASE);
+    await ready(A.page);
+    const NEW = startVer + '-delta';
+    edit('sw.js', `CACHE_VERSION = '${startVer}'`, `CACHE_VERSION = '${NEW}'`);
+    edit('games/sudoku/index.html', '<h1>Sudoku</h1>', '<h1>Sudoku!</h1>');
+    T.write(APP);
+    log = [];
+    await A.page.goto(BASE);
+    await A.page.waitForSelector('#update-banner', { timeout: 20000 });
+    await sleep(300);
+    const upd = log.slice();
+    const files = upd.map((r) => r[0]).filter((u) => !/^\.\/sw(-plan\.js|-files\.json|\.js)$/.test(u));
+    check(JSON.stringify(files) === JSON.stringify(['./games/sudoku/index.html']), 'the update downloads only the changed file: ' + files.join(' '));
+    console.log(`one-file update, after: ${upd.length} downloads (${upd.map((r) => r[0]).join(' ')}), ${kb(sum(upd, 1))} raw, ${kb(sum(upd, 2))} gzip`);
+    check(await A.page.isVisible('#update-banner'), 'the update waits for a tap: banner shows');
+    await Promise.all([A.page.waitForEvent('load', { timeout: 10000 }), A.page.click('#update-reload')]);
+    await sleep(800);
+    const names = await A.page.evaluate(() => caches.keys());
+    check(JSON.stringify(names) === JSON.stringify(['offline-games-' + NEW]), 'after Reload only the new cache: ' + names);
+    check((await has(A.page, [...shell, ...mineFiles, ...g2048])).length === 0, 'the new cache has the shell, My games and 2048');
+    const sud = await A.page.evaluate(async () => (await (await caches.match('games/sudoku/index.html')).text()).includes('<h1>Sudoku!</h1>'));
+    check(sud, 'the new cache holds the changed Sudoku page');
+
+    // ---- 4. offline ----
+    await A.context.setOffline(true);
+    await A.page.goto(BASE);
+    await A.page.waitForSelector('#mine-list a.game-card', { timeout: 8000 }).catch(() => {});
+    check(await A.page.locator('#mine-list a.game-card').count() >= 3, 'offline: Home draws My games');
+    await A.page.goto(BASE + 'games/sudoku/');
+    check(await A.page.waitForSelector('.cell.given', { timeout: 8000 }).then(() => true, () => false) && (await A.page.textContent('h1')) === 'Sudoku!', 'offline: Sudoku (a My game) plays, new version');
+    await A.page.goto(BASE + 'games/dice/');
+    check(await A.page.evaluate(() => !!window.Dice && !!document.querySelector('header')), 'offline: Pip Climb (a My game) loads');
+    await A.page.goto(BASE + 'games/2048/');
+    check(await A.page.waitForSelector('.tile', { timeout: 8000 }).then(() => true, () => false), 'offline: 2048 (opened once) plays');
+    await A.page.goto(BASE + 'games/chess/');
+    await A.page.waitForSelector('#off1', { timeout: 8000 }).catch(() => {});
+    check(/needs the internet once/.test(await A.page.textContent('body')) && /offline\.html\?game=chess/.test(A.page.url()), 'offline: a game never opened shows "needs the internet once"');
+    check(await A.page.getAttribute('#off1-try', 'href') === 'games/chess/', 'its Try again goes back to the game');
+    await A.page.screenshot({ path: path.join(OUT, 'offline-not-cached.png') });
+    await A.context.setOffline(false);
+    await A.context.close();
+
+    // ---- 5. a second phone: "Make all games work offline" ----
+    edit('sw.js', `CACHE_VERSION = '${NEW}'`, `CACHE_VERSION = '${startVer}'`);
+    edit('games/sudoku/index.html', '<h1>Sudoku!</h1>', '<h1>Sudoku</h1>');
+    T.write(APP);
+    const B = await phone();
+    await B.page.goto(BASE);
+    await ready(B.page);
+    await B.page.click('#menu-open');
+    await B.page.click('#m-cfg');
+    await B.page.waitForFunction(() => /^3 of \d+ games work offline/.test(document.getElementById('off-help').textContent), null, { timeout: 5000 }).catch(() => {});
+    const help = await B.page.textContent('#off-help');
+    const all = P.allGames(LIST).length;
+    check(new RegExp('^3 of ' + all + ' games work offline .*about [\\d.]+ MB to download\\.$').test(help), 'Configuration says how many games work offline and the size of the rest: ' + help);
+    await B.page.screenshot({ path: path.join(OUT, 'cfg-offline-390.png') });
+    log = [];
+    await B.page.click('#off-all');
+    const sawBar = await B.page.waitForFunction(() => { const b = document.getElementById('off-bar'); return !b.hidden && b.value > 0; }, null, { timeout: 5000 }).then(() => true, () => false);
+    check(sawBar, 'the progress bar shows and moves');
+    await B.page.waitForFunction(() => /Done/.test(document.getElementById('off-say').textContent), null, { timeout: 60000 }).catch(() => {});
+    check(/Every game works offline/.test(await B.page.textContent('#off-say')), 'it says every game works offline');
+    await B.page.waitForFunction(() => /^All \d+ games work offline\.$/.test(document.getElementById('off-help').textContent), null, { timeout: 5000 }).catch(() => {});
+    check(await B.page.textContent('#off-help') === `All ${all} games work offline.` && await B.page.isDisabled('#off-all'), 'the note says all games, the button is done');
+    console.log(`all games offline: ${log.length} downloads, ${kb(sum(log, 1))} raw, ${kb(sum(log, 2))} gzip`);
+    check((await has(B.page, LIST)).length === 0, 'every precached file is in the cache');
+    await B.context.setOffline(true);
+    await B.page.goto(BASE + 'games/chess/');
+    check(await B.page.waitForSelector('#board', { state: 'attached', timeout: 8000 }).then(() => true, () => false), 'offline: Chess (never opened) works after the button');
+    await B.context.setOffline(false);
+    // A later update keeps them all (and new games).
+    edit('sw.js', `CACHE_VERSION = '${startVer}'`, `CACHE_VERSION = '${NEW}2'`);
+    T.write(APP);
+    log = [];
+    await B.page.goto(BASE);
+    await B.page.waitForSelector('#update-banner', { timeout: 20000 });
+    const upd2 = log.map((r) => r[0]).filter((u) => !/^\.\/sw(-plan\.js|-files\.json|\.js)$/.test(u));
+    check(upd2.length === 0, 'an update with no file change downloads no app file: ' + upd2.join(' '));
+    await Promise.all([B.page.waitForEvent('load', { timeout: 10000 }), B.page.click('#update-reload')]);
+    await sleep(800);
+    check((await has(B.page, LIST)).length === 0, 'after the update every game is still cached');
+    await B.context.close();
+  } catch (e) {
+    console.log('FAIL crashed: ' + (e && e.stack || e)); failures++;
+  } finally {
+    await browser.close();
+    server.close();
+    fs.rmSync(SRV, { recursive: true, force: true });
+  }
+  const outside = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`) && !u.startsWith('data:') && !u.startsWith('blob:'));
+  check(outside.length === 0, '0 outside requests' + (outside.length ? ': ' + outside.slice(0, 3).join(' ') : ''));
+  const errs = errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(e));
+  check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+  console.log(failures ? `e2e-sw-delta: ${failures} FAIL` : 'e2e-sw-delta: all pass');
+  process.exit(failures ? 1 : 0);
+})();

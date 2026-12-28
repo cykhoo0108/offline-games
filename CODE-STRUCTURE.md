@@ -83,12 +83,16 @@ gitignored) are not checked.
 ## 5. Adding a file
 
 1. Add its tag to the page, in load order (a later file may use earlier ones while it loads, never later ones).
-2. Add it to `PRECACHE` in `sw.js` and bump `CACHE_VERSION` (see README, Ship an update). The test fails if a page
-   loads a file that is not precached, or if a precached file does not exist **(test)**. Each game's browser test
-   also checks offline play; Pip Climb's checks that every script and style the page loads is in the cache.
-3. A logic file: require it from its test (`tests/logic-<game>.test.js`). If it is a part of a namespace, add it to
+2. Add it to `PRECACHE` in `sw.js` (one `'./path',` line, anywhere; a game's files next to that game's) and bump
+   `CACHE_VERSION` (see README, Ship an update). The test fails if a page loads a file that is not precached, or if
+   a precached file does not exist **(test)**. Each game's browser test also checks offline play; Pip Climb's checks
+   that every script and style the page loads is in the cache.
+3. Last, after every other change (posters too): `node tools/sw-files.js`. It writes `sw-files.json`: each
+   precached file's hash, size and games. `tests/logic-sw.test.js` fails until it has run **(test)**.
+   Merging two builds: take either `sw-files.json` and run the tool again.
+4. A logic file: require it from its test (`tests/logic-<game>.test.js`). If it is a part of a namespace, add it to
    the node entry's `PARTS` instead.
-4. A test that reads source text (to check a string is there) reads every file of the folder, not one file name.
+5. A test that reads source text (to check a string is there) reads every file of the folder, not one file name.
 
 ## 6. Splitting a big file with no change
 
@@ -98,3 +102,22 @@ gitignored) are not checked.
 3. Keep public names, global names, save keys and file names other code requires.
 
 How Pip Climb was split, and what is left (Phase 2), is in `offline-apps-design/code-structure/`.
+
+## 7. How the service worker caches (v1.250.0)
+
+`sw.js` holds the list (`PRECACHE`) and the events; `sw-plan.js` is its pure logic (tested in node);
+`sw-files.json` is written by `tools/sw-files.js`.
+
+- **Groups.** A file in `games/<id>/` belongs to that game. A file outside `games/` is the **shell** (Home, menus,
+  What's new, Stats, Passport, Town, shared css/js), unless only game pages load it by tag and no shell file names
+  it: then it goes with those games (`js/words/words-data.js` with the word games). A file the manifest does not
+  know yet goes by its folder.
+- **First install**: the shell. Then Home asks for My games (`CACHE_GAMES`), and each game page asks for its own
+  game when it opens (`js/app.js`). A game's page is stored after its files.
+- **Updates**: the new worker caches the shell plus every game the old cache had (all of them after Configuration >
+  Make all games work offline). A file whose hash did not change is copied from the old cache; only new and changed
+  files are downloaded. The old cache is deleted only on activate, after the new one is complete.
+- A stale `sw-files.json` (its `version` is not `CACHE_VERSION`) is never trusted: every file is downloaded, as before.
+- `./x/` and `./x/index.html` are one cache entry and one download. Keep the folder lines in `PRECACHE`: tests read them.
+- Offline, a game never opened goes to `offline.html` ("needs the internet once").
+- Browser test: `tests/e2e-sw-delta.js` (counts every byte the worker downloads).
