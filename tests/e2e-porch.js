@@ -1,7 +1,7 @@
 // Browser test for Pip Porch (games/porch), like tests/e2e-gomoku.js. Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] [E2E_PORT=8790] node tests/e2e-porch.js [outDir] [shotsDir]
-// Screens at 390 and 320, light and dark; a whole talk; Wilds; Pass to; face to face; the journal; the Passport stamp
-// (0 Pennies); keys; offline; 0 outside requests.
+// Screens at 390 and 320, light and dark; Play style and the Categories picker; a whole talk in Group style; Pairs;
+// Wilds; Pass to; face to face; the journal; the Passport stamp (0 Pennies); keys; offline; 0 outside requests.
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -77,26 +77,56 @@ function check(ok, msg) {
   check(await page.getAttribute('[data-sw="soft"] .sw', 'aria-checked') === 'true', 'Soft mode on at first');
   check(await page.getAttribute('[data-sw="order"] .sw', 'aria-checked') === 'true', 'Levels in order on at first');
   check(await page.isDisabled('[data-sw="back"] .sw'), 'Porch Lamp back locked at first');
-  check((await text('#deck-note')).includes('148 cards'), 'Family: 148 cards');
+  const cnt = (d) => [1, 2, 3].reduce((n, lv) => n + P.pool(lv, d, false).length, 0);
+  check((await text('#deck-note')).includes(cnt('family') + ' cards') && cnt('family') > 390, 'Family: ' + cnt('family') + ' cards');
+  check(await vis('#su-style-s') && (await page.getAttribute('[data-style="pairs"]', 'aria-checked')) === 'true' && (await text('#style-note')).includes('Picked for 2'), 'Play style: Pairs picked for 2 players');
+  check(await page.locator('#cats .cat').count() === 11 && await page.locator('#cats .cat[aria-pressed="true"]').count() === 11 && !(await vis('#b-allon')), 'Family: 11 categories, all on, no All on link');
   await page.click('[data-deck="adults"]');
-  check((await text('#deck-note')).includes('186 cards'), 'Adults: 186 cards');
+  check((await text('#deck-note')).includes(cnt('adults') + ' cards') && cnt('adults') > 590, 'Adults: ' + cnt('adults') + ' cards');
+  check(await page.locator('#cats .cat').count() === 13 && (await text('[data-cat="intim"]')).includes('Intimacy') && (await text('[data-cat="intim"] em')) === '18+', 'Adults: 13 categories, Intimacy marked 18+');
+  // Turn some off: they are remembered; too many off: a gentle short-level note; All on.
+  await page.click('[data-cat="intim"]');
   await page.click('[data-deck="family"]');
+  await page.click('[data-cat="fun"]');
+  check((await page.getAttribute('[data-cat="fun"]', 'aria-pressed')) === 'false' && await vis('#b-allon'), 'Fun & Silly off; All on shows');
+  check(JSON.stringify(((await store('og.porch.v1')) || {}).set.off) === '["intim","fun"]', 'off categories saved');
+  await page.reload(); await page.waitForSelector('html[data-ready="1"]');
+  check((await page.getAttribute('[data-cat="fun"]', 'aria-pressed')) === 'false', 'off categories remembered after a reload');
+  check(!(await vis('#cats-short')), 'no short note with one category off');
+  for (const k of ['kid', 'fam', 'fri', 'day', 'dream', 'work', 'trav', 'bel', 'hard']) await page.click(`[data-cat="${k}"]`);
+  check(await vis('#cats-short') && /(First Look|Open Up|Look Back) has (only \d+ cards?|no cards) on\./.test(await text('#cats-short')) && (await text('#cats-short')).includes('fill in'), 'too few on: ' + (await text('#cats-short')));
+  await page.click('#b-allon');
+  check(await page.locator('#cats .cat[aria-pressed="false"]').count() === 0 && !(await vis('#cats-short')) && JSON.stringify((await store('og.porch.v1')).set.off) === '["intim"]', 'All on: every Family category on again (Intimacy stays off for Adults)');
+  await page.click('[data-cat="fun"]');
   for (const n of ['Maya', 'Sam', 'Ana']) { await page.fill('#name-in', n); await page.click('#name-add'); }
   const chips = await page.$$eval('#names .chip span', (a) => a.map((x) => x.textContent));
   check(JSON.stringify(chips) === JSON.stringify(['Maya', 'Sam', 'Ana']), 'names replace the placeholders, then add: ' + chips);
+  check((await page.getAttribute('[data-style="group"]', 'aria-checked')) === 'true' && (await text('#style-note')).includes('Picked for 3'), 'Play style: Group picked for 3 players');
   await page.click('[data-sw="timer"]');
   check(await page.getAttribute('[data-sw="timer"] .sw', 'aria-checked') === 'true', 'Answer timer switch turns on');
   await page.click('[data-sw="timer"]');
+  await page.click('[data-mode="face"]');
+  check(!(await vis('#su-style-s')), 'Face to face: no Play style');
   await page.click('[data-mode="solo"]');
-  check(!(await vis('#su-names-s')) && !(await vis('[data-sw="soft"]')) && (await text('#b-start')) === 'Open the journal', 'Solo: no names, no talk switches, Open the journal');
+  check(!(await vis('#su-style-s')) && !(await vis('#su-names-s')) && !(await vis('[data-sw="soft"]')) && (await text('#b-start')) === 'Open the journal', 'Solo: no names, no talk switches, Open the journal');
   await page.click('[data-mode="pass"]');
 
   // ---- a whole talk ----
   await page.click('#b-start');
   check(await vis('#v-talk'), 'Start opens the card');
   check((await text('#card .lvtag')).includes('First Look') && (await text('#meta-t')).includes('card 1 of 10'), 'First Look, card 1 of 10');
-  check((await text('#turn')).replace(/\s+/g, ' ').includes('Maya reads') && (await text('#turn')).includes('Sam answers'), 'turn: Maya reads, Sam answers');
   let t = await talk();
+  check(t.style === 'group' && JSON.stringify(t.off) === '["intim","fun"]', 'the talk is Group, Fun & Silly off');
+  check((await text('#turn')).replace(/\s+/g, ' ').includes('Maya reads \u00b7 everyone guesses'), 'Group turn: Maya reads, everyone guesses');
+  const rnd = async () => page.$$eval('#round li', (a) => a.map((x) => x.className.trim() + ':' + x.textContent));
+  if (t.card.t === 'q') {
+    check(JSON.stringify(await rnd()) === JSON.stringify(['now:Sam', ':Ana']), 'First Look round: Sam then Ana, the reader listens: ' + (await rnd()));
+    check((await text('#card .hint')).includes('Everyone guesses about Maya') && (await text('#b-next')) === 'Next: Ana', 'hint: everyone guesses about Maya; Next: Ana');
+    await page.click('#b-next');
+    check(JSON.stringify(await rnd()) === JSON.stringify(['done:Sam', 'now:Ana']) && (await text('#b-next')) === 'Next card' && (await talk()).n === 0, 'Next: the same card, Ana now, Next card');
+    await page.click('#b-skip');
+    check((await talk()).g === 0 && (await rnd())[0] === 'now:Sam', 'Skip: a new card, the round starts again');
+  }
   const q1 = await text('#card .q');
   await page.click('#b-skip');
   let t2 = await talk();
@@ -104,19 +134,28 @@ function check(ok, msg) {
   await page.keyboard.press('s');
   check((await talk()).n === t.n, 'key S skips');
   // Next until the first level ends.
-  check(await nextUntil('#v-level', 30), 'level change after First Look');
+  const fun = [];
+  for (let i = 0; i < 120 && !(await vis('#v-level')); i++) { const c = (await talk()).card; if (c && c.t === 'q') fun.push(P.card(c.id).cat); await page.click('#b-next'); }
+  check(await vis('#v-level'), 'level change after First Look');
+  check(fun.length > 10 && !fun.includes('fun'), 'no Fun & Silly card dealt (' + fun.length + ' steps)');
+  const ts = await talk();
+  check(ts.names[ts.ask] !== undefined && ts.answered === 10, 'Group: 10 cards counted in First Look');
   check((await text('#lv-name')) === 'Open Up' && (await text('#lv-was')).includes('10 cards'), 'level 2 Open Up, 10 cards done');
   await page.click('#b-lv-more');
   check(await vis('#v-talk') && (await talk()).per[0] === 13, 'A few more: 3 more First Look cards');
-  check(await nextUntil('#v-level', 20), 'level change again');
+  check(await nextUntil('#v-level', 40), 'level change again');
   await page.click('#b-lv-go');
   check((await text('#meta-t')).includes('Open Up') && (await page.getAttribute('#v-talk', 'class')).includes('lv2'), 'Open Up starts');
   await page.click('#b-level');
   check(await vis('#v-level') && (await text('#lv-name')) === 'Look Back', 'Next level any time: to Look Back');
   await page.click('#b-lv-go');
+  const kn = JSON.stringify(await talk());
   await page.keyboard.press('n');
-  check((await talk()).n === 1 || (await talk()).card.t === 'w', 'key N is Next');
-  check(await nextUntil('#b-skip[hidden]', 20), 'the ending card');
+  check(JSON.stringify(await talk()) !== kn, 'key N is Next');
+  // Open Up in Group: the reader answers too, last.
+  const l3 = await talk();
+  check(l3.lv === 3, 'Look Back');
+  check(await nextUntil('#b-skip[hidden]', 60), 'the ending card');
   check((await text('#card .q')).includes('person on your left') && (await text('#b-next')) === 'Finish', 'ending card, Finish');
   await page.click('#b-next');
   check(await vis('#v-end') && (await text('#end-new')).includes('New Passport stamp'), 'end: New Passport stamp');
@@ -130,6 +169,32 @@ function check(ok, msg) {
   await page.click('#b-again');
   check(await vis('#v-setup') && !(await page.isDisabled('[data-sw="back"] .sw')), 'setup: the Porch Lamp switch is open now');
   await page.screenshot({ path: path.join(SHOTS, 'flow-setup-after-390.png') });
+
+  // ---- Group: Open Up, the reader last; a Group Wild says no 'one who asked'; Pass to picks the next reader ----
+  const gt = P.newTalk({ names: ['Maya', 'Sam', 'Ana', 'Leo'], seed: 7, style: 'group' });
+  P.startLevel(Object.assign(gt, { pend: 'level' }));
+  while (gt.card.t !== 'q' || P.aboutReader(gt.card.id)) P.skip(gt);
+  await open(page, { 'og.fx.v1': { on: false }, 'og.porch.v1': { v: 1, set: { mode: 'pass', names: ['Maya', 'Sam', 'Ana', 'Leo'] }, talk: gt } });
+  await page.click('#b-resume');
+  const rd = gt.names[gt.ask];
+  check(gt.lv === 2 && (await rnd()).length === 4 && (await rnd())[3].includes(rd + ' (reads)'), 'Open Up round: 4, the reader ' + rd + ' last: ' + (await rnd()));
+  check((await text('#card .lvtag')).includes(P.catName(P.card(gt.card.id).cat)), 'the card shows its category');
+  for (let i = 0; i < 4; i++) await page.click('#b-next');
+  const g2 = await talk();
+  check(g2.n === 1 && g2.ask === (gt.ask + 1) % 4, 'after the round the next one reads');
+  const gw = JSON.parse(JSON.stringify(g2)); gw.card = { t: 'w', id: 'three' };
+  await open(page, { 'og.fx.v1': { on: false }, 'og.porch.v1': { v: 1, set: { mode: 'pass', names: ['Maya', 'Sam', 'Ana', 'Leo'] }, talk: gw } });
+  await page.click('#b-resume');
+  check((await text('#card .wtxt')).includes('the one who reads') && !(await text('#card')).includes('who asked') && (await rnd()).length === 0, 'Group Wild text, no round');
+  await page.click('#b-pass');
+  check((await text('#pass-p')) === 'Who reads the next card?' && await page.locator('#pass-list button').count() === 3, 'Group Pass to: who reads next, 3 others');
+  await page.keyboard.press('Escape');
+
+  // ---- Pairs with 3: one reads, the next answers ----
+  await open(page, { 'og.fx.v1': { on: false }, 'og.porch.v1': { v: 1, set: { mode: 'pass', style: 'pairs', names: ['Maya', 'Sam', 'Ana'] } } });
+  check((await page.getAttribute('[data-style="pairs"]', 'aria-checked')) === 'true', 'Pairs kept once picked');
+  await page.click('#b-start');
+  check((await talk()).style === 'pairs' && (await text('#turn')).replace(/\s+/g, ' ').includes('Maya reads') && (await text('#turn')).includes('Sam answers') && !(await vis('#round')), 'Pairs turn: Maya reads, Sam answers, no round');
 
   // ---- Wilds: Quiet minute, Both answer, a skipped wild ----
   const base = P.newTalk({ names: ['Maya', 'Sam', 'Ana'], seed: 42 });
@@ -234,9 +299,16 @@ function check(ok, msg) {
   const lvl = P.newTalk({ names: ['Maya', 'Sam', 'Ana'], seed: 9 }); for (let i = 0; i < 40 && lvl.pend !== 'level'; i++) P.next(lvl);
   const endc = P.newTalk({ names: ['Maya', 'Sam', 'Ana'], seed: 10 }); endc.lv = 3; endc.levels = [1, 2, 3]; endc.n = 6; P.draw(endc);
   const face = P.newTalk({ mode: 'face', names: ['Maya', 'Sam'], seed: 11 }); P.next(face); P.next(face);
+  const grp = P.newTalk({ names: ['Maya', 'Sam', 'Ana', 'Leo', 'Kofi', 'Priya'], seed: 12, style: 'group' }); P.startLevel(Object.assign(grp, { pend: 'level' }));
+  while (grp.card.t !== 'q' || P.aboutReader(grp.card.id)) P.skip(grp);
+  P.next(grp); P.next(grp);
+  const manyOff = ['kid', 'fam', 'fri', 'day', 'dream', 'work', 'trav', 'bel', 'hard', 'fun', 'love'];
+  check(P.short('adults', true, manyOff).length > 0, 'the cats screen has a short level');
   const jr = { v: 1, notes: [{ d: ago(2), q: 'l2.8', t: 'Cooking with music on. No phone.' }, { d: ago(1), q: 'l2.4', t: 'My gran, how to fold dumplings.' }], days: [ago(2), ago(1)] };
   const SCREENS = [
     ['setup', { mode: 'pass', names: ['Maya', 'Sam', 'Ana'] }, null, null],
+    ['cats', { mode: 'pass', deck: 'adults', off: manyOff, names: ['Maya', 'Sam', 'Ana', 'Leo'] }, null, null],
+    ['group', { mode: 'pass', names: grp.names }, grp, '#b-resume'],
     ['card', { mode: 'pass', names: ['Maya', 'Sam', 'Ana'], timer: true }, P.newTalk({ names: ['Maya', 'Sam', 'Ana'], seed: 3 }), '#b-resume'],
     ['wild', { mode: 'pass' }, wild, '#b-resume'],
     ['level', { mode: 'pass' }, lvl, '#b-resume'],
@@ -258,7 +330,12 @@ function check(ok, msg) {
         const fit = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, sh: document.documentElement.scrollHeight, h: innerHeight, theme: document.documentElement.getAttribute('data-theme') }));
         check(fit.sw <= fit.w, `${name} ${W} ${th}: no sideways scroll`);
         check(fit.theme === th, `${name} ${W} ${th}: theme ${fit.theme}`);
-        if (['card', 'wild', 'level', 'last', 'face'].includes(name)) {
+        if (name === 'cats') check(await p.isVisible('#cats-short') && await p.locator('#cats .cat').count() === 13, `cats ${W} ${th}: 13 chips, the short note`);
+        if (name === 'group') {
+          const rr = await p.locator('#round').boundingBox();
+          check(rr && rr.y + rr.height <= fit.h && await p.locator('#round li.now').count() === 1, `group ${W} ${th}: the round on screen, one now`);
+        }
+        if (['card', 'wild', 'level', 'last', 'face', 'group'].includes(name)) {
           // The play buttons are on screen with no scroll.
           const sel = name === 'level' ? '#b-lv-go' : '#b-next';
           const r = await p.locator(sel).boundingBox();

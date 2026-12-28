@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../games/porch/porch.js');
-const { Q, END } = require('../games/porch/data/questions.js');
+const { Q, CATS, END } = require('../games/porch/data/questions.js');
 const { W, QUIET_S } = require('../games/porch/data/wilds.js');
 
 function run(s, guard) {
@@ -15,21 +15,39 @@ function run(s, guard) {
   return seen;
 }
 
-test('decks: about 60 cards a level, own text, no repeats, tags known', () => {
-  const all = new Set();
+test('decks: well over 100 cards a level per deck, own text, no repeats, tags and categories known', () => {
+  const all = new Set(), keys = CATS.map((c) => c.k);
+  assert.equal(new Set(keys).size, keys.length);
   for (const k of ['l1', 'l2', 'l3']) {
-    assert.ok(Q[k].length >= 60, k + ' has ' + Q[k].length);
-    for (const [t, tags] of Q[k]) {
+    const fam = Q[k].filter((c) => !c[1].includes('a')).length;
+    assert.ok(fam >= 120 && Q[k].length >= 180, k + ': family ' + fam + ', adults ' + Q[k].length);
+    assert.ok(Q[k].filter((c) => !/[ad]/.test(c[1])).length >= 100, k + ': Soft Family over 100');
+    for (const [t, tags, cat] of Q[k]) {
       assert.ok(typeof t === 'string' && t.length > 10 && t.length <= 90, 'text ' + t);
       assert.match(tags, /^[ad]*$/, 'tags of ' + t);
+      assert.ok(keys.includes(cat), 'category of ' + t);
+      if (CATS.find((c) => c.k === cat).adults) assert.ok(tags.includes('a'), 'an Adults category card has a: ' + t);
+      if (k === 'l1') assert.match(t, /\b(I|me|my|myself)\b/, 'First Look speaks as the reader: ' + t);
+      if (k === 'l2') assert.doesNotMatch(t, /\b(I|me|my|mine|myself)\b/, 'Open Up never speaks as the reader: ' + t);
+      assert.ok(!t.includes("'"), 'curly apostrophes: ' + t);
       assert.ok(/[?.]$/.test(t), 'ends with ? or .: ' + t);
       assert.ok(!all.has(t.toLowerCase()), 'repeat: ' + t);
       all.add(t.toLowerCase());
     }
   }
-  assert.ok(all.size >= 180);
+  assert.ok(all.size >= 580);
+  // Every category has cards in every level it shows in (Each other: Look Back); Intimacy has many.
+  for (const c of CATS) for (let lv = 1; lv <= 3; lv++) {
+    if (c.k === 'us' && lv < 3) continue;
+    assert.ok(Q['l' + lv].filter((x) => x[2] === c.k).length >= (c.k === 'intim' ? 20 : 6), c.k + ' in l' + lv);
+  }
   assert.ok(W.length >= 7 && new Set(W.map((w) => w.id)).size === W.length, 'at least 7 wilds, unique ids');
-  for (const w of W) assert.ok(w.name && w.text && ['both', 'swap', 'quiet', 'plain'].includes(w.kind), w.id);
+  for (const w of W) {
+    assert.ok(w.name && w.text && ['both', 'swap', 'first', 'quiet', 'plain'].includes(w.kind), w.id);
+    assert.ok(!w.style || w.style === 'pairs' || w.style === 'group', w.id);
+    // Group style has no 'one who asked': a Wild that names them has its own Group text, or is Pairs only.
+    if (w.style !== 'pairs') assert.ok(!/who asked/.test(w.group || w.text), 'group text of ' + w.id);
+  }
   assert.equal(QUIET_S, 30);
   for (const m of ['pass', 'face', 'journal']) assert.ok(END[m]);
   // No brand words from other card games.
@@ -195,4 +213,108 @@ test('Passport: Pip Porch gives a stamp only, never Pennies; journal from the 3r
   let page = '';
   two.forEach((id) => { const r = L.note(st, id, { result: 'win', extra: {} }, now); if (r && r.page) page = r.page; });
   assert.equal(page, 'two');
+});
+
+test('categories: off ones never drawn, per level; Adults cards never in Family; short levels fill with safe topics', () => {
+  const keys = CATS.map((c) => c.k);
+  assert.deepEqual(P.cats('family').map((c) => c.k), keys.filter((k) => k !== 'love' && k !== 'intim'));
+  assert.equal(P.cats('adults').length, CATS.length);
+  assert.deepEqual(P.cleanOff(['fun', 'fun', 'nope', 3, 'intim']), ['fun', 'intim']);
+  // Family never has an Adults card, whatever is on.
+  for (const off of [[], ['fun', 'day'], keys.filter((k) => k !== 'love'), keys.filter((k) => k !== 'intim')]) {
+    for (let lv = 1; lv <= 3; lv++) for (const soft of [true, false]) {
+      const p = P.levelPool(lv, 'family', soft, off);
+      assert.ok(p.ids.every((id) => !P.card(id).adults && !CATS.find((c) => c.k === P.card(id).cat).adults), 'family ' + off + ' l' + lv);
+    }
+  }
+  // An off category is never in a talk's decks when its level has enough cards.
+  for (let seed = 1; seed <= 30; seed++) {
+    const off = ['intim', 'hard', 'work'];
+    const s = P.newTalk({ names: ['A', 'B', 'C'], seed, deck: 'adults', soft: false, off });
+    const qs = run(s).filter((x) => /^l\d/.test(x));
+    assert.equal(qs.length, 26);
+    assert.ok(qs.every((id) => !off.includes(P.card(id).cat)), 'no off category ' + seed);
+    for (let lv = 1; lv <= 3; lv++) assert.ok(s.decks[lv].every((id) => !off.includes(P.card(id).cat)));
+  }
+  assert.deepEqual(P.short('adults', false, ['intim']), []);
+  // Only Family on: every level is short; safe topics come back, never other off ones.
+  const only = keys.filter((k) => k !== 'fam');
+  const sh = P.short('family', true, only);
+  assert.deepEqual(sh.map((x) => x.lv), [1, 2, 3]);
+  for (const x of sh) {
+    const p = P.levelPool(x.lv, 'family', true, only);
+    assert.ok(x.fill.length >= 1 && x.fill.every((k) => P.FILL.includes(k)));
+    assert.ok(p.ids.length >= P.NEED[x.lv - 1], 'filled l' + x.lv);
+    assert.ok(x.have < P.NEED[x.lv - 1] && x.have === P.pool(x.lv, 'family', true, only).length);
+    assert.ok(p.ids.every((id) => P.card(id).cat === 'fam' || x.fill.includes(P.card(id).cat)), 'only fam and fill');
+  }
+  // Family with every category off: the safe topics fill in; a talk still plays.
+  const all = P.newTalk({ seed: 4, off: keys });
+  assert.ok(run(all).filter((x) => /^l\d/.test(x)).length === 26 && all.done);
+  // The journal draws from on categories (Open Up).
+  const j = P.journal();
+  assert.notEqual(P.card(P.dayCard(j, '2026-12-29', 'family', keys.filter((k) => k !== 'fun'))).cat, undefined);
+  assert.equal(P.card(P.dayCard(j, '2026-12-29', 'adults', keys.filter((k) => k !== 'intim'))).cat, 'intim');
+});
+
+test('Group style: one reads, everyone answers round the table, then the next one reads', () => {
+  assert.equal(P.autoStyle(2), 'pairs'); assert.equal(P.autoStyle(3), 'group'); assert.equal(P.autoStyle(8), 'group');
+  assert.equal(P.newTalk({ mode: 'face', style: 'group' }).style, 'pairs');
+  const s = P.newTalk({ names: ['A', 'B', 'C', 'D'], seed: 21, style: 'group' });
+  assert.equal(s.style, 'group');
+  let readers = [], cards = 0;
+  for (let i = 0; i < 400 && !s.done; i++) {
+    if (s.pend === 'level') { P.startLevel(s); continue; }
+    if (s.card.t !== 'q') { P.next(s); continue; }
+    const id = s.card.id, w = P.who(s), r = s.ask, steps = [];
+    readers.push(r);
+    // The others go round from the reader's left; the reader answers last unless the card is about them.
+    const want = [1, 2, 3].map((k) => (r + k) % 4).concat(P.aboutReader(id) || s.flag === 'first' ? [] : [r]);
+    if (s.flag === 'first') want.unshift(r);
+    assert.deepEqual(w.order, want, 'order for ' + id);
+    if (P.card(id).lv === 1) assert.ok(!w.order.includes(r), 'First Look: the reader listens');
+    if (P.card(id).lv === 2 && s.flag !== 'first') assert.equal(w.order[w.order.length - 1], r, 'Open Up: the reader answers last');
+    const n = s.n;
+    for (let k = 0; k < want.length; k++) {
+      assert.equal(s.card.id, id, 'same card round the table'); steps.push(P.who(s).ans);
+      assert.equal(P.who(s).last, k === want.length - 1);
+      P.next(s);
+    }
+    assert.deepEqual(steps, want);
+    if (!s.done && s.pend !== 'level' && s.lv === P.card(id).lv) assert.equal(s.n, n + 1, 'a card counts once');
+    cards++;
+  }
+  assert.ok(s.done); assert.equal(s.answered, 26);
+  // The phone goes to the next reader round the table.
+  for (let i = 1; i < readers.length; i++) assert.equal(readers[i], (readers[i - 1] + 1) % 4);
+  // Pass to: picks the next reader. Skip: a new card, from the first answerer again.
+  const t = P.newTalk({ names: ['A', 'B', 'C'], seed: 5, style: 'group' });
+  while (t.card.t !== 'q') P.next(t);
+  assert.equal(P.passTo(t, t.ask), false);
+  const to = (t.ask + 2) % 3; assert.ok(P.passTo(t, to));
+  P.next(t); assert.equal(t.g, 1); P.skip(t); assert.equal(t.g, 0);
+  while (t.ask !== to) { if (t.pend) P.startLevel(t); else P.next(t); }
+  assert.equal(t.ask, to);
+  // Wilds: Swap and Both answer are Pairs only; Go first, One word round, Look left are Group only.
+  const seen = { pairs: new Set(), group: new Set() };
+  for (let seed = 1; seed < 200; seed++) for (const style of ['pairs', 'group']) {
+    for (const x of run(P.newTalk({ names: ['A', 'B', 'C'], seed, style }))) if (P.card(x) && P.card(x).wild) seen[style].add(x);
+  }
+  for (const w of W) {
+    if (w.style !== 'group') assert.ok(seen.pairs.has(w.id), 'pairs gets ' + w.id); else assert.ok(!seen.pairs.has(w.id));
+    if (w.style !== 'pairs') assert.ok(seen.group.has(w.id), 'group gets ' + w.id); else assert.ok(!seen.group.has(w.id));
+  }
+  // Go first: the reader answers the next card first, then the others.
+  const g = P.newTalk({ names: ['A', 'B', 'C'], seed: 8, style: 'group' });
+  g.card = { t: 'w', id: 'first' }; P.next(g);
+  while (g.card.t !== 'q') P.skip(g);
+  assert.equal(P.who(g).order[0], g.ask); assert.equal(P.who(g).order.length, 3);
+  // A saved Group talk goes on the same.
+  const h = P.newTalk({ names: ['A', 'B', 'C', 'D', 'E'], seed: 31, style: 'group', off: ['fun'], deck: 'adults' });
+  for (let i = 0; i < 9; i++) P.next(h);
+  const c = P.clean(JSON.parse(JSON.stringify(h)));
+  assert.deepEqual(c, h); assert.deepEqual(run(c), run(h));
+  // An old save (no style, no off) is a Pairs talk with every category on.
+  const old = JSON.parse(JSON.stringify(P.newTalk({ seed: 3 }))); delete old.style; delete old.off; delete old.g;
+  const o = P.clean(old); assert.equal(o.style, 'pairs'); assert.deepEqual(o.off, []);
 });

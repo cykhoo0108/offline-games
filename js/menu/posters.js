@@ -2,7 +2,7 @@
 // files: game id -> its poster; none: strip games with no poster yet (they show their icon).
 (function (root) {
   'use strict';
-  var Posters = {"files":{"chess":"chess-v1.248.0.webp","xiangqi":"xiangqi.webp","piphatchery":"piphatchery.webp","sudoku":"sudoku-v1.244.0.webp","dice":"dice.webp","piprows":"piprows-v1.242.0.webp","piprails":"piprails.webp"},"none":[]};
+  var Posters = {"files":{"porch":"porch-v1.249.0.webp","chess":"chess-v1.248.0.webp","xiangqi":"xiangqi.webp","piphatchery":"piphatchery.webp","sudoku":"sudoku-v1.244.0.webp","dice":"dice.webp","piprows":"piprows-v1.242.0.webp"},"none":[]};
   if (typeof module !== 'undefined' && module.exports) module.exports = Posters;
   else root.Posters = Posters;
 })(typeof window !== 'undefined' ? window : globalThis);

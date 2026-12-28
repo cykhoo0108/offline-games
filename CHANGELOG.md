@@ -9,6 +9,17 @@ in the menu footer):
 
 
 
+## v1.249.0
+
+- Pip Porch v2 (it_0e2e8f07; design note, static and animated mocks in `offline-apps-design/new-ideas/porch/v2/`).
+- Cards 186 to 601: each card is `[text, tags, category]`, ids unchanged. Per level Family 133-135, Adults 197-207
+  (Soft Family 112-119). New Adults categories Love & Romance and Intimacy (tasteful, never graphic); many cultures.
+- Categories picker in setup (13, opt-out, saved in `og.porch.v1` `set.off`); a level with under 20 / 20 / 12 cards on
+  takes back safe topics (Fun, Everyday, Childhood, Dreams, Culture) that are off, and says so.
+- Play style for Pass the phone: Group (one reads, everyone answers round the table, the reader last unless the card is
+  about them; then the next reader) or Pairs. Group for 3+ until picked. Group-only Wilds; Pairs-only Swap and Both answer.
+  Tests: `logic-porch` (categories, Family never Adults, Group order), `e2e-porch` (picker, Group, 390/320 light and dark).
+
 ## v1.248.0
 
 - Chess puzzles (it_20467ad7; design, mocks and shots in `offline-apps-design/new-ideas/chess-puzzles/`).
