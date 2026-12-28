@@ -6,6 +6,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.245.0', date: '2026-12-28', items: [
+      { g: ['piphatchery'], h: 'New game: Pip Hatchery', t: 'Pip Hatchery: a new dice game in Quick play. Draft 2 dice a round, hatch round beasts from eggs and build a park for them. Three seasons.' },
+      { g: ['piphatchery'], h: 'Jobs, pens and paths', t: 'Pip Hatchery: each die you take also does a job: Hatch, Forage, Stash, Craft or Echo. Place pens and huts on your map, then lay paths from the Gate.' },
+      { g: ['piphatchery'], h: 'Park day tours', t: 'Pip Hatchery: at the end of each season, trace a tour from the Gate. New buildings cheer. Too much danger and a beast gets out.' },
+      { g: ['piphatchery'], h: 'Solo, friends or a table', t: 'Pip Hatchery: beat Pip alone, pass one phone round 2 to 4 keepers, or let one Host phone show the dice while everyone plays on their own phone.' },
+      { g: ['piphatchery'], h: 'Five swipe panels', t: 'Pip Hatchery: swipe or tap Dice, Park, Lab, Crew and Score. The first solo game is a starter park. Today\u2019s park is the same for everyone.' }
+    ] },
     { version: 'v1.244.0', date: '2026-12-28', items: [
       { g: ['sudoku'], h: 'New: Learn 27 tricks', t: 'Sudoku: tap Learn to learn 27 solving tricks, one at a time. See each one, try it on a real board, then practise it.' },
       { g: ['sudoku'], h: 'Next trick hint', t: 'Sudoku: the Next trick button names the trick that moves your puzzle on. Tap again to light its cells, again to play it. Free, counts as Assist.' },
@@ -52,12 +59,6 @@
       { g: ['porch'], h: 'Pass the phone, face to face, or solo', t: 'Pip Porch: pass the phone for 2 to 8, lay it flat for 2, or keep a Solo journal with one card a day. Your notes stay on this phone.' },
       { g: ['porch'], h: 'Family or Adults, skip any card', t: 'Pip Porch: pick the Family or Adults deck. Soft mode hides the deep cards. Skip any card, no reason needed.' },
       { g: ['porch'], h: 'A stamp, no Pennies', t: 'Pip Porch: your first talk, or 3 journal days, gives its Passport stamp and the Porch Lamp card back. No Pennies here.' }
-    ] },
-    { version: 'v1.236.0', date: '2026-12-28', items: [
-      { g: ['pipatlas'], h: 'New game: Pip Atlas', t: 'Pip Atlas: a new map game in Card games. Each turn a card flips. Draw its shape on your own map, turned or flipped, as woods, farm, water or homes.' },
-      { g: ['pipatlas'], h: '4 seasons, 4 goals', t: 'Pip Atlas: each season scores 2 of 4 goal cards. Coins pay every season. Moles dig in, and each empty square next to them costs a star.' },
-      { g: ['pipatlas'], h: 'Solo, friends or a table', t: 'Pip Atlas: beat the solo target, pass one phone round 2 to 4 mappers, or let a Host phone flip for the table. The same code deals the same game.' },
-      { g: ['pipatlas'], h: 'Two maps and a daily', t: 'Pip Atlas: Green Vale has hills, Misty Isles has lakes. Today\u2019s map is the same for everyone. Tap the map to move the shape, drag it, then Draw it here.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

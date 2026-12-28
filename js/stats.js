@@ -384,6 +384,14 @@
     sums: [{ key: 'coins', label: 'Coins won' }, { key: 'daily', label: 'Daily maps beaten' }]
   });
 
+  // Pip Hatchery: a game = 3 seasons on this phone; a solo win = its target beaten; table and pass games record 'end'.
+  register({
+    id: 'piphatchery', name: 'Pip Hatchery', href: 'games/piphatchery/',
+    fields: ['played', { id: 'won', label: 'Solo targets beaten' }, 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'solo', label: 'Best solo score' }, { id: 'pass', label: 'Best pass the phone' }, { id: 'table', label: 'Best at a table' }],
+    sums: [{ key: 'beasts', label: 'Beasts hatched' }, { key: 'daily', label: 'Daily parks beaten' }, { key: 'table', label: 'Table games' }]
+  });
+
   // Pip Burrow: a win = out of the exit; best score per run; sums: deaths, foes, rooms.
   register({
     id: 'pipburrow', name: 'Pip Burrow', href: 'games/pipburrow/',

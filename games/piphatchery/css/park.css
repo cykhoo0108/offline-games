@@ -1,0 +1,48 @@
+/* Pip Hatchery: the park map. A 10 x 10 grid of buttons on paper, exits outside the edge, buildings with an ink
+   outline on their outer sides, paths as dashed ink joins, the ghost, lit squares, the tour trace. */
+.map { --m: calc(var(--cell) * .5); position: relative; width: calc(var(--cell) * 10); padding: var(--m); margin: 4px auto 6px; box-sizing: content-box; }
+.map .grid { display: grid; grid-template-columns: repeat(10, var(--cell)); grid-auto-rows: var(--cell); border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden;
+  background: #fffaf0; background-image: linear-gradient(#efe6d2 1px, transparent 1px), linear-gradient(90deg, #efe6d2 1px, transparent 1px); background-size: var(--cell) var(--cell); }
+.cell { appearance: none; position: relative; width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: transparent; font: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: visible; }
+.map.read .cell { cursor: default; }
+.cell.rock { background: #f1ebdc; }
+.cell.water { background: #9fd3ec; background-image: repeating-linear-gradient(-30deg, transparent 0 6px, rgba(255, 255, 255, .5) 6px 8px); }
+.cell.bridge { background: #c9a77a; background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(80, 50, 20, .25) 5px 6px); }
+.cell.path::before, .cell.path::after { content: ""; position: absolute; background: transparent; }
+.cell.path { background: #f6eedb; }
+.cell.path::before { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 99px; background: #7a5a3a; }
+.cell.path.jn { background-image: linear-gradient(#7a5a3a, #7a5a3a); background-size: 4px 50%; background-position: center top; background-repeat: no-repeat; }
+.cell.path.js { background-image: linear-gradient(#7a5a3a, #7a5a3a); background-size: 4px 50%; background-position: center bottom; background-repeat: no-repeat; }
+.cell.path.jn.js { background-size: 4px 100%; background-position: center; }
+.cell.path.je::after, .cell.path.jw::after { top: 50%; height: 4px; margin-top: -2px; background: #7a5a3a; }
+.cell.path.je::after { left: 50%; right: 0; }
+.cell.path.jw::after { left: 0; right: 50%; }
+.cell.path.je.jw::after { left: 0; right: 0; }
+.cell.path.onbridge { background-color: #c9a77a; }
+.cell.bld { background: #fff3e0; }
+.cell.bld.k-gate { background: #f6e2b8; }
+.cell.bld.k-pen { background: #e7f3d4; }
+.cell.bld.k-h { background: #fde6dc; } .cell.bld.k-w { background: #fbe0ee; } .cell.bld.k-t { background: #e2f2d8; }
+.cell.bld.k-build { background: #dcecf8; }
+.cell.bld.bn { border-top: 2.5px solid var(--ink); } .cell.bld.bs { border-bottom: 2.5px solid var(--ink); }
+.cell.bld.be { border-right: 2.5px solid var(--ink); } .cell.bld.bw { border-left: 2.5px solid var(--ink); }
+.cell.bld.k-pen.bn, .cell.bld.k-pen.bs, .cell.bld.k-pen.be, .cell.bld.k-pen.bw { border-color: #8a6a45; border-style: solid; }
+.cell.bld > svg, .cell.bld > .pa { position: absolute; left: 2px; top: 2px; z-index: 1; pointer-events: none; }
+.cell.bld .pa { display: grid; grid-template-columns: repeat(2, auto); gap: 0; }
+.cell.bld.toured::after { content: "\2715"; position: absolute; right: 1px; bottom: -1px; font-size: 11px; font-weight: 900; color: #b3261e; z-index: 2; }
+.cell.ghost { box-shadow: inset 0 0 0 3px #2c7a3f; background-color: rgba(140, 196, 122, .45); z-index: 3; }
+.cell.ghost.bad { box-shadow: inset 0 0 0 3px var(--red); background-color: rgba(226, 72, 59, .3); }
+.cell.lit { box-shadow: inset 0 0 0 2px #e0b23a; background-color: rgba(255, 211, 77, .3); }
+.cell.light { box-shadow: inset 0 0 0 3px #e0b23a; background-color: rgba(255, 211, 77, .55); }
+.cell.tour { box-shadow: inset 0 0 0 3px #ffb020; }
+.cell .tn { position: absolute; right: 1px; top: 0; font-size: 9px; font-weight: 900; color: #6b4f00; z-index: 4; }
+.cell:focus-visible, .pexit:focus-visible { outline: 3px solid #2f6fd6; outline-offset: -3px; z-index: 5; }
+.pexit { position: absolute; width: calc(var(--cell) * .9); height: calc(var(--m) - 2px); min-height: 22px; padding: 0; border: 2px solid var(--ink); border-radius: 8px; background: #fffaf0; font: 800 .85rem/1 system-ui, sans-serif; color: var(--ink); cursor: pointer;
+  left: calc(var(--m) + var(--x) * var(--cell) + var(--cell) * .05); top: calc(var(--m) + var(--y) * var(--cell)); }
+.pexit.sN { top: 0; }
+.pexit.sW, .pexit.sE { width: calc(var(--m) - 2px); height: calc(var(--cell) * .9); top: calc(var(--m) + var(--y) * var(--cell) + var(--cell) * .05); }
+.pexit.sW { left: 0; }
+.pexit.sE { left: calc(var(--m) + 10 * var(--cell) + 2px); }
+.pexit.circled { background: var(--sun); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c77d12; }
+.pexit.tour { background: #ffe58a; }
+.map .grid .cell.bld.k-gate > svg { left: 50%; transform: translateX(-30%); }

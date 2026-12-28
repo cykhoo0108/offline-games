@@ -366,10 +366,10 @@ function check(ok, msg) {
       check(true, `${tag} chip Cards: live line "Showing 10 games"`);
       await shot(`cats2-chip-cards-${theme}-${W}`, { fullPage: false });
       await page.fill('#cv-q', 'che');
-      check(JSON.stringify(await cvNames()) === '["chess","animalchess","xiangqi"]' && JSON.stringify(await cvPressed()) === '["all"]' &&
-        (await page.textContent('#groups .g-name')) === '3 games' && await page.isVisible('#cv-clear'), `${tag} search "che": Chess, Animal Chess, Chinese Chess; chip back to All`);
-      await page.waitForFunction(() => document.getElementById('cv-live').textContent === 'Showing 3 games');
-      check(true, `${tag} live line "Showing 3 games"`);
+      check(JSON.stringify(await cvNames()) === '["chess","animalchess","xiangqi","piphatchery"]' && JSON.stringify(await cvPressed()) === '["all"]' &&
+        (await page.textContent('#groups .g-name')) === '4 games' && await page.isVisible('#cv-clear'), `${tag} search "che": Chess, Animal Chess, Chinese Chess, then Pip Hatchery; chip back to All`);
+      await page.waitForFunction(() => document.getElementById('cv-live').textContent === 'Showing 4 games');
+      check(true, `${tag} live line "Showing 4 games"`);
       await shot(`cats2-search-che-${theme}-${W}`, { fullPage: false });
       await page.fill('#cv-q', 'patience');
       check(JSON.stringify((await cvNames()).sort()) === '["golf","klondike","spider","suitsort"]', `${tag} tags: "patience" finds Klondike, Spider, FreeCell, Golf`);

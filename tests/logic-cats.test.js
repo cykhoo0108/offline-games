@@ -7,7 +7,7 @@ const Menu = require('../js/menu.js');
 const ids = (gs) => gs.map((g) => g.id);
 
 test('cats search: name starts first, then word starts, then sub line / tags; no case, no accents', () => {
-  assert.deepEqual(ids(Menu.search('che')), ['chess', 'animalchess', 'xiangqi'], 'che: Chess, then Animal Chess and Chinese Chess A to Z');
+  assert.deepEqual(ids(Menu.search('che')), ['chess', 'animalchess', 'xiangqi', 'piphatchery'], 'che: Chess, then Animal Chess and Chinese Chess A to Z, then Pip Hatchery (inside the name)');
   assert.deepEqual(ids(Menu.search('CHESS')), ids(Menu.search('chess')), 'no case');
   assert.deepEqual(ids(Menu.search('  ch\u00e9ss ')), ids(Menu.search('chess')), 'no accents, spaces trimmed');
   assert.deepEqual(ids(Menu.search('fra')), ['fractions'], 'name word start: Fraction Pieces');
