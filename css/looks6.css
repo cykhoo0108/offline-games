@@ -1,0 +1,34 @@
+/* Linked games Phase 6 (v1.232.0): three UI-game looks, light and dark. js/looks-auto.js puts lk-<kind>-<name> on <html>.
+   Looks only: the colours that carry play (Word's hit / near / miss, a Sudoku highlight, a Minesweeper number) stay. */
+
+/* Word: Wood tiles. Blank and typed tiles and the keys you have not used are light wood; scored ones keep their colours
+   (and the near tile keeps its round shape). */
+html.lk-tiles-wood { --wd: #f1dcb4; --wd-2: #e6c99a; --wd-edge: #c39a64; --wd-ink: #4a2e14; --wd-on: #7a4f2a; }
+html[data-theme="dark"].lk-tiles-wood { --wd: #4a3522; --wd-2: #3f2d1c; --wd-edge: #7a5a38; --wd-ink: #f3dfbd; --wd-on: #d8b27a; }
+html.lk-tiles-wood .tile:not(.c):not(.p):not(.a), html.lk-tiles-wood .key:not(.c):not(.p):not(.a) {
+  background: repeating-linear-gradient(100deg, transparent 0 7px, color-mix(in srgb, var(--wd-2) 70%, transparent) 7px 9px), var(--wd);
+  border-color: var(--wd-edge); color: var(--wd-ink); border-radius: 5px;
+}
+html.lk-tiles-wood .tile.filled:not(.c):not(.p):not(.a) { border-color: var(--wd-on); }
+
+/* Minesweeper: Acorn hazards. The hazard is an acorn and the flag a leaf, in both themes. */
+html.lk-hazard-acorn .tc.mine svg, html.lk-hazard-acorn .tc.f svg { visibility: hidden; }
+html.lk-hazard-acorn .tc.mine, html.lk-hazard-acorn .tc.f { background-repeat: no-repeat; background-position: center; background-size: 72% 72%; }
+html.lk-hazard-acorn .tc.mine {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 10.5c0-1.6 1.6-2.6 7-2.6s7 1 7 2.6c0 .9-1 1.3-7 1.3s-7-.4-7-1.3z' fill='%238a5a2b'/%3E%3Cpath d='M6.3 11.6c.3 5.2 2.7 8.6 5.7 9.4 3-.8 5.4-4.2 5.7-9.4z' fill='%23d9963f'/%3E%3Cpath d='M12 7.9V5.2' stroke='%235a3a1c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html.lk-hazard-acorn .tc.f {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 20.5V4' stroke='%235a3a1c' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M8.5 4.5c6 0 9.5 2.5 9.5 5.5-3 1.8-6.5 2-9.5 1.5z' fill='%235d9c3e'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"].lk-hazard-acorn .tc.f {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 20.5V4' stroke='%23e6c99a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M8.5 4.5c6 0 9.5 2.5 9.5 5.5-3 1.8-6.5 2-9.5 1.5z' fill='%2386c463'/%3E%3C/svg%3E");
+}
+
+/* Sudoku: Graph paper. A soft blue grid inside every cell (4 squares a side). :where keeps it weak, so every highlight
+   (selected, same digit, Assist hatch) still paints over it as before. */
+html.lk-paper-graph { --gp: #a9cbea; }
+html[data-theme="dark"].lk-paper-graph { --gp: #2f4a66; }
+:where(html.lk-paper-graph) .cell {
+  background-image: linear-gradient(to right, var(--gp) .5px, transparent .5px), linear-gradient(to bottom, var(--gp) .5px, transparent .5px);
+  background-size: 25% 25%; background-position: -.5px -.5px;
+}

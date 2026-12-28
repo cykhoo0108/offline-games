@@ -25,3 +25,6 @@
 .lk-b.trying { border-style: solid; border-color: #d9a63a; color: var(--fg); box-shadow: inset 0 0 0 1.5px #d9a63a; }
 .lk-b.trying small { color: #8a5a00; }
 [data-theme="dark"] .lk-b.trying small { color: #f0c86a; }
+/* v1.232.0 Phase 6: a Looks row on a page of its own look (js/looks-auto.js): card games, Word, Minesweeper, Sudoku */
+.lk-page { width: 100%; max-width: 560px; margin: 6px auto 0; }
+.lk-page + .lk-say { width: 100%; max-width: 560px; margin: 0 auto 4px; }

@@ -111,7 +111,9 @@
       if (o.onPick) o.onPick(k, short(id), '');
       var nb = el.querySelector('[data-id="' + id + '"]'); if (nb) nb.focus();
     });
-    if (root.addEventListener) root.addEventListener('ogrecord', function (e) { if (trial && e.detail && e.detail.id === o.game) endTry(); });
+    // v1.232.0: o.rec, the Stats ids of this page when the row's game is shared (the card backs: game 'cards' on Klondike ...)
+    var rec = o.rec || [o.game];
+    if (root.addEventListener) root.addEventListener('ogrecord', function (e) { if (trial && e.detail && rec.indexOf(e.detail.id) >= 0) endTry(); });
     draw();
     // A try picked up again (a reload), or ?try=<id> from the Collection.
     var t = tryNow(), q = '';
@@ -125,9 +127,11 @@
   function lostLine(lost) {
     return lost.map(function (x) { return x.name + ' ' + C().KINDS[x.kind].toLowerCase() + ': ' + x.task.charAt(0).toLowerCase() + x.task.slice(1) + ' to keep it.'; }).join(' ');
   }
+  // v1.232.0 other kinds: lk-<kind>-<name> (the card back: lk-back-star on <html>, css/card-backs.css)
   var PRE = { board: 'bd-', stones: 'st-', pieces: 'pc-' };
+  function pre(k) { return PRE[k] || 'lk-' + k + '-'; }
   // The whole wiring for a game with class-only looks: o = { game, main (gets bd-<name> etc.), el, saved (the settings
-  // as read), set (the settings object), save(), after() }. Copies each kind into set[kind]. Returns { looks, row }.
+  // as read), set (the settings object), save(), after(), rec (Stats ids, optional) }. Copies each kind into set[kind]. Returns { looks, row }.
   // A try shows its look (classes) but set[kind] and the save keep the saved look.
   function attach(o) {
     var rows = C().ROWS[o.game] || [], looks = {}, shown = {};
@@ -136,12 +140,12 @@
     function apply() {
       rows.forEach(function (r) {
         var v = shown[r.kind] || looks[r.kind];
-        items(o.game, r.kind).forEach(function (it) { if (!it.starter) o.main.classList.toggle(PRE[r.kind] + short(it.id), v === short(it.id)); });
+        items(o.game, r.kind).forEach(function (it) { if (!it.starter) o.main.classList.toggle(pre(r.kind) + short(it.id), v === short(it.id)); });
         o.set[r.kind] = looks[r.kind];
       });
     }
     apply();
-    var row = o.el ? mount(o.el, { game: o.game, set: looks, onPick: function (k, v, how) {
+    var row = o.el ? mount(o.el, { game: o.game, rec: o.rec, set: looks, onPick: function (k, v, how) {
       if (how === 'try') shown[k] = v; else delete shown[k];
       apply();
       if (!how && o.save) o.save();

@@ -17,6 +17,7 @@
   var DAY = /^\d{4}-\d\d-\d\d$/;
   var ITEM = {}, BYGAME = {};
   C.ITEMS.forEach(function (it) { it.kind = it.id.split('.')[1]; ITEM[it.id] = it; (BYGAME[it.game] = BYGAME[it.game] || []).push(it); });
+  var SET = {}; C.SETS.forEach(function (x) { SET[x.id] = x; });
   var STICK = {}; C.FW_ORDER.forEach(function (g) { STICK['fest.sticker.' + g] = g; });
 
   function utc(d) { var a = d.split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]); }
@@ -63,6 +64,10 @@
     if (r.cf) return [f.s.cf[r.cf] ? 1 : 0, 1];
     if (r.rails) return [Math.min((f.s.rails[r.rails] || []).length, r.n), r.n];
     if (r.climb) return [climbMet(f, r.climb, r.t) ? 1 : 0, 1];
+    // v1.232.0 Phase 6: a game's wins (og.stats.v1 won), a set done, Passport pages with a stamp
+    if (r.won) return [Math.min(num(obj(f.stats[r.won]).won), r.n), r.n];
+    if (r.set) { var st = SET[r.set], k = 0; st.items.forEach(function (id) { if (isOpen(f, id)) k++; }); return [k, st.items.length]; }
+    if (r.pages) { var pg = {}; Object.keys(f.s.stamps || {}).forEach(function (g) { var x = L.BY_ID[g]; if (x) pg[x.page] = 1; }); return [Math.min(Object.keys(pg).length, r.pages), r.pages]; }
     if (r.climbAll) {
       var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;
       ws.forEach(function (w) { if (climbMet(f, w, r.t)) n++; });
@@ -146,6 +151,12 @@
   function setTitle(store, id) {
     if (id && !setsOf(store).some(function (x) { return x.id === id && x.done; })) return false;
     var s = L.read(store); s.title = id || ''; return L.write(store, s);
+  }
+  // v1.232.0 Phase 6: frames. Wears an open frame by name ('' or 'none' takes it off). Looks only: no game reads it.
+  function wearFrame(store, name) {
+    var id = 'passport.frame.' + name;
+    if (name && name !== 'none' && (!ITEM[id] || !opens(store, id))) return false;
+    var s = L.read(store); s.frame = name === 'none' ? '' : name || ''; return L.write(store, s);
   }
   // Fills link facts once from og.stats.v1 (old progress), while Linked games is on. Returns the facts it added.
   function backPay(store, now) {
@@ -237,6 +248,7 @@
       s.bp = o.bp === 1 ? 1 : 0;
       s.pin = typeof o.pin === 'string' && (ITEM[o.pin] || STICK[o.pin]) ? o.pin : '';
       s.title = typeof o.title === 'string' && C.SETS.some(function (x) { return x.id === o.title; }) ? o.title : '';
+      s.frame = typeof o.frame === 'string' && ITEM['passport.frame.' + o.frame] && o.frame !== 'none' ? o.frame : '';
       s.fw = { wk: DAY.test(fw.wk) ? fw.wk : '', n: Math.min(C.FW_N, num(fw.n)), d: DAY.test(fw.d) ? fw.d : '', dn: Math.min(C.FW_DAY, num(fw.dn)) };
       s.fs = {}; C.FW_ORDER.forEach(function (g) { if (DAY.test(fs[g])) s.fs[g] = fs[g]; });
     },
@@ -261,7 +273,7 @@
 
   var X = { festOf: festOf, festNow: festNow, collectFacts: facts, itemState: stateOf, lookOpen: opens, itemOf: itemOf, itemsOf: itemsOf, stickers: stickers,
     readyCount: readyCount, claimItem: claimItem, buyItem: buyItem, setPin: setPin, setsOf: setsOf, setTitle: setTitle, backPay: backPay,
-    COLLECT: C, CITEM: ITEM,
+    COLLECT: C, CITEM: ITEM, wearFrame: wearFrame,
     earlyList: earlyList, earlyHas: earlyHas, buyEarly: buyEarly, modesOf: modesOf, CMODE: MODE, tryState: tryState, tryLook: tryLook, tryEnd: tryEnd };
   Object.keys(X).forEach(function (k) { L[k] = X[k]; });
 })(typeof window !== 'undefined' ? window : globalThis);
