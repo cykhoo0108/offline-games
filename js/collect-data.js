@@ -10,7 +10,7 @@
   'use strict';
   var MED = ['medium', 'hard'];
   var C = {
-    KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker' },
+    KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker', mode: 'Mode' },
     // Look rows each game shows (in this order) and their default item.
     ROWS: {
       xiangqi: [{ kind: 'pieces', def: 'xiangqi.pieces.trad' }, { kind: 'board', def: 'xiangqi.board.paper' }],
@@ -50,6 +50,19 @@
       { id: 'piprails.map.realmsb', game: 'piprails', name: 'Banner Realms Night', task: '2 solo quests on Banner Realms', routes: [{ own: true, q: 'realms', n: 2 }], price: 15, needs: 'piprails.map.realms' },
       { id: 'piprails.map.valeb', game: 'piprails', name: 'Hollowmere Vale Night', task: '2 solo quests on Hollowmere Vale', routes: [{ own: true, q: 'vale', n: 2 }], price: 15, needs: 'piprails.map.vale' }
     ],
+    // ---- Early modes (v1.230.0, Phase 5.1, PHASE5-PLUS 7.3): a harder mode a bit sooner, bought in its game with
+    // Pennies, once a stage or world (keys: Bug Path stage ids, Pip Parade and Pip Swap world index). Not items: no Claim,
+    // no sets; the Collection's Modes filter lists them. at: when the game offers the buy (its own check, shown as words).
+    MODES: [
+      { id: 'bugpath.mode.early', game: 'bugpath', name: 'Early challenge', per: 'stage', price: 30, max: 99,
+        task: 'Open a stage\u2019s challenge at 2 stars, not 3', at: '2 stars on the stage (and its towers)' },
+      { id: 'pipparade.mode.early', game: 'pipparade', name: 'Early Hard', per: 'world', price: 40, max: 9,
+        task: 'Open a world\u2019s Hard stages before its boss win', at: 'the 4 stages before the boss won' },
+      { id: 'pipswap.mode.early', game: 'pipswap', name: 'Early bosses', per: 'world', price: 30, max: 9,
+        task: 'Open a world\u2019s boss gate before level 15', at: 'level 10 of the world won' }
+    ],
+    // ---- Try it once today (v1.230.0, Q5): one locked look a day, for one game. Looks only (these kinds).
+    TRY_KINDS: ['pieces', 'board', 'stones'],
     // Which kind of thing an item is, for the Collection filters.
     PLACE: ['map'],
     // Link facts (og.link.v1 cf): set by a won Stats.record while Linked games is on, and once from og.stats.v1 (back pay).

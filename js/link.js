@@ -36,7 +36,8 @@
       open: {}, looks: {}, marks: {}, rails: {}, prog: { carpark: [] },   // v1.226.0 Phase 2
       tour: null, streak: { n: 0, best: 0, last: '', frz: 0, off: '', days: [], ice: [] }, hint: 0,   // v1.227.0 Phase 3 (js/link-week.js)
       pd: {}, pdd: {}, dn: 0, town: {}, own: {}, wear: { hat: '', coat: '', badge: '' }, late: { open: {}, done: {} },   // v1.228.0 Phase 4 (js/link-town.js)
-      cf: {}, bp: 0, pin: '', title: '', fw: { wk: '', n: 0, d: '', dn: 0 }, fs: {} };   // v1.229.0 Phase 5 (js/link-collect.js)
+      cf: {}, bp: 0, pin: '', title: '', fw: { wk: '', n: 0, d: '', dn: 0 }, fs: {},   // v1.229.0 Phase 5 (js/link-collect.js)
+      early: {}, tried: { day: '', id: '', done: 0 }, tf: { g: '', d: '', wk: '' } };   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
   }
   // v1.227.0: later parts of OGLink (js/link-week.js, v1.228.0 js/link-town.js) hook into clean, note and mark here:
   // { clean(o, s), note(s, statsId, r, d, out, res), mark(s, d, out) }.
@@ -153,7 +154,7 @@
     }
     if (c) { log(s, { d: d, g: g.id, k: 'coin', n: c, w: why }); out.coins += c; }
     EXT.forEach(function (x) { if (x.note) x.note(s, statsId, r, d, out, res); });
-    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late && !(out.fest && out.fest.got)) { write(store, s); return null; }
+    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late && !(out.fest && out.fest.got) && !out.tfree) { write(store, s); return null; }
     return write(store, s) ? out : null;
   }
 

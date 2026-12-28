@@ -144,6 +144,8 @@
       var L = root.OGLink, paid = L && ls() ? L.note(ls(), id, r, now) : null;
       if (paid) { out.link = paid; if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('oglink', { detail: paid })); }
     } catch (e) { /* the Passport never breaks a game */ }
+    // v1.230.0 every finished game: 'ogrecord' (js/look-row.js ends a Try it once today here)
+    try { if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('ogrecord', { detail: { id: id, result: result } })); } catch (e) { /* never breaks a game */ }
     return out;
   }
 

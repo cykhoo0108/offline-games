@@ -136,7 +136,7 @@
 
     var line = turnLine();
     turnEl.className = 'turn ' + (over ? (g.result.winner || '') : turn());
-    turnEl.innerHTML = line;
+    turnEl.innerHTML = (cpu() && !over && turn() === meta.you && window.OGPipSeat ? OGPipSeat.html() : '') + line;   // v1.230.0 your Pip (js/pip-seat.js)
     turnTop.className = turnEl.className + ' top-turn';
     turnTop.innerHTML = line;
 

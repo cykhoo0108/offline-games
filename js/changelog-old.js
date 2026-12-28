@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.221.1', date: '2026-12-27', items: [
+      { g: ['pipswap'], h: 'No more hair on the screen', t: 'Pip Swap: no more thin thread lines that look like a hair on your screen. The thread behind How to play is now short, thick and stitched, and the art there is softer so the words stand out.' },
+      { g: ['pipswap'], t: 'Pip Swap: on the world maps the floating thread snips are thick stitched bits, the needle hangs on a thick red thread, and the wood lines in The Tailor’s Bench are softer.' }
+    ] },
     { version: 'v1.221.0', date: '2026-12-26', items: [
       { g: ['pipfarm'], h: 'Tend adds +1', t: 'Pip Farm: Tend now adds 1 to a die instead of rolling it. A 4 becomes a 5, and a gold +1 pops up on the die.' },
       { g: ['pipfarm'], t: 'Pip Farm: tend a 5 and it becomes a 6 with a gold lock: it stays a 6 for the first 5 rolls of the next harvest.' },

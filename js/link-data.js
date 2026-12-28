@@ -167,7 +167,16 @@
     ],
     // Missed dailies: a daily from the last LATE_DAYS days (not today) with no daily win yet. LATE Pennies, LATE_BUY a day.
     LATE: 3, LATE_BUY: 1, LATE_DAYS: 7,
-    LATE_GAMES: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target']
+    LATE_GAMES: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target', 'nonogram', 'codewords', 'letters'],   // v1.230.0 +3
+    // v1.230.0 Phase 5.1: big wins give that game's Pip Town lot a free next stage (1 a week, one held). A row: stats ids
+    // and a test on the won record: ex (an extra flag), lv (the level matches), exlv (extra.level at least).
+    BIG: [
+      { st: ['chess', 'xiangqi', 'gomoku', 'animalchess'], ex: 'hard', text: 'a win vs Hard' },
+      { st: ['mancala'], lv: /^hard$/, text: 'a win vs Hard' },
+      { st: ['sudoku'], lv: /^(expert|master|extreme)/, text: 'an Expert, Master or Extreme win' },
+      { st: ['dice'], exlv: 3, text: 'a run won at L3 or higher' },
+      { st: ['pipparade'], lv: /^h\d+\.5$/, text: 'a Hard boss won' }
+    ]
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.OGLinkData = D;

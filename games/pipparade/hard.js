@@ -10,12 +10,17 @@
   H.hp = 1.6; H.hit = 1.45; H.big = 0.85; H.xp = 1.5; H.g = 0.95; // g: the Gauntlet (a good party reaches boss 3 about 30%)
   H.s = [1.08, 0.93, 0.86, 0.8, 0.74, 0.62, 0.64, 0.59, 0.59, 0.74, 0.56, 0.58, 0.56, 0.64, 0.65, 0.7, 0.6, 0.54, 0.64, 0.62, 0.65, 0.53, 0.52, 0.62, 0.68]; // per stage, 1.1 .. 5.5
   // Is Hard stage i open? stars: Normal stars by stage, hstars: Hard stars by stage.
+  // v1.230.0 (Linked games Phase 5.1): Early Hard opens a world's Hard stages once its 4 stages before the boss are won.
+  // PQ.hardEarly(w) says if it was bought (the page sets it from js/link-collect.js earlyHas; here always false: pure).
   function hardOpen(i, stars, hstars) {
     var w = Math.floor(i / 5);
-    if (!((stars && stars[w * 5 + 4]) > 0)) return false;
+    if (!hardWorld(w, stars)) return false;
     return i % 5 === 0 || ((hstars && hstars[i - 1]) | 0) > 0;
   }
-  function hardWorld(w, stars) { return ((stars && stars[w * 5 + 4]) | 0) > 0; }
+  function earlyReady(w, stars) { return ((stars && stars[w * 5 + 3]) | 0) > 0; }
+  function hardWorld(w, stars) { return ((stars && stars[w * 5 + 4]) | 0) > 0 || (earlyReady(w, stars) && !!PQ.hardEarly(w)); }
+  PQ.hardEarly = function () { return false; };
+  PQ.hardEarlyReady = earlyReady;
   PQ.hardOpen = hardOpen; PQ.hardWorld = hardWorld;
   if (typeof module !== 'undefined' && module.exports) module.exports = PQ;
 })(typeof window !== 'undefined' ? window : globalThis);

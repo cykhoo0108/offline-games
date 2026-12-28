@@ -133,11 +133,14 @@
     return C.kit.filter(function (k) { return own.indexOf(k) < 0; }).concat(C.bases.filter(function (b) { return ob.indexOf(b) < 0; }));
   }
   // gold | silver | open | stars (3 stars first) | towers (own the kit first); null: no challenge on this stage.
+  // v1.230.0 (Linked games Phase 5.1): an early challenge opens at 2 stars. BP.chEarly(m) says if one was bought (the
+  // page sets it from js/link-collect.js earlyHas; here it is always false, so the rules stay pure).
+  function chEarlyOk(save, m) { return BP.starsOf(save.best[m]) >= 2 && !!BP.chEarly(m); }
   function chState(save, m) {
     if (!CH[m]) return null;
     var f = chFlag(save, m);
     if (f) return f >= 2 ? 'gold' : 'silver';
-    if (!BP.unlocked(save, m) || BP.starsOf(save.best[m]) < 3) return 'stars';
+    if (!BP.unlocked(save, m) || (BP.starsOf(save.best[m]) < 3 && !chEarlyOk(save, m))) return 'stars';
     return chNeed(save, m).length ? 'towers' : 'open';
   }
   function chOpen(save, m) { var st = chState(save, m); return st === 'open' || st === 'silver' || st === 'gold'; }
@@ -251,6 +254,7 @@
   }
   BP.chThemeSay = chThemeSay; BP.chTip = chTip;
   BP.CHALLENGES = CH; BP.CH_CR = CH_CR; BP.CH_HINTS = CH_HINTS; BP.CH_GOLD = CH_GOLD;
+  BP.chEarly = function () { return false; };
   BP.challengeOf = challengeOf; BP.chState = chState; BP.chOpen = chOpen; BP.chNeed = chNeed; BP.chFlag = chFlag; BP.chCount = chCount;
   BP.newChallenge = newChallenge; BP.chTree = chTree; BP.chKeyTree = keyTree; BP.chHints = chHints; BP.chApply = chApply; BP.chPlay = chPlay; BP.chHint = chHint; BP.payChallenge = payChallenge;
 })(typeof window !== 'undefined' ? window : globalThis);

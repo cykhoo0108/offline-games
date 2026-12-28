@@ -390,7 +390,7 @@
     lineEl.className = 'line on';
     var prev = bestTime();
     if (window.Stats) Stats.record('codewords', { result: 'win', timeMs: S.elapsed, level: Codewords.LEVELS[S.level].stat,
-      extra: { hints: S.hints, mistakes: S.mistakes }, daily: !!S.daily && S.daily === Codewords.dateKey() });
+      extra: lateEx({ hints: S.hints, mistakes: S.mistakes }), daily: !!S.daily && S.daily === Codewords.dateKey() });
     setTimeout(function () { showResult(prev && S.elapsed < prev ? ' (new best!)' : ''); }, FX && FX.on() ? 500 : 0);
     if (FX) {
       var cells = sqs.filter(function (b, i) { return P.nums[i]; });
@@ -431,6 +431,8 @@
   }
 
   // ---- codes ----
+  // v1.230.0 a missed daily from the Passport (?late=, js/link-late.js), played late: extra.late on its win.
+  function lateEx(ex) { if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day; return ex; }
   function playCode(code, daily) {
     var c = Codewords.parseCode(code);
     if (!c) return false;
@@ -507,10 +509,17 @@
   });
 
   // ---- start ----
+  // v1.230.0 a missed daily from the Passport (?late=): that day's daily at the picked level.
+  var late = window.OGLinkLate ? OGLinkLate.ticket('codewords') : null;
   S = load();
   var linked = Codewords.parseCode(new URLSearchParams(location.search).get('p'));
   if (S) { build(); cur = S.solved ? -1 : firstOpen(); if (S.paused) save(); render(); clock.start(); }
-  if (linked) {
+  if (late) {
+    var lc = Codewords.parseCode(Codewords.dailyCode(codeLevel(+levelSel.value), late.date));
+    late.code = lc ? lc.code : '';
+    if (!playCode(late.code, Codewords.dateKey(late.date)) && !S) newGame(Codewords.randomCode(8));
+    else setTimeout(function () { K.toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+  } else if (linked) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     if (!playCode(linked.code, null) && !S) newGame(Codewords.randomCode(8));
   } else if (!S) {

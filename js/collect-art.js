@@ -82,6 +82,15 @@
       '<text x="32" y="35.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="' + (String(t).length > 10 ? 5.6 : 7.5) + '" fill="' + K + '">' + String(t).replace(/[&<>"]/g, '') + '</text></svg>';
   }
   var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ca-lock"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  // v1.230.0 Phase 5.1: the 3 early modes (light art: they are adventure games). A paper card with the mode's mark and a
+  // small clock hand ("sooner").
+  function early(mark) {
+    return svg('<rect x="10" y="10" width="44" height="44" rx="10" fill="#fff4c9" stroke="#c99a1e" stroke-width="2.5"/>' + mark +
+      '<circle cx="47" cy="47" r="9" fill="#fff" stroke="#5a4310" stroke-width="2"/><path d="M47 41.5V47l3.6 2.4" fill="none" stroke="#5a4310" stroke-width="2" stroke-linecap="round"/>');
+  }
+  ART['bugpath.mode.early'] = function () { return early('<path d="M24 46V18" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/><path d="M25 19h15l-4 6 4 6H25z" fill="#2b5fa8"/>'); };
+  ART['pipparade.mode.early'] = function () { return early('<path d="M20 40l12-22 12 22z" fill="#7a3fb0" stroke="#3a1a5a" stroke-width="2" stroke-linejoin="round"/><path d="M32 27v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="1.8" fill="#fff"/>'); };
+  ART['pipswap.mode.early'] = function () { return early('<path d="M18 44V24M40 44V24" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/><path d="M18 26q11 8 22 0" fill="none" stroke="#d8574b" stroke-width="3"/><path d="M29 20l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="#e6ad1f" stroke="#7a5a1c" stroke-width="1"/>'); };
   function of(id) {
     if (ART[id]) return ART[id]();
     var m = /^fest\.sticker\.([a-z]+)$/.exec(id);

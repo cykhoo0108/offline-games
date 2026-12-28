@@ -37,6 +37,9 @@
 .tw-lot.tw-l0 b { font-weight: 600; color: #6a6252; }
 .tw-lot.tw-can .tw-ln { color: #fff; background: #2e7d4f; border-radius: 99px; padding: 0 7px; font-weight: 700; }
 .tw-lot.tw-l3 .tw-ln { color: #7a5a1c; font-weight: 700; }
+/* v1.230.0 Phase 5.1: a big win's free stage (light only, like the rest of Pip Town) */
+.tw-freeln { margin: 6px 12px; padding: 6px 10px; border-radius: 10px; background: #fff4c9; border: 1.5px dashed #c99a1e; color: #5a4310; font-size: .85rem; }
+.tw-lot.tw-free .tw-ln { color: #5a4310; background: #ffd95a; border-radius: 99px; padding: 0 7px; font-weight: 700; }
 
 /* The sheets (a lot and the wardrobe): a bottom card. */
 .tw-sheet { width: min(480px, calc(100vw - 20px)); max-height: calc(100vh - 40px); margin: auto auto 10px; padding: 0 14px 14px; border: 2px solid #3a3326; border-radius: 12px; background: #fffaf0; color: #3a3326; box-shadow: 0 6px 0 #3a3326; overflow: auto; }

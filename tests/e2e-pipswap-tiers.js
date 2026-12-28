@@ -182,7 +182,9 @@ const saveWith = (ids, extra) => JSON.stringify(Object.assign({ v: 2, best: Obje
     await page.click('#wback');
     // the shut gate says what opens it
     await page.click('.wcard[data-w="0"]'); await page.click('#gate');
-    check(/Win level 15 to open the gate/.test(await page.textContent('#toast').catch(() => '')), tag + ': a tap on the shut gate says how to open it');
+    // v1.230.0: with level 10 won the tap opens the gate card (Open the gate early, Linked games Phase 5.1), which says it too
+    check(/Win level 15 to open the gate/.test(await page.textContent('#toast').catch(() => '')) || (await page.isVisible('#gc-go') && /Win level 15 to open it/.test(await page.textContent('#lcard'))), tag + ': a tap on the shut gate says how to open it');
+    if (await page.isVisible('#gc-go')) await page.click('#lc-x');
     await cx.close();
   }
   // ---- map v2 with motion: Pip walks there, then the card; a second tap skips; a boss walk turns at 15 ----

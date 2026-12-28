@@ -2,7 +2,8 @@
 // js/link-week.js. Pure logic, no DOM. Play days a game (a local day with a win or a finished game there), Pip Town
 // (one lot a game: Build, Light up, Raise the flag, bought with Pennies), the Pip avatar wardrobe (bought or earned
 // in games; looks only, no game reads it) and missed dailies (a ticket for a recent daily; its win puts a late stick).
-// Save fields: og.link.v1 pd, pdd, dn, town, own, wear, late, t.lbuy. Off pauses counts, earned looks and buys; all you own stays.
+// v1.230.0 (Phase 5.1): a big win (D.BIG) gives its game's lot a free next stage, 1 a week, one held (tf).
+// Save fields: og.link.v1 pd, pdd, dn, town, own, wear, late, t.lbuy, tf. Off pauses counts, earned looks and buys; all you own stays.
 (function (root) {
   'use strict';
   var L = typeof module !== 'undefined' && module.exports ? require('./link.js') : root.OGLink;
@@ -68,6 +69,8 @@
         if (a.length) s.late.done[g] = a;
       });
       s.t.lbuy = Math.min(D.LATE_BUY, num(obj(o.t).lbuy));
+      var tf = obj(o.tf);
+      s.tf = { g: isGame(tf.g) ? tf.g : '', d: DAY.test(tf.d) ? tf.d : '', wk: DAY.test(tf.wk) ? tf.wk : '' };
     },
     note: function (s, statsId, r, d, out, res) {
       var g = P.BY_STATS[statsId].id;
@@ -83,10 +86,28 @@
         P.log(s, { d: d, g: g, k: 'late', n: 0 });
       }
       out.wear = earn(s, d);
+      // v1.230.0 a big win: a free next stage for this game's lot (1 a week, one held, not past the Flag)
+      if (res === 'win' && isBig(statsId, r) && !s.tf.g && s.tf.wk !== monday(d) && (s.town[g] || 0) < 3) {
+        s.tf = { g: g, d: d, wk: monday(d) }; out.tfree = g;
+        P.log(s, { d: d, g: g, k: 'tfree', n: 0 });
+      }
     },
     mark: function (s, d, out) { out.wear = earn(s, d); }   // the Banner hat comes with a Pip Rails keepsake
   });
 
+  // The Monday of day d's week (local days as YYYY-MM-DD).
+  function monday(d) { return add(d, -((new Date(utc(d)).getUTCDay() + 6) % 7)); }
+  // Is this won record a big win (D.BIG)?
+  function isBig(statsId, r) {
+    var x = obj(r.extra), lv = String(r.level == null ? '' : r.level);
+    return D.BIG.some(function (b) {
+      if (b.st.indexOf(statsId) < 0) return false;
+      if (b.ex) return !!x[b.ex];
+      if (b.lv) return b.lv.test(lv);
+      if (b.exlv) return +x.level >= b.exlv;
+      return false;
+    });
+  }
   // A spend: the switch, the clock, the check f(s, d, true) (a why to refuse), the price, then f(s, d, false) and a log line.
   function spend(store, now, price, k, g, f) {
     var s = L.read(store), d = L.today(now);
@@ -105,8 +126,8 @@
   function nextOf(s, g) {
     var st = s.town[g] || 0, x = STAGES[st + 1];
     if (!x) return { stage: 4, name: '', price: 0, days: 0, ok: false, why: 'top' };
-    var why = st === 0 && !s.stamps[g] ? 'stamp' : (s.pd[g] || 0) < x.days ? 'days' : '';
-    return { stage: st + 1, name: x.name, price: x.price, days: x.days, ok: !why, why: why };
+    var why = st === 0 && !s.stamps[g] ? 'stamp' : (s.pd[g] || 0) < x.days ? 'days' : '', free = s.tf && s.tf.g === g;
+    return { stage: st + 1, name: x.name, price: free ? 0 : x.price, full: x.price, free: !!free, days: x.days, ok: !why, why: why };
   }
   // Builds or grows game g one stage. { ok, coins, stage } or { ok: false, why: 'off' | 'clock' | 'game' | 'stamp' | 'days' | 'top' | 'coins' }.
   function build(store, g, now) {
@@ -116,6 +137,7 @@
       var x = nextOf(s, g);
       if (check) return x.why;
       s.town[g] = x.stage;
+      if (x.free) s.tf.g = '';   // v1.230.0 the free stage is used
     });
     if (r.ok) r.stage = r.s.town[g];
     return r;
@@ -216,9 +238,11 @@
     });
   }
   // The open ticket of a game ('' none, or Linked games off): the day its page may play as a late daily.
+  // v1.230.0 the free stage held: { g, name, d } or null.
+  function townFree(s) { return s.tf && s.tf.g ? { g: s.tf.g, name: BY_ID[s.tf.g].name, d: s.tf.d } : null; }
   function lateTicket(store, g) { try { var s = L.read(store); return s.on ? s.late.open[g] || '' : ''; } catch (e) { return ''; } }
 
   var X = { townOf: townOf, townNext: nextOf, build: build, recent: recent, wardrobe: wardrobe, buyWear: buyWear, claimWear: claimWear, wear: wear, wearOf: wearOf,
-    lateOf: lateOf, buyLate: buyLate, lateTicket: lateTicket, WEAR: WEAR };
+    lateOf: lateOf, buyLate: buyLate, lateTicket: lateTicket, WEAR: WEAR, townFree: townFree, isBig: isBig, monday: monday };
   Object.keys(X).forEach(function (k) { L[k] = X[k]; });
 })(typeof window !== 'undefined' ? window : globalThis);

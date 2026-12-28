@@ -64,6 +64,7 @@
     var nb = best(G.role === 'solo' ? 'solo' : 'all', F.total);
     best('line', F.best);
     if (G.role === 'solo') U.soloRecord(G.map, F.total);   // games and best a map (ui/progress.js)
+    if (G.role === 'player' && U.friendMark) U.friendMark(G.map);   // v1.230.0 played with a friend (ui/locks.js)
     if (window.Stats) Stats.record('piprails', { result: 'end', level: G.role === 'solo' ? 'solo' : 'all', score: F.total, timeMs: Date.now() - G.start,
       extra: { map: G.map, lines: 4, junctions: F.junc[2] + F.junc[3] + F.junc[4], goals: F.goals.filter(function (g) { return g.met; }).length } });
     if (nb) U.toast('New best score!');

@@ -21,7 +21,7 @@
     if (!l.stamp) return 'No stamp yet';
     var n = l.next;
     if (n.why === 'days') return l.pd + ' of ' + n.days + ' days';
-    return n.name.split(' ')[0] + ' \u00b7 ' + n.price;
+    return n.name.split(' ')[0] + ' \u00b7 ' + (n.free ? 'Free' : n.price);
   }
 
   function draw() {
@@ -30,6 +30,8 @@
     $('tw-me').innerHTML = A.pip(L.wearOf(s), { wave: true, title: 'Your Pip' + wornWords(s) });
     $('tw-count').textContent = t.built + ' of ' + t.all + ' built' + (t.flags ? ' \u00b7 ' + plural(t.flags, 'flag', 'flags') : '') + (t.ready && s.on ? ' \u00b7 ' + t.ready + ' ready' : '');
     $('tw-off').hidden = !!s.on;
+    var fr = L.townFree ? L.townFree(s) : null, fe = $('tw-free');   // v1.230.0 a big win's free stage
+    if (fe) { fe.hidden = !fr; fe.textContent = fr ? 'Free stage for ' + fr.name + ': a big win gave it. Its lot says Free.' : ''; }
     var box = $('tw-streets');
     box.textContent = '';
     t.streets.forEach(function (sr) {
@@ -40,7 +42,7 @@
       ul.className = 'tw-lots';
       sr.lots.forEach(function (l) {
         var li = doc.createElement('li'), b = doc.createElement('button');
-        b.type = 'button'; b.className = 'tw-lot tw-l' + l.stage + (l.next.ok && s.coins >= l.next.price && s.on ? ' tw-can' : '');
+        b.type = 'button'; b.className = 'tw-lot tw-l' + l.stage + (l.next.ok && s.coins >= l.next.price && s.on ? ' tw-can' : '') + (l.next.free ? ' tw-free' : '');
         b.dataset.game = l.id;
         b.setAttribute('aria-label', l.name + ': ' + stageWords(l, sr));
         b.innerHTML = '<span class="tw-art">' + art(l, sr.kind, l.stage) + '</span><b>' + U.esc(l.name) + '</b><span class="tw-ln">' + U.esc(line(l)) + '</span>';
@@ -65,7 +67,7 @@
     if (n.why === 'top') return 'Fully grown.';
     if (n.why === 'stamp') return 'Win a game of ' + l.name + ' to get its stamp, then build here.';
     if (n.why === 'days') return n.name + ' after ' + n.days + ' play days: ' + l.pd + ' so far.';
-    return n.name + ' for ' + n.price + ' Pennies.';
+    return n.free ? n.name + ', free: a big win gave it.' : n.name + ' for ' + n.price + ' Pennies.';
   }
 
   // ---- The lot sheet
@@ -94,9 +96,9 @@
       dd.innerHTML = '<span class="tw-bar" aria-hidden="true"><i style="width:' + Math.round(k / n.days * 100) + '%"></i></span><span>' + k + ' of ' + n.days + ' play days</span>';
     }
     go.hidden = n.why === 'top' || n.why === 'stamp';
-    go.textContent = n.name + ' \u00b7 ' + n.price;
+    go.textContent = n.name + ' \u00b7 ' + (n.free ? 'Free' : n.price);   // v1.230.0 a big win's free stage
     go.disabled = !n.ok || x.s.coins < n.price || !x.s.on;
-    go.setAttribute('aria-label', n.name + ' for ' + n.price + ' Pip Pennies' + (x.s.coins < n.price ? '. You have ' + x.s.coins + '.' : ''));
+    go.setAttribute('aria-label', n.free ? n.name + ', free from a big win' : n.name + ' for ' + n.price + ' Pip Pennies' + (x.s.coins < n.price ? '. You have ' + x.s.coins + '.' : ''));
     $('tw-lot-play').href = '../games/' + l.id + '/';
     $('tw-lot-play').textContent = 'Play ' + l.name;
   }

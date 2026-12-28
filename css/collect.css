@@ -46,6 +46,9 @@
 /* ready: a glow and Claim */
 .cl-tile.ready { border-color: #d9a63a; box-shadow: 0 0 0 3px color-mix(in srgb, #e6ad1f 35%, transparent); }
 .cl-tile .cl-claim { margin-top: auto; padding: 3px 10px; border-radius: 12px; background: #e6ad1f; color: #2a1f05; font: 800 .75rem var(--font); }
+/* v1.230.0 Phase 5.1: an early mode tile, and the try note on a sheet */
+.cl-tile .cl-early { padding: 1px 8px; border-radius: 10px; border: 1.5px solid #c99a1e; background: #fff4c9; color: #5a4310; font: 800 .7rem var(--font); }
+.cl-tried { align-self: center; font-size: .8rem; font-style: italic; color: var(--muted); }
 .cl-tile.on::after { content: ""; position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .cl-tile.pinned::before { content: "Pinned"; position: absolute; top: 4px; left: 4px; font: 700 .6rem var(--font); text-transform: uppercase; letter-spacing: .04em; color: var(--pencil); }
 .cl-empty { margin: 0; color: var(--muted); font-size: .9rem; }

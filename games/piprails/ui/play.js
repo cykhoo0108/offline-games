@@ -36,7 +36,7 @@
     var G = U.G, S = G.sheet, H = G.host;
     if (S.phase === 'over') { U.showEnd(); return; }
     var ex = R.expressSpent(S), col = S.order[S.round];
-    $('p-status').innerHTML = 'Round <b>' + (S.round + 1) + '</b>/4 &middot; <span class="lc"><i style="background:' + A.LINE[col] + '"></i>' + U.cap(col) + ' line</span>';
+    $('p-status').innerHTML = (window.OGPipSeat ? OGPipSeat.html('sm') : '') + 'Round <b>' + (S.round + 1) + '</b>/4 &middot; <span class="lc"><i style="background:' + A.LINE[col] + '"></i>' + U.cap(col) + ' line</span>';
     $('p-roofs').innerHTML = U.roofs(ex);
     // cards: tiles to tap (Player) or the flipped card + Flip (this phone flips)
     $('v-play').classList.toggle('player', !flips());

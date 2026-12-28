@@ -121,7 +121,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
       // 5. Passport: Missed dailies; buy Sudoku's newest missed day; the game opens that day's daily; a win puts a late stick
       await go(BASE + 'passport/');
-      check(await page.isVisible('#pl-late') && await page.locator('#pl-rows .pl-row').count() === 5, tag + ': Missed dailies: 5 games');
+      check(await page.isVisible('#pl-late') && await page.locator('#pl-rows .pl-row').count() === 8, tag + ': Missed dailies: 8 games (v1.230.0 +Nonogram, Codewords, Letter Sums)');
       check((await page.textContent('#pl-town')).includes('1 of 51 built'), tag + ': Pip Town row');
       check(await wide(), tag + ': Passport no sideways scroll');
       await shot(page, 'after-missed-' + W, '#pl-late');

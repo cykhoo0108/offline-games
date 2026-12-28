@@ -368,7 +368,9 @@
     S.won = how;
     if (how === 'solve') S.hintText = '';
     var prev = bestTime();
-    if (window.Stats) Stats.record('letters', { result: 'win', timeMs: S.elapsed, level: 'l' + S.level, extra: { hints: S.hints, mistakes: S.mistakes },
+    var ex = { hints: S.hints, mistakes: S.mistakes };
+    if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day;   // v1.230.0 a missed daily, played late
+    if (window.Stats) Stats.record('letters', { result: 'win', timeMs: S.elapsed, level: 'l' + S.level, extra: ex,
       daily: !!S.daily && S.daily === Letters.dateKey() });
     showResult(prev && S.elapsed < prev ? ' (new best!)' : '');
     if (FX) { FX.confetti(); FX.vibrate(30); }
@@ -519,6 +521,8 @@
 
   // ---- start ----
   // ./?p=S2-01234 opens that puzzle (works offline: the service worker ignores the query).
+  // v1.230.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
+  var late = window.OGLinkLate ? OGLinkLate.ticket('letters') : null;
   S = load();
   var linked = Letters.parseCode(new URLSearchParams(location.search).get('p'));
   if (S) {
@@ -528,7 +532,12 @@
     if (S.paused) save();
     render();
   }
-  if (linked) {
+  if (late) {
+    var lc = Letters.parseCode(Letters.dailyCode(+levelSel.value, late.date));
+    late.code = lc ? lc.code : '';
+    if (!playCode(late.code, Letters.dateKey(late.date)) && !S) newRandom(1);
+    else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+  } else if (linked) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     if (!playCode(linked.code, null) && !S) newRandom(1);
   } else if (!S) {

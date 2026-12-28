@@ -114,7 +114,7 @@
       }
     });
     whoTop.innerHTML = marker(2) + '<span>' + name(2) + '</span>';
-    whoBot.innerHTML = marker(1) + '<span>' + name(1) + '</span>';
+    whoBot.innerHTML = marker(1) + (cpu() && window.OGPipSeat ? OGPipSeat.html('sm') : '') + '<span>' + name(1) + '</span>';   // v1.230.0 your Pip (js/pip-seat.js)
     whoTop.className = 'who top p2' + (!over && st.turn === 2 ? ' on' : '');
     whoBot.className = 'who bot p1' + (!over && st.turn === 1 ? ' on' : '');
 

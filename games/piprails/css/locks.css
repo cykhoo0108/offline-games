@@ -6,5 +6,9 @@
 .wban.locked { border-style: dashed; }
 .sideb.locked .sthumb svg { filter: grayscale(1); opacity: .5; }
 .sideb.locked .st b::after { content: " \1F512"; font-size: .8em; }
+/* v1.230.0 Phase 5.1: a locked map played as a Player, with a friend */
+.wban .wlock { flex-wrap: wrap; }
+.wban .wlock .wfr { flex-basis: 100%; display: flex; align-items: center; gap: 4px; color: #2e6a7a; font-weight: 700; }
+.wban .wlock .wfr .wfr-ic { width: 18px; height: 12px; }
 .map-lock { margin: 6px 0 0; font-size: .85rem; color: #5a4a2a; text-align: center; }
 .map-lock[hidden] { display: none; }

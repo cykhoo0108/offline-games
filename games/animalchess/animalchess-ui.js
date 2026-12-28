@@ -271,7 +271,7 @@
     trayTop.classList.add('flip');
 
     var line = turnLine(), cls = 'turn ' + (over ? (st.result.winner || '') : st.turn);
-    turnEl.className = cls; turnEl.innerHTML = line;
+    turnEl.className = cls; turnEl.innerHTML = (cpu() && !over && st.turn === meta.you && window.OGPipSeat ? OGPipSeat.html() : '') + line;   // v1.230.0 your Pip (js/pip-seat.js)
     turnTop.className = cls + ' top-turn'; turnTop.innerHTML = line;
 
     var started = st.moves.length > 0;
