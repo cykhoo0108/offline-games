@@ -35,6 +35,10 @@ const KEYS = {
   dotlanes: ['#undo', '#more-btn'],
   fivemoves: ['#hand-bot'],
 };
+// A fixed puzzle for games whose keys depend on the puzzle (v1.251.4). Fraction Pieces hides #pad on Steps-only
+// and tray kinds (fractions-ui.js typedKind), so a random puzzle made the #pad check flaky; 4-00001 is an 'equal'
+// puzzle, which is typed and shows the pad.
+const QUERY = { fractions: '?p=4-00001' };
 // Games with the More sheet: the tools row holds at most 4 buttons, More last.
 const MORE = ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'codewords', 'klondike', 'spider', 'suitsort', 'golf',
   'dotlanes', 'hidden', 'letters', 'hive', 'nonogram', 'target', 'tiptoe', 'wordhunt', 'anglehunt', 'barmodels',
@@ -56,7 +60,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, colorScheme: scheme || 'light', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(game + ': ' + e));
-    for (let i = 0; i < 20; i++) { const r = await p.goto(BASE + 'games/' + game + '/').catch(() => null); if (r && r.ok()) break; await sleep(250); }
+    for (let i = 0; i < 20; i++) { const r = await p.goto(BASE + 'games/' + game + '/' + (QUERY[game] || '')).catch(() => null); if (r && r.ok()) break; await sleep(250); }
     await p.waitForTimeout(500);
     // A first-visit setup or how-to dialog (Chess vs the computer, ...) is closed, as a player would.
     await p.evaluate(() => document.querySelectorAll('.overlay.show').forEach((o) => o.classList.remove('show')));

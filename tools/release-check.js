@@ -20,6 +20,19 @@ function run(label, args) {
   return ok;
 }
 
+// v1.251.4: a missing Playwright is an environment slip, not a failed test. Say how to fix it, before the long logic run.
+function playwrightHint() {
+  try { require.resolve('playwright', { paths: [ROOT].concat((process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean)) }); return true; } catch (e) { /* not found */ }
+  console.log('release-check: cannot find the playwright module, so the smoke e2e cannot run.\n' +
+    '  Set NODE_PATH to the folder that holds node_modules/playwright, for example:\n' +
+    '    export NODE_PATH=<dir>/node_modules\n' +
+    '  If Chromium then fails to launch (its headless shell revision is missing), point E2E_CHROME at an installed one:\n' +
+    '    export E2E_CHROME=~/.cache/ms-playwright/chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell\n' +
+    '  See tests/TESTING.md.');
+  return false;
+}
+if (!playwrightHint()) { console.log('release-check: FAIL'); process.exit(1); }
+
 const logic = run('logic', ['--test', '--test-concurrency=' + (JOBS || 2), '--test-reporter=./tests/short-reporter.mjs'].concat(tests));
 // Run one suite at a time: the smoke test starts only after the logic suite is done.
 const smoke = run('smoke', ['tests/e2e-smoke.js', '--jobs', String(JOBS || 4)]);

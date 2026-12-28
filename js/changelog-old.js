@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.246.0', date: '2026-12-28', items: [
+      { g: ['xiangqi'], h: 'New: Chinese Chess puzzles', t: 'Chinese Chess: pick Puzzles in the New game box. 186 puzzles: Mate in 1, 2, 3, 4-5, and Defend, where you stop their mate.' },
+      { g: ['xiangqi'], h: 'Today\u2019s puzzle', t: 'Chinese Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
+      { g: ['xiangqi'], h: 'See why a move fails', t: 'Chinese Chess: a wrong move gets the computer\u2019s answer, then the board slides back. Hints, Retry and up to 3 stars a puzzle.' },
+      { g: ['xiangqi'], h: 'Puzzles stamp the Passport', t: 'Chinese Chess: a solved puzzle counts as a day of Chinese Chess. New Weekly Tour task: Solve 3 Chinese Chess puzzles.' }
+    ] },
     { version: 'v1.245.0', date: '2026-12-28', items: [
       { g: ['piphatchery'], h: 'New game: Pip Hatchery', t: 'Pip Hatchery: a new dice game in Quick play. Draft 2 dice a round, hatch round beasts from eggs and build a park for them. Three seasons.' },
       { g: ['piphatchery'], h: 'Jobs, pens and paths', t: 'Pip Hatchery: each die you take also does a job: Hatch, Forage, Stash, Craft or Echo. Place pens and huts on your map, then lay paths from the Gate.' },

@@ -1,5 +1,5 @@
 {
-  "version": "v1.251.3",
+  "version": "v1.251.4",
   "files": {
     "./index.html": ["399d158d46dbc458",18305,"",4437],
     "./manifest.webmanifest": ["29aa0238d652de40",715,"",288],
@@ -106,8 +106,8 @@
     "./whatsnew/index.html": ["459fa28e23c7b55f",3350,"",1311],
     "./whatsnew/whatsnew.js": ["60aee13596504cf3",5952,"",2255],
     "./credits.html": ["db708f28ddccfd60",9694,"",3714],
-    "./js/changelog.js": ["f869e6b8e2f0b328",7967,"",2942],
-    "./js/changelog-old.js": ["4b1928bd796ca6f0",189755,"",55283],
+    "./js/changelog.js": ["affa9d2396dd55fc",7421,"",2896],
+    "./js/changelog-old.js": ["13cd257d2df35934",190565,"",55493],
     "./js/whatsnew-card.js": ["3c3cad6221bf8182",2698,"",1342],
     "./stats/index.html": ["4aa31692810f1364",968,"",493],
     "./stats/redirect.js": ["9e4edd72fe4cdae7",370,"",259],
