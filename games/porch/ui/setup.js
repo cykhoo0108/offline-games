@@ -1,4 +1,4 @@
-// Pip Porch screens, part 2: setup (how you sit, names, deck, switches) and the open-talk box.
+// Pip Porch screens, part 2: setup (how you sit, names, play style, deck, categories, switches) and the open-talk box.
 (function (root) {
   'use strict';
   var ui = root.PorchUI, P = ui.P, $ = ui.$, esc = ui.esc, A = root.PorchArt.icon;
@@ -13,17 +13,50 @@
     { k: 'timer', name: 'Answer timer', sub: '60 s on each card, just a nudge', talk: 1 },
     { k: 'back', name: 'Porch Lamp card back', sub: '', lamp: 1 }
   ];
+  var STYLES = [
+    { id: 'group', name: 'Group', sub: 'One reads, everyone answers' },
+    { id: 'pairs', name: 'Pairs', sub: 'One reads, the next answers' }
+  ];
+  var CK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function deckNote() {
     var d = ui.set.deck, n = 0;
     for (var lv = 1; lv <= 3; lv++) n += P.pool(lv, d, false).length;
-    return (d === 'family' ? 'Family: no love, money or loss. ' : 'Adults: love, money, loss and work too. Still kind. ') + n + ' cards.';
+    return (d === 'family' ? 'Family: no love, money or loss. ' : 'Adults: love, intimacy, money and loss too. Kind, never graphic. ') + n + ' cards.';
   }
+  // The categories of this deck, as chips with a count (all levels, Soft mode aside), and the short-level line.
+  function cats() {
+    var s = ui.set, counts = {};
+    for (var lv = 1; lv <= 3; lv++) P.pool(lv, s.deck, false).forEach(function (id) { var k = P.card(id).cat; counts[k] = (counts[k] || 0) + 1; });
+    $('cats').innerHTML = P.cats(s.deck).map(function (c) {
+      var on = s.off.indexOf(c.k) < 0;
+      return '<button class="cat" type="button" data-cat="' + c.k + '" aria-pressed="' + on + '"><span class="ck">' + CK + '</span><b>' + esc(c.name) + '</b>' +
+        (c.adults ? '<em>18+</em>' : '') + '<small aria-label="' + (counts[c.k] || 0) + ' cards">' + (counts[c.k] || 0) + '</small></button>';
+    }).join('');
+    var shown = P.cats(s.deck).map(function (c) { return c.k; });
+    $('b-allon').hidden = !s.off.some(function (k) { return shown.indexOf(k) >= 0; });
+    var sh = P.short(s.deck, s.soft, s.off);
+    $('cats-short').hidden = !sh.length;
+    $('cats-short').textContent = sh.map(ui.shortLine).join(' ');
+  }
+  // One gentle line for a short level: how many cards are on, and the light topics that fill in.
+  ui.shortLine = function (x) {
+    var fill = x.fill.map(P.catName);
+    return P.LEVELS[x.lv - 1].name + ' has ' + (x.have ? 'only ' + x.have + (x.have === 1 ? ' card' : ' cards') : 'no cards') + ' on.' +
+      (fill.length ? ' ' + fill.join(' and ') + ' cards fill in there.' : ' Its cards will come round again.');
+  };
   function render() {
     var s = ui.set, solo = s.mode === 'solo';
     $('modes').innerHTML = MODES.map(function (m) {
       return '<button class="mode" type="button" role="radio" data-mode="' + m.id + '" aria-checked="' + (s.mode === m.id) + '">' + m.icon + '<b>' + m.name + '</b><small>' + m.sub + '</small></button>';
     }).join('');
     $('su-names-s').hidden = solo;
+    $('su-style-s').hidden = s.mode !== 'pass';
+    var st = ui.style();
+    $('styles').innerHTML = STYLES.map(function (x) {
+      return '<button class="style" type="button" role="radio" data-style="' + x.id + '" aria-checked="' + (st === x.id) + '"><b>' + x.name + '</b><small>' + x.sub + '</small></button>';
+    }).join('');
+    $('style-note').textContent = s.style ? (st === 'group' ? 'The card goes round the table, then the phone moves on.' : 'Two at a time: the one who answers reads next.') :
+      'Picked for ' + s.names.length + ' players. Tap to change.';
     var face = s.mode === 'face', names = face ? s.names.slice(0, 2) : s.names;
     while (names.length < 2) names.push('Player ' + (names.length + 1));
     $('names').innerHTML = names.map(function (n, i) {
@@ -35,6 +68,7 @@
     $('name-in').placeholder = names.length < 2 ? 'Add a name' : 'Add a name (' + names.length + ' of ' + P.MAX_NAMES + ')';
     Array.prototype.forEach.call(document.querySelectorAll('[data-deck]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-deck') === s.deck)); });
     $('deck-note').textContent = deckNote();
+    cats();
     var lamp = ui.lampOpen();
     $('sws').innerHTML = SW.map(function (w) {
       if (w.talk && solo) return '';
@@ -76,6 +110,28 @@
       if (names.length > 2) names.splice(i, 1);
       else names[i] = 'Player ' + (i + 1);   // two seats always: a removed name goes back to its placeholder
       ui.save(); render(); $('name-in').focus();
+    });
+    $('styles').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-style]'); if (!b) return;
+      ui.set.style = b.getAttribute('data-style'); ui.save(); render();
+      document.querySelector('[data-style="' + ui.set.style + '"]').focus();
+    });
+    $('styles').addEventListener('keydown', function (e) {
+      if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].indexOf(e.key) < 0) return;
+      e.preventDefault(); ui.set.style = ui.style() === 'group' ? 'pairs' : 'group'; ui.save(); render();
+      document.querySelector('[data-style="' + ui.set.style + '"]').focus();
+    });
+    $('cats').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat]'); if (!b) return;
+      var k = b.getAttribute('data-cat'), off = ui.set.off, i = off.indexOf(k);
+      if (i >= 0) off.splice(i, 1); else off.push(k);
+      ui.save(); render();
+      document.querySelector('[data-cat="' + k + '"]').focus();
+    });
+    $('b-allon').addEventListener('click', function () {
+      var shown = P.cats(ui.set.deck).map(function (c) { return c.k; });
+      ui.set.off = ui.set.off.filter(function (k) { return shown.indexOf(k) < 0; });   // the 18+ ones stay as they were for Adults
+      ui.save(); render(); $('cats').querySelector('.cat').focus();
     });
     $('addname').addEventListener('submit', function (e) { e.preventDefault(); addName(); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-deck]'), function (b) {

@@ -1,10 +1,11 @@
 # Chess
 
-Play a friend on one phone, or the computer (Easy, Medium, Hard). Full rules, a Shuffled start, undo, move list.
+Play a friend on one phone, or the computer (Easy, Medium, Hard), or solve mate puzzles. Full rules, a Shuffled start, undo, move list.
 
 Folder `games/chess/`, menu group **Two players**. Back to the [main README](../../README.md).
 
-Our own code and our own piece drawings (inline SVG symbols in `index.html`). No outside requests.
+Our own code and our own piece drawings (inline SVG symbols in `index.html` and `puzzles.html`). No outside requests.
+Some puzzle positions come from the Lichess puzzle database (CC0, see `credits.html`).
 
 ## How to play and rules
 
@@ -44,6 +45,25 @@ with large random noise (±260), Medium 3 moves with small noise (±35, 350 ms c
 last move and its reply. Pausing stops the thinking. Offer draw: it says yes only when it stands at least
 0.6 pawns worse.
 
+**Puzzles (v1.248.0, `puzzles.html`):** pick **Puzzles** in the New game box (Open puzzles). Design, mocks and shots:
+`offline-apps-design/new-ideas/chess-puzzles/`. Three screens: the list (today's puzzle with a streak, one row a
+group, a "Play a game of Chess" row), the tiles of one group, and play. Groups: Mate in 1 (48), Mate in 2 (60),
+Mate in 3 (48), Mate in 4-5 (30), Stop the mate (44: they threaten mate, find the one safe move). You play the side
+to move; for Black the board is turned. A good move gets their stored reply; a wrong one is played, the board shakes,
+the computer answers it (the worker, Medium, 300 ms), then both slide back. Hint 1 lights the piece, hint 2 marks its
+square. Stars: 3, -1 for a wrong move (once) and for each hint, at least 1; Show answer (after 3 wrong moves) gives 0.
+Any mate on the last move counts. Mate in 1 names its kind of mate on the solved card. The daily is the same on every
+phone (day number since 2027-01-01, tier by weekday, never a Mate in 1). Back: play -> tiles -> list -> the Chess
+New game box (`./?new`). Save `og.chess.puzzles` = `{ v, best: { id: stars }, streak, bestStreak, last }`; Stats
+`chess-puzzle` (a solved puzzle stamps Chess); Weekly Tour task t6.
+
+Puzzle files: `chess-puzzle.js` (rules, no DOM), `data/puzzles.js` (data), `chess-puzzle-board.js` (board drawing),
+`chess-puzzle-ui.js` (list, tiles), `chess-puzzle-play.js` (play), `chess-puzzle.css`, `chess-puzzle-play.css`.
+`chess-mate.js` is the solver (exhaustive mate search, stalemate never a win, and `pattern`: the kind of a mate) for
+the build tool and the tests. Build (node, not shipped): `tools/chess-mine.js` (our computer plays itself and keeps
+mate positions), then `tools/chess-puzzles.js --gen <jsonl> --li <lichess csv slice>` proves, picks (at most 4 Mate in
+1 of one kind, laid out so no kind repeats) and writes `data/puzzles.js`.
+
 **Save:** `og.chess.v1` = `{ v, mode: 'two'|'cpu', level, you, n, moves: ['e2e4', 'e7e8q', 'O-O', ...],
 result, paused, rec }`, written after every move and replayed on open (a bad token: start fresh). A game in
 progress opens paused. `og.chess.settings` keeps the view and the last New game choices. Stats `chess`:
@@ -53,11 +73,15 @@ games played, White wins, Black wins, draws, and wins against the computer per l
 
 ```
 games/chess/   index.html (page + piece symbols), chess.css, chess.js (rules + computer), chess-ui.js (board, save), chess-worker.js
+               puzzles.html, chess-mate.js, chess-puzzle.js, data/puzzles.js, chess-puzzle-board.js, chess-puzzle-ui.js,
+               chess-puzzle-play.js, chess-puzzle.css, chess-puzzle-play.css (Puzzles)
 ```
 
 ## Tests
 
 ```sh
 node --test tests/logic-chess.test.js   # perft (start + 5 known positions, one Chess960), castling, en passant, promotion, names, end rules, all 960 starts, the computer (legal, in time, mate in 1), save / load, menu row
+node --test tests/logic-chess-puzzles.test.js   # proves all 230 puzzles again (about 10 s), the Mate in 1 mix, the puzzle rules, daily, save
+NODE_PATH=/path/to/node_modules node tests/e2e-chess-puzzles.js <outDir>   # setup, list, tiles, wrong, hint, solve, promotion, Black, Stop the mate, daily, Back, 390/320 light/dark, offline
 NODE_PATH=/path/to/node_modules E2E_PORTS=8625-8649 node tests/e2e-chess.js <outDir>   # 61 checks: menu card, play, castle, promote, mate, views, pause, computer, Shuffled start, 390/320, dark, offline, 0 outside requests
 ```

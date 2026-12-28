@@ -44,12 +44,21 @@
           <button class="btn" type="submit" id="name-add">+ Add</button>
         </form>
       </section>
+      <section class="sec" id="su-style-s"><h2 id="su-style-t">Play style</h2>
+        <div class="styles" id="styles" role="radiogroup" aria-labelledby="su-style-t"></div>
+        <p class="small" id="style-note"></p>
+      </section>
       <section class="sec"><h2 id="su-deck-t">Deck</h2>
         <div class="seg" role="group" aria-labelledby="su-deck-t">
           <button class="btn" type="button" data-deck="family">Family</button>
           <button class="btn" type="button" data-deck="adults">Adults</button>
         </div>
         <p class="small" id="deck-note"></p>
+      </section>
+      <section class="sec" id="su-cats-s"><div class="sec-h"><h2 id="su-cats-t">Categories</h2><button class="link" type="button" id="b-allon" hidden>All on</button></div>
+        <div class="cats" id="cats" role="group" aria-labelledby="su-cats-t"></div>
+        <p class="small" id="cats-note">Tap to turn a category off. The deck only deals the ones that are on.</p>
+        <p class="shortnote" id="cats-short" hidden></p>
       </section>
       <section class="sec sws" id="sws"></section>
       <button class="btn primary go" id="b-start" type="button">Start the talk</button>
@@ -71,6 +80,7 @@
       </div>
       <p class="turn" id="turn"></p>
       <div class="table" id="table"><article class="tcard big" id="card" aria-live="polite"></article></div>
+      <ol class="round" id="round" aria-label="Who answers, in turn" hidden></ol>
       <div class="acts" id="acts">
         <button class="btn skip" type="button" id="b-skip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM18 5v14"/></svg> Skip</button>
         <button class="btn primary next" type="button" id="b-next">Next</button>
@@ -89,6 +99,7 @@
       <p class="what" id="lv-what"></p>
       <ol class="lvlist" id="lv-list"></ol>
       <p class="small" id="lv-soft"></p>
+      <p class="shortnote" id="lv-short" hidden></p>
       <button class="btn primary go" id="b-lv-go" type="button"></button>
       <button class="btn go2" id="b-lv-more" type="button"></button>
     </section>
@@ -127,17 +138,19 @@
       <h2 id="how-t">How to play</h2>
       <p>Pip Porch is a deck of talk cards. There are no points and nobody wins. Read a card out, answer it, and listen.</p>
       <table class="rules">
-        <tr><th scope="row">First Look</th><td>Guess about the one who reads the card out. They say how close you were.</td></tr>
+        <tr><th scope="row">First Look</th><td>Guess about the one who reads the card out. They say how close you were. In Group, everyone guesses.</td></tr>
         <tr><th scope="row">Open Up</th><td>Share about you. Honest and warm.</td></tr>
         <tr><th scope="row">Look Back</th><td>About this talk and each other.</td></tr>
         <tr><th scope="row">Wild</th><td>A small act, not a question: Swap, Both answer, Quiet minute and more. About one in seven cards.</td></tr>
-        <tr><th scope="row">Turns</th><td>One reads the card out, the next answers. Next passes it on: the one who answered reads next. Hold Next (or tap Pass to someone) to pick who answers.</td></tr>
+        <tr><th scope="row">Group</th><td>One reads the card out, then everyone answers in turn, round the table from the reader’s left. The reader answers last, unless the card is about them. Then the phone goes to the next reader. Hold Next (or tap Pass to someone) to pick the next reader.</td></tr>
+        <tr><th scope="row">Pairs</th><td>One reads the card out, the next answers. Next passes it on: the one who answered reads next. Hold Next (or tap Pass to someone) to pick who answers.</td></tr>
         <tr><th scope="row">Levels</th><td>10 cards of First Look, 10 of Open Up, 6 of Look Back, then a last card. Next level moves on any time.</td></tr>
         <tr><th scope="row">Skip</th><td>Skip any card. No reason, no count.</td></tr>
       </table>
       <p><b>Face to face:</b> lay the phone flat between two of you. The card shows twice, one copy upside down.</p>
       <p><b>Solo journal:</b> one Open Up card a day. Write a note, or not. Notes stay on this phone; Delete all notes clears them.</p>
-      <p><b>Decks:</b> Family has no cards about love, money or loss. Adults adds them. <b>Soft mode</b> (on at first) hides the deep cards.</p>
+      <p><b>Decks:</b> Family has no cards about love, money or loss. Adults adds them, and Intimacy: romance, attraction, trust. Kind, never graphic. <b>Soft mode</b> (on at first) hides the deep cards.</p>
+      <p><b>Categories:</b> all on at first. Turn off any you do not want. When a level has too few cards left, a few light ones (Fun &amp; Silly, Everyday) come back for it.</p>
       <p class="muted"><b>Passport:</b> your first finished talk, or 3 journal days, gives the Pip Porch stamp and the Porch Lamp card back. No Pennies here: talking is not a chore.</p>
       <div class="row"><button id="how-back" class="btn primary" type="button">Back</button></div>
     </section>
@@ -146,7 +159,7 @@
   <div id="pass" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pass-t">
     <div class="panel">
       <h2 id="pass-t">Pass to</h2>
-      <p>Who answers the next card?</p>
+      <p id="pass-p">Who answers the next card?</p>
       <div class="passlist" id="pass-list"></div>
       <div class="row"><button id="pass-x" class="btn" type="button">Cancel</button></div>
     </div>

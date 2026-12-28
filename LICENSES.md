@@ -1,6 +1,6 @@
 # Third-party data
 
-The app ships one third-party library, Rough.js (MIT, below), since v1.14.0. Its third-party data are word lists from the public-domain 12dicts package and, since v1.13.0, Codewords clues and Middle Letter word counts derived from Princeton WordNet 3.0 (licence below). Since v1.246.0 some Chinese Chess puzzle positions come from wukong-xiangqi (MIT, below).
+The app ships one third-party library, Rough.js (MIT, below), since v1.14.0. Its third-party data are word lists from the public-domain 12dicts package and, since v1.13.0, Codewords clues and Middle Letter word counts derived from Princeton WordNet 3.0 (licence below). Since v1.246.0 some Chinese Chess puzzle positions come from wukong-xiangqi (MIT, below), and since v1.248.0 some Chess puzzle positions come from the Lichess puzzle database (CC0, below).
 
 ## Word lists (`games/word/words.js`)
 
@@ -167,3 +167,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Lichess puzzle positions (`games/chess/data/puzzles.js`, v1.248.0)
+
+Some Chess puzzles (`src: 'li'`) start from positions in the Lichess puzzle database (`lichess_db_puzzle.csv`,
+<https://database.lichess.org/#puzzles>). Only the position (FEN) and the answer line are taken; ids, ratings, themes
+and game links are not shipped. Every mate was proved again by our own solver (`games/chess/chess-mate.js`,
+`tools/chess-puzzles.js`, `tests/logic-chess-puzzles.test.js`).
+
+Licence: **CC0 1.0** (public domain dedication, <https://creativecommons.org/publicdomain/zero/1.0/>). No notice is
+required; we credit Lichess anyway.

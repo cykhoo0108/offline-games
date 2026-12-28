@@ -11,7 +11,7 @@
   function short(d) { try { return parts(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return d; } }
 
   function render() {
-    var J = ui.J, d = ui.today(), q = P.dayCard(J, d, ui.set.deck), k = P.card(q), done = P.dayDone(J, d);
+    var J = ui.J, d = ui.today(), q = P.dayCard(J, d, ui.set.deck, ui.set.off), k = P.card(q), done = P.dayDone(J, d);
     var note = J.notes.filter(function (x) { return x.d === d; })[0];
     $('j-date').textContent = long(d);
     $('j-card').className = 'tcard lv2';
@@ -38,7 +38,7 @@
   ui.render.journal = function () { editing = false; render(); };
 
   function finishDay(withNote) {
-    var J = ui.J, d = ui.today(), was = P.dayDone(J, d), q = P.dayCard(J, d, ui.set.deck);
+    var J = ui.J, d = ui.today(), was = P.dayDone(J, d), q = P.dayCard(J, d, ui.set.deck, ui.set.off);
     var t = $('j-text').value, stampDay = withNote ? P.saveNote(J, d, q, t) : P.noNote(J, d);
     if (!ui.saveJ()) { ui.toast('This phone is full: the note was not saved.'); return; }
     editing = false;

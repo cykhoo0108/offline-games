@@ -125,6 +125,8 @@
 .setup .row { margin-top: 16px; }
 .setup .row .btn { min-width: 110px; }
 #su-cpu[hidden] { display: none; }
+.su-note { margin: 8px 0 0 !important; font-size: .85rem; color: var(--muted) !important; }
+.su-note[hidden], .setup .seg[hidden], .su-label[hidden] { display: none; }
 
 :root[data-theme="dark"] .ch { --lt: #44443f; --dk: #2a333d; --last: rgba(217, 165, 33, .3);
   --pw-fill: #f1f1ec; --pw-line: #111; --pb-fill: #111; --pb-line: #d8d8d2; --pb-d: #d8d8d2; }

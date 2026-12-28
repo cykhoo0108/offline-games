@@ -25,6 +25,20 @@
 .sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .82rem; color: var(--muted); min-height: 44px; }
 .sub .quiet { color: var(--muted); font-size: .82rem; }
 
+/* Group style: the answer round under the card; the category in the card's tag line */
+.tcard .lvtag .ctag { color: var(--muted); font-weight: 400; }
+.round { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; min-height: 30px; }
+.round[hidden] { display: none; }
+.round li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 6px; border-radius: 15px; border: 1.5px solid transparent;
+  font-size: .84rem; color: var(--muted); }
+.round li i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.round li.now { border-color: var(--lv); background: var(--pp-face); color: var(--fg); font-weight: 700; }
+.round li.done { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.round li.rd { font-style: italic; }
+@media (max-width: 360px) {
+  .round li { font-size: .78rem; padding: 2px 7px 2px 5px; }
+}
+
 /* Face to face: the far copy upside down, its own Skip. */
 .far { display: flex; flex-direction: column; gap: 8px; transform: rotate(180deg); flex: 1; }
 .far[hidden] { display: none; }
@@ -35,6 +49,13 @@
 .talk.face .meta { flex-direction: row; align-items: center; gap: 8px; }
 .talk.face .meta .steps { width: 64px; flex: none; }
 .talk.face .turn { display: none; }
+.talk.face .ctag { display: none; }
+@media (max-width: 360px) {
+  .talk.face .tcard.big .q { font-size: 1.18rem; padding-bottom: 6px; }
+  .talk.face .tcard .hint { font-size: .8rem; }
+  .talk.face .tcard { padding: 10px 12px; }
+  .talk.face .meta { font-size: .78rem; }
+}
 .talk.face .sub { min-height: 36px; }
 
 /* Level change */

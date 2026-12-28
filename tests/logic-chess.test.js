@@ -209,6 +209,8 @@ test('chess: save and load by move tokens; a bad token stops the replay; the men
   const entry = Menu.GAMES.find((x) => x.id === 'chess');
   assert.equal(entry.name, 'Chess');
   assert.equal(entry.group, 'two');
+  assert.equal(entry.sub, 'Play a friend, the computer or puzzles.');
+  assert.deepEqual(entry.stats, ['chess', 'chess-puzzle']);
   const get = (v) => () => v;
   assert.equal(entry.open(get(null)), null);
   assert.equal(entry.open(get({ moves: [] })), null);

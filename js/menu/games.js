@@ -173,7 +173,8 @@
         if (s && s.v === 1 && !G && s.host && !s.host.over) return { code: 'Host only', time: 'Round ' + (s.host.r + 1) + '/6' };
         return s && s.v === 1 && G && G.phase !== 'over' && who[G.mode] ? { code: who[G.mode], time: sn[Math.floor(G.r / 2)] || '' } : null;
       } },
-    { id: 'chess', name: 'Chess', sub: 'Play a friend or the computer.', group: 'two',
+    { id: 'chess', name: 'Chess', sub: 'Play a friend, the computer or puzzles.', group: 'two',
+      stats: ['chess', 'chess-puzzle'],
       open: function (get) {
         var s = get('og.chess.v1');
         return s && !s.result && s.moves && s.moves.length ? { code: s.mode === 'cpu' ? 'vs computer' : '', time: 'Move ' + (Math.floor(s.moves.length / 2) + 1) } : null;
