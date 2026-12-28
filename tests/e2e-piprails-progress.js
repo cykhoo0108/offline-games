@@ -28,7 +28,7 @@ module.exports = async function progress(p, t) {
   await p.click('#b-map-back');
   await Pick.role(p, 'solo');
   c = await cards();
-  check(c.length === 5 && c.every((x) => x.shown && x.qc === '0/8' && x.on === 0 && x.games === '0 games' && x.A === '\u2013' && x.B === '\u2013' && !x.crown && !x.qall && !x.old),
+  check(c.length === 6 && c.every((x) => x.shown && x.qc === '0/8' && x.on === 0 && x.games === '0 games' && x.A === '\u2013' && x.B === '\u2013' && !x.crown && !x.qall && !x.old),
     `${tag} progress: Solo, fresh: 0/8, 0 games, no scores on every world ${JSON.stringify(c.map((x) => [x.qc, x.games, x.A, x.B]))}`);
   check((await sides()).every((s) => s.best === 'No score yet'), `${tag} progress: Day and Night say no score yet`);
   check(c[0].label.includes('Solo: quests 0 of 8 done') && c[0].label.includes('Map B, Night: no score yet'), `${tag} progress: the card's words say it`);

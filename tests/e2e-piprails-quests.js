@@ -15,10 +15,10 @@ module.exports = async function quests(p, t) {
   await p.evaluate(() => localStorage.removeItem('og.piprails.quests.v1'));
   await open();
   await Pick.role(p, 'player');
-  check(await chips() === '-|-|-|-|-' && await p.isHidden('#b-quests'), `${tag} quests: none shown for a Player`);
+  check(await chips() === '-|-|-|-|-|-' && await p.isHidden('#b-quests'), `${tag} quests: none shown for a Player`);
   await p.click('#b-map-back');
   await Pick.role(p, 'solo');
-  check(await chips() === 'Quests 0 / 8|Quests 0 / 8|Quests 0 / 8|Quests 0 / 8|Quests 0 / 8', `${tag} quests: Solo shows Quests 0 / 8 on every world`);
+  check(await chips() === 'Quests 0 / 8|Quests 0 / 8|Quests 0 / 8|Quests 0 / 8|Quests 0 / 8|Quests 0 / 8', `${tag} quests: Solo shows Quests 0 / 8 on every world`);
   await p.click('#st-map .car-dot[data-dot="0"]');
   await p.click('#b-quests');
   const list = await p.evaluate(() => ({ n: document.querySelectorAll('#quests-list .q').length, h: document.getElementById('quests-h').textContent, done: document.querySelectorAll('#quests-list .q.done').length }));

@@ -57,7 +57,7 @@
     }
     // Kite Coast (v1.235.0): each wind lane, a sky band along its row with a few gusts, a kite at each end in the margin
     if (D.lanes) D.lanes.forEach(function (lr) {
-      b += '<g class="lane" data-lane="' + lr + '"><rect x="-0.5" y="' + f(lr - 0.21) + '" width="' + W + '" height="0.42" rx="0.21" fill="' + dk('#cfe9f7') + '" opacity=".9"/>' +
+      b += '<g class="lane" data-lane="' + lr + '"><rect x="-0.5" y="' + f(lr - 0.21) + '" width="' + W + '" height="0.42" rx="0.21" fill="' + (NT ? A.night('#cfe9f7', 0.4) : '#cfe9f7') + '" opacity=".9"/>' +
         '<path d="M0.25 ' + f(lr - 0.07) + 'q.25-.12.5 0M' + f(W / 2 - 0.25) + ' ' + f(lr + 0.08) + 'q.25-.12.5 0M' + f(W - 2.2) + ' ' + f(lr - 0.07) + 'q.25-.12.5 0" stroke="#fff" stroke-opacity=".9" stroke-width="0.04" fill="none" stroke-linecap="round"/></g>' +
         A.windKite(-0.5, lr - 0.06, 0.44, '#f29a86') + A.windKite(W - 0.5, lr - 0.06, 0.44, '#5b84c4');
     });
