@@ -173,6 +173,8 @@ ${g.settings ? g.settings + '\n' : ''}    </div>
   <script src="../../js/link.js"></script>
   <script src="../../js/link-week.js"></script>
   <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="../../js/latin.js"></script>

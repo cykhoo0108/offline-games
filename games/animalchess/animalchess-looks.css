@@ -1,0 +1,3 @@
+/* Animal Chess looks from the Collection (v1.229.0, js/look-row.js). Paper Animals is drawn on the canvas
+   (animalchess-draw.js paperTile); this file only sizes the Looks row. */
+.ac .looks { width: var(--board); }

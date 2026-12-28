@@ -2,8 +2,9 @@
 .xq {
   /* 9 x 10 points: the board is 10/9 as tall as wide. Width first: pieces stay >= 32px on a 320px
      phone. The largest board that fits the width and the height left over (v1.218.1): --keep is the
-     bar, both trays, status, buttons, View and Pieces rows (341px; Face-to-face's top line adds 42px). */
-  --keep: 341px;
+     bar, both trays, status, buttons, View row and the two Looks rows (v1.229.0: Pieces and Board, 392px;
+     Face-to-face's top line adds 42px). */
+  --keep: 392px;
   --side: 8px;
   --room: calc(100vh - var(--keep) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   --room: calc(100dvh - var(--keep) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -20,7 +21,7 @@
   align-items: center;
   gap: 6px;
 }
-.xq.ftf { --keep: 383px; }
+.xq.ftf { --keep: 434px; }
 @media (min-width: 600px) { .xq { --side: 24px; } }
 .status, .tools, .view, .tray, .game-info, .howto, .hint { width: min(var(--board), 560px); }
 .status, .tools, .view { padding: 0 4px; }

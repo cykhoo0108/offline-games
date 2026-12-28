@@ -1,0 +1,180 @@
+// Linked games Phase 5.0 (v1.229.0, offline-apps-design/linked-games/phase5/NOTES.md): part 4 of OGLink, after
+// js/link-town.js. Pure logic, no DOM (the store is passed in). The Collection: every look and map with its routes,
+// Ready / Claim / Owned, Pennies to make it come sooner, a Pin, set titles; the festival week (one Home group a week:
+// its first win of the day pays +2, 5 wins that week bring the week sticker); link facts for link routes.
+// An item is open in its game when it is a starter, owned (claimed or bought) or an own route is met. Own routes read the
+// game's own record (og.stats.v1 sums, og.piprails.quests.v1, og.piprails.solo.v1), so old progress counts by itself
+// and they work with Linked games off. Link routes and Pennies pause with off.
+// Save fields: og.link.v1 own (Phase 4's map, now every item), cf, bp, pin, title, fw, fs.
+(function (root) {
+  'use strict';
+  var L = typeof module !== 'undefined' && module.exports ? require('./link.js') : root.OGLink;
+  var P = L && L._p;
+  if (!P || P.collect) return;
+  P.collect = 1;
+  var C = root.OGCollectData || (typeof require === 'function' ? require('./collect-data.js') : null);
+  var D = L.DATA, num = P.num, obj = P.obj;
+  var DAY = /^\d{4}-\d\d-\d\d$/;
+  var ITEM = {}, BYGAME = {};
+  C.ITEMS.forEach(function (it) { it.kind = it.id.split('.')[1]; ITEM[it.id] = it; (BYGAME[it.game] = BYGAME[it.game] || []).push(it); });
+  var STICK = {}; C.FW_ORDER.forEach(function (g) { STICK['fest.sticker.' + g] = g; });
+
+  function utc(d) { var a = d.split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]); }
+  function add(d, n) { var x = new Date(utc(d) + n * 864e5); var z = function (k) { return (k < 10 ? '0' : '') + k; }; return x.getUTCFullYear() + '-' + z(x.getUTCMonth() + 1) + '-' + z(x.getUTCDate()); }
+  function json(store, key) { try { var o = JSON.parse(store.getItem(key)); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+
+  // ---- Festival weeks
+  // The week of local day d: { group, name, start (its Monday), left (days, today counts), i (weeks from FW_START) }.
+  function festOf(d) {
+    var n = Math.floor((utc(d) - utc(C.FW_START)) / 864e5), i = Math.floor(n / 7), g = C.FW_ORDER[((i % 8) + 8) % 8];
+    return { group: g, name: C.FW_NAME[g], start: add(C.FW_START, i * 7), left: 7 - (((n % 7) + 7) % 7), i: i };
+  }
+  // The extra Pennies on the first win of the day in game g (link.js asks): FW_BONUS in its week's group, else 0.
+  P.firstBonus = function (s, g, d, res) { return res === 'win' && D.GAMES.some(function (r) { return r[0] === g && r[1] === festOf(d).group; }) ? C.FW_BONUS : 0; };
+
+  // ---- Facts and item state
+  // What routes read. store: localStorage (or a test store). s: the og.link.v1 state (read from store when left out).
+  function facts(store, s, now) {
+    var st = json(store, 'og.stats.v1'), q = json(store, 'og.piprails.quests.v1'), so = json(store, 'og.piprails.solo.v1');
+    return { s: s || L.read(store), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now) };
+  }
+  function qcount(f, w) { var m = obj(f.quests[w]), n = 0; Object.keys(m).forEach(function (k) { if (m[k]) n++; }); return n; }
+  function qall(f) { var n = 0; ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) { n += qcount(f, w); }); return n; }
+  // One route: [have, need].
+  function route(f, it, r) {
+    if (r.cpu) { var g = obj(f.stats[it.game]), sm = obj(g.sums), h = 0; r.cpu.forEach(function (k) { h += num(sm[k]); }); return [Math.min(h, r.n), r.n]; }
+    if (r.q) return [Math.min(qcount(f, r.q), r.n), r.n];
+    if (r.qall) return [Math.min(qall(f), r.qall), r.qall];
+    if (r.solo) { var t = 0; r.solo.forEach(function (m) { t += num(obj(f.solo[m]).n); }); return [Math.min(t, r.n), r.n]; }
+    if (r.cf) return [f.s.cf[r.cf] ? 1 : 0, 1];
+    if (r.rails) return [Math.min((f.s.rails[r.rails] || []).length, r.n), r.n];
+    return [0, 1];
+  }
+  // A Pip Rails world with a quest of its own stays open (old saves: you played it). Night maps still need their task.
+  function played(f, it) { return it.game === 'piprails' && !/b$/.test(it.id) && qcount(f, it.id.split('.')[2]) > 0; }
+  // Everything about item id: { id, name, game, kind, starter, own, open, ready, have, need, task, routes, price, canBuy, why, only }.
+  function stateOf(f, id) {
+    var it = ITEM[id] || null, sk = STICK[id];
+    if (sk) return stickerOf(f, sk);
+    if (!it) return null;
+    var s = f.s, on = !!s.on, own = !!s.own[id], rs = (it.routes || []).map(function (r) {
+      var x = route(f, it, r);
+      return { task: r.task || it.task, have: x[0], need: x[1], met: x[0] >= x[1], own: !!r.own, go: r.go || (r.own ? it.game : it.go || '') };
+    });
+    var ownMet = played(f, it) || rs.some(function (r) { return r.own && r.met; }), linkMet = on && rs.some(function (r) { return !r.own && r.met; });
+    var open = !!it.starter || own || ownMet, best = rs.filter(function (r) { return r.met; })[0] || rs[0] || { have: 0, need: 0 };
+    var needOk = !it.needs || isOpen(f, it.needs);
+    return { id: id, name: it.name, game: it.game, kind: it.kind, starter: !!it.starter, own: own || !!it.starter, open: open,
+      ready: !it.starter && !own && (ownMet || linkMet), have: best.have, need: best.need, task: it.task || '', routes: rs,
+      price: it.price || 0, needs: it.needs || '', canBuy: !open && !!it.price && on && needOk && s.coins >= it.price,
+      why: open ? '' : !on ? 'off' : !it.price ? '' : !needOk ? 'needs' : s.coins < it.price ? 'coins' : '', only: !!it.only, go: it.go || it.game };
+  }
+  function isOpen(f, id) { var x = stateOf(f, id); return !!x && x.open; }
+  // A week sticker: owned when won in its week; ready never (it lands at the 5th win).
+  function stickerOf(f, g) {
+    var s = f.s, wk = festOf(f.d), cur = wk.group === g, have = cur && s.fw.wk === wk.start ? s.fw.n : 0;
+    return { id: 'fest.sticker.' + g, name: C.FW_NAME[g] + ' sticker', game: '', kind: 'sticker', group: g, starter: false, own: !!s.fs[g], open: !!s.fs[g],
+      ready: false, have: s.fs[g] ? C.FW_N : have, need: C.FW_N, task: '5 wins in ' + D.PAGES.filter(function (p) { return p.id === g; })[0].name + ' during ' + C.FW_NAME[g],
+      routes: [], price: 0, canBuy: false, why: s.on ? '' : 'off', now: cur, back: cur ? 0 : ((C.FW_ORDER.indexOf(g) - C.FW_ORDER.indexOf(wk.group) + 8) % 8) * 7 - (7 - wk.left) };
+  }
+  // In a game: the open check for a look or map (store: localStorage). False for an unknown id.
+  function opens(store, id) { try { return isOpen(facts(store), id); } catch (e) { return false; } }
+  function itemOf(store, id) { try { return stateOf(facts(store), id); } catch (e) { return null; } }
+  // Every item of a game (rows order), or all items: [state].
+  function itemsOf(store, game, now) { var f = facts(store, null, now); return (game ? BYGAME[game] || [] : C.ITEMS).map(function (it) { return stateOf(f, it.id); }); }
+  function stickers(store, now) { var f = facts(store, null, now); return C.FW_ORDER.map(function (g) { return stickerOf(f, g); }); }
+  function readyCount(store) { var n = 0; itemsOf(store).forEach(function (x) { if (x.ready) n++; }); return n; }
+
+  // Claims a Ready item. Own-route items claim even with Linked games off (their game opened them); link ones need on.
+  function claimItem(store, id, now) {
+    var f = facts(store), x = stateOf(f, id), s = f.s, d = L.today(now);
+    if (!x || !ITEM[id]) return { ok: false, why: 'item' };
+    if (x.own) return { ok: false, why: 'own' };
+    if (!x.ready) return { ok: false, why: 'task' };
+    if (s.hi && d < s.hi) return { ok: false, why: 'clock' };
+    s.own[id] = d; P.log(s, { d: d, g: id.split('.')[0], k: 'got', n: 0 });
+    return L.write(store, s) ? { ok: true } : { ok: false, why: 'save' };
+  }
+  // Buys an item sooner with Pennies (once). { ok } or { ok: false, why: 'item' | 'open' | 'sale' | 'off' | 'clock' | 'needs' | 'coins' }.
+  function buyItem(store, id, now) {
+    var f = facts(store), x = stateOf(f, id), s = f.s, d = L.today(now);
+    if (!x || !ITEM[id]) return { ok: false, why: 'item' };
+    if (x.open) return { ok: false, why: 'open' };
+    if (!x.price) return { ok: false, why: 'sale' };
+    if (!s.on) return { ok: false, why: 'off' };
+    if (!P.roll(s, d)) return { ok: false, why: 'clock' };
+    if (x.needs && !isOpen(f, x.needs)) return { ok: false, why: 'needs' };
+    if (s.coins < x.price) return { ok: false, why: 'coins' };
+    s.coins -= x.price; s.own[id] = d;
+    P.log(s, { d: d, g: id.split('.')[0], k: 'cbuy', n: -x.price });
+    return L.write(store, s) ? { ok: true, coins: s.coins } : { ok: false, why: 'save' };
+  }
+  function setPin(store, id) { var s = L.read(store); if (id && !ITEM[id] && !STICK[id]) return false; s.pin = id || ''; return L.write(store, s); }
+  // Sets: { id, name, title, have, need, done }. A set's items count when open; the sticker set counts stickers won.
+  function setsOf(store) {
+    var f = facts(store);
+    return C.SETS.map(function (st) {
+      var have = 0, need;
+      if (st.stickers) { need = C.FW_ORDER.length; C.FW_ORDER.forEach(function (g) { if (f.s.fs[g]) have++; }); }
+      else { need = st.items.length; st.items.forEach(function (id) { if (isOpen(f, id)) have++; }); }
+      return { id: st.id, name: st.name, title: st.title, have: have, need: need, done: have >= need, items: st.items || [] };
+    });
+  }
+  // Wears a title from a done set ('' takes it off). Looks only: no game reads it.
+  function setTitle(store, id) {
+    if (id && !setsOf(store).some(function (x) { return x.id === id && x.done; })) return false;
+    var s = L.read(store); s.title = id || ''; return L.write(store, s);
+  }
+  // Fills link facts once from og.stats.v1 (old progress), while Linked games is on. Returns the facts it added.
+  function backPay(store, now) {
+    var s = L.read(store);
+    if (s.bp || !s.on) return [];
+    var f = facts(store, s), st = f.stats, d = L.today(now), got = [];
+    var put = function (k) { if (!s.cf[k]) { s.cf[k] = d; got.push(k); } };
+    if (num(obj(obj(st.dice).max).level) >= 1) put('dice.l1');
+    if (['chess', 'xiangqi'].some(function (g) { var sm = obj(obj(st[g]).sums); return num(sm.medium) + num(sm.hard) > 0; })) put('two.medium');
+    if (C.SUDOKU_TOP.some(function (lv) { var b = obj(obj(st.sudoku).best); return b[lv] || b[lv + '-assist']; })) put('sudoku.expert');
+    s.bp = 1;
+    return L.write(store, s) ? got : [];
+  }
+  // For the Home banner and the Passport: this week, its sticker progress, the pin.
+  function festNow(store, now) {
+    var s = L.read(store), d = L.today(now), wk = festOf(d), n = s.fw.wk === wk.start ? s.fw.n : 0;
+    return { on: !!s.on, group: wk.group, name: wk.name, left: wk.left, start: wk.start, have: Math.min(n, C.FW_N), need: C.FW_N, got: !!s.fs[wk.group], pin: s.pin, title: s.title };
+  }
+
+  P.EXT.push({
+    clean: function (o, s) {
+      var own = obj(o.own), cf = obj(o.cf), fw = obj(o.fw), fs = obj(o.fs);
+      C.ITEMS.forEach(function (it) { if (!it.starter && DAY.test(own[it.id])) s.own[it.id] = own[it.id]; });
+      s.cf = {}; Object.keys(C.FACTS).forEach(function (k) { if (DAY.test(cf[k])) s.cf[k] = cf[k]; });
+      s.bp = o.bp === 1 ? 1 : 0;
+      s.pin = typeof o.pin === 'string' && (ITEM[o.pin] || STICK[o.pin]) ? o.pin : '';
+      s.title = typeof o.title === 'string' && C.SETS.some(function (x) { return x.id === o.title; }) ? o.title : '';
+      s.fw = { wk: DAY.test(fw.wk) ? fw.wk : '', n: Math.min(C.FW_N, num(fw.n)), d: DAY.test(fw.d) ? fw.d : '', dn: Math.min(C.FW_DAY, num(fw.dn)) };
+      s.fs = {}; C.FW_ORDER.forEach(function (g) { if (DAY.test(fs[g])) s.fs[g] = fs[g]; });
+    },
+    note: function (s, statsId, r, d, out, res) {
+      if (res !== 'win') return;
+      var g = P.BY_STATS[statsId], x = obj(r.extra), lv = String(r.level == null ? '' : r.level);
+      // link facts
+      if (statsId === 'dice' && +x.level >= 1 && !s.cf['dice.l1']) s.cf['dice.l1'] = d;
+      if ((statsId === 'chess' || statsId === 'xiangqi') && (x.medium || x.hard) && !s.cf['two.medium']) s.cf['two.medium'] = d;
+      if (statsId === 'sudoku' && /^(expert|master|extreme)/.test(lv) && !s.cf['sudoku.expert']) s.cf['sudoku.expert'] = d;
+      // the festival week: a win in its group counts (5 a day) toward the week sticker
+      var wk = festOf(d);
+      if (g.page !== wk.group || s.fs[wk.group]) return;
+      if (s.fw.wk !== wk.start) s.fw = { wk: wk.start, n: 0, d: '', dn: 0 };
+      if (s.fw.d !== d) { s.fw.d = d; s.fw.dn = 0; }
+      if (s.fw.dn >= C.FW_DAY) return;
+      s.fw.dn++; s.fw.n++;
+      out.fest = { group: wk.group, have: s.fw.n, need: C.FW_N };
+      if (s.fw.n >= C.FW_N) { s.fs[wk.group] = d; out.fest.got = true; P.log(s, { d: d, g: wk.group, k: 'fest', n: 0 }); }
+    }
+  });
+
+  var X = { festOf: festOf, festNow: festNow, collectFacts: facts, itemState: stateOf, lookOpen: opens, itemOf: itemOf, itemsOf: itemsOf, stickers: stickers,
+    readyCount: readyCount, claimItem: claimItem, buyItem: buyItem, setPin: setPin, setsOf: setsOf, setTitle: setTitle, backPay: backPay,
+    COLLECT: C, CITEM: ITEM };
+  Object.keys(X).forEach(function (k) { L[k] = X[k]; });
+})(typeof window !== 'undefined' ? window : globalThis);

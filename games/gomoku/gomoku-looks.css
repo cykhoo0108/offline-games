@@ -1,0 +1,10 @@
+/* Gomoku looks from the Collection (v1.229.0, js/look-row.js). Bamboo board (.gm.bd-bamboo): warm cane slats.
+   Ink Stones (.gm.st-ink): a brush ring on each stone. Day colours, then night ones for the dark theme. Looks only. */
+.gm .looks { width: min(var(--board), 560px); }
+.gm.bd-bamboo { --paper: #e8d69c; }
+.gm.bd-bamboo .board { background-image: repeating-linear-gradient(0deg, rgba(160, 130, 50, .16) 0 2px, transparent 2px calc(var(--cell) * 1.5)),
+  repeating-linear-gradient(90deg, transparent 0 calc(var(--cell) * 3 - 1px), rgba(140, 110, 40, .18) calc(var(--cell) * 3 - 1px) calc(var(--cell) * 3)); border-color: #8a7a3a; }
+:root[data-theme="dark"] .gm.bd-bamboo { --paper: #3a3420; }
+:root[data-theme="dark"] .gm.bd-bamboo .board { border-color: #6a5f30; }
+.gm.st-ink { --blk: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, .18) 0 12%, transparent 13%), radial-gradient(circle, #141413 0 50%, #c9b78a 52% 61%, #141413 63%);
+  --wht: radial-gradient(circle at 36% 30%, #fff 0 12%, transparent 13%), radial-gradient(circle, #f4f2ea 0 50%, #2e2e2b 52% 59%, #f4f2ea 61% 80%, #d6d3c8); }

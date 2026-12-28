@@ -1,0 +1,10 @@
+/* Pip Rails world and map locks (v1.229.0, ui/locks.js): Solo and Host + Play only. Light, like the rest of the game. */
+.wban .wlock { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: .78rem; font-weight: 600; color: #6a5a3a; }
+.wban .wlock[hidden] { display: none; }
+.wban .wlock svg { width: 14px; height: 14px; flex: none; }
+.wban.locked .wthumb svg { filter: grayscale(1) contrast(.7) brightness(1.1); opacity: .6; }
+.wban.locked { border-style: dashed; }
+.sideb.locked .sthumb svg { filter: grayscale(1); opacity: .5; }
+.sideb.locked .st b::after { content: " \1F512"; font-size: .8em; }
+.map-lock { margin: 6px 0 0; font-size: .85rem; color: #5a4a2a; text-align: center; }
+.map-lock[hidden] { display: none; }

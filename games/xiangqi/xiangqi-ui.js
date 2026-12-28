@@ -11,7 +11,7 @@
   var main = $('xq'), boardEl = $('board'), panel = $('panel'), pnText = $('pn-text');
   var turnEl = $('turn'), turnTop = $('turn-top'), trayTop = $('tray-top'), trayBot = $('tray-bot');
   var pauseBtn = $('pause'), undoBtn = $('undo'), drawBtn = $('draw'), resignBtn = $('resign'), newBtn = $('new');
-  var rotBtn = $('rotate'), ftfBtn = $('ftf'), thrBtn = $('thr-btn'), thrSheet = $('thr-sheet'), stripEl = $('strip'), sayEl = $('say'), wrapEl = boardEl.parentNode, viewRow = $('view'), ov = $('overlay'), setupEl = $('setup'), infoEl = $('info'), lookRow = $('look');
+  var rotBtn = $('rotate'), ftfBtn = $('ftf'), thrBtn = $('thr-btn'), thrSheet = $('thr-sheet'), stripEl = $('strip'), sayEl = $('say'), wrapEl = boardEl.parentNode, viewRow = $('view'), ov = $('overlay'), setupEl = $('setup'), infoEl = $('info'), lookEl = $('look');
   var SIDE = { r: 'Red', b: 'Black' }, LEVEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   var FILES = 'abcdefghi';
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
@@ -24,7 +24,9 @@
   // or 'both' (also the pieces you can take). marks: 'strong' (rings and tags) or 'soft' (a glow).
   // look: 'trad' (paper discs with characters, the default) or 'modern' (units seen from above,
   // and the clean board with a blue river); xiangqi-art.js draws them.
-  var set = { rotate: false, ftf: false, mode: 'two', level: 'medium', you: 'r', threat: 'mine', marks: 'strong', look: 'trad' };
+  // v1.229.0 Collection looks: look = the pieces ('trad', 'modern', 'lantern', 'papercut'), board ('paper', 'meadow',
+  // 'dryplain'). Only an open look is kept (js/look-row.js); a locked one falls back to the default with a line.
+  var set = { rotate: false, ftf: false, mode: 'two', level: 'medium', you: 'r', threat: 'mine', marks: 'strong', look: 'trad', board: 'paper' };
   var s0 = null;
   try {
     s0 = JSON.parse(localStorage.getItem(SET_KEY));
@@ -38,11 +40,21 @@
       else if (s0.threat === 'both') set.threat = 'both';
       if (s0.marks === 'soft') set.marks = 'soft';
       set.look = ART.parseLook(s0);
+      // Before v1.229.0 Modern meant Modern pieces on the meadow board.
+      set.board = ['paper', 'meadow', 'dryplain'].indexOf(s0.board) >= 0 ? s0.board : set.look === 'modern' ? 'meadow' : 'paper';
     }
   } catch (e) { s0 = null; }
   // Face-to-face is ON until the player saves another choice.
   set.ftf = FaceToFace.initial(s0);
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
+  // Pieces and Board looks under the board (v1.229.0, js/look-row.js); kept in og.xiangqi.settings.
+  var looks = { pieces: set.look, board: set.board }, lost = window.OGLookRow ? OGLookRow.fix('xiangqi', looks) : [];
+  set.look = looks.pieces; set.board = looks.board;
+  var lookRow = window.OGLookRow ? OGLookRow.mount(lookEl, { game: 'xiangqi', set: looks, onPick: function (k, v) {
+    if (k === 'pieces') set.look = v; else set.board = v;
+    saveSet(); render();
+  } }) : null;
+  if (lost.length && lookRow) lookRow.say(OGLookRow.lostLine(lost));
 
   function cpu() { return meta.mode === 'cpu'; }
   function cpuTurn() { return cpu() && !st.result && st.turn !== meta.you; }
@@ -92,7 +104,7 @@
       });
     });
     // Modern board only (CSS hides it on the paper board): the meadow scenery from xiangqi-scene.js.
-    return '<svg class="lines" viewBox="0 0 90 100" aria-hidden="true">' + SCENE.mod() +
+    return '<svg class="lines" viewBox="0 0 90 100" aria-hidden="true">' + SCENE.mod() + (window.XQDryPlain ? XQDryPlain.dry() : '') +
       '<rect class="ln frame" x="5" y="5" width="80" height="90"/><path class="ln" d="' + d + '"/><path class="ln mk" d="' + mk + '"/>' +
       '<text x="25" y="51.8" text-anchor="middle">楚　河</text><text x="65" y="51.8" text-anchor="middle">漢　界</text></svg>';
   }
@@ -198,7 +210,9 @@
     main.classList.toggle('ftf', ftf);
     FaceToFace.apply(ftf);
     main.classList.toggle('flipped', fl);
-    main.classList.toggle('modern', set.look === 'modern');
+    main.classList.toggle('modern', set.look === 'modern' || set.look === 'papercut');
+    ['lantern', 'papercut'].forEach(function (k) { main.classList.toggle('pc-' + k, set.look === k); });
+    ['meadow', 'dryplain'].forEach(function (k) { main.classList.toggle('bd-' + k, set.board === k); });
     boardEl.dataset.flipped = fl ? '1' : '0';
     pts.forEach(function (el, idx) {
       var v = view(idx), p = st.board[idx], t = tg.indexOf(idx) >= 0;
@@ -243,7 +257,6 @@
     viewRow.hidden = !two;
     rotBtn.setAttribute('aria-pressed', set.rotate ? 'true' : 'false');
     ftfBtn.setAttribute('aria-pressed', set.ftf ? 'true' : 'false');
-    lookRow.querySelectorAll('.btn').forEach(function (bt) { bt.setAttribute('aria-pressed', bt.dataset.v === set.look ? 'true' : 'false'); });
     thrBtn.classList.toggle('off', set.threat === 'off');
     infoEl.textContent = cpu() ? 'Against the computer, ' + LEVEL[meta.level] + '. You are ' + SIDE[meta.you] + '.' : 'Two players.';
     boardEl.dataset.moves = String(st.moves.length);
@@ -466,7 +479,7 @@
   // New game box: the last choices are kept in og.xiangqi.settings.
   var pick = {};
   function openSetup() {
-    pick = { mode: set.mode, level: set.level, you: set.you, look: set.look };
+    pick = { mode: set.mode, level: set.level, you: set.you };
     drawSetup();
     setupEl.classList.add('show');
     var on = setupEl.querySelector('.btn[aria-pressed="true"]');
@@ -486,7 +499,7 @@
   });
   $('su-go').addEventListener('click', function () {
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
-    set.mode = pick.mode; set.level = pick.level; set.you = pick.you; set.look = pick.look;
+    set.mode = pick.mode; set.level = pick.level; set.you = pick.you;
     saveSet();
     setupEl.classList.remove('show');
     newGame({ mode: set.mode, level: set.level, you: set.you });
@@ -560,12 +573,6 @@
     saveSet(); drawSheet(); render();
   });
   $('th-x').addEventListener('click', closeSheet);
-  // Pieces: Traditional | Modern, under the board; kept in og.xiangqi.settings.
-  lookRow.addEventListener('click', function (e) {
-    var bt = e.target.closest('.btn');
-    if (!bt) return;
-    set.look = bt.dataset.v; saveSet(); render();
-  });
   ftfBtn.addEventListener('click', function () { set.ftf = !set.ftf; if (set.ftf) set.rotate = false; saveSet(); render(); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

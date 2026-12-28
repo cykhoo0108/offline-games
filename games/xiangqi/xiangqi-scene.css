@@ -34,9 +34,9 @@
 
 /* A little life when the board opens: the river shimmers and the flags wave, a few times, then
    rest. None under reduced motion or the game's still effects. */
-.xq.modern .sc-wg { animation: xq-shimmer 5s ease-in-out 4 alternate; }
-.xq.modern .sc-pn { animation: xq-wave 2.4s ease-in-out 5; }
-.xq.modern .sc-fg:nth-of-type(2n) .sc-pn { animation-delay: -.9s; }
+.xq.bd-meadow .sc-wg { animation: xq-shimmer 5s ease-in-out 4 alternate; }
+.xq.bd-meadow .sc-pn { animation: xq-wave 2.4s ease-in-out 5; }
+.xq.bd-meadow .sc-fg:nth-of-type(2n) .sc-pn { animation-delay: -.9s; }
 @keyframes xq-shimmer { 0% { transform: translateX(-1.2px); opacity: .7; } 100% { transform: translateX(1.2px); opacity: 1; } }
 @keyframes xq-wave { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.6) skewY(4deg); } }
 .fx-still .sc-wg, .fx-still .sc-pn { animation: none !important; }

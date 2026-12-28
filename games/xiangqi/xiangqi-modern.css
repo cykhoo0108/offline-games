@@ -16,32 +16,31 @@
 .xq.modern .tray .pc { border-width: 1.5px; box-shadow: none; }
 .xq.modern .pt.sel .pc { background: var(--accent-soft); }
 
-/* Modern board (v1.215.0): a meadow with a river right across, pale palaces, green-brown lines.
+/* Meadow camp board (v1.215.0; its own look since v1.229.0, .xq.bd-meadow): a meadow with a river right across, pale palaces, green-brown lines.
    The scenery on it is xiangqi-scene.js + xiangqi-scene.css. */
 .lines .mod { display: none; }
-.xq.modern .lines .mod { display: inline; }
-.xq.modern .board { background: #e3ebcf; border-color: #b9c79a; border-radius: 6px; box-shadow: 0 0 0 3px #cbd9a8; }
-.xq.modern .lines .ln { stroke: #8f9c74; }
-.xq.modern .lines .frame { stroke-width: 1.5px; }
-.xq.modern .lines .mk { stroke: #a9b78e; }
+.xq.bd-meadow .lines .mod { display: inline; }
+.xq.bd-meadow .board { background: #e3ebcf; border-color: #b9c79a; border-radius: 6px; box-shadow: 0 0 0 3px #cbd9a8; }
+.xq.bd-meadow .lines .ln { stroke: #8f9c74; }
+.xq.bd-meadow .lines .frame { stroke-width: 1.5px; }
+.xq.bd-meadow .lines .mk { stroke: #a9b78e; }
 .lines .river { fill: #cde2ea; }
 .lines .palace { fill: #e9e2c8; }
 .lines .wave { stroke: #a5c8d4; fill: none; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
-.xq.modern .lines text { fill: #6f8f9a; }
+.xq.bd-meadow .lines text { fill: #6f8f9a; }
 
 :root[data-theme="dark"] .xq.modern { --disc: #2e2c28; }
-:root[data-theme="dark"] .xq.modern .board { background: #1f2a22; border-color: #33443a; box-shadow: 0 0 0 3px #26342b; }
-:root[data-theme="dark"] .xq.modern .lines .ln { stroke: #6f8070; }
-:root[data-theme="dark"] .xq.modern .lines .mk { stroke: #4b5b4d; }
+:root[data-theme="dark"] .xq.bd-meadow .board { background: #1f2a22; border-color: #33443a; box-shadow: 0 0 0 3px #26342b; }
+:root[data-theme="dark"] .xq.bd-meadow .lines .ln { stroke: #6f8070; }
+:root[data-theme="dark"] .xq.bd-meadow .lines .mk { stroke: #4b5b4d; }
 :root[data-theme="dark"] .lines .river { fill: #1d313b; }
 :root[data-theme="dark"] .lines .palace { fill: #283229; }
 :root[data-theme="dark"] .lines .wave { stroke: #3a5f6c; }
-:root[data-theme="dark"] .xq.modern .lines text { fill: #7fa0ab; }
+:root[data-theme="dark"] .xq.bd-meadow .lines text { fill: #7fa0ab; }
 :root[data-theme="dark"] .xq.modern .pc { box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
 
-/* Pieces row under the board. */
-.view.look { align-items: center; }
-.look-l { flex: none; font-size: .85rem; font-weight: 600; color: var(--muted); padding-right: 2px; }
+/* v1.229.0: the Looks rows under the board are js/look-row.js + css/look-row.css. */
+.xq-looks { width: min(var(--board), 560px); }
 
 /* How to play: which Modern figure is which piece. */
 .xq-legend { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px 10px; }

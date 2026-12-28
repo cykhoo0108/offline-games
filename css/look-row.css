@@ -1,0 +1,21 @@
+/* Linked games Phase 5.0 (v1.229.0): the Looks rows under a two-player board (js/look-row.js). A row a kind
+   (Pieces, Board, Stones): a small picture and the name on each button; a locked one has a lock and its count. */
+.lk { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+/* One line a row, scrolling sideways when it is longer than the board, so the rows stay short under the board. */
+.lk-row { display: flex; align-items: center; gap: 6px; padding: 2px 2px 2px; overflow-x: auto; scrollbar-width: none; }
+.lk-row::-webkit-scrollbar { display: none; }
+.lk-l { flex: none; width: 3.4em; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.lk-b { position: relative; flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 3px 10px 3px 4px; border-radius: 22px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--fg); font: 600 .82rem var(--font); cursor: pointer; }
+.lk-b .ca { width: 30px; height: 30px; flex: none; }
+.lk-b[aria-pressed="true"] { border-color: var(--pencil); box-shadow: inset 0 0 0 1.5px var(--pencil); }
+.lk-b:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.lk-b.lock { border-style: dashed; color: var(--muted); }
+.lk-b.lock .ca { filter: grayscale(1) contrast(.6) brightness(1.15); opacity: .55; }
+.lk-b .ca-lock { width: 14px; height: 14px; color: var(--muted); }
+.lk-b small { font-size: .7rem; font-weight: 700; color: var(--muted); }
+.lk-b.ready { border-color: #d9a63a; box-shadow: 0 0 0 3px color-mix(in srgb, #e6ad1f 35%, transparent); }
+.lk-b.ready small { color: #8a5a00; }
+.lk-say { margin: 0; padding: 0 4px; width: min(var(--board, 100%), 560px); font-size: .8rem; color: var(--muted); }
+.lk-say:empty { display: none; }
+.lk-say a { color: var(--pencil); }

@@ -39,6 +39,8 @@
   // Face-to-face is ON until the player saves another choice (as Chinese Chess).
   set.ftf = FaceToFace.initial(s0);
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
+  // v1.229.0 Collection looks under the board (js/look-row.js): only an open look is kept; kept in og.gomoku.settings.
+  var LOOKS = window.OGLookRow ? OGLookRow.attach({ game: 'gomoku', main: main, el: $('looks'), saved: s0, set: set, save: function () { saveSet(); }, after: function () {  } }) : null;
 
   function cpu() { return meta.mode === 'cpu'; }
   function cpuTurn() { return cpu() && !st.result && st.turn !== meta.you; }

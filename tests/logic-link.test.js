@@ -19,6 +19,8 @@ function mem(init) {
 const at = (day, h) => new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), h || 10);
 const D1 = '2026-12-27', D2 = '2026-12-28';
 const win = (daily) => ({ result: 'win', daily: !!daily });
+// v1.229.0: the festival week's group pays +1 on a first win (out.fb, tests/logic-link5.test.js); these count the Phase 1 pays.
+const fb = (c) => (c && c.fb) || 0;
 
 test('data: every menu game is on its page, with its stats ids', () => {
   const pages = D.PAGES.map((p) => p.id);
@@ -37,16 +39,17 @@ test('pennies: first win 1, daily 1 more, repeat 0, a loss 0, stamp once +5', ()
   const st = mem();
   assert.equal(L.note(st, 'sudoku', { result: 'loss' }, at(D1)), null);
   const a = L.note(st, 'sudoku', win(false), at(D1));
-  assert.equal(a.coins, 1 + 5); assert.equal(a.stamp, true);
+  assert.equal(a.coins - fb(a), 1 + 5); assert.equal(a.stamp, true);
+  assert.equal(fb(a), 1, '2026-12-27 is Grids Week');
   const b = L.note(st, 'sudoku', win(true), at(D1));
   assert.equal(b.coins, 1); assert.equal(b.stamp, false);
   assert.equal(L.note(st, 'sudoku', win(true), at(D1)), null, 'a second daily the same day pays nothing');
   assert.equal(L.note(st, 'sudoku', win(false), at(D1)), null);
   const s = L.read(st);
-  assert.equal(s.coins, 7); assert.equal(s.t.coins, 2); assert.equal(s.stamps.sudoku, D1);
+  assert.equal(s.coins, 8); assert.equal(s.t.coins, 3); assert.equal(s.stamps.sudoku, D1);
   assert.deepEqual(s.dsticks.sudoku, [D1]);
   const c = L.note(st, 'sudoku', win(false), at(D2));
-  assert.equal(c.coins, 1, 'a new day pays the first win again');
+  assert.equal(c.coins, 1, 'a new day pays the first win again (Pictures Week now: no bonus for Sudoku)');
   assert.equal(L.read(st).t.coins, 1, 'the tally resets');
 });
 
@@ -62,7 +65,7 @@ test('pennies: the 20 a day cap; stamps and pages on top', () => {
 });
 
 // v1.227.0: Weekly Tour tasks pay on top (tests/logic-link3.test.js); these tests count the Phase 1 pays only.
-const p1 = (c) => c.coins - (c.tour || []).length * 2 - (c.tourAll ? 10 : 0);
+const p1 = (c) => c.coins - (c.tour || []).length * 2 - (c.tourAll ? 10 : 0) - fb(c);
 
 test('pennies: 3 dailies on one page +3, a full page +15 once', () => {
   const st = mem();

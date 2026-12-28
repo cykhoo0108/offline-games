@@ -26,6 +26,8 @@
     if (s0 && MODES.indexOf(s0.mode) >= 0) set.mode = s0.mode;
   } catch (e) { s0 = null; }
   set.ftf = FaceToFace.initial(s0);   // Face-to-face is ON until the player saves another choice.
+  // v1.229.0 Collection looks under the board (js/look-row.js): only an open look is kept; kept in og.mancala.settings.
+  var LOOKS = window.OGLookRow ? OGLookRow.attach({ game: 'mancala', main: main, el: $('looks'), saved: s0, set: set, save: function () { saveSet(); }, after: function () {  } }) : null;
 
   function cpu() { return mode !== 'two'; }
   function name(p) { return cpu() ? (p === 1 ? 'You' : 'Computer') : 'Player ' + p; }

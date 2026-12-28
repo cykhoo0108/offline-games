@@ -1,0 +1,178 @@
+// The Passport's Collection tab (v1.229.0, offline-apps-design/linked-games/phase5/NOTES.md P9). Two top tabs, Stamps (the
+// Phase 1-4 page, as it was) and Collection: the cover (your Pip, a title, the 8 week stickers), this festival week,
+// filters, then a block a game with a tile an item (locked: a grey shape, its task and n of m; Ready: Claim; Owned; in use
+// is the game's own pick). A tap opens the item sheet: big picture, its routes with progress, Pennies to get it sooner,
+// Pin, Go to the game. The Collection never writes a game's save: Use it opens the game. Rules: js/link-collect.js;
+// art: js/collect-art.js; styles: css/collect.css. Effects off or reduced motion: no pop.
+(function (root) {
+  'use strict';
+  var L = root.OGLink, U = root.OGLinkUI, A = root.OGCollectArt, doc = root.document;
+  if (!L || !U || !A || !L.itemsOf || !doc.getElementById('cl')) return;
+  var $ = function (id) { return doc.getElementById(id); };
+  try { L.backPay(U.store()); } catch (e) { /* never breaks the page */ }
+  var st = U.store(), C = L.COLLECT, esc = U.esc, filt = 'all', sheetId = '', lastFocus = null;
+  var GAMES = ['xiangqi', 'chess', 'gomoku', 'animalchess', 'mancala'];
+  var FILTERS = [['all', 'All'], ['looks', 'Looks'], ['places', 'Places'], ['festival', 'Festival'], ['wardrobe', 'Wardrobe'], ['sets', 'Sets']];
+  var ROOT = '../';
+  function gname(g) { return g === 'piprails' ? 'Pip Rails' : L.BY_ID[g] ? L.BY_ID[g].name : g; }
+  function pageName(id) { var p = L.DATA.PAGES.filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
+  function bar(n, of) { return '<span class="cl-bar" aria-hidden="true"><i style="width:' + Math.round(Math.min(1, of ? n / of : 0) * 100) + '%"></i></span>'; }
+  function seg(n, of) { var s = '<span class="seg" aria-hidden="true">'; for (var i = 0; i < Math.min(of, 10); i++) s += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return s + '</span>'; }
+
+  // ---- Top tabs: Stamps | Collection
+  var stampsPart = [];
+  (function () {
+    var top = $('pp-top'), n = top.nextElementSibling;
+    while (n) { if (n.id !== 'cl' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
+  })();
+  function showTab(which, focus) {
+    var cl = which === 'collection';
+    $('pp-tab-s').setAttribute('aria-selected', String(!cl)); $('pp-tab-c').setAttribute('aria-selected', String(cl));
+    $('pp-tab-s').tabIndex = cl ? -1 : 0; $('pp-tab-c').tabIndex = cl ? 0 : -1;
+    // style, not hidden: the Stamps tab's own code keeps setting hidden on its parts, and some show with display: flex.
+    stampsPart.forEach(function (el) { el.style.display = cl ? 'none' : ''; });
+    $('cl').hidden = !cl;
+    if (cl) draw();
+    if (focus) (cl ? $('pp-tab-c') : $('pp-tab-s')).focus();
+    try { root.history.replaceState(null, '', root.location.pathname + root.location.search + (cl ? '#collection' : '')); } catch (e) { /* old browsers */ }
+  }
+  $('pp-tab-s').addEventListener('click', function () { showTab('stamps'); });
+  $('pp-tab-c').addEventListener('click', function () { showTab('collection'); });
+  $('pp-top').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showTab($('pp-tab-c').getAttribute('aria-selected') === 'true' ? 'stamps' : 'collection', true); }
+  });
+
+  function wardrobe(s) { return L.wardrobe ? L.wardrobe(s) : []; }
+  function readyN(s) { return L.readyCount(st) + wardrobe(s).filter(function (w) { return w.ready; }).length; }
+  function dot() { var s = L.read(st), n = readyN(s), d = $('pp-tab-dot'); d.hidden = !n; d.textContent = n ? String(n) : ''; $('pp-tab-c').setAttribute('aria-label', 'Collection' + (n ? ', ' + n + ' to claim' : '')); }
+
+  // ---- Tiles
+  function tile(x, opt) {
+    opt = opt || {};
+    var lock = !x.open && !x.ready, cls = 'cl-tile' + (lock ? ' lock' : '') + (x.ready ? ' ready' : '') + (x.own && !x.starter ? ' own' : '') + (opt.on ? ' on' : '') + (opt.pin ? ' pinned' : '');
+    var sub = x.ready ? '<span class="cl-claim">Claim</span>' : x.starter ? '<small>Starter</small>' : x.open ? '<small>' + (x.own ? 'Owned' : 'Open') + '</small>' :
+      '<small>' + esc(opt.task || x.task) + '</small>' + (x.need ? bar(x.have, x.need) : '');
+    var lab = x.name + ', ' + (opt.kind || gname(x.game) + ' ' + (C.KINDS[x.kind] || '').toLowerCase()) + ', ' + (x.ready ? 'ready to claim' : x.starter ? 'starter' : x.open ? 'owned' : 'locked, ' + (opt.task || x.task) + ', ' + x.have + ' of ' + x.need);
+    return '<button type="button" class="' + cls + '" data-id="' + esc(x.id) + '" aria-label="' + esc(lab) + '"><span class="cl-art">' + (opt.art || A.of(x.id)) + (lock ? A.LOCK : '') + '</span><b>' + esc(x.name) + '</b>' + sub + '</button>';
+  }
+  function block(title, tiles, have, all) {
+    return '<section class="cl-blk"><h3>' + esc(title) + (all ? ' <span>' + have + ' of ' + all + '</span>' : '') + '</h3><div class="cl-grid">' + tiles.join('') + '</div></section>';
+  }
+  function wTile(w) {
+    var x = { id: w.id, name: w.name, game: '', kind: w.slot, open: w.own, own: w.own, ready: w.ready, starter: false, have: w.have, need: w.need, task: w.task || (w.price ? w.price + ' Pennies' : '') };
+    return tile(x, { kind: 'Pip ' + w.slot, on: w.on, task: x.task });
+  }
+  function draw() {
+    var s = L.read(st), f = L.festNow(st), all = L.itemsOf(st), sets = L.setsOf(st), stk = L.stickers(st), pin = s.pin, out = '';
+    var title = sets.filter(function (x) { return x.id === s.title; })[0];
+    var bk = sets.filter(function (x) { return x.id === 'boardkeeper'; })[0];
+    $('cl-cover').innerHTML = '<span class="pip" aria-hidden="true">' + (root.OGTownArt ? root.OGTownArt.pip(L.wearOf(s), {}) : '') + '</span><span class="cl-who"><b>' + (title ? 'Title: ' + esc(title.title) : 'Title: none yet') + '</b>' +
+      '<small>' + esc(bk.name) + ': ' + bk.have + ' of ' + bk.need + ' boards</small><span class="cl-stk" aria-label="Week stickers: ' + stk.filter(function (x) { return x.own; }).length + ' of 8">' +
+      stk.map(function (x) { return '<span class="' + (x.own ? '' : 'no') + '">' + A.sticker(x.group) + '</span>'; }).join('') + '</span></span>' +
+      (sets.some(function (x) { return x.done; }) ? '<button class="btn" type="button" id="cl-title">Change</button>' : '');
+    $('cl-fest').innerHTML = f.on ? '<span class="fw" style="--fwc:' + A.STICKER[f.group][0] + '"><span class="fw-st' + (f.got ? ' got' : '') + '">' + A.sticker(f.group) + '</span><span class="fw-t"><b>' + esc(f.name) + '</b><small>First wins in ' + esc(pageName(f.group)) +
+      ' pay double. ' + (f.got ? 'Sticker won!' : 'Sticker ' + seg(f.have, f.need).replace('seg', 'fw-bar') + ' ' + f.have + ' of ' + f.need) + ' &middot; ' + f.left + (f.left === 1 ? ' day' : ' days') + ' left</small></span></span>' :
+      '<p class="cl-empty">Linked games is off: festival weeks, link tasks and the shop wait. Looks your games open still open.</p>';
+    $('cl-filt').innerHTML = FILTERS.map(function (x) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (x[0] === filt) + '">' + x[1] + '</button>'; }).join('');
+    function gameBlock(g) {
+      var xs = all.filter(function (x) { return x.game === g; });
+      return block(gname(g), xs.map(function (x) { return tile(x, { pin: pin === x.id }); }), xs.filter(function (x) { return x.open; }).length, xs.length);
+    }
+    if (filt === 'all' || filt === 'looks') GAMES.forEach(function (g) { out += gameBlock(g); });
+    if (filt === 'all' || filt === 'places') out += gameBlock('piprails');
+    if (filt === 'all' || filt === 'festival') out += block('Week stickers', stk.map(function (x) {
+      var t = x.now ? x.task.replace(/ during .*/, ' this week') : 'Back in ' + Math.max(1, Math.round(x.back / 7)) + (Math.round(x.back / 7) > 1 ? ' weeks' : ' week');
+      return tile(x, { kind: 'week sticker', task: t, pin: pin === x.id });
+    }), stk.filter(function (x) { return x.own; }).length, 8);
+    if (filt === 'all' || filt === 'wardrobe') {
+      var w = wardrobe(s);
+      out += w.length ? block('Your Pip', w.map(wTile), w.filter(function (x) { return x.own; }).length, w.length) : block('Your Pip', ['<p class="cl-empty">Pip\u2019s wardrobe opens with Pip Town.</p>']);
+    }
+    if (filt === 'all' || filt === 'sets') {
+      out += '<section class="cl-blk"><h3>Sets</h3><div class="cl-sets">' + sets.map(function (x) {
+        return '<div class="cl-set' + (x.done ? '' : ' no') + '">' + A.ribbon(x.title) + '<div><b>' + esc(x.name) + '</b><small>' + (x.done ? 'Done: the title \u201c' + esc(x.title) + '\u201d is yours.' : x.have + ' of ' + x.need + (x.items.length ? ' boards' : ' week stickers') + '. Done gives the title \u201c' + esc(x.title) + '\u201d.') + '</small></div>' +
+          (x.done ? '<button class="btn" type="button" data-title="' + x.id + '" aria-pressed="' + (s.title === x.id) + '">' + (s.title === x.id ? 'Worn' : 'Wear') + '</button>' : '') + '</div>';
+      }).join('') + '</div><p class="cl-empty">Titles show on your Passport only, never on scores.</p></section>';
+    }
+    $('cl-list').innerHTML = out;
+    dot();
+  }
+
+  // ---- The item sheet
+  function wearItem(id) { var s = L.read(st); return wardrobe(s).filter(function (w) { return w.id === id; })[0] || null; }
+  function sheet(id) {
+    var x = /^avatar\./.test(id) ? null : L.itemOf(st, id), w = x ? null : wearItem(id), s = L.read(st), h = '';
+    if (!x && /^fest\./.test(id)) x = L.stickers(st).filter(function (y) { return y.id === id; })[0];
+    if (!x && !w) return;
+    sheetId = id;
+    var el = $('cl-sheet'), lock, btns = '';
+    if (w) {
+      lock = !w.own && !w.ready;
+      h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(w.name) + '</h2><p class="cl-meta">Your Pip &middot; ' + esc(w.slot) + ' &middot; a look</p>' +
+        '<span class="cl-st' + (w.ready ? ' ready' : w.own ? ' own' : '') + '">' + (w.ready ? 'Ready' : w.own ? 'Owned' : 'Locked') + '</span>' +
+        (w.task ? '<ul class="cl-routes"><li><span>' + esc(w.task) + '</span>' + seg(w.have, w.need) + '<span class="n">' + w.have + ' of ' + w.need + '</span></li></ul>' : w.price ? '<ul class="cl-routes"><li><span>' + w.price + ' Pip Pennies in Pip Town</span><span class="n">you have ' + s.coins + '</span></li></ul>' : '');
+      if (w.ready) btns += '<button class="btn primary" type="button" data-act="wclaim">Claim</button>';
+      else if (!w.own && w.price) btns += '<button class="btn primary" type="button" data-act="wbuy"' + (s.on && s.coins >= w.price ? '' : ' disabled') + '>Buy for ' + w.price + '</button>';
+      btns += '<a class="btn" href="' + ROOT + 'town/">Pip Town</a>';
+    } else {
+      lock = !x.open && !x.ready;
+      var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
+      h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(x.name) + (x.kind === 'map' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
+        '<p class="cl-meta">' + kind + (x.kind === 'map' ? ' &middot; a place' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
+        '<span class="cl-st' + (x.ready ? ' ready' : x.open ? ' own' : '') + '">' + (x.ready ? 'Ready' : x.starter ? 'Starter' : x.open ? 'Owned' : 'Locked') + '</span>';
+      var rows = x.routes.map(function (r, i) {
+        return '<li><span>' + (i ? 'Or: ' : '') + esc(r.task) + (r.own ? '' : ' <small>(link)</small>') + '</span>' + (r.met ? '<span class="met">Done</span>' : seg(r.have, r.need) + '<span class="n">' + r.have + ' of ' + r.need + '</span>') + '</li>';
+      });
+      if (x.kind === 'sticker') rows.push('<li><span>' + esc(x.task) + '</span>' + (x.own ? '<span class="met">Won</span>' : x.now ? seg(x.have, x.need) + '<span class="n">' + x.have + ' of ' + x.need + '</span>' : '<span class="n">back in ' + Math.max(1, Math.round(x.back / 7)) + ' wk</span>') + '</li>');
+      if (!x.open && x.price) rows.push('<li><span>Or: ' + x.price + ' Pip Pennies' + (x.needs && !L.lookOpen(st, x.needs) ? ' (after ' + esc(L.itemOf(st, x.needs).name) + ')' : '') + '</span><span class="n">you have ' + s.coins + '</span></li>');
+      if (!x.open && !x.price && x.only) rows.push('<li><span>Only from that game, not for sale.</span></li>');
+      if (!s.on && !x.open) rows.push('<li><span>Turn on Linked games to earn this by a link or Pennies. Its own game still opens it.</span></li>');
+      if (rows.length) h += '<ul class="cl-routes">' + rows.join('') + '</ul>';
+      if (x.ready) btns += '<button class="btn primary" type="button" data-act="claim">Claim</button>';
+      else if (x.canBuy) btns += '<button class="btn primary" type="button" data-act="buy">Buy for ' + x.price + '</button>';
+      if (!x.open && !x.starter) btns += '<button class="btn" type="button" data-act="pin" aria-pressed="' + (s.pin === id) + '">' + (s.pin === id ? 'Pinned' : 'Pin') + '</button>';
+      var go = x.open ? x.game : (x.routes.filter(function (r) { return !r.met; })[0] || {}).go || x.game;
+      if (go) btns += '<a class="btn" href="' + ROOT + 'games/' + go + '/">' + (x.open && x.kind !== 'map' ? 'Use it in ' : 'Go: ') + esc(gname(go)) + '</a>';
+    }
+    h += '<div class="cl-btns">' + btns + '<button class="btn" type="button" data-act="x">Close</button></div><p class="cl-say" id="cl-say" role="status"></p>';
+    el.querySelector('.in').innerHTML = h;
+    el.classList.toggle('lock', lock);
+    el.hidden = false;
+    var b = el.querySelector('.cl-btns .btn'); if (b) b.focus();
+  }
+  function closeSheet() { $('cl-sheet').hidden = true; sheetId = ''; draw(); if (lastFocus && doc.body.contains(lastFocus)) lastFocus.focus(); else { var t = $('cl-list').querySelector('[data-id]'); if (t) t.focus(); } }
+  function pop() { var b = $('cl-sheet').querySelector('.cl-big'); if (b && !U.calm()) { b.classList.remove('cl-pop'); void b.offsetWidth; b.classList.add('cl-pop'); } }
+  $('cl-sheet').addEventListener('click', function (e) {
+    if (e.target === $('cl-sheet')) { closeSheet(); return; }
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act'), id = sheetId, r, msg = '';
+    if (a === 'x') { closeSheet(); return; }
+    if (a === 'claim') { r = L.claimItem(st, id); msg = r.ok ? 'Claimed. It is yours.' : 'Not yet.'; }
+    else if (a === 'buy') { r = L.buyItem(st, id); msg = r.ok ? 'Bought. It is yours.' : r.why === 'coins' ? 'Not enough Pennies yet.' : 'Can not buy it now.'; }
+    else if (a === 'wclaim') { r = L.claimWear(st, id); msg = r.ok ? 'Claimed. Wear it in Pip Town.' : 'Not yet.'; }
+    else if (a === 'wbuy') { r = L.buyWear(st, id); msg = r.ok ? 'Bought. Wear it in Pip Town.' : 'Can not buy it now.'; }
+    else if (a === 'pin') { var on = L.read(st).pin === id; L.setPin(st, on ? '' : id); msg = on ? 'Unpinned.' : 'Pinned: its task shows on Home.'; r = { ok: true }; }
+    sheet(id);
+    if (r && r.ok && (a === 'claim' || a === 'buy' || a === 'wclaim' || a === 'wbuy')) pop();
+    $('cl-say').textContent = msg;
+    if (typeof root.ppRedraw === 'function') root.ppRedraw();
+  });
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cl-sheet').hidden) closeSheet(); });
+  $('cl').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-id]'), f = e.target.closest('[data-f]'), ti = e.target.closest('[data-title]');
+    if (t) { lastFocus = t; sheet(t.getAttribute('data-id')); return; }
+    if (f) { filt = f.getAttribute('data-f'); draw(); var nb = $('cl-filt').querySelector('[data-f="' + filt + '"]'); if (nb) nb.focus(); return; }
+    if (ti) { var id = ti.getAttribute('data-title'); L.setTitle(st, L.read(st).title === id ? '' : id); draw(); return; }
+    if (e.target.id === 'cl-title') { filt = 'sets'; draw(); }
+  });
+  // Arrow keys move between tiles in a grid.
+  $('cl').addEventListener('keydown', function (e) {
+    var t = e.target.closest && e.target.closest('.cl-tile'); if (!t) return;
+    var k = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key]; if (!k) return;
+    var all = Array.prototype.slice.call($('cl-list').querySelectorAll('.cl-tile')), cols = root.innerWidth < 360 ? 2 : 3;
+    if (Math.abs(k) === 3) k = k > 0 ? cols : -cols;
+    var n = all[all.indexOf(t) + k]; if (n) { e.preventDefault(); n.focus(); }
+  });
+  dot();
+  if (root.location.hash === '#collection') showTab('collection');
+})(typeof window !== 'undefined' ? window : globalThis);
