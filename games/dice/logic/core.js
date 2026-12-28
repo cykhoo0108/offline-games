@@ -65,6 +65,7 @@
   D.PHASE2 = { hp: 1 / 4, rage: 1 };  // level 3 (v1.89.0; was level 5): a boss gets up once more
   D.CHAIN_AT = 5;                      // v1.65.0 Chain Arc (Storm Well tree): Arc hits three times from this Shock (was 4)
   D.MIRROR_REST = 2;                   // v1.198.0 2 (was 1: Oak Well empty L3 3 -> 1.5, empty L3 + all threats 0.5 -> 0; pip-l5). v1.67.0 Mirror: after it sends a hit back, it rests this many turns (L5 bosses' Raise made it a free kill)
+  D.FURY_BIG_AT = 5;                   // v1.243.1 Deep Rage (Warrior tree), threat runs only: a foe hit this big past your block gives 1 more Fury
   D.GBIG_AT = 12;                      // v1.48.0 Old Wounds (Guardian tree): a foe hit this big (before block) gives more Grudge
   D.FIRE_MAX = 5;           // the Fire Sword lifts burn to 5 at most (Torch burn can go on top)
   D.WYV_BURN_CUT = 3;       // v1.198.0 a Wyvern run's burn cap is 3 lower (2; Hot Scales 3; was 2 lower: full L3 + all threats 40.5 -> 27.5, pip-l5)

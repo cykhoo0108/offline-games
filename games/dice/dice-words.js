@@ -536,7 +536,7 @@
     "Once a run, at 0 health you get up with 20% health.":"1×/run: at 0 {heart}, get up with 20%",
     "Up Again gets you up with 20% more health (40%).":"Up Again: +20% more (40%)",
     "Start each fight with Fury 1 (new runs: codes with a weapon letter).":"Fight start: 1 {fury} (new runs: codes with a weapon letter)",
-    "Fury goes up to 4, not 3.":"{fury} max 4, not 3",
+    "Fury goes up to 4, not 3. With threats on, a foe hit that deals 5 or more past your block gives 1 more Fury.":"{fury} max 4, not 3 · threats on: a 5+ hit past {shield}: +1 {fury}",
     "Battle Drum shows up more often (an extra pick).":"Battle Drum shows up more (+1 pick)",
     "When you spend Fury, block 1 for each stack.":"Spend {fury}: 1 {shield} per stack",
     "Each fight starts with Fury 1 more.":"Fight start: +1 {fury}",

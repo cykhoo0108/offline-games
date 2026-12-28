@@ -9,6 +9,11 @@ in the menu footer):
 
 
 
+## v1.243.1
+
+- Pip Climb Warrior vs threats (it_ea29772a): Deep Rage (`w-max`) also gives 1 more Fury for each foe hit of
+  `D.FURY_BIG_AT` (5) or more past your block, on threat runs only (`furyThr`, `logic/turn.js`). No-threat runs unchanged.
+
 ## v1.233.0
 
 - Linked games Phase 7, gated modes (it_ade46087; notes, mocks in `offline-apps-design/linked-games/phase7/`).
