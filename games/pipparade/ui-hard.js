@@ -6,6 +6,9 @@
   var ui = window.PipParadeUI;
   var $ = ui.$, H = ui.H, KEY = ui.KEY, ST = ui.ST, U = ui.U, save = ui.save;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // v1.230.0 Linked games Phase 5.1: Early Hard (40 Pennies a world, js/early-buy.js); the rule (hard.js) asks PQ.hardEarly.
+  var EG = window.OGEarly || null;
+  PQ.hardEarly = function (w) { return !!EG && EG.has('pipparade', w); };
   ui.hardOn = hardOn; ui.hardCtx = hardCtx; ui.renderHard = renderHard; ui.renderGaunt = renderGaunt; ui.hardFinish = hardFinish; ui.runMode = runMode; ui.runTag = runTag;
   if (!save.hstars || typeof save.hstars !== 'object') save.hstars = {};
   if (!save.gnt || typeof save.gnt !== 'object') save.gnt = { best: 0, runs: 0, dust: 0 };
@@ -27,7 +30,14 @@
   function renderHard() {
     var box = $('w-mode'), w = U.world, can = w != null && PQ.hardWorld(w, save.stars);
     if (!can) U.hard = 0;
-    box.hidden = !can;
+    var eo = !can && w != null && EG && PQ.hardEarlyReady(w, save.stars) && !(save.stars[w * 5 + 4] > 0) ? EG.offer('pipparade') : null;   // v1.230.0 Early Hard
+    box.hidden = !can && !eo;
+    if (eo) {
+      box.innerHTML = '<button class="gb sm hd early" type="button" id="b-hearly"' + (eo.can ? '' : ' aria-disabled="true"') + ' aria-label="Open Hard early for ' + eo.price + ' Pip Pennies' + (eo.on ? '. You have ' + eo.coins : '. Linked games is off') + '">' + EG.label(eo, 'Hard early') + '</button>' +
+        '<span class="hsay" id="hsay" role="status">' + (eo.on ? 'Or beat the boss to open Hard.' : 'Turn on Linked games to open it early.') + '</span>';
+      $('stages').classList.remove('hard');
+      return;
+    }
     box.innerHTML = can ? '<button class="gb sm" type="button" data-mode="0" aria-pressed="' + !U.hard + '">Normal</button><button class="gb sm hd" type="button" data-mode="1" aria-pressed="' + !!U.hard + '">Hard</button>' : '';
     $('stages').classList.toggle('hard', !!U.hard);
     var card = $('scard').firstChild;
@@ -44,6 +54,13 @@
       (on ? '<button class="gb go" type="button" id="b-gaunt">Start</button>' : '') + '</div>';
   }
   document.addEventListener('click', function (e) {
+    if (e.target.closest('#b-hearly')) {   // v1.230.0 Early Hard (js/early-buy.js)
+      var r = EG.buy('pipparade', U.world);
+      if (!r.ok) { $('hsay').textContent = r.say; return; }
+      ui.renderHome();
+      var hb = $('w-mode').querySelector('[data-mode="1"]'); if (hb) hb.focus();
+      return;
+    }
     var m = e.target.closest('#w-mode [data-mode]');
     if (m) { U.hard = +m.getAttribute('data-mode'); U.stage = U.world * 5; var c = U.hard ? hardCtx() : null; if (c && c.next(U.world) != null) U.stage = c.next(U.world); ui.renderHome(); var f = $('w-mode').querySelector('[aria-pressed="true"]'); if (f) f.focus(); return; }
     if (e.target.closest('#b-gaunt')) startGaunt();

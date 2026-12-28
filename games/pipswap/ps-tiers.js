@@ -33,6 +33,9 @@
     function idAt(w, p) { return WORLDS[w] ? WORLDS[w].ids[p - 1] : 0; }
     function won(sv, n) { return !!(n && sv.best[n]); }
     // World w is open once level 10 of the world before is won (or one of its own levels was opened before).
+    // v1.230.0 (Linked games Phase 5.1): Early bosses open a world's gate once its level 10 is won. E.bossEarly(w) says if
+    // they were bought (the page sets it from js/link-collect.js earlyHas; here always false, so the rules stay pure).
+    E.bossEarly = function () { return false; };
     function worldOpen(sv, w) {
       if (!w) return true;
       if (won(sv, idAt(w - 1, 10))) return true;
@@ -44,7 +47,7 @@
       var q = POS[n]; if (!q) return false;
       if (won(sv, n) || (sv.open && sv.open[n])) return true;
       if (!worldOpen(sv, q.w)) return false;
-      if (q.p > 20) return won(sv, idAt(q.w, 15));
+      if (q.p > 20) return won(sv, idAt(q.w, 15)) || (won(sv, idAt(q.w, 10)) && !!E.bossEarly(q.w));   // v1.230.0 Early bosses
       return q.p === 1 || won(sv, idAt(q.w, q.p - 1));
     }
     // The next level to play: the first open one not yet won, in play order (main levels first, then bosses).

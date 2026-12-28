@@ -88,7 +88,7 @@
     var nx = nextIn(wi); if (nx) return nx;
     var op = w.ids.filter(function (n) { return E.levelOpen(sv, n); }); return op.length ? op[op.length - 1] : w.ids[0];
   }
-  function gateWords(wi, open) { return open ? 'Gate to the bosses, open. Boss 1 and Boss 2 are past it.' : 'Gate to the bosses, locked: win level ' + E.label(E.idAt(wi, 15)) + ' to open'; }
+  function gateWords(wi, open) { return open ? 'Gate to the bosses, open. Boss 1 and Boss 2 are past it.' : 'Gate to the bosses, locked: win level ' + E.label(E.idAt(wi, 15)) + ' to open' + (gateOffer(wi) ? ', or open it early' : ''); }
   function drawGate(g, open) {
     var c = g.querySelector('canvas'), x = c.getContext('2d'), d = Math.min(2, window.devicePixelRatio || 1);
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(d, 0, 0, d, 0, 0); MA.gate(x, 60, 52, open);
@@ -203,8 +203,33 @@
     if (ML.walking && ML.target === j) { ML.finish(); return; }
     ML.go(j, function () { if (mapSv().at[wi] !== n) { mapSv().at[wi] = n; save(); } levelCard(n); }, now);
   }
+  // v1.230.0 Linked games Phase 5.1: Early bosses (30 Pennies a world, js/early-buy.js). The rule (ps-tiers.js) asks E.bossEarly.
+  var EG = window.OGEarly || null;
+  E.bossEarly = function (w) { return !!EG && EG.has('pipswap', w); };
+  function gateOffer(wi) { return EG && !sv.best[E.idAt(wi, 15)] && sv.best[E.idAt(wi, 10)] && !EG.has('pipswap', wi) ? EG.offer('pipswap') : null; }
+  function gateCard(wi, o) {
+    var el = $('lcard');
+    ui.cardLv = 0;
+    el.classList.add('bc');
+    el.innerHTML = '<h3>\u2605 Gate to the bosses</h3><p>Win level ' + E.label(E.idAt(wi, 15)) + ' to open it. Or open it early: the 2 bosses are hard.</p>' +
+      '<p class="muted" id="gc-say" role="status">' + (o.on ? 'You have ' + o.coins + ' Pip Pennies.' : 'Turn on Linked games to open it early.') + '</p>' +
+      '<div class="row"><button class="btn" type="button" id="lc-x">Close</button><button class="btn primary" type="button" id="gc-go"' + (o.can ? '' : ' aria-disabled="true"') + '>' + EG.label(o, 'Open the gate early') + '</button></div>';
+    el.hidden = false; vMap.classList.add('cardon');
+    $('lc-x').onclick = function () { closeCard(false); var gb = $('gate'); if (gb) gb.focus({ preventScroll: true }); };
+    $('gc-go').onclick = function () {
+      var r = EG.buy('pipswap', wi);
+      if (!r.ok) { $('gc-say').textContent = r.say; return; }
+      closeCard(false); buildRoad(wi); toast(r.say);
+      var gb = $('gate'); if (gb) gb.focus({ preventScroll: true });
+    };
+    $('gc-go').focus({ preventScroll: true });
+  }
   function tapGate(g, now) {
     var w = E.WORLDS[g.wi];
+    if (g.classList.contains('shut') && !E.levelOpen(sv, w.boss[0])) {
+      var eo = gateOffer(g.wi);
+      if (eo) { gateCard(g.wi, eo); return; }
+    }
     if (g.classList.contains('shut')) {
       g.classList.remove('shake'); void g.offsetWidth; if (!reduced()) g.classList.add('shake');
       toast('Win level ' + E.label(E.idAt(g.wi, 15)) + ' to open the gate to the bosses.'); return;

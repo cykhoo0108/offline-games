@@ -13,14 +13,22 @@
   var BULB = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-2.6 8.2V11h5.2V9.7A4.5 4.5 0 0 0 8 1.5z" fill="#f2c94c" stroke="currentColor" stroke-width="1.2"/><path d="M6 12.6h4M6.6 14.4h2.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
   var SAY = { gold: 'challenge won with gold', silver: 'challenge won with silver', open: 'challenge open', stars: 'challenge locked: 3 stars first', towers: 'challenge locked: towers needed' };
   UI.CH_FLAG = FLAG;
+  // v1.230.0 Linked games Phase 5.1: an early challenge (2 stars, 30 Pennies, js/early-buy.js). The rule reads BP.chEarly.
+  var EG = window.OGEarly || null;
+  BP.chEarly = function (m) { return !!EG && EG.has('bugpath', +m); };
+  function earlyOffer(m, st) {
+    if (!EG || st !== 'stars' || !BP.unlocked(UI.save, m) || BP.starsOf(UI.save.best[m]) < 2 || EG.has('bugpath', +m)) return null;
+    return EG.offer('bugpath');
+  }
   function names(ks) { return ks.map(function (k) { return BP.TOWERS[k] ? BP.TOWERS[k].name : BP.BASES[k].name; }); }
   function why(m, st) {
-    if (st === 'stars') return 'Get 3 stars here first.';
+    if (st === 'stars') return 'Get 3 stars here first.' + (earlyOffer(m, st) ? ' Or open it early.' : '');
     if (st === 'towers') {   // v1.157.0 the world that opens the last of them
       var need = BP.chNeed(UI.save, m), wd = Math.max.apply(null, need.map(function (k) { return BP.TOWER_WORLD[k] || (BP.BASES[k] && BP.BASES[k].world) || 1; }));
       return 'Own ' + names(need).join(', ') + ' first (' + BP.WORLDS[wd - 1].name + ').';
     }
     if (st === 'gold') return 'Gold flag. Play it again any time.';
+    if (EG && EG.has('bugpath', +m) && BP.starsOf(UI.save.best[m]) < 3 && st === 'open') return 'Open early. Silver: win. Gold: all 20 lives.';
     if (st === 'silver') return 'Silver flag. Win with all 20 lives for gold.';
     return 'Silver: win. Gold: all 20 lives.';
   }
@@ -43,10 +51,26 @@
       '<div class="chh">' + FLAG + '<b>Challenge</b><span>' + esc(C.name) + '</span></div>' +
       '<div class="chk">' + icons(C.kit, 26) + '</div>' +
       '<p class="chw">' + (lock ? LOCK + ' ' : '') + esc(w) + '</p>' +
-      '<button class="btn chgo" id="chgo" type="button"' + (lock ? ' disabled' : '') + '>' + (st === 'gold' || st === 'silver' ? 'Play again' : 'Play challenge') + '</button></div>';
+      '<button class="btn chgo" id="chgo" type="button"' + (lock ? ' disabled' : '') + '>' + (st === 'gold' || st === 'silver' ? 'Play again' : 'Play challenge') + '</button>' + earlyBtn(m, st) + '</div>';
   };
+  function earlyBtn(m, st) {
+    var o = earlyOffer(m, st);
+    if (!o) return '';
+    return '<button class="btn chearly" id="chearly" type="button"' + (o.can ? '' : ' aria-disabled="true"') + ' aria-label="Open this challenge early for ' + o.price + ' Pip Pennies' + (o.on ? '. You have ' + o.coins : '. Linked games is off') + '">' + EG.label(o) + '</button>' +
+      '<p class="chsay" id="chsay" role="status">' + (o.on ? 'You have ' + o.coins + ' Pennies. Once for this stage.' : 'Turn on Linked games to open it early.') + '</p>';
+  }
   UI.chSheet = openSheet;   // combo-balance: the e2e and shots open it directly
-  UI.chWire = function () { var b = $('chgo'); if (b) b.onclick = function () { openSheet(UI.kitFor); }; };
+  UI.chWire = function () {
+    var b = $('chgo'); if (b) b.onclick = function () { openSheet(UI.kitFor); };
+    var e = $('chearly'); if (e) e.onclick = function () {
+      var r = EG.buy('bugpath', +UI.kitFor);
+      if (!r.ok) { $('chsay').textContent = r.say; return; }
+      var kv = window.BugPathScreens && window.BugPathScreens.kitView;
+      if (kv) kv();
+      var nb = $('chgo'); if (nb) nb.focus({ preventScroll: true });
+      var sy = document.querySelector('.chc .chw'); if (sy) sy.textContent = r.say + ' ' + sy.textContent;
+    };
+  };
   // ---- the intro sheet
   var sheetFor = 0;
   function openSheet(m) {

@@ -56,6 +56,7 @@
   function stateOf(f, id) {
     var it = ITEM[id] || null, sk = STICK[id];
     if (sk) return stickerOf(f, sk);
+    if (!it && MODE[id] && MODE[id].id === id) return modeOf(f.s, MODE[id]);   // v1.230.0 an early mode (Modes filter)
     if (!it) return null;
     var s = f.s, on = !!s.on, own = !!s.own[id], rs = (it.routes || []).map(function (r) {
       var x = route(f, it, r);
@@ -143,9 +144,73 @@
     return { on: !!s.on, group: wk.group, name: wk.name, left: wk.left, start: wk.start, have: Math.min(n, C.FW_N), need: C.FW_N, got: !!s.fs[wk.group], pin: s.pin, title: s.title };
   }
 
+  // ---- Early modes (v1.230.0, Phase 5.1): a harder mode a bit sooner, once a stage or world, bought in its game.
+  // The game decides when it may be bought (its own save) and reads earlyHas; it never writes og.link.v1 itself.
+  var MODE = {}; (C.MODES || []).forEach(function (m) { MODE[m.game] = m; MODE[m.id] = m; });
+  function okKey(m, k) { return typeof k === 'number' && k >= 0 && k <= m.max && Math.floor(k) === k; }
+  function earlyList(store, game) { try { var a = L.read(store).early[game]; return a ? a.slice() : []; } catch (e) { return []; } }
+  function earlyHas(store, game, key) { return earlyList(store, game).indexOf(key) >= 0; }
+  // { ok, coins } or { ok: false, why: 'game' | 'key' | 'own' | 'off' | 'clock' | 'coins' | 'save' }.
+  function buyEarly(store, game, key, now) {
+    var m = MODE[game], s = L.read(store), d = L.today(now);
+    if (!m || m.game !== game) return { ok: false, why: 'game' };
+    if (!okKey(m, key)) return { ok: false, why: 'key' };
+    var a = s.early[game] || [];
+    if (a.indexOf(key) >= 0) return { ok: false, why: 'own' };
+    if (!s.on) return { ok: false, why: 'off' };
+    if (!P.roll(s, d)) return { ok: false, why: 'clock' };
+    if (s.coins < m.price) return { ok: false, why: 'coins' };
+    s.coins -= m.price; s.early[game] = a.concat([key]);
+    P.log(s, { d: d, g: game, k: 'early', n: -m.price });
+    return L.write(store, s) ? { ok: true, coins: s.coins } : { ok: false, why: 'save' };
+  }
+  // A Modes tile: { id, name, game, kind: 'mode', open/own (used once), used (how many), price, task, at, per, on }.
+  function modeOf(s, m) {
+    var n = (s.early[m.game] || []).length;
+    return { id: m.id, name: m.name, game: m.game, kind: 'mode', starter: false, own: n > 0, open: n > 0, ready: false, used: n, have: n, need: 0,
+      price: m.price, task: m.task, at: m.at, per: m.per, on: !!s.on, routes: [], canBuy: false, why: s.on ? '' : 'off', go: m.game };
+  }
+  function modesOf(store) { var s = L.read(store); return (C.MODES || []).map(function (m) { return modeOf(s, m); }); }
+
+  // ---- Try it once today (v1.230.0, Q5): one locked look a day, for one game, never saved as the game's setting.
+  // tried: { day, id, done }. A try started today can be picked up again (a reload) until tryEnd marks it done.
+  function tryState(store, now) {
+    var s = L.read(store), d = L.today(now), t = s.tried;
+    var today = t.day === d;
+    return { on: !!s.on, day: t.day, id: today ? t.id : '', done: today && !!t.done, can: !!s.on && !today };
+  }
+  // { ok } or { ok: false, why: 'item' | 'kind' | 'open' | 'off' | 'clock' | 'used' | 'save' }.
+  function tryLook(store, id, now) {
+    var it = ITEM[id];
+    if (!it) return { ok: false, why: 'item' };
+    if ((C.TRY_KINDS || []).indexOf(it.kind) < 0) return { ok: false, why: 'kind' };
+    if (opens(store, id)) return { ok: false, why: 'open' };
+    var s = L.read(store), d = L.today(now);
+    if (!s.on) return { ok: false, why: 'off' };
+    if (!P.roll(s, d)) return { ok: false, why: 'clock' };
+    if (s.tried.day === d) return s.tried.id === id && !s.tried.done ? { ok: true, again: true } : { ok: false, why: 'used' };
+    s.tried = { day: d, id: id, done: 0 };
+    P.log(s, { d: d, g: id.split('.')[0], k: 'try', n: 0 });
+    return L.write(store, s) ? { ok: true } : { ok: false, why: 'save' };
+  }
+  // Ends today's try (its game ended). True when one was running.
+  function tryEnd(store, now) {
+    var s = L.read(store), d = L.today(now);
+    if (s.tried.day !== d || s.tried.done || !s.tried.id) return false;
+    s.tried.done = 1;
+    return L.write(store, s);
+  }
+
   P.EXT.push({
     clean: function (o, s) {
-      var own = obj(o.own), cf = obj(o.cf), fw = obj(o.fw), fs = obj(o.fs);
+      var own = obj(o.own), cf = obj(o.cf), fw = obj(o.fw), fs = obj(o.fs), ea = obj(o.early), tr = obj(o.tried);
+      // v1.230.0 Phase 5.1: early modes bought, today's try
+      s.early = {};
+      (C.MODES || []).forEach(function (m) {
+        var a = Array.isArray(ea[m.game]) ? ea[m.game].filter(function (k, i, z) { return okKey(m, k) && z.indexOf(k) === i; }) : [];
+        if (a.length) s.early[m.game] = a.slice(0, m.max + 1);
+      });
+      s.tried = { day: DAY.test(tr.day) ? tr.day : '', id: typeof tr.id === 'string' && ITEM[tr.id] ? tr.id : '', done: tr.done ? 1 : 0 };
       C.ITEMS.forEach(function (it) { if (!it.starter && DAY.test(own[it.id])) s.own[it.id] = own[it.id]; });
       s.cf = {}; Object.keys(C.FACTS).forEach(function (k) { if (DAY.test(cf[k])) s.cf[k] = cf[k]; });
       s.bp = o.bp === 1 ? 1 : 0;
@@ -175,6 +240,7 @@
 
   var X = { festOf: festOf, festNow: festNow, collectFacts: facts, itemState: stateOf, lookOpen: opens, itemOf: itemOf, itemsOf: itemsOf, stickers: stickers,
     readyCount: readyCount, claimItem: claimItem, buyItem: buyItem, setPin: setPin, setsOf: setsOf, setTitle: setTitle, backPay: backPay,
-    COLLECT: C, CITEM: ITEM };
+    COLLECT: C, CITEM: ITEM,
+    earlyList: earlyList, earlyHas: earlyHas, buyEarly: buyEarly, modesOf: modesOf, CMODE: MODE, tryState: tryState, tryLook: tryLook, tryEnd: tryEnd };
   Object.keys(X).forEach(function (k) { L[k] = X[k]; });
 })(typeof window !== 'undefined' ? window : globalThis);

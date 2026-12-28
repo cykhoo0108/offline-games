@@ -43,6 +43,17 @@
       clearTimeout(timer); timer = setTimeout(hide, 7000);
       return;
     }
+    // v1.230.0 Phase 5.1: a big win gave this game's Pip Town lot a free next stage. Open: Pip Town.
+    if (d.tfree && !d.snap && !d.spool && !(d.open && d.open.length)) {
+      el.querySelector('.rw-ic').innerHTML = U.ART.look;
+      el.querySelector('b').textContent = 'Big win! A free Town stage';
+      el.querySelector('.lt-t span').textContent = 'For ' + U.gameName(d.tfree) + '. Use it in Pip Town.';
+      el.querySelector('a').href = BASE + 'town/';
+      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
+      if (!U.calm()) el.classList.add('lt-in');
+      clearTimeout(timer); timer = setTimeout(hide, 7000);
+      return;
+    }
     // v1.229.0 Phase 5.0: the festival week sticker won (5 wins in the week's group). Open: the Collection.
     if (d.fest && d.fest.got && !d.snap && !d.spool && !(d.open && d.open.length)) {
       var fn = L.COLLECT ? L.COLLECT.FW_NAME[d.fest.group] : 'Festival week';
@@ -60,7 +71,7 @@
     if (op) {
       el.querySelector('.rw-ic').innerHTML = U.ART.open;
       el.querySelector('b').textContent = op.name + ' is open';
-      el.querySelector('.lt-t span').textContent = op.what + ' in ' + U.gameName(op.game) + '. Buy it there.' + (d.open.length > 1 ? ' +' + (d.open.length - 1) + ' more.' : '');
+      el.querySelector('.lt-t span').textContent = op.what + ' in ' + U.gameName(op.game) + '. Buy it there.' + (d.open.length > 1 ? ' +' + (d.open.length - 1) + ' more.' : '') + (d.tfree ? ' Big win: a free Town stage too.' : '');
       el.querySelector('a').href = BASE + 'games/' + op.game + '/';
       el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
       if (!U.calm()) el.classList.add('lt-in');
@@ -77,7 +88,7 @@
   }
   root.addEventListener('oglink', function (e) {
     var d = e.detail || {};
-    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got)) return;
+    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got) && !d.tfree) return;
     setTimeout(function () { show(d); }, 700);   // after the win panel is up
   });
 })(typeof window !== 'undefined' ? window : globalThis);

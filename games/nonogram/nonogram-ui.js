@@ -312,7 +312,7 @@
       if (got.indexOf(P.code) < 0) { got.push(P.code); writeJSON(PICS_KEY, got); fresh = 1; }
     }
     if (window.Stats) Stats.record('nonogram', { result: 'win', timeMs: S.elapsed, level: statLevel(),
-      extra: { pictures: fresh, checks: S.checks, random: P.kind !== 'N', hard: P.hard ? 1 : 0 }, daily: !!S.daily && S.daily === NG.dateKey() });
+      extra: lateEx({ pictures: fresh, checks: S.checks, random: P.kind !== 'N', hard: P.hard ? 1 : 0 }), daily: !!S.daily && S.daily === NG.dateKey() });
     paintColours(false);
     renderGallery();
     if (FX) { FX.confetti(); FX.vibrate(30); }
@@ -537,6 +537,8 @@
     newGame(c.code, daily);
     return true;
   }
+  // v1.230.0 a missed daily from the Passport (?late=, js/link-late.js), played late: extra.late on its win.
+  function lateEx(ex) { if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day; return ex; }
   function toast(msg) {
     statusEl.textContent = msg;
     clearTimeout(toastTimer);
@@ -691,6 +693,8 @@
 
   // ---- start ----
   // ./?p=N10-0007 opens that puzzle (works offline: the service worker ignores the query).
+  // v1.230.0 a missed daily from the Passport (?late=): that day's daily at the picked size.
+  var late = window.OGLinkLate ? OGLinkLate.ticket('nonogram') : null;
   renderGallery();
   S = load();
   var linked = NG.parseCode(new URLSearchParams(location.search).get('p'));
@@ -700,7 +704,12 @@
     if (S.paused) save();
     render();
   }
-  if (linked) {
+  if (late) {
+    var lc = NG.parseCode(NG.dailyCode(+levelSel.value, late.date));
+    late.code = lc ? lc.code : '';
+    if (!playCode(late.code, NG.dateKey(late.date)) && !S) newGame(nextCode(5));
+    else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+  } else if (linked) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     if (!playCode(linked.code, null) && !S) newGame(nextCode(5));
   } else if (!S) {

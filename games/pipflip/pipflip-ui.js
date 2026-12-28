@@ -54,6 +54,8 @@
   function G() { return S.g; }
   function nm(p) { return G().seats[p].name; }
   function isBot(p) { return !!G().seats[p].bot; }
+  // v1.230.0 Linked games Phase 5.1: your Pip (js/pip-seat.js) on the first person seat. Looks only.
+  function myPip(p) { var g = G(), i; for (i = 0; i < g.n && g.seats[i].bot; i++); return i === p && window.OGPipSeat ? OGPipSeat.html('sm') : ''; }
   function col(p) { return PCOL[dark()][p]; }
   function person(p) { return p >= 0 && !isBot(p); }
   function waitingOnPerson() { var g = G(), a = E.actor(g); return (g.phase === 'go' || g.phase === 'pick' || g.phase === 'peek') && person(a); }
@@ -103,7 +105,7 @@
     if (h.spare) cards += PF.cardHtml('spare', { attrs: ' data-k="s"' });
     var tagName = canPick ? 'button' : 'div';
     return '<' + tagName + ' class="' + cls + '" data-p="' + p + '" style="--pc:' + col(p) + '"' + (canPick ? ' type="button"' : ' role="group"') + ' aria-label="' + esc(label) + '">' +
-      '<div class="who" aria-hidden="true"><i class="badge s' + p + '"></i><b>' + esc(nm(p)) + '</b>' + (isBot(p) ? '<span class="bot">bot</span>' : '') + tag +
+      '<div class="who" aria-hidden="true"><i class="badge s' + p + '"></i>' + myPip(p) + '<b>' + esc(nm(p)) + '</b>' + (isBot(p) ? '<span class="bot">bot</span>' : '') + tag +
       '<span class="rs">' + (h.st === 'bust' ? '0' : '+' + rp) + '</span><span class="tot">' + (done ? g.scores[p] : g.scores[p]) + '</span></div>' +
       '<div class="cards">' + cards + '</div>' +
       (h.st === 'seven' && done ? '<span class="banner b-seven stay" aria-hidden="true">+15 Seven row!</span>' : '') +

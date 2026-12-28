@@ -12,7 +12,7 @@
   try { L.backPay(U.store()); } catch (e) { /* never breaks the page */ }
   var st = U.store(), C = L.COLLECT, esc = U.esc, filt = 'all', sheetId = '', lastFocus = null;
   var GAMES = ['xiangqi', 'chess', 'gomoku', 'animalchess', 'mancala'];
-  var FILTERS = [['all', 'All'], ['looks', 'Looks'], ['places', 'Places'], ['festival', 'Festival'], ['wardrobe', 'Wardrobe'], ['sets', 'Sets']];
+  var FILTERS = [['all', 'All'], ['looks', 'Looks'], ['places', 'Places'], ['modes', 'Modes'], ['festival', 'Festival'], ['wardrobe', 'Wardrobe'], ['sets', 'Sets']];
   var ROOT = '../';
   function gname(g) { return g === 'piprails' ? 'Pip Rails' : L.BY_ID[g] ? L.BY_ID[g].name : g; }
   function pageName(id) { var p = L.DATA.PAGES.filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
@@ -49,10 +49,10 @@
   // ---- Tiles
   function tile(x, opt) {
     opt = opt || {};
-    var lock = !x.open && !x.ready, cls = 'cl-tile' + (lock ? ' lock' : '') + (x.ready ? ' ready' : '') + (x.own && !x.starter ? ' own' : '') + (opt.on ? ' on' : '') + (opt.pin ? ' pinned' : '');
-    var sub = x.ready ? '<span class="cl-claim">Claim</span>' : x.starter ? '<small>Starter</small>' : x.open ? '<small>' + (x.own ? 'Owned' : 'Open') + '</small>' :
+    var mode = x.kind === 'mode', lock = !x.open && !x.ready && !mode, cls = 'cl-tile' + (lock ? ' lock' : '') + (mode ? ' mode' : '') + (x.ready ? ' ready' : '') + (x.own && !x.starter ? ' own' : '') + (opt.on ? ' on' : '') + (opt.pin ? ' pinned' : '');
+    var sub = opt.sub ? '<small>' + esc(opt.sub) + '</small>' : mode ? '<span class="cl-early">Early</span><small>' + esc(opt.task) + '</small>' : x.ready ? '<span class="cl-claim">Claim</span>' : x.starter ? '<small>Starter</small>' : x.open ? '<small>' + (x.own ? 'Owned' : 'Open') + '</small>' :
       '<small>' + esc(opt.task || x.task) + '</small>' + (x.need ? bar(x.have, x.need) : '');
-    var lab = x.name + ', ' + (opt.kind || gname(x.game) + ' ' + (C.KINDS[x.kind] || '').toLowerCase()) + ', ' + (x.ready ? 'ready to claim' : x.starter ? 'starter' : x.open ? 'owned' : 'locked, ' + (opt.task || x.task) + ', ' + x.have + ' of ' + x.need);
+    var lab = x.name + ', ' + (opt.kind || gname(x.game) + ' ' + (C.KINDS[x.kind] || '').toLowerCase()) + ', ' + (mode ? (x.own ? 'owned, used on ' + x.used : 'early, ' + opt.task) : x.ready ? 'ready to claim' : x.starter ? 'starter' : x.open ? 'owned' : 'locked, ' + (opt.task || x.task) + ', ' + x.have + ' of ' + x.need);
     return '<button type="button" class="' + cls + '" data-id="' + esc(x.id) + '" aria-label="' + esc(lab) + '"><span class="cl-art">' + (opt.art || A.of(x.id)) + (lock ? A.LOCK : '') + '</span><b>' + esc(x.name) + '</b>' + sub + '</button>';
   }
   function block(title, tiles, have, all) {
@@ -80,6 +80,13 @@
     }
     if (filt === 'all' || filt === 'looks') GAMES.forEach(function (g) { out += gameBlock(g); });
     if (filt === 'all' || filt === 'places') out += gameBlock('piprails');
+    // v1.230.0 Phase 5.1: early modes, one tile a game (bought in the game; Owned once used)
+    if ((filt === 'all' || filt === 'modes') && L.modesOf) {
+      var ms = L.modesOf(st);
+      out += block('Modes', ms.map(function (x) {
+        return tile(x, { kind: gname(x.game) + ' mode', task: x.price + ' Pennies a ' + x.per, sub: x.own ? 'Owned \u00b7 used on ' + x.used + ' ' + x.per + (x.used === 1 ? '' : 's') : '' });
+      }), ms.filter(function (x) { return x.own; }).length, ms.length);
+    }
     if (filt === 'all' || filt === 'festival') out += block('Week stickers', stk.map(function (x) {
       var t = x.now ? x.task.replace(/ during .*/, ' this week') : 'Back in ' + Math.max(1, Math.round(x.back / 7)) + (Math.round(x.back / 7) > 1 ? ' weeks' : ' week');
       return tile(x, { kind: 'week sticker', task: t, pin: pin === x.id });
@@ -114,6 +121,14 @@
       if (w.ready) btns += '<button class="btn primary" type="button" data-act="wclaim">Claim</button>';
       else if (!w.own && w.price) btns += '<button class="btn primary" type="button" data-act="wbuy"' + (s.on && s.coins >= w.price ? '' : ' disabled') + '>Buy for ' + w.price + '</button>';
       btns += '<a class="btn" href="' + ROOT + 'town/">Pip Town</a>';
+    } else if (x.kind === 'mode') {   // v1.230.0 an early mode: what it is, when its game offers it, Go
+      lock = false;
+      h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(x.name) + '</h2><p class="cl-meta">' + gname(x.game) + ' &middot; a mode, harder and sooner</p>' +
+        '<span class="cl-st' + (x.own ? ' own' : '') + '">' + (x.own ? 'Owned' : 'Early') + '</span>' +
+        '<ul class="cl-routes"><li><span>' + esc(x.task) + '.</span></li><li><span>When: ' + esc(x.at) + '. ' + x.price + ' Pip Pennies a ' + x.per + ', once.</span><span class="n">you have ' + s.coins + '</span></li>' +
+        (x.own ? '<li><span>Used on ' + x.used + ' ' + x.per + (x.used === 1 ? '' : 's') + '.</span></li>' : '') +
+        '<li><span>The usual way still opens it. Open it early in the game.</span></li>' + (s.on ? '' : '<li><span>Turn on Linked games to open it early.</span></li>') + '</ul>';
+      btns += '<a class="btn primary" href="' + ROOT + 'games/' + x.game + '/">Go: ' + esc(gname(x.game)) + '</a>';
     } else {
       lock = !x.open && !x.ready;
       var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
@@ -130,6 +145,9 @@
       if (rows.length) h += '<ul class="cl-routes">' + rows.join('') + '</ul>';
       if (x.ready) btns += '<button class="btn primary" type="button" data-act="claim">Claim</button>';
       else if (x.canBuy) btns += '<button class="btn primary" type="button" data-act="buy">Buy for ' + x.price + '</button>';
+      var tn = L.tryState ? L.tryState(st) : null;   // v1.230.0 Try it once today (looks only): opens the game with ?try=
+      if (!x.open && (C.TRY_KINDS || []).indexOf(x.kind) >= 0 && tn && tn.can) btns += '<a class="btn" href="' + ROOT + 'games/' + x.game + '/?try=' + encodeURIComponent(id) + '">Try it once today</a>';
+      else if (!x.open && (C.TRY_KINDS || []).indexOf(x.kind) >= 0 && tn && tn.on && tn.id) btns += '<span class="cl-tried">Try used today. Next try tomorrow.</span>';
       if (!x.open && !x.starter) btns += '<button class="btn" type="button" data-act="pin" aria-pressed="' + (s.pin === id) + '">' + (s.pin === id ? 'Pinned' : 'Pin') + '</button>';
       var go = x.open ? x.game : (x.routes.filter(function (r) { return !r.met; })[0] || {}).go || x.game;
       if (go) btns += '<a class="btn" href="' + ROOT + 'games/' + go + '/">' + (x.open && x.kind !== 'map' ? 'Use it in ' : 'Go: ') + esc(gname(go)) + '</a>';

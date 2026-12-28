@@ -1,0 +1,5 @@
+/* Your Pip on seats and chips (v1.230.0, js/pip-seat.js). A sticker in its own light colours, in both themes. */
+.pip-seat { display: inline-block; flex: none; width: 1.5em; height: 1.6em; vertical-align: -0.35em; margin-right: .25em; line-height: 0; }
+.pip-seat svg { width: 100%; height: 100%; overflow: visible; }
+.pip-seat.sm { width: 1.25em; height: 1.35em; }
+.pip-seat.lg { width: 1.9em; height: 2.05em; vertical-align: -0.55em; }

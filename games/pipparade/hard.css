@@ -7,6 +7,10 @@
 .pq .wmode .gb { min-height: 44px; }
 .pq .wmode .gb[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: transparent; }
 .pq .wmode .gb.hd[aria-pressed="true"] { background: var(--hard); }
+/* v1.230.0 Linked games Phase 5.1: Early Hard (before the boss win, Pennies) */
+.pq .wmode .gb.early { grid-column: 1 / 3; background: #fff4c9; border-color: #c99a1e; color: #5a4310; font-weight: 700; }
+.pq .wmode .gb.early[aria-disabled="true"] { opacity: .6; }
+.pq .wmode .hsay { grid-column: 1 / 3; font-size: .78rem; color: var(--muted); text-align: center; }
 [data-theme="dark"] .pq .wmode .gb.hd[aria-pressed="true"] { color: #1b1030; }
 .pq .stages.hard { box-shadow: inset 0 0 0 2px var(--hard); border-radius: 14px; }
 .pq .hnote { margin: 6px 0 0; padding: 6px 8px; border-radius: 10px; background: var(--hardbg); font-size: .72rem; line-height: 1.3; }

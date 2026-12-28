@@ -151,7 +151,7 @@
     drawWin();
     var line = turnLine(thr);
     turnEl.className = 'turn ' + (over ? (st.result.winner || '') : st.turn);
-    turnEl.innerHTML = line;
+    turnEl.innerHTML = (cpu() && !over && st.turn === meta.you && window.OGPipSeat ? OGPipSeat.html() : '') + line;   // v1.230.0 your Pip (js/pip-seat.js)
     turnTop.className = turnEl.className + ' top-turn';
     turnTop.innerHTML = line;
 

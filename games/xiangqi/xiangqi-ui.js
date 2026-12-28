@@ -50,7 +50,12 @@
   // Pieces and Board looks under the board (v1.229.0, js/look-row.js); kept in og.xiangqi.settings.
   var looks = { pieces: set.look, board: set.board }, lost = window.OGLookRow ? OGLookRow.fix('xiangqi', looks) : [];
   set.look = looks.pieces; set.board = looks.board;
-  var lookRow = window.OGLookRow ? OGLookRow.mount(lookEl, { game: 'xiangqi', set: looks, onPick: function (k, v) {
+  // v1.230.0 a Try it once today look shows (shown) but is never saved (js/look-row.js)
+  var shown = {};
+  var lookRow = window.OGLookRow ? OGLookRow.mount(lookEl, { game: 'xiangqi', set: looks, onPick: function (k, v, how) {
+    if (how === 'try') { shown[k] = v; render(); return; }
+    delete shown[k];
+    if (how === 'end') { render(); return; }
     if (k === 'pieces') set.look = v; else set.board = v;
     saveSet(); render();
   } }) : null;
@@ -210,9 +215,10 @@
     main.classList.toggle('ftf', ftf);
     FaceToFace.apply(ftf);
     main.classList.toggle('flipped', fl);
-    main.classList.toggle('modern', set.look === 'modern' || set.look === 'papercut');
-    ['lantern', 'papercut'].forEach(function (k) { main.classList.toggle('pc-' + k, set.look === k); });
-    ['meadow', 'dryplain'].forEach(function (k) { main.classList.toggle('bd-' + k, set.board === k); });
+    var pcs = shown.pieces || set.look, bdv = shown.board || set.board;
+    main.classList.toggle('modern', pcs === 'modern' || pcs === 'papercut');
+    ['lantern', 'papercut'].forEach(function (k) { main.classList.toggle('pc-' + k, pcs === k); });
+    ['meadow', 'dryplain'].forEach(function (k) { main.classList.toggle('bd-' + k, bdv === k); });
     boardEl.dataset.flipped = fl ? '1' : '0';
     pts.forEach(function (el, idx) {
       var v = view(idx), p = st.board[idx], t = tg.indexOf(idx) >= 0;
@@ -240,7 +246,7 @@
 
     var line = turnLine(set.marks === 'strong' ? thr.free : 0);
     turnEl.className = 'turn ' + (over ? (st.result.winner || '') : st.turn);
-    turnEl.innerHTML = line;
+    turnEl.innerHTML = (cpu() && !over && st.turn === meta.you && window.OGPipSeat ? OGPipSeat.html() : '') + line;   // v1.230.0 your Pip (js/pip-seat.js)
     turnTop.className = turnEl.className + ' top-turn';
     turnTop.innerHTML = line;
 
