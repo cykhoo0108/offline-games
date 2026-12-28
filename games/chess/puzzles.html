@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chess puzzles · Pip Games</title>
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="chess.css">
+  <link rel="stylesheet" href="chess-puzzle.css">
+  <link rel="stylesheet" href="chess-puzzle-play.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
+</head>
+<body class="cpz-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <!-- Our own piece drawings (45 x 45). -->
+    <symbol id="cp-p" viewBox="0 0 45 45"><path d="M22.5 8.5a5.5 5.5 0 0 0-3.4 9.8c-2.6 1.6-4 3.6-4 5.7h3.3c-.5 4.3-2.6 7.6-5.6 10.2V38h19.4v-3.8c-3-2.6-5.1-5.9-5.6-10.2h3.3c0-2.1-1.4-4.1-4-5.7a5.5 5.5 0 0 0-3.4-9.8z"/></symbol>
+<symbol id="cp-r" viewBox="0 0 45 45"><path d="M11.5 38.5h22v-4h-2.5l-1.8-13.5h2.3V10h-4.5v3.5h-3V10h-4v3.5h-3V10h-4.5v11h2.3L14 34.5h-2.5z"/><path class="d" d="M16 21h13M15.3 30h14.4" fill="none"/></symbol>
+<symbol id="cp-n" viewBox="0 0 45 45"><path d="M13 38.5h21v-4h-1.4c.9-8.4-.6-17.8-7.5-22.6l.6-4.4-3.6 3c-2.2-.3-3.6.6-4.6 2.3l-5.4 9c-.8 1.4-.4 2.8 1 3.5l1.6.8c1 .5 2 .2 2.8-.6l2.6-2.6 2.3-.6c-2.9 3.6-6.4 6.5-7.4 12.2H13z"/><circle class="e" cx="20.6" cy="16" r="1.5"/></symbol>
+<symbol id="cp-b" viewBox="0 0 45 45"><path d="M11.5 38.5h22v-4h-4.2c1.6-2.4 2.6-5.3 2.6-8.2 0-4.7-3.8-9.2-7-11.5a3.3 3.3 0 1 0-4.8 0c-3.2 2.3-7 6.8-7 11.5 0 2.9 1 5.8 2.6 8.2h-4.2z"/><path class="d" d="M22.5 22.5v6M19.5 25.5h6" fill="none"/></symbol>
+<symbol id="cp-q" viewBox="0 0 45 45"><path d="M12 38.5h21v-4h-1.3l2.9-17.4-6.6 8.6-3-12.4h-.1L22.5 26 19.6 13.3h-.1l-3 12.4-6.6-8.6 2.9 17.4H12z"/><circle cx="9.6" cy="15.5" r="2.4"/><circle cx="19.3" cy="11.3" r="2.4"/><circle cx="25.7" cy="11.3" r="2.4"/><circle cx="35.4" cy="15.5" r="2.4"/><path class="d" d="M14.5 31h16" fill="none"/></symbol>
+<symbol id="cp-k" viewBox="0 0 45 45"><path d="M12 38.5h21v-4h-1.6c2.6-3.3 4.6-7.6 3.4-11.2-1.2-3.4-5.4-4.5-8.6-2.4-1.8 1.2-3 2.9-3.7 4.4-.7-1.5-1.9-3.2-3.7-4.4-3.2-2.1-7.4-1-8.6 2.4-1.2 3.6.8 7.9 3.4 11.2H12z"/><path d="M22.5 6.5v13M18.3 10.6h8.4" fill="none" stroke-width="2.6"/><path class="d" d="M14.5 31h16" fill="none"/></symbol>
+  </svg>
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1 id="title">Puzzles</h1>
+    <span class="end" id="bar-end"></span>
+  </header>
+
+  <!-- 1. The list: today's puzzle, then one row a group, then the way back to a game of Chess. -->
+  <main class="cpz-list" id="scr-list">
+    <div class="today" id="today"></div>
+    <h2 class="sec">All puzzles</h2>
+    <div id="groups"></div>
+    <a class="to-game" id="to-game" href="./?new"><svg class="kn" viewBox="0 0 45 45" aria-hidden="true"><use href="#cp-n"/></svg><span>Play a game of Chess<span class="sub">A friend or the computer</span></span><span class="go" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <p class="foot">All open, no locks. Next goes in order. Positions from our own games and the Lichess puzzle database (CC0, see <a href="../../credits.html#lichess">Credits</a>).</p>
+  </main>
+
+  <!-- 2. One group: a tile a puzzle. -->
+  <main class="cpz-list" id="scr-tiles" hidden>
+    <p class="foot" id="tiles-sub"></p>
+    <div class="tiles" id="tiles"></div>
+    <p class="foot">Best stars are kept. Blue ring: your next puzzle.</p>
+  </main>
+
+  <!-- 3. Play one puzzle. -->
+  <main class="ch cpz-play" id="scr-play" hidden>
+    <p class="goal" id="goal"><span class="dot" aria-hidden="true"></span><span id="goal-t"></span></p>
+    <div class="board-wrap" id="wrap">
+      <div class="board no-zoom" id="board" role="group" aria-label="Board. Tap a piece, then a marked square."></div>
+      <div id="promo" class="promo" role="dialog" aria-label="Pick a piece" hidden>
+        <p>Turn the pawn into:</p>
+        <div class="promo-row" id="promo-row"></div>
+        <button id="promo-x" class="btn" type="button">Cancel</button>
+      </div>
+    </div>
+    <div class="line2"><span class="mvleft" id="left"></span><span class="say" id="say-v"></span></div>
+    <p class="strip" id="strip" hidden></p>
+    <div class="won" id="won" hidden></div>
+    <div class="tools" id="tools">
+      <button class="btn" type="button" id="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg> Hint</button>
+      <button class="btn" type="button" id="retry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg> Retry</button>
+      <button class="btn" type="button" id="show" hidden>Show answer</button>
+      <button class="btn" type="button" id="next" disabled>Next <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stamp" id="stamp" hidden></div>
+    <p class="foot cpz-src" id="src"></p>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+  </main>
+
+  <script src="../../js/mail.js"></script>
+  <script src="../../js/link-data.js"></script>
+  <script src="../../js/link.js"></script>
+  <script src="../../js/link-week.js"></script>
+  <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
+  <script src="../../js/link-fest.js"></script>
+  <script src="../../js/town-art.js"></script>
+  <script src="../../js/stats.js"></script>
+  <script src="../../js/link-ui.js"></script>
+  <script src="../../js/link-toast.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="chess.js"></script>
+  <script src="chess-puzzle.js"></script>
+  <script src="data/puzzles.js"></script>
+  <script src="chess-puzzle-board.js"></script>
+  <script src="chess-puzzle-ui.js"></script>
+  <script src="chess-puzzle-play.js"></script>
+  <script src="../../js/app.js" data-root="../../"></script>
+</body>
+</html>

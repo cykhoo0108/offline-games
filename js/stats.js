@@ -272,6 +272,13 @@
     sums: [{ key: 'white', label: 'White wins' }, { key: 'black', label: 'Black wins' }, { key: 'draws', label: 'Draws' },
       { key: 'easy', label: 'Beat the computer, Easy' }, { key: 'medium', label: 'Beat the computer, Medium' }, { key: 'hard', label: 'Beat the computer, Hard' }]
   });
+  // v1.248.0 Chess puzzles (games/chess/puzzles.html): one game in the menu, its own counts here.
+  register({
+    id: 'chess-puzzle', name: 'Chess puzzles', href: 'games/chess/puzzles.html',
+    fields: ['played', { id: 'won', label: 'Solved' }, 'streak', 'bestStreak'],
+    best: null,
+    sums: [{ key: 'stars', label: 'Stars won' }, { key: 'hints', label: 'Hints used' }, { key: 'wrong', label: 'Wrong moves' }, { key: 'shown', label: 'Answers shown' }]
+  });
   register({
     id: 'xiangqi', name: 'Chinese Chess', href: 'games/xiangqi/',
     fields: ['played'],

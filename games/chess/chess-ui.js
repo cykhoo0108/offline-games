@@ -374,10 +374,15 @@
       bt.setAttribute('aria-pressed', String(pick[bt.dataset.k]) === bt.dataset.v ? 'true' : 'false');
     });
     $('su-cpu').hidden = pick.mode !== 'cpu';
+    $('su-pz').hidden = pick.mode !== 'puzzles';   // Puzzles: a page of its own (puzzles.html)
+    $('su-go').textContent = pick.mode === 'puzzles' ? 'Open puzzles' : 'Start';
     var gt = shufGate(), sb = $('su-shuf');
     sb.classList.toggle('lk', !gt.open); sb.setAttribute('aria-disabled', String(!gt.open));
     sb.setAttribute('aria-describedby', gt.open ? '' : 'su-lock');
     $('su-lock').hidden = gt.open; $('su-lock').textContent = gt.line;
+    // Puzzles: no Start row (Normal / Shuffled), it has its own page.
+    $('su-l4').hidden = $('su-l4').nextElementSibling.hidden = pick.mode === 'puzzles';
+    if (pick.mode === 'puzzles') $('su-lock').hidden = true;
   }
   setupEl.addEventListener('click', function (e) {
     var bt = e.target.closest('.seg .btn');
@@ -387,6 +392,7 @@
     drawSetup();
   });
   $('su-go').addEventListener('click', function () {
+    if (pick.mode === 'puzzles') { save(); location.href = 'puzzles.html'; return; }
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
     set.mode = pick.mode; set.level = pick.level; set.you = pick.you; set.shuffle = pick.shuffle === '1' && shufGate().open;
     saveSet();
@@ -461,6 +467,11 @@
   if (g.result && !rec) finish();
   else if (!had) openSetup();
   else startThink();
+  // ?new: back from the puzzle page (v1.248.0, as Chinese Chess): the New game box opens on the last Versus mode.
+  if (/[?&]new\b/.test(location.search)) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    if (!setupEl.classList.contains('show')) openSetup();
+  }
   // For the browser test.
   window.ChessUI = { get g() { return g; }, get meta() { return meta; }, get thinking() { return think.on; }, get paused() { return paused; } };
 })();

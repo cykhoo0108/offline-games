@@ -1,0 +1,81 @@
+/* Chess puzzles: the page, the list and the tiles. Light and dark follow the app theme (css/common.css). */
+.cpz-page { --gold: #a8740f; --deco: #b9c3cd; position: relative; overflow-x: clip; height: auto; min-height: 100%;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+:root[data-theme="dark"] .cpz-page { --gold: #e2b65a; --deco: #3a3f46; }
+.cpz-page .bar .end { display: inline-flex; align-items: center; gap: 4px; font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.cpz-page .bar h1 { font-size: 1.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) { .cpz-page .bar h1 { font-size: 1.08rem; } .cpz-page .bar { padding-left: 6px; padding-right: 6px; gap: 4px; } }
+.cpz-page[data-screen="play"] .bar h1 { font-size: 1.15rem; }
+
+/* Stars: gold on, line colour off (and a shape, not colour alone: off stars are hollow). */
+.stars { display: inline-flex; gap: 1px; color: var(--gold); vertical-align: middle; }
+.stars svg { width: 16px; height: 16px; display: block; }
+.stars .off { color: var(--line); }
+.stars.one svg { width: 18px; height: 18px; }
+.stars.big { gap: 8px; }
+.stars.big svg { width: 40px; height: 40px; }
+
+.cpz-list { max-width: 560px; margin: 0 auto; padding: 10px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 359px) { .cpz-list { padding: 8px 8px 20px; } }
+.cpz-list[hidden] { display: none; }
+.today { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.today .k { margin: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--pencil); font-weight: 700; }
+.today h2 { margin: 2px 0; font-family: var(--serif); font-size: 1.25rem; }
+.today p { margin: 0; font-size: .85rem; color: var(--muted); }
+.today .streak { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: .85rem; }
+.today .streak .fl { color: var(--spot); display: inline-flex; }
+.today .btn { margin-top: 8px; }
+.today .mini { width: 108px; }
+@media (max-width: 359px) { .today .mini { width: 84px; } }
+.cpz-mini { display: block; width: 100%; height: auto; border: 1.5px solid var(--fg); }
+.cpz-mini .l { fill: #f3f1e8; } .cpz-mini .d { fill: #b9c3cd; }
+:root[data-theme="dark"] .cpz-mini .l { fill: #6a727a; } :root[data-theme="dark"] .cpz-mini .d { fill: #48515a; }
+:root[data-theme="dark"] .cpz-mini .b { fill: #111; stroke: #e8e8e2; stroke-width: 1.2; }
+.cpz-mini .w { fill: #fbfbf8; stroke: #111; stroke-width: .5; }
+.cpz-mini .b { fill: #262625; stroke: #111; stroke-width: .5; }
+.sec { margin: 6px 2px 0; font-family: var(--serif); font-size: 1.05rem; }
+#groups { display: flex; flex-direction: column; gap: 10px; }
+
+.tier { appearance: none; font: inherit; text-align: left; width: 100%; cursor: pointer;
+  display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; min-height: 64px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); }
+.tier:hover { border-color: var(--fg); }
+.tier .gl { width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-weight: 700; font-size: 18px; border: 2px solid currentColor; letter-spacing: -.04em;
+  color: var(--pencil); background: var(--card); white-space: nowrap; }
+.tier .gl.s { font-size: 13px; }
+.tier .gl.b { color: var(--spot); }
+.tier .gl .ic { width: 20px; height: 20px; }
+.tier .nm { font-weight: 650; display: block; }
+.tier .sub { display: block; font-size: .8rem; color: var(--muted); }
+.tier .rt { text-align: right; font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tier .rt .stars svg { width: 13px; height: 13px; }
+.bar-p { display: block; height: 4px; background: var(--card-2, var(--bg)); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.bar-p i { display: block; height: 100%; background: var(--ok); }
+@media (max-width: 359px) { .tier { gap: 8px; padding: 9px; grid-template-columns: 34px 1fr auto; } .tier .gl { width: 34px; height: 34px; font-size: 16px; } }
+.foot { font-size: .8rem; color: var(--muted); margin: 4px 2px 0; }
+.foot a { color: inherit; }
+/* The plain way back to a game of Chess (the user's note on Chinese Chess puzzles). */
+.to-game { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 52px; text-decoration: none; color: var(--fg);
+  background: var(--card); border: 1px dashed var(--line); border-radius: 8px; font-weight: 600; }
+.to-game svg.kn { width: 28px; height: 28px; flex: none; fill: var(--pencil); }
+.to-game .sub { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+.to-game .go { margin-left: auto; color: var(--muted); }
+
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+@media (max-width: 359px) { .tiles { grid-template-columns: repeat(4, 1fr); gap: 6px; } }
+.tile { appearance: none; font: inherit; color: var(--fg); cursor: pointer; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 650; font-size: 1.05rem; }
+.tile .stars svg { width: 12px; height: 12px; }
+.tile.next { outline: 3px solid var(--pencil); outline-offset: -1px; }
+.tile.zero { color: var(--muted); font-weight: 500; }
+
+/* Background drawings: a knight's L-path top left, a few pawns bottom right (light and dark, never on the board). */
+.cpz-page::before, .cpz-page::after { content: ""; position: absolute; z-index: -1; pointer-events: none; background: no-repeat center / contain; opacity: .9; }
+.cpz-page::before { top: 54px; left: -6px; width: 96px; height: 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 80'%3E%3Cpath d='M8 70V40h30V10' fill='none' stroke='%23b9c3cd' stroke-width='2' stroke-dasharray='4 5' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='70' r='4' fill='%23b9c3cd'/%3E%3Cpath d='M32 4l12 6-12 6z' fill='%23b9c3cd'/%3E%3C/svg%3E"); }
+.cpz-page::after { bottom: 2px; right: -4px; width: 130px; height: 64px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 64'%3E%3Cg fill='%23b9c3cd'%3E%3Cpath d='M22 20a6 6 0 0 0-4 10c-3 2-4 4-4 6h3c0 5-3 8-6 11v4h22v-4c-3-3-6-6-6-11h3c0-2-1-4-4-6a6 6 0 0 0-4-10z'/%3E%3Cpath transform='translate(52 10) scale(.8)' d='M22 20a6 6 0 0 0-4 10c-3 2-4 4-4 6h3c0 5-3 8-6 11v4h22v-4c-3-3-6-6-6-11h3c0-2-1-4-4-6a6 6 0 0 0-4-10z'/%3E%3Cpath transform='translate(92 22) scale(.6)' d='M22 20a6 6 0 0 0-4 10c-3 2-4 4-4 6h3c0 5-3 8-6 11v4h22v-4c-3-3-6-6-6-11h3c0-2-1-4-4-6a6 6 0 0 0-4-10z'/%3E%3C/g%3E%3C/svg%3E"); }
+.cpz-page[data-screen="play"]::before { display: none; }
+:root[data-theme="dark"] .cpz-page::before, :root[data-theme="dark"] .cpz-page::after { opacity: .3; }

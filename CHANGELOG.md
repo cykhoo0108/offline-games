@@ -9,6 +9,21 @@ in the menu footer):
 
 
 
+## v1.248.0
+
+- Chess puzzles (it_20467ad7; design, mocks and shots in `offline-apps-design/new-ideas/chess-puzzles/`).
+- New page `games/chess/puzzles.html`, opened from the New game box's third choice, Puzzles: a daily puzzle with a
+  streak, Mate in 1 / 2 / 3 / 4-5 and Stop the mate, tiles, hints (the piece lights up), Retry, Show answer, stars, a
+  promotion box, wrong moves shaken and answered by the computer, then taken back.
+- 230 puzzles (m1 48, m2 60, m3 48, m4-5 30, Stop the mate 44), every one proved by our own solver
+  (`chess-mate.js`, stalemate never counts): 81 from our computer's own games (`tools/chess-mine.js`), 149 positions
+  from a slice of the Lichess puzzle database (CC0, credits). Build: `tools/chess-puzzles.js`.
+- The user's notes on Chinese Chess puzzles, fixed up front: Mate in 1 has 14 kinds of mate (`ChessMate.pattern`),
+  at most 4 of a kind, never the same kind twice in a row, named on the solved card; the list's Back opens the Chess
+  New game box (`games/chess/?new`), plus a "Play a game of Chess" row.
+- Stats `chess-puzzle` (a solved puzzle stamps Chess and counts as a play day), Weekly Tour task t6.
+  Tests `logic-chess-puzzles` (re-proves every puzzle, the pattern mix), `e2e-chess-puzzles`.
+
 ## v1.247.0
 
 - Explore games (it_016154f2; design, static and animated mocks and build shots in `offline-apps-design/new-ideas/explore/`).

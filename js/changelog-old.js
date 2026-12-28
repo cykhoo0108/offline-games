@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.240.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'Pick the Home card scene', t: 'Pip Town: pick what the Home card shows. Tap the swap button on the card.' },
+      { g: ['app', 'dice'], np: 1, h: 'New scene: Climb Yard', t: 'Pip Town: a new Climb Yard scene for the Home card. A display room with your Pip Climb pennants, banners and gold trophies.' }
+    ] },
     { version: 'v1.239.0', date: '2026-12-28', items: [
       { g: ['app'], h: 'Four festivals a year', t: 'Pip Passport: four festivals a year. Kite Week (1-7 Mar), Rain Week (1-7 Jun), Lantern Week (1-7 Sep) and Snow Week (15-21 Dec). Each has its own task and a banner on Home.' },
       { g: ['klondike', 'spider', 'golf', 'eights', 'gin', 'pipflip', 'tiptoe', 'xiangqi', 'gomoku'], np: 1, h: 'Festival looks', t: 'Card games: a Kite card back. Minesweeper: Raindrops. Chinese Chess: a Lantern River board. Gomoku: Snowball stones. Each comes with a festival sticker and a Pip piece.' },

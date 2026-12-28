@@ -40,8 +40,8 @@ test('tour data: 4 tasks a page, ids unique, every game and go page exists', () 
     if (t.pg) assert.equal(t.pg, t.page);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'games', t.go, 'index.html')), t.go);
   }
-  // 4 tasks a page; Two players has 5 since v1.246.0 (Solve 3 Chinese Chess puzzles).
-  D.PAGES.forEach((p) => assert.equal(D.TOUR.filter((t) => t.page === p.id).length, p.id === 'two' ? 5 : 4, p.id));
+  // 4 tasks a page; Two players has 6 since v1.248.0 (Solve 3 Chinese Chess puzzles, v1.246.0; Solve 3 Chess puzzles).
+  D.PAGES.forEach((p) => assert.equal(D.TOUR.filter((t) => t.page === p.id).length, p.id === 'two' ? 6 : 4, p.id));
 });
 
 test('tour pick: 5 tasks from 5 different pages, the same all week, new next week', () => {

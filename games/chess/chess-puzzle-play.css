@@ -1,0 +1,88 @@
+/* Chess puzzles: the play screen. The board, squares and pieces are chess.css (the game's own paper board). */
+.cpz-play { --keep: 300px; }
+.cpz-play[hidden] { display: none; }
+.goal { width: var(--board); max-width: 560px; margin: 0; padding: 0 4px; display: flex; align-items: center; gap: 8px; min-height: 40px;
+  font-family: var(--serif); font-weight: 700; font-size: 1.2rem; }
+@media (max-width: 359px) { .goal { font-size: 1.02rem; } }
+.goal .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--fg); flex: none; background: #fbfbf8; }
+.goal.b .dot { background: #262625; }
+:root[data-theme="dark"] .goal .dot { background: #f1f1ec; } :root[data-theme="dark"] .goal.b .dot { background: #111; }
+.goal.in { animation: cpz-goal .5s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes cpz-goal { from { opacity: 0; transform: translateY(-8px); } }
+.line2 { width: var(--board); max-width: 560px; display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 30px; font-size: .9rem; box-sizing: border-box; }
+.mvleft { font-weight: 650; }
+.mvleft .pip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--pencil); margin-left: 3px; vertical-align: -1px; }
+.mvleft .pip.used { background: var(--pencil); }
+.line2 .say { margin-left: auto; color: var(--muted); }
+.cpz-play .strip { width: var(--board); max-width: 560px; margin: 0; padding: 8px 10px; border-radius: var(--radius); font-size: .92rem; display: flex; gap: 8px; align-items: flex-start; box-sizing: border-box; }
+.cpz-play .strip[hidden] { display: none; }
+.strip.good { background: color-mix(in srgb, var(--ok) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.strip.bad { background: color-mix(in srgb, var(--spot) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--spot) 45%, var(--line)); }
+.strip.tip { background: color-mix(in srgb, var(--pencil) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--pencil) 45%, var(--line)); }
+.strip .ic { margin-top: 2px; flex: none; }
+.strip.good .ic { color: var(--ok); }
+.strip.bad .ic { color: var(--spot); }
+.strip.tip .ic { color: var(--pencil); }
+.strip small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.cpz-play .tools { width: var(--board); max-width: 560px; display: flex; gap: 6px; padding: 0 4px; box-sizing: border-box; }
+.cpz-play .tools[hidden] { display: none; }
+.cpz-play .tools .btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; font-size: .9rem; }
+.cpz-play .tools .btn[hidden] { display: none; }
+@media (max-width: 359px) { .cpz-play .tools .btn { font-size: .82rem; gap: 3px; } }
+@media (max-width: 430px) { .cpz-play .tools .btn .ic { display: inline-block; } }
+.cpz-src { width: var(--board); max-width: 560px; text-align: center; }
+.you-chip { margin-left: auto; font-family: var(--font); font-weight: 600; font-size: .78rem; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+
+/* Marks on the board: your good move (green ring), a wrong one (red ring), the hint (pencil halo + dot). */
+.cpz-play .sq.good { box-shadow: inset 0 0 0 3px var(--ok), inset 0 0 0 100px color-mix(in srgb, var(--ok) 18%, transparent); }
+.cpz-play .sq.bad::before { content: ""; position: absolute; inset: 8%; border: 3px solid var(--spot); border-radius: 50%; pointer-events: none; }
+.cpz-play .sq.hint { box-shadow: inset 0 0 0 3px var(--pencil), inset 0 0 18px 6px color-mix(in srgb, var(--pencil) 55%, transparent), inset 0 0 0 100px color-mix(in srgb, var(--pencil) 22%, transparent); }
+.cpz-play .sq.hint .pc { animation: cpz-glow 1.6s ease-in-out infinite; }
+@keyframes cpz-glow { 50% { transform: translateY(-4%) scale(1.04); } }
+.cpz-play .sq.hint-t::after { content: ""; position: absolute; width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--pencil); pointer-events: none; }
+.cpz-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.cpz-arrows .case { stroke: var(--card); stroke-width: .26; fill: none; stroke-linecap: round; opacity: .8; }
+.cpz-arrows .shaft { stroke-width: .13; fill: none; stroke-linecap: round; }
+.cpz-arrows .you .shaft { stroke: var(--ok); } .cpz-arrows .you .head { fill: var(--ok); }
+.cpz-arrows .them .shaft { stroke: var(--spot); } .cpz-arrows .them .head { fill: var(--spot); }
+.cpz-arrows .hintc .shaft { stroke: var(--pencil); stroke-dasharray: .15 .12; } .cpz-arrows .hintc .head { fill: var(--pencil); }
+.cpz-arrows .you .shaft, .cpz-arrows .them .shaft { stroke-dasharray: 9; stroke-dashoffset: 9; animation: cpz-draw .35s ease-out forwards; }
+@keyframes cpz-draw { to { stroke-dashoffset: 0; } }
+.board .pc.slide { transition: transform .22s cubic-bezier(.3, .7, .3, 1); }
+.board-wrap.shake { animation: cpz-shake .4s ease-out; }
+.board-wrap.nudge { animation: cpz-nudge .3s ease-out; }
+@keyframes cpz-shake { 15% { transform: translateX(-6px); } 35% { transform: translateX(5px); } 55% { transform: translateX(-3px); } 75% { transform: translateX(2px); } }
+@keyframes cpz-nudge { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-1px); } }
+
+/* Solved card and Passport stamp. */
+.won { width: var(--board); max-width: 560px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; box-sizing: border-box; }
+.won[hidden], .stamp[hidden] { display: none; }
+.won h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.6rem; display: inline-block; padding-bottom: 4px; border-bottom: 3px double var(--fg); }
+.won .pat { display: block; width: fit-content; margin: 4px auto 6px; font-size: .85rem; font-weight: 650; color: var(--pencil);
+  border: 1.5px solid var(--pencil); border-radius: 999px; padding: 2px 10px; }
+.won p { margin: 6px 0; color: var(--muted); font-size: .9rem; }
+.won .row { display: flex; gap: 6px; margin-top: 8px; }
+.won .row .btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
+.won.pop .stars.big span { animation: cpz-star .45s cubic-bezier(.2, .9, .3, 1.5) backwards; }
+.won.pop .stars.big span:nth-child(2) { animation-delay: .15s; }
+.won.pop .stars.big span:nth-child(3) { animation-delay: .3s; }
+@keyframes cpz-star { from { transform: scale(0) rotate(-30deg); opacity: 0; } }
+.stamp { width: var(--board); max-width: 560px; display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 10px 12px;
+  background: var(--card); border: 1px dashed var(--line); border-radius: 8px; box-sizing: border-box; }
+.stamp svg { width: 64px; height: 64px; transform: rotate(-9deg); color: var(--pencil); }
+.stamp .sl { font: 700 6px var(--font); letter-spacing: .08em; }
+.stamp b { display: block; font-size: .95rem; }
+.stamp span { font-size: .82rem; color: var(--muted); display: block; }
+.stamp .tk { margin-top: 4px; color: var(--fg); }
+.stamp .tk i { font-style: normal; color: var(--ok); font-weight: 700; }
+.stamp.thump svg { animation: cpz-thump .5s .5s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+@keyframes cpz-thump { from { transform: rotate(-9deg) scale(1.8); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal.in, .won.pop .stars.big span, .stamp.thump svg, .board-wrap.shake, .board-wrap.nudge, .cpz-play .sq.hint .pc { animation: none; }
+  .cpz-arrows .you .shaft, .cpz-arrows .them .shaft { animation: none; stroke-dashoffset: 0; }
+  .board .pc.slide { transition: none; }
+}
+.cpz-play.fx-still .goal.in, .cpz-play.fx-still .won.pop .stars.big span, .cpz-play.fx-still .stamp.thump svg,
+.cpz-play.fx-still .cpz-play .sq.hint .pc, .cpz-play.fx-still .board-wrap.shake { animation: none; }
