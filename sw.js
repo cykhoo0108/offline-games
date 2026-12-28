@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.238.0';
+const CACHE_VERSION = 'v1.239.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -31,22 +31,29 @@ const PRECACHE = [
   './js/link-town.js',
   './js/collect-data.js',
   './js/link-collect.js',
+  './js/link-fest.js',
   './js/collect-art.js',
   './js/collect-art6.js',
   './js/looks-auto.js',
   './js/collect-art7.js',
   './js/collect-art71.js',
   './js/collect-art72.js',
+  './js/collect-art8.js',
+  './js/collect-fest.js',
   './js/mode-gate.js',
   './js/mastery-art.js',
   './js/collect-ui.js',
   './js/look-row.js',
   './js/menu/fest-card.js',
+  './js/menu/fest-season.js',
   './css/collect.css',
   './css/fest-card.css',
+  './css/fest-season.css',
+  './css/collect-fest.css',
   './css/look-row.css',
   './css/card-backs.css',
   './css/looks6.css',
+  './css/looks8.css',
   './js/early-buy.js',
   './js/pip-seat.js',
   './css/pip-seat.css',
@@ -203,6 +210,7 @@ const PRECACHE = [
   './games/xiangqi/xiangqi-scene.css',
   './games/xiangqi/xiangqi-looks.css',
   './games/xiangqi/xiangqi-dryplain.js',
+  './games/xiangqi/xiangqi-lantern.js',
   './games/xiangqi/xiangqi-art.js',
   './games/xiangqi/xiangqi-scene.js',
   './games/xiangqi/xiangqi.js',

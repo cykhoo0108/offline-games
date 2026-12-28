@@ -1,0 +1,26 @@
+/* Linked games Phase 8 (v1.239.0): the Home seasonal festival banner and the top-bar drawing (js/menu/fest-season.js).
+   Follows the theme: the festival colour tints the card, light and dark. Reduced motion: no drift. */
+.fsn { position: relative; display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; text-decoration: none; color: var(--fg); overflow: hidden;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--fsc, #3f8fd0) 22%, var(--card)), color-mix(in srgb, var(--fsl, #d8ecfa) 30%, var(--card)) 70%, var(--card));
+  border: 2px solid color-mix(in srgb, var(--fsc, #3f8fd0) 70%, var(--line)); }
+.fsn[hidden] { display: none; }
+html[data-theme="dark"] .fsn { background: linear-gradient(100deg, color-mix(in srgb, var(--fsc, #3f8fd0) 26%, var(--card)), var(--card) 75%); }
+.fsn-st { width: 48px; height: 48px; flex: none; }
+.fsn-st svg { width: 100%; height: 100%; display: block; }
+.fsn-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fsn-t b { font: 700 1.05rem var(--serif); }
+.fsn-t small { font-size: .8rem; color: var(--muted); }
+.fsn .fw-bar i.on { background: var(--fsc, #3f8fd0); }
+.fsn-g { display: flex; gap: 4px; margin-top: 2px; }
+.fsn-g i { width: 26px; height: 26px; border-radius: 6px; background: color-mix(in srgb, var(--card) 80%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fsc, #3f8fd0) 40%, var(--line)); }
+.fsn-g svg { width: 100%; height: 100%; display: block; }
+.fsn .fw-go { font-size: 1.4rem; color: var(--muted); }
+/* the top-bar drawing: in the free space between Home and the Pennies chip */
+.fsd { flex: 1 1 auto; min-width: 0; height: 32px; display: flex; justify-content: center; pointer-events: none; }
+.fsd[hidden] { display: none; }
+.fsd-art { height: 32px; width: auto; max-width: 100%; display: block; }
+.fsd-art > * { animation: fsd-drift 6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.fsd-art > *:nth-child(2n) { animation-duration: 7.5s; animation-delay: -2s; }
+@keyframes fsd-drift { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .fsd-art > * { animation: none; } }
+.fsd.calm .fsd-art > * { animation: none; }

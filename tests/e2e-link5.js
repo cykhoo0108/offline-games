@@ -65,7 +65,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       if (await page.isVisible('#setup.show')) await page.click('#su-x');
       check(!(await cls('#xq')).includes('modern') && !(await cls('#xq')).includes('bd-meadow'), tag + ': fresh: Modern and Meadow fall back');
       check((await page.textContent('.lk-say')).includes('Modern pieces: win 1 game vs the computer to keep it.'), tag + ': the line says how to keep it');
-      check(await page.locator('#look .lk-b.lock').count() === 5 && await page.locator('#look .lk-b:not(.lock)').count() === 2, tag + ': 5 locked, 2 defaults');
+      check(await page.locator('#look .lk-b.lock').count() === 6 && await page.locator('#look .lk-b:not(.lock)').count() === 2, tag + ': 6 locked, 2 defaults');   // v1.239.0 + Lantern River
       await page.click('#look [data-id="xiangqi.board.dryplain"]');
       check((await page.textContent('.lk-say')).includes('Dry Plain: Win 3 games vs Medium or Hard. 0 of 3.'), tag + ': a locked tap says its task');
       check((await xq()).board !== 'dryplain' && !(await cls('#xq')).includes('bd-dryplain'), tag + ': a locked look is not picked');
@@ -148,7 +148,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await shot(page, 'after-sheet-locked-' + W, '#cl-sheet .in');
       await page.click('#cl-sheet [data-act="x"]');
       await page.click('#cl-filt [data-f="festival"]');
-      check(await page.locator('#cl-list .cl-tile').count() === 8, tag + ': 8 week stickers');
+      check(await page.locator('#cl-list .cl-tile[data-id^="fest.sticker."]').count() === 8, tag + ': 8 week stickers');   // v1.239.0 the festival filter also lists seasonal festivals
       await page.click('#pp-tab-s');
       check(await page.isVisible('#pp-tabs') && !(await page.isVisible('#cl')), tag + ': back to Stamps');
       await go(BASE);

@@ -31,6 +31,7 @@
     if (n.stamps) return [Math.min(Object.keys(s.stamps).length, n.stamps), n.stamps];
     if (n.pages) return [Math.min(Object.keys(s.pages).length, n.pages), n.pages];
     if (n.look) return [s.looks[n.look] ? 1 : 0, 1];
+    if (n.fest) return P.festRoute ? P.festRoute({ s: s, d: L.today() }, n.fest) : [0, 1];   // v1.239.0 Phase 8 (js/link-fest.js)
     return [0, 1];
   }
   // Earned items whose task is met land at once (Phase 5 adds a Ready / Claim step). Returns the new ids.
@@ -168,18 +169,21 @@
   }
 
   // ---- The Pip avatar
+  // v1.239.0 a festival piece: x2 out of season, not sold while its festival runs (js/link-fest.js)
+  function wprice(w, d) { return w && w.fest && P.festPrice ? P.festPrice(w, d) : (w && w.price) || 0; }
   // Every item: { id, name, slot, own, ready (earned, to claim), on (worn), price, task, have, need, go }.
   function wardrobe(s) {
     return D.WEAR.map(function (w) {
       var x = prog(s, w);
-      return { id: w.id, name: w.name, slot: w.slot, own: !!s.own[w.id], ready: !s.own[w.id] && !!w.need && x[0] >= x[1], on: s.wear[w.slot] === w.id, price: w.price || 0, task: w.task || '', have: x[0], need: x[1], go: w.go || '' };
+      return { id: w.id, name: w.name, slot: w.slot, own: !!s.own[w.id], ready: !s.own[w.id] && !!w.need && x[0] >= x[1], on: s.wear[w.slot] === w.id, price: wprice(w), task: w.task || '', have: x[0], need: x[1], go: w.go || '' };
     });
   }
   // Buys a shop item, once. It is a look, so it does not count toward the 3 items a day.
   function buyWear(store, id, now) {
-    var w = WEAR[id];
+    var w = WEAR[id], price = wprice(w, now ? L.today(now) : '');
     if (!w || !w.price) return { ok: false, why: 'item' };
-    return spend(store, now, w.price, 'wbuy', id.split('.')[2], function (s, d, check) {
+    if (!price) return { ok: false, why: 'season' };
+    return spend(store, now, price, 'wbuy', id.split('.')[2], function (s, d, check) {
       if (check) return s.own[id] ? 'own' : '';
       s.own[id] = d;
     });

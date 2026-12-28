@@ -95,6 +95,8 @@
         return tile(x, { kind: gname(x.game) + ' mode', task: x.price + ' Pennies a ' + x.per, sub: x.own ? 'Owned \u00b7 used on ' + x.used + ' ' + x.per + (x.used === 1 ? '' : 's') : '' });
       }), ms.filter(function (x) { return x.own; }).length, ms.length);
     }
+    // v1.239.0 Phase 8: the 4 seasonal festivals and their pieces (js/collect-fest.js)
+    if ((filt === 'all' || filt === 'festival') && root.OGCollectFest && L.festSeason && root.OGCollectArt8) out += root.OGCollectFest.block({ L: L, st: st, all: all, wear: wardrobe(s), tile: tile, wTile: wTile, esc: esc, pin: pin, A8: root.OGCollectArt8 });
     if (filt === 'all' || filt === 'festival') out += block('Week stickers', stk.map(function (x) {
       var t = x.now ? x.task.replace(/ during .*/, ' this week') : 'Back in ' + Math.max(1, Math.round(x.back / 7)) + (Math.round(x.back / 7) > 1 ? ' weeks' : ' week');
       return tile(x, { kind: 'week sticker', task: t, pin: pin === x.id });
@@ -147,6 +149,8 @@
       h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(w.name) + '</h2><p class="cl-meta">Your Pip &middot; ' + esc(w.slot) + ' &middot; a look</p>' +
         '<span class="cl-st' + (w.ready ? ' ready' : w.own ? ' own' : '') + '">' + (w.ready ? 'Ready' : w.own ? 'Owned' : 'Locked') + '</span>' +
         (w.task ? '<ul class="cl-routes"><li><span>' + esc(w.task) + '</span>' + seg(w.have, w.need) + '<span class="n">' + w.have + ' of ' + w.need + '</span></li></ul>' : w.price ? '<ul class="cl-routes"><li><span>' + w.price + ' Pip Pennies in Pip Town</span><span class="n">you have ' + s.coins + '</span></li></ul>' : '');
+      var wf = L.WEAR && L.WEAR[id];   // v1.239.0 a festival Pip piece: when it comes back, its shop price
+      if (!w.own && wf && wf.fest && root.OGCollectFest) h += '<p class="cl-meta">' + esc(root.OGCollectFest.sheetLine(L, st, { fest: wf.fest, price: w.price })) + '</p>';
       if (w.ready) btns += '<button class="btn primary" type="button" data-act="wclaim">Claim</button>';
       else if (!w.own && w.price) btns += '<button class="btn primary" type="button" data-act="wbuy"' + (s.on && s.coins >= w.price ? '' : ' disabled') + '>Buy for ' + w.price + '</button>';
       btns += '<a class="btn" href="' + ROOT + 'town/">Pip Town</a>';
@@ -163,7 +167,7 @@
       var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
       var climb = x.game === 'dice' && x.kind !== 'mode';   // v1.234.0 (the Echo Tower is a mode); v1.231.0 a Pip Climb Mastery piece: its name says what it is; it stands in Pip Town
       h = '<span class="cl-big">' + (x.secret && root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : A.of(id)) + '</span><h2 id="cl-sh">' + esc(x.secret ? 'Secret weapon' : x.name) + (climb || x.kind === 'map' || x.kind === 'mode' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
-        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'mode' ? ' &middot; a mode, new rules' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
+        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'mode' ? ' &middot; a mode, new rules' : x.kind === 'sticker' || x.kind === 'fest' ? '' : ' &middot; a look, light and dark') + '</p>' +
         '<span class="cl-st' + (x.ready ? ' ready' : x.open ? ' own' : '') + '">' + (x.ready ? 'Ready' : x.starter ? 'Starter' : x.open ? 'Owned' : 'Locked') + '</span>';
       var rows = x.routes.map(function (r, i) {
         if (x.secret) return '<li><span>A secret: open it in Pip Climb first.</span></li>';
@@ -171,6 +175,7 @@
       });
       if (x.kind === 'sticker') rows.push('<li><span>' + esc(x.task) + '</span>' + (x.own ? '<span class="met">Won</span>' : x.now ? seg(x.have, x.need) + '<span class="n">' + x.have + ' of ' + x.need + '</span>' : '<span class="n">back in ' + Math.max(1, Math.round(x.back / 7)) + ' wk</span>') + '</li>');
       if (!x.open && x.price) rows.push('<li><span>Or: ' + x.price + ' Pip Pennies' + (x.needs && !L.lookOpen(st, x.needs) ? ' (after ' + esc(L.itemOf(st, x.needs).name) + ')' : '') + '</span><span class="n">you have ' + s.coins + '</span></li>');
+      if (!x.open && x.fest && root.OGCollectFest) rows.push('<li><span>' + esc(root.OGCollectFest.sheetLine(L, st, x)) + '</span></li>');   // v1.239.0
       if (!x.open && !x.price && x.only) rows.push('<li><span>Only from that game, not for sale.</span></li>');
       if (!s.on && !x.open) rows.push('<li><span>Turn on Linked games to earn this by a link or Pennies. Its own game still opens it.</span></li>');
       if (rows.length) h += '<ul class="cl-routes">' + rows.join('') + '</ul>';

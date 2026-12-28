@@ -8,3 +8,8 @@
 :root[data-theme="dark"] .gm.bd-bamboo .board { border-color: #6a5f30; }
 .gm.st-ink { --blk: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, .18) 0 12%, transparent 13%), radial-gradient(circle, #141413 0 50%, #c9b78a 52% 61%, #141413 63%);
   --wht: radial-gradient(circle at 36% 30%, #fff 0 12%, transparent 13%), radial-gradient(circle, #f4f2ea 0 50%, #2e2e2b 52% 59%, #f4f2ea 61% 80%, #d6d3c8); }
+/* v1.239.0 Snowballs (.gm.st-snow), the Snow Week look: white stones are snowballs, black ones pine-blue with a snow cap.
+   Still dark against light, so the two sides read as before. Day colours, then night ones. Looks only. */
+.gm.st-snow { --blk: radial-gradient(ellipse 60% 34% at 50% 18%, #fdfeff 0 92%, transparent 100%), radial-gradient(circle at 36% 34%, #4a6e8c, #1f3a52 60%, #10202e);
+  --wht: radial-gradient(circle at 30% 70%, #d6e8f3 0 9%, transparent 10%), radial-gradient(circle at 68% 40%, #d6e8f3 0 7%, transparent 8%), radial-gradient(circle at 36% 30%, #fff, #f2f8fc 60%, #c9dde9); }
+:root[data-theme="dark"] .gm.st-snow { --blk: radial-gradient(ellipse 60% 34% at 50% 18%, #dfe9f0 0 92%, transparent 100%), radial-gradient(circle at 36% 34%, #3e5f7a, #172c3e 60%, #0a141e); }

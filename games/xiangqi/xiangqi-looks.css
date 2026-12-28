@@ -49,3 +49,29 @@
 :root[data-theme="dark"] .dp-tn { fill: #3a342b; stroke: #574e3e; }
 :root[data-theme="dark"] .dp-tr { stroke: #574e3e; }
 :root[data-theme="dark"] .dp-pole { stroke: #6b604c; }
+
+/* v1.239.0 Lantern River board (.xq.bd-lantern, xiangqi-lantern.js): the Lantern Week look. A warm paper board, the river
+   glows gold and three paper lanterns float on it. Day, then night colours for the dark theme. */
+.lines .lant { display: none; }
+.xq.bd-lantern .lines .lant { display: inline; }
+.xq.bd-lantern .board { background: #f7ecd6; border-color: #c89a5a; border-radius: 6px; box-shadow: 0 0 0 3px #ecd7b0; }
+.xq.bd-lantern .lines .ln { stroke: #8a6a3a; }
+.xq.bd-lantern .lines .mk { stroke: #b8925a; }
+.xq.bd-lantern .lines text { fill: #9a4a1c; }
+.ll-rv { fill: #ffe2a0; }
+.ll-rv2 { fill: #fff0c8; }
+.ll-wv { fill: none; stroke: #e8b860; stroke-width: .35; stroke-linecap: round; }
+.ll-glow { fill: #ffd27a; opacity: .55; }
+.ll-str { stroke: #6e4a1c; stroke-width: .25; }
+.ll-b { fill: #d8433b; stroke: #6e1a12; stroke-width: .25; }
+.ll-rib { fill: none; stroke: #8e2018; stroke-width: .2; }
+.ll-cap { fill: #e6ad1f; }
+.lant path, .lant rect, .lant ellipse, .lant circle { vector-effect: none; }
+:root[data-theme="dark"] .xq.bd-lantern .board { background: #2a2420; border-color: #6a4a2a; box-shadow: 0 0 0 3px #3a2e24; }
+:root[data-theme="dark"] .xq.bd-lantern .lines .ln { stroke: #a08a68; }
+:root[data-theme="dark"] .xq.bd-lantern .lines .mk { stroke: #6a5a40; }
+:root[data-theme="dark"] .xq.bd-lantern .lines text { fill: #e0a868; }
+:root[data-theme="dark"] .xq.bd-lantern .ll-rv { fill: #4a3618; }
+:root[data-theme="dark"] .xq.bd-lantern .ll-rv2 { fill: #5c4420; }
+:root[data-theme="dark"] .xq.bd-lantern .ll-wv { stroke: #8a6a30; }
+:root[data-theme="dark"] .xq.bd-lantern .ll-glow { fill: #ffb84a; opacity: .4; }
