@@ -80,12 +80,12 @@
       { id: 'pipswap.mode.calm', game: 'pipswap', name: 'Calm Swap', task: 'Beat a World 2 boss', routes: [{ own: true, swapBoss: 2 }], price: 25 },
       { id: 'dice.mode.echo', game: 'dice', name: 'Echo Tower', task: 'Win 1 run at Level 2 or higher', routes: [{ own: true, climbLv: 2 }], price: 30 },
       { id: 'piprails.mode.trip', game: 'piprails', name: 'Long Trip', task: '4 quests on each of 2 worlds', routes: [{ own: true, qworlds: 2, n: 4 }], price: 40 },
-      // ---- v1.236.0 Phase 7.2 (offline-apps-design/linked-games/phase7-2/NOTES.md): 3 places and a mode. { bpWorld: w } every
+      // ---- v1.236.0 Phase 7.2 (offline-apps-design/linked-games/phase7-2/NOTES.md): 3 places and a mode (Spider Red & Black, id spider.mode.two). { bpWorld: w } every
       // stage of Bug Path world w won (og.bugpath.v2 best); { spider2: n } n Spider wins at 2 or 4 suits (og.stats.v1 spider sums.w2;
       // an old save with a 2- or 4-suit best counts 1). The Pip Swap world 7 boss is { swapBoss: 7 }.
       { id: 'pipswap.map.attic', game: 'pipswap', name: 'Attic Trunk', task: 'Beat a World 7 boss', routes: [{ own: true, swapBoss: 7 }], price: 60 },
       { id: 'bugpath.map.pantry', game: 'bugpath', name: 'Pantry Raid', task: 'Win all 5 stages of The Roof', routes: [{ own: true, bpWorld: 6 }], price: 50 },
-      { id: 'spider.mode.two', game: 'spider', name: 'Two Decks', task: 'Win 3 Spider games at 2 or 4 suits', routes: [{ own: true, spider2: 3 }], price: 30 },
+      { id: 'spider.mode.two', game: 'spider', name: 'Red & Black', task: 'Win 3 Spider games at 2 or 4 suits', routes: [{ own: true, spider2: 3 }], price: 30 },
       // ---- Pip Rails maps (places). Day = the world id, Night = world + 'b'. Malaysia Day is the classic map, free.
       { id: 'piprails.map.my', game: 'piprails', name: 'Malaysia Day', starter: true },
       { id: 'piprails.map.myb', game: 'piprails', name: 'Malaysia Night', task: '2 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 2 }], price: 15 },

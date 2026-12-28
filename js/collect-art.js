@@ -31,7 +31,7 @@
     return s + '<circle cx="21" cy="25" r="1.3" fill="' + seed + '"/><circle cx="23" cy="27" r="1.3" fill="' + seed + '"/><circle cx="41" cy="38" r="1.3" fill="' + seed + '"/><circle cx="52" cy="30" r="1.3" fill="' + seed + '"/>';
   }
   // Pip Rails: a small map card. Day sky or night sky, the world's land colour, a line with stops.
-  var LAND = { my: '#9fc98a', wilds: '#b9b37a', shores: '#e0cf98', realms: '#c9d6de', vale: '#8fbf9f' };
+  var LAND = { my: '#9fc98a', wilds: '#b9b37a', shores: '#e0cf98', realms: '#c9d6de', vale: '#8fbf9f', kite: '#e9d9a6' };
   function map(w, night) {
     var sky = night ? '#2c3558' : '#cfe6f2', s = '<rect x="4" y="8" width="56" height="48" rx="5" fill="' + sky + '" stroke="' + K + '" stroke-width="1.6"/>';
     s += '<path d="M8 40c8-8 14-2 22-8s16-6 26 2v18H8z" fill="' + (night ? '#56607a' : LAND[w]) + '"/>';
@@ -60,7 +60,7 @@
     'mancala.board.paper': function () { return svg(mancala('#f8f8f6', '#dcdcd6', '#7a5a2e', '#111')); },
     'mancala.board.stone': function () { return svg(mancala('#b9b6ae', '#8e8a80', '#e9e4d6', '#5e5b54') + '<path d="M10 20l6 4M50 44l4-3M30 18l3 3" stroke="#8e8a80" stroke-width="1"/>'); }
   };
-  ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) {
+  ['my', 'wilds', 'shores', 'realms', 'vale', 'kite'].forEach(function (w) {
     ART['piprails.map.' + w] = function () { return svg(map(w, false)); };
     ART['piprails.map.' + w + 'b'] = function () { return svg(map(w, true)); };
   });

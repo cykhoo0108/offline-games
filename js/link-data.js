@@ -81,9 +81,10 @@
       wilds: [{ n: 2, coins: 3 }, { n: 4, open: 'sparekey' }, { n: 8, coins: 10, look: 'leaf' }],
       shores: [{ n: 2, open: 'spark' }, { n: 4, coins: 5 }, { n: 8, coins: 10, look: 'anvil' }],
       realms: [{ n: 2, coins: 3 }, { n: 4, look: 'crown' }, { n: 8, coins: 10, look: 'banner' }],
-      vale: [{ n: 2, coins: 3 }, { n: 4, look: 'star' }, { n: 8, coins: 10, look: 'starcliff' }]
+      vale: [{ n: 2, coins: 3 }, { n: 4, look: 'star' }, { n: 8, coins: 10, look: 'starcliff' }],
+      kite: [{ n: 2, coins: 3 }, { n: 4, coins: 5 }, { n: 8, coins: 10 }]   // v1.236.0 Kite Coast (Phase 7.2); RAILS_ALL stays 40
     },
-    RAILS_WORLD: { my: 'Malaysia', wilds: 'Pebble Wilds', shores: 'Sundered Shores', realms: 'Banner Realms', vale: 'Hollowmere Vale' },
+    RAILS_WORLD: { my: 'Malaysia', wilds: 'Pebble Wilds', shores: 'Sundered Shores', realms: 'Banner Realms', vale: 'Hollowmere Vale', kite: 'Kite Coast' },
     RAILS_ALL: { n: 40, coins: 25, look: 'railpass' }, RAILS_PER: 8,
     // Big-game milestones (Stats.link(game, key)): game.kind -> Pennies, once a key (pipswap.boss.w2). Outside the cap.
     MARKS: { 'pipswap.boss': 3, 'pipparade.boss': 3, 'bugpath.world': 5, 'dice.class': 3 },
