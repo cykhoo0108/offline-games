@@ -71,7 +71,7 @@ const STAR = hex('#2c4a7c'), STAR_DARK = hex('#1f3558');
       await seed({ 'og.link.v1': LINK() });
       await go(BASE + 'games/klondike/');
       await page.waitForSelector('.lk-page .lk-b[data-id="cards.back.star"]');
-      check(await page.locator('.lk-page .lk-b').count() === 10, tag + ': Klondike: a Back row of 10');   // v1.239.0 + Kite
+      check(await page.locator('.lk-page .lk-b').count() === 11, tag + ': Klondike: a Back row of 11');   // v1.239.0 + Kite, v1.240.0 + Mandarin
       check(await page.locator('.lk-page .lk-b.lock[data-id="cards.back.star"]').count() === 1, tag + ': Star locked on a fresh save');
       await page.click('.lk-page .lk-b[data-id="cards.back.star"]');
       check(/Win 5 Klondike deals\. 0 of 5/.test(await page.textContent('.lk-say')), tag + ': tap a locked back: its task and count');
@@ -136,7 +136,7 @@ const STAR = hex('#2c4a7c'), STAR_DARK = hex('#1f3558');
       await seed({ 'og.link.v1': LINK(), 'og.stats.v1': STATS({ klondike: 5, golf: 2 }), 'og.piprails.quests.v1': JSON.stringify({ my: q }) });
       await go(BASE + 'passport/#collection');
       await page.click('#cl-filt [data-f="looks"]');
-      check(await page.locator('#cl-list .cl-tile[data-id^="cards.back."]').count() === 10, tag + ': Collection: 10 card back tiles');
+      check(await page.locator('#cl-list .cl-tile[data-id^="cards.back."]').count() === 11, tag + ': Collection: 11 card back tiles');   // v1.240.0 + Mandarin
       check(/Card games/.test(await page.textContent('#cl-list')), tag + ': under Card games');
       await page.click('#cl-list [data-id="cards.back.leaf"]');
       const sh = await page.textContent('#cl-sheet');

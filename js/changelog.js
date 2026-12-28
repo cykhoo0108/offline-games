@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.241.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'New: Chinese New Year', t: 'Pip Passport: a new festival, Chinese New Year. It runs 15 days, from New Year day to Chap Goh Mei, first on 6-20 Feb 2027. Win on 5 different days for its sticker and pieces.' },
+      { g: ['app'], h: 'A red packet a day', t: 'Pip Passport: during Chinese New Year, your first win each day opens a red packet: +2 Pip Pennies.' },
+      { g: ['klondike', 'spider', 'golf', 'eights', 'gin', 'pipflip'], np: 1, h: 'Mandarin back and Lion hat', t: 'Card games: a Mandarin card back. Your Pip gets a Lion hat, and Pip Town hangs red lanterns while the festival runs.' },
+      { g: ['app'], h: 'Festival Book: any 4', t: 'Pip Passport: the Festival Book needs pieces from any 4 of the 5 festivals now. A Book that is done stays done.' }
+    ] },
     { version: 'v1.240.0', date: '2026-12-28', items: [
       { g: ['app'], h: 'Pick the Home card scene', t: 'Pip Town: pick what the Home card shows. Tap the swap button on the card.' },
       { g: ['app', 'dice'], np: 1, h: 'New scene: Climb Yard', t: 'Pip Town: a new Climb Yard scene for the Home card. A display room with your Pip Climb pennants, banners and gold trophies.' }
@@ -57,11 +63,6 @@
       { g: ['suitsort'], h: 'The Card Sharp set', t: 'FreeCell: 5 wins open the Lantern back. All 7 backs give the Gold back, the Card Table frame and the title Card Sharp.' },
       { g: ['word', 'tiptoe', 'sudoku'], h: 'Wood tiles, acorns, graph paper', t: 'Word: Wood tiles. Minesweeper: acorns and leaf flags. Sudoku: Graph paper. Win games to open each look, or try it once today.' },
       { g: ['app'], h: 'New: frames for your Pip', t: 'Pip Passport: new frames for your Pip, like KL Sentral and Globe. Wear one in the Collection. It shows in Pip Town and at the table. Looks only.' }
-    ] },
-    { version: 'v1.231.0', date: '2026-12-28', items: [
-      { g: ['dice'], h: 'New: Pip Climb Mastery', t: 'Pip Climb: new Mastery. Win L3 with a weapon to get its pennant for your Pip Town. Win L3+5 or higher with it to get its gold trophy.' },
-      { g: ['dice'], h: 'Class banners and the Climb Tower', t: 'Pip Climb: a pennant for every weapon of a class raises its class banner. A gold trophy for all 22 weapons raises the Climb Tower and the title Climb Master.' },
-      { g: ['dice'], h: 'A Climb Yard in Pip Town', t: 'Pip Climb: your pieces stand in a new Climb Yard in Pip Town and show in the Collection. Your old L3 wins count. Looks only: they never change a run.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

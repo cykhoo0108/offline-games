@@ -1,5 +1,5 @@
-// Linked games Phase 8 (v1.239.0, offline-apps-design/linked-games/phase8/NOTES.md) art: the 4 seasonal festival
-// stickers, tile pictures for 3 festival looks (the Kite card back is drawn from js/collect-art6.js BACKS) and the small
+// Linked games Phase 8 (v1.239.0, offline-apps-design/linked-games/phase8/NOTES.md) art: the 5 festival
+// stickers (v1.240.0 Chinese New Year, cny/DESIGN.md), tile pictures for 3 festival looks (the Kite card back is drawn from js/collect-art6.js BACKS) and the small
 // Home top-bar drawings. Strings only, no rules. Adds to OGCollectArt.of (after js/collect-art.js).
 //   OGCollectArt8.sticker('kite') -> '<svg ...>'   OGCollectArt8.deco('kite') -> '<svg ...>'   OGCollectArt8.COL.kite -> colour
 (function (root) {
@@ -7,7 +7,7 @@
   var K = '#3a3326';
   function svg(body) { return '<svg viewBox="0 0 64 64" aria-hidden="true" class="ca">' + body + '</svg>'; }
   // The festival colours: [main, light, ink]. Light and dark themes both read them (stickers are paper).
-  var COL = { kite: ['#3f8fd0', '#d8ecfa', '#1f4f7a'], rain: ['#4f7fa8', '#dde9f2', '#24415e'], lantern: ['#c0392b', '#fbe3c4', '#6e1a12'], snow: ['#5aa7c9', '#eaf6fb', '#2a5a72'] };
+  var COL = { kite: ['#3f8fd0', '#d8ecfa', '#1f4f7a'], rain: ['#4f7fa8', '#dde9f2', '#24415e'], lantern: ['#c0392b', '#fbe3c4', '#6e1a12'], snow: ['#5aa7c9', '#eaf6fb', '#2a5a72'], cny: ['#c62828', '#fde7b0', '#7a1410'] };
   function kite(x, y, s, a, b) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0-9 7 0 0 11-7 0z" fill="' + a + '" stroke="' + K + '" stroke-width="1.3" stroke-linejoin="round"/>' +
       '<path d="M0-9V11M-7 0h14" stroke="' + K + '" stroke-width=".8"/><path d="M0-9 7 0H0z" fill="' + b + '"/>' +
@@ -26,6 +26,27 @@
     return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="' + d + '" stroke="' + c + '" stroke-width="1.6" stroke-linecap="round" fill="none"/>';
   }
   function cloud(x, y, s, c) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M-10 4a5 5 0 0 1 1-9.6A7 7 0 0 1 4-8a6 6 0 0 1 7 6 5 5 0 0 1-1 6z" fill="' + c + '" stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"/>'; }
+  // v1.240.0 Chinese New Year (offline-apps-design/linked-games/cny/DESIGN.md): a lion dance head, a mandarin, firecrackers, a red packet.
+  function lion(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><circle r="14" fill="#f2c230" stroke="' + K + '" stroke-width="1.2"/>' +
+      '<path d="M-12-6l-3-3M12-6l3-3M-13 3h-3M13 3h3" stroke="#e6ad1f" stroke-width="2" stroke-linecap="round"/><circle cy="-12" r="2.6" fill="#e0533f" stroke="' + K + '" stroke-width=".9"/>' +
+      '<ellipse rx="10.4" ry="9.6" fill="#d8433b" stroke="' + K + '" stroke-width="1.2"/><path d="M-8.5-3.2q4-4.6 7.4-1M8.5-3.2q-4-4.6-7.4-1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="-4.2" cy=".6" r="2.6" fill="#fff" stroke="' + K + '" stroke-width=".8"/><circle cx="4.2" cy=".6" r="2.6" fill="#fff" stroke="' + K + '" stroke-width=".8"/><circle cx="-4" cy="1" r="1.2" fill="' + K + '"/><circle cx="4.4" cy="1" r="1.2" fill="' + K + '"/>' +
+      '<ellipse cy="4.4" rx="3" ry="1.8" fill="#f2c230" stroke="' + K + '" stroke-width=".8"/><path d="M-6 6.4q6 5 12 0z" fill="#fff" stroke="' + K + '" stroke-width="1" stroke-linejoin="round"/></g>';
+  }
+  function orange(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><circle r="5.4" fill="#f59a23" stroke="' + K + '" stroke-width="1"/><circle cx="-1.8" cy="-1.8" r="1.2" fill="#ffd08a"/>' +
+      '<path d="M0-5.4q3.4-3.4 6-1.6-2.4 2.6-6 1.6z" fill="#3f9a4f" stroke="' + K + '" stroke-width=".7"/></g>';
+  }
+  function cracker(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0-9v3" stroke="' + K + '" stroke-width=".8"/>' +
+      '<rect x="-2" y="-6" width="4" height="5" rx="1" fill="#d8433b" stroke="' + K + '" stroke-width=".8"/><rect x="-2" y="0" width="4" height="5" rx="1" fill="#d8433b" stroke="' + K + '" stroke-width=".8"/>' +
+      '<path d="M-2-3.5h4M-2 2.5h4" stroke="#f2c230" stroke-width="1"/></g>';
+  }
+  function packet(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-5" y="-7" width="10" height="14" rx="1.6" fill="#d8433b" stroke="' + K + '" stroke-width="1"/>' +
+      '<path d="M-5-3.4q5 3.4 10 0" fill="none" stroke="#a8322a" stroke-width=".9"/><circle cy="1.2" r="2.6" fill="#f2c230" stroke="#a8781a" stroke-width=".7"/></g>';
+  }
   // A festival sticker: a scalloped paper disc in the festival's colours with its motif.
   function scallop(c) {
     var d = '', i, a, n = 16;
@@ -36,7 +57,8 @@
     kite: function () { return kite(32, 27, .95, '#e0533f', '#f2c230'); },
     rain: function () { return cloud(33, 27, 1, '#fff') + drop(26, 40, .9, '#4f9fd8') + drop(34, 42, .9, '#4f9fd8') + drop(41, 39, .8, '#4f9fd8'); },
     lantern: function () { return lantern(32, 31, 1, false); },
-    snow: function () { return flake(32, 32, 1.5, '#3f8fb8'); }
+    snow: function () { return flake(32, 32, 1.5, '#3f8fb8'); },
+    cny: function () { return lion(32, 33, 1.08); }
   };
   function sticker(id) { var c = COL[id] || COL.kite; return svg(scallop(c) + (MOTIF[id] ? MOTIF[id]() : '')); }
   // Home top-bar drawings, 96 x 32, light colours that read on the light and the dark bar. Each part in its own <g>, so
@@ -45,12 +67,13 @@
     kite: function () { return [kite(24, 12, .8, '#e0533f', '#f2c230') + '<path d="M24 26q10 3 18 1" fill="none" stroke="#9a8f80" stroke-width=".7"/>', kite(66, 10, .62, '#3f8fd0', '#bfe0f6') + '<path d="M66 21q8 4 16 2" fill="none" stroke="#9a8f80" stroke-width=".7"/>']; },
     rain: function () { return [cloud(30, 14, .9, '#eef4f8') + drop(22, 26, .6, '#4f9fd8') + drop(32, 28, .6, '#4f9fd8'), drop(60, 20, .7, '#4f9fd8') + drop(82, 18, .6, '#4f9fd8'), drop(72, 26, .6, '#4f9fd8')]; },
     lantern: function () { return ['<path d="M4 3q44 12 88 0" fill="none" stroke="#7a5a1c" stroke-width="1"/>' + lantern(26, 15, .7, true), lantern(50, 17, .8, true), lantern(74, 15, .7, true)]; },
-    snow: function () { return [flake(18, 12, .9, '#5aa7c9'), flake(42, 20, .6, '#7fbfdc'), flake(64, 10, .8, '#5aa7c9'), flake(84, 22, .55, '#7fbfdc')]; }
+    snow: function () { return [flake(18, 12, .9, '#5aa7c9'), flake(42, 20, .6, '#7fbfdc'), flake(64, 10, .8, '#5aa7c9'), flake(84, 22, .55, '#7fbfdc')]; },
+    cny: function () { return ['<path d="M4 3q44 12 88 0" fill="none" stroke="#7a5a1c" stroke-width="1"/>' + lantern(14, 14, .6, true), cracker(36, 16, .9) + cracker(42, 18, .9), orange(56, 20, 1), packet(72, 18, .9), lantern(86, 13, .6, true)]; }
   };
   function deco(id) { return DECO[id] ? '<svg viewBox="0 0 96 32" aria-hidden="true" class="fsd-art">' + DECO[id]().map(function (p) { return '<g>' + p + '</g>'; }).join('') + '</svg>' : ''; }
 
   var ART = {};
-  ['kite', 'rain', 'lantern', 'snow'].forEach(function (id) { ART['season.fest.' + id] = function () { return sticker(id); }; });
+  ['kite', 'rain', 'lantern', 'snow', 'cny'].forEach(function (id) { ART['season.fest.' + id] = function () { return sticker(id); }; });
   // Minesweeper Raindrops: a cell with a drop (the hazard) and one with an umbrella (the flag).
   ART['tiptoe.hazard.rain'] = function () {
     return svg('<rect x="6" y="14" width="24" height="24" rx="3" fill="#e9eef2" stroke="' + K + '" stroke-width="1.4"/><rect x="34" y="26" width="24" height="24" rx="3" fill="#cfd8df" stroke="' + K + '" stroke-width="1.4"/>' +
@@ -69,7 +92,7 @@
       '<circle cx="39" cy="40" r="10" fill="#fdfeff" stroke="#8aa4b8" stroke-width="1.2"/><circle cx="35.5" cy="37" r="2.4" fill="#d6e8f3"/><circle cx="42" cy="43" r="1.6" fill="#d6e8f3"/>');
   };
 
-  var X = { COL: COL, sticker: sticker, deco: deco, ART: ART };
+  var X = { COL: COL, sticker: sticker, deco: deco, ART: ART, lantern: lantern, lion: lion, orange: orange, cracker: cracker, packet: packet };
   if (typeof module !== 'undefined' && module.exports) { module.exports = X; return; }
   root.OGCollectArt8 = X;
   var A = root.OGCollectArt;

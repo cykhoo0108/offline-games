@@ -23,9 +23,10 @@ const item = (st, id, d) => L.itemsOf(st, null, at(d)).filter((x) => x.id === id
 const own = (st) => Object.keys(L.read(st).own).sort();
 
 test('data: 4 festivals, 7 days each, every piece is a real item or Pip item', () => {
-  assert.deepStrictEqual(C.FESTS.map((x) => x.id), ['kite', 'rain', 'lantern', 'snow']);
+  // v1.240.0 Chinese New Year is the 5th, on dates from a table (tests/logic-link9.test.js)
+  assert.deepStrictEqual(C.FESTS.map((x) => x.id), ['cny', 'kite', 'rain', 'lantern', 'snow']);
   C.FESTS.forEach((x) => {
-    assert.strictEqual(x.to - x.from + 1, 7, x.id);
+    if (!x.dates) assert.strictEqual(x.to - x.from + 1, 7, x.id);
     x.items.forEach((id) => { const it = C.ITEMS.filter((i) => i.id === id)[0]; assert.ok(it && it.fest === x.id, id); });
     const w = D.WEAR.filter((i) => i.id === x.wear)[0];
     assert.ok(w && w.fest === x.id && w.need.fest === x.id && w.price, x.wear);
@@ -45,7 +46,8 @@ test('calendar: the festival on a local day, the next one, edges', () => {
   assert.strictEqual(L.festAt('2027-09-01').fest.id, 'lantern');
   assert.strictEqual(L.festAt('2026-12-15').fest.id, 'snow');
   assert.strictEqual(L.festAt('2026-12-22'), null);
-  assert.deepStrictEqual([L.festNext('2026-12-28').fest.id, L.festNext('2026-12-28').start], ['kite', '2027-03-01']);
+  assert.deepStrictEqual([L.festNext('2026-12-28').fest.id, L.festNext('2026-12-28').start], ['cny', '2027-02-06']);   // v1.240.0
+  assert.deepStrictEqual([L.festNext('2027-02-21').fest.id, L.festNext('2027-02-21').start], ['kite', '2027-03-01']);
   assert.deepStrictEqual([L.festNext('2027-03-03').fest.id, L.festNext('2027-03-03').start], ['rain', '2027-06-01']);
   // the Home view is hidden out of season
   assert.strictEqual(L.festSeason(fresh(), at('2026-12-28')).now, null);
@@ -130,7 +132,7 @@ test('clock: a day before the latest day seen counts nothing and hides the banne
 });
 
 test('next year: done again with every piece owned pays FEST_PAY once', () => {
-  const pieces = {}; C.FESTS[0].items.concat([C.FESTS[0].wear]).forEach((id) => { pieces[id] = '2027-03-02'; });
+  const K = C.FESTS.filter((x) => x.id === 'kite')[0], pieces = {}; K.items.concat([K.wear]).forEach((id) => { pieces[id] = '2027-03-02'; });
   const st = mem({ 'og.link.v1': { v: 1, on: 1, coins: 0, life: 0, own: pieces, fy: { kite: 2027 } } });
   ['sudoku', 'word', 'klondike', 'chess'].forEach((g) => win(st, g, '2028-03-02'));
   const r = win(st, 'gomoku', '2028-03-02');
@@ -153,7 +155,7 @@ test('Festival Book: one piece of each festival, earned or bought, gives Festiva
 test('save cleaning: fz and fy keep only sound values', () => {
   const st = mem({ 'og.link.v1': { v: 1, on: 1, fz: { id: 'kite', y: 2027, n: 99, g: ['grids', 'nope', 'grids'], d: 'x', dn: 9 }, fy: { kite: 2027, rain: 'x', bogus: 2027 } } });
   const s = L.read(st);
-  assert.deepStrictEqual(s.fz, { id: 'kite', y: 2027, n: 5, g: ['grids'], d: '', dn: 5 });
+  assert.deepStrictEqual(s.fz, { id: 'kite', y: 2027, n: 5, g: ['grids'], d: '', dn: 5, p: '' });
   assert.deepStrictEqual(s.fy, { kite: 2027 });
   const bad = L.read(mem({ 'og.link.v1': { v: 1, fz: { id: 'nope', y: 2027 } } }));
   assert.strictEqual(bad.fz.id, '');
