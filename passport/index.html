@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../css/collect.css">
   <link rel="stylesheet" href="../css/collect-fest.css">
   <link rel="stylesheet" href="../css/fest-card.css">
+  <link rel="stylesheet" href="../css/link-book.css">
 </head>
 <body>
   <!-- v1.223.0 Linked games: the Pip Passport (js/passport-ui.js). Rewards at the top when items wait, the Penny balance,
@@ -41,8 +42,10 @@
       <div class="pp-day"><span>Today</span><b id="pp-today">0 of 20</b><span class="pp-bar" aria-hidden="true"><i id="pp-todaybar"></i></span></div>
     </section>
     <!-- v1.229.0 Phase 5.0: Stamps | Collection (js/collect-ui.js). Every part below the tabs but the Collection is the Stamps tab. -->
-    <div class="pp-top" id="pp-top" role="tablist" aria-label="Passport"><button type="button" id="pp-tab-s" role="tab" aria-selected="true" aria-controls="pp">Stamps</button><button type="button" id="pp-tab-c" role="tab" aria-selected="false" aria-controls="cl" tabindex="-1">Collection <span class="dot" id="pp-tab-dot" aria-hidden="true" hidden></span></button></div>
+    <div class="pp-top" id="pp-top" role="tablist" aria-label="Passport"><button type="button" id="pp-tab-s" role="tab" aria-selected="true" aria-controls="pp">Stamps</button><button type="button" id="pp-tab-c" role="tab" aria-selected="false" aria-controls="cl" tabindex="-1">Collection <span class="dot" id="pp-tab-dot" aria-hidden="true" hidden></span></button><button type="button" id="pp-tab-l" role="tab" aria-selected="false" aria-controls="lb" tabindex="-1">Links</button></div>
     <section class="cl" id="cl" role="tabpanel" aria-label="Collection" hidden><div class="cl-cover" id="cl-cover"></div><div id="cl-fest"></div><div class="cl-filt" id="cl-filt" role="group" aria-label="Show"></div><div id="cl-list"></div></section>
+    <!-- v1.243.0 the Link Book: Links (js/link-book-ui.js, offline-apps-design/linked-games/link-book/DESIGN.md) -->
+    <section class="lb" id="lb" role="tabpanel" aria-label="Links" hidden></section>
     <!-- v1.227.0 Phase 3: the Weekly Tour and the Day streak (js/passport-week.js) -->
     <section class="pp-card pw-tour" id="pw-tour" aria-labelledby="pw-th"></section>
     <section class="pp-card pw-streak" id="pw-streak" aria-labelledby="pw-sh"></section>
@@ -94,6 +97,7 @@
         <li>Your Pip: hats, coats and badges. Some are in the Town wardrobe for Pennies; others come from playing other games. Looks never change a game.</li>
         <li>Collection: every look and map. A locked one shows its task. Its own game opens it (your old wins and quests count); a link task or Pennies can bring it sooner. Tap Claim when it is ready.</li>
         <li>Festival weeks: one Home group a week. Its first win of the day in a game pays +2. 5 wins in that group that week: the week sticker. It comes back every 8 weeks.</li>
+        <li>Links: one page a game. What other games give it, and what it gives them. A link you have not found shows ??? and what it gives; Show all links in Configuration shows them all.</li>
         <li>Turn Linked games off and it all pauses. Your streak waits for you. Looks a game opens by itself still open.</li>
         <li>No ads, no network: it all stays on this phone.</li>
       </ul>
@@ -124,6 +128,11 @@
   <script src="../js/collect-art72.js"></script>
   <script src="../js/collect-art8.js"></script>
   <script src="../js/collect-fest.js"></script>
+  <script src="../js/menu/core.js"></script>
+  <script src="../js/menu/icons.js"></script>
+  <script src="../js/link-book.js"></script>
+  <script src="../js/link-book-art.js"></script>
+  <script src="../js/link-book-ui.js"></script>
   <script src="../js/collect-ui.js"></script>
   <script src="../js/app.js" data-root="../"></script>
 </body>

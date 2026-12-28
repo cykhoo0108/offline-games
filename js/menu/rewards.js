@@ -53,6 +53,12 @@
     L.setOn(U.store(), on);
     draw(false);
   });
+  // v1.243.0 Show all links (the Link Book, js/link-book.js): every link shows in Passport > Links. Default Off.
+  var allB = $('ln-all'), Book = root.OGLinkBook;
+  function drawAll() { if (!allB || !Book) return; var on = Book.showAll(U.store()); allB.setAttribute('aria-pressed', String(on)); allB.textContent = 'Show all links: ' + (on ? 'On' : 'Off'); }
+  if (allB && Book) allB.addEventListener('click', function () { Book.setAll(U.store(), !Book.showAll(U.store())); drawAll(); });
+  else if (allB) allB.hidden = true;
+  drawAll();
   // The Passport's "Change in Configuration" link: ../#config opens the sheet here.
   if (root.location.hash === '#config') {
     try { root.history.replaceState(null, '', root.location.pathname + root.location.search); } catch (e) { /* old browsers */ }

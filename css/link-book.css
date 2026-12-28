@@ -1,0 +1,58 @@
+/* The Link Book: Passport > Links (offline-apps-design/linked-games/link-book/DESIGN.md, js/link-book-ui.js).
+   Follows the app theme. After css/passport.css. 390 and 320 wide: game picker 5 / 4 a row, rows wrap their words. */
+.lb[hidden] { display: none; }
+.lb-groups { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px 4px; scrollbar-width: none; }
+.lb-groups::-webkit-scrollbar { display: none; }
+.lb-groups button { flex: none; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--fg); font: 700 .9rem var(--font); cursor: pointer; }
+.lb-groups button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.lb-games { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+.lb-g { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 44px; padding: 4px 2px; border: 1.5px solid transparent; border-radius: 8px; background: none; color: var(--fg); font: 600 .72rem/1.15 var(--font); cursor: pointer; }
+.lb-g .lb-gi { width: 40px; height: 40px; display: block; }
+.lb-g .lb-gi svg { width: 100%; height: 100%; display: block; }
+.lb-g span { overflow-wrap: anywhere; text-align: center; }
+.lb-g small { color: var(--muted); font-weight: 400; font-size: .68rem; font-variant-numeric: tabular-nums; }
+.lb-g[aria-pressed="true"] { border-color: var(--fg); background: var(--card); }
+.lb-g:focus-visible, .lb-groups button:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+
+.lb-page { position: relative; border: 2px solid var(--fg); border-radius: 8px; background: var(--card); padding: 12px 12px 6px; margin: 0 0 14px; overflow: hidden;
+  background-image: radial-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1.4px); background-size: 14px 14px; }
+.lb-page::before { content: ""; position: absolute; right: -6px; top: -4px; width: 74px; height: 40px; opacity: .55; pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 40' fill='none' stroke='%23b08a28' stroke-width='3'%3E%3Crect x='4' y='12' width='30' height='16' rx='8' transform='rotate(-14 19 20)'/%3E%3Crect x='28' y='10' width='30' height='16' rx='8' transform='rotate(-14 43 18)'/%3E%3Ccircle cx='66' cy='9' r='2.5' fill='%23b08a28' stroke='none'/%3E%3C/svg%3E"); }
+.lb-head { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; }
+.lb-head .lb-big { width: 56px; height: 56px; flex: none; }
+.lb-head .lb-big svg { width: 100%; height: 100%; display: block; }
+.lb-head h2 { margin: 0; font: 700 1.3rem var(--serif); }
+.lb-head p { margin: 2px 0 4px; color: var(--muted); font-size: .88rem; }
+.lb-bar { display: block; width: 140px; max-width: 100%; height: 6px; border-radius: 3px; background: var(--card-2); overflow: hidden; }
+.lb-bar i { display: block; height: 100%; background: var(--ok); }
+.lb-h { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 2px; padding-bottom: 3px; border-bottom: 1.5px solid var(--fg); font: 700 1rem var(--serif); }
+.lb-h span { font: 400 .82rem var(--font); color: var(--muted); }
+.lb-list { list-style: none; margin: 0; padding: 0; }
+.lb-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 7px 0; }
+.lb-row + .lb-row { border-top: 1px dashed var(--line); }
+.lb-ic { position: relative; flex: none; width: 40px; height: 40px; }
+.lb-ic svg { width: 100%; height: 100%; display: block; }
+.lb-more { position: absolute; right: -6px; bottom: -4px; padding: 0 4px; border-radius: 99px; background: var(--fg); color: var(--card); font: 700 .65rem/1.4 var(--font); }
+.lb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lb-t b { font-size: .95rem; overflow-wrap: anywhere; }
+.lb-t small { color: var(--muted); font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere; }
+.lb-t .lb-from { color: var(--fg); font-weight: 600; }
+.lb-mark { flex: none; width: 28px; height: 28px; }
+.lb-mark svg { width: 100%; height: 100%; display: block; }
+.lb-row.hid .lb-ic { opacity: .5; filter: grayscale(1); }
+.lb-t b.q { letter-spacing: .18em; color: var(--muted); }
+.lb-row.found .lb-t b { color: var(--fg); }
+.lb-empty { margin: 6px 0 8px; color: var(--muted); font-size: .88rem; }
+.lb-all { margin: 0 0 10px; padding: 6px 10px; border: 1.5px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: .85rem; }
+/* A link found since you last looked: the ??? card turns over and the tick draws in (link-book/mock-animated). */
+.lb-row.flip .lb-t, .lb-row.flip .lb-ic { animation: lb-flip .5s cubic-bezier(.3, 1.3, .5, 1) both; }
+.lb-row.flip .lb-mark path { stroke-dasharray: 24; animation: lb-tick .35s .35s ease-out both; }
+@keyframes lb-flip { 0% { transform: rotateX(90deg); opacity: .2; } 100% { transform: none; opacity: 1; } }
+@keyframes lb-tick { 0% { stroke-dashoffset: 24; } 100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .lb-row.flip .lb-t, .lb-row.flip .lb-ic, .lb-row.flip .lb-mark path { animation: none; } }
+@media (max-width: 359px) { .lb-games { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lb-head .lb-big { width: 48px; height: 48px; } }
+/* Home icons outside the menu (css/menu.css has the same four). */
+.lb .icon-paper { fill: var(--card); }
+.lb .icon-ink { stroke: var(--fg); }
+.lb .icon-given { fill: var(--fg); font-family: var(--serif); }
+.lb .icon-pencil { fill: var(--pencil); font-family: var(--font); }

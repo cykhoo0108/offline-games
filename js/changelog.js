@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.243.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'New: the Link Book', t: 'Pip Passport: a new Links tab. Each game has a page: what other games give it, and what it gives them.' },
+      { g: ['app'], h: 'Find the ??? links', t: 'Pip Passport: a link you have not found shows ??? and what it gives. Find it in play and it turns over with a tick.' },
+      { g: ['app'], h: 'Show all links', t: 'Configuration: Show all links shows every link, found or not. It is off at first.' }
+    ] },
     { version: 'v1.242.0', date: '2026-12-28', items: [
       { g: ['piprows'], h: 'Play at a table', t: 'Pip Rows: everyone plays on their own phone. One phone is the Host and shows the dice. Pick Player, type its code, the table size and your seat.' },
       { g: ['piprows'], h: 'Same code, same dice', t: 'Pip Rows: tap Show the roll when the host rolls. Every phone gets the same dice, no internet. Step 2 opens only on your own roll.' },
@@ -57,12 +62,6 @@
       { g: ['piprails'], h: 'New: Long Trip', t: 'Pip Rails: new Long Trip in Solo. Play a world\u2019s Day map, then its Night map with the same pencil, for one score. Get 4 quests on 2 worlds to open it.' },
       { g: ['app'], h: '3 more gated modes', t: 'Pip Passport: the Collection lists the 3 new modes under Gated modes. Your old wins and quests count.' }
     ] },
-    { version: 'v1.233.0', date: '2026-12-28', items: [
-      { g: ['chess'], h: 'Win to open Shuffled start', t: 'Chess: Shuffled start is now a mode you open. Win 5 games vs the computer, or claim it in the Pip Passport Collection.' },
-      { g: ['sudoku', 'futoshiki'], h: 'New: Sudoku Cross', t: 'Sudoku: new Cross mode. Both long diagonals hold 1 to 9 too. Win 5 Expert or harder puzzles to open it, or win a 7 x 7 Futoshiki.' },
-      { g: ['nonogram'], h: 'New: the Pip pack', t: 'Nonogram: new Pip pack, 10 pictures of Pip game heroes. Solve 30 puzzles to open it, or get 10 Passport stamps.' },
-      { g: ['app'], h: 'Modes in the Collection', t: 'Pip Passport: the Collection lists these under Modes. Your old wins count.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

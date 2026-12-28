@@ -21,27 +21,33 @@
   function gives(x) { var st = C.SETS.filter(function (y) { return y.id === x.id; })[0], g = st && st.gives || []; return g.map(function (id) { var it = L.CITEM[id]; return it ? 'the ' + it.name + ' ' + (C.KINDS[it.kind] || '').toLowerCase() : ''; }).join(' and '); }
   function seg(n, of) { var s = '<span class="seg" aria-hidden="true">'; for (var i = 0; i < Math.min(of, 10); i++) s += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return s + '</span>'; }
 
-  // ---- Top tabs: Stamps | Collection
-  var stampsPart = [];
+  // ---- Top tabs: Stamps | Collection | Links (v1.243.0 the Link Book, js/link-book-ui.js draws it on 'lb-show')
+  var stampsPart = [], TABS = [['stamps', 'pp-tab-s', ''], ['collection', 'pp-tab-c', 'cl'], ['links', 'pp-tab-l', 'lb']];
   (function () {
     var top = $('pp-top'), n = top.nextElementSibling;
-    while (n) { if (n.id !== 'cl' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
+    while (n) { if (n.id !== 'cl' && n.id !== 'lb' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
   })();
   function showTab(which, focus) {
-    var cl = which === 'collection';
-    $('pp-tab-s').setAttribute('aria-selected', String(!cl)); $('pp-tab-c').setAttribute('aria-selected', String(cl));
-    $('pp-tab-s').tabIndex = cl ? -1 : 0; $('pp-tab-c').tabIndex = cl ? 0 : -1;
+    TABS.forEach(function (t) {
+      var on = t[0] === which, b = $(t[1]);
+      if (!b) return;
+      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+      if (t[2] && $(t[2])) $(t[2]).hidden = !on;
+      if (on && focus) b.focus();
+    });
     // style, not hidden: the Stamps tab's own code keeps setting hidden on its parts, and some show with display: flex.
-    stampsPart.forEach(function (el) { el.style.display = cl ? 'none' : ''; });
-    $('cl').hidden = !cl;
-    if (cl) draw();
-    if (focus) (cl ? $('pp-tab-c') : $('pp-tab-s')).focus();
-    try { root.history.replaceState(null, '', root.location.pathname + root.location.search + (cl ? '#collection' : '')); } catch (e) { /* old browsers */ }
+    stampsPart.forEach(function (el) { el.style.display = which === 'stamps' ? '' : 'none'; });
+    if (which === 'collection') draw();
+    if (which === 'links') doc.dispatchEvent(new root.CustomEvent('lb-show'));
+    try { root.history.replaceState(null, '', root.location.pathname + root.location.search + (which === 'stamps' ? '' : '#' + which)); } catch (e) { /* old browsers */ }
   }
-  $('pp-tab-s').addEventListener('click', function () { showTab('stamps'); });
-  $('pp-tab-c').addEventListener('click', function () { showTab('collection'); });
+  TABS.forEach(function (t) { var b = $(t[1]); if (b) b.addEventListener('click', function () { showTab(t[0]); }); });
   $('pp-top').addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showTab($('pp-tab-c').getAttribute('aria-selected') === 'true' ? 'stamps' : 'collection', true); }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    var live = TABS.filter(function (t) { return $(t[1]); }), i = 0;
+    live.forEach(function (t, k) { if ($(t[1]).getAttribute('aria-selected') === 'true') i = k; });
+    showTab(live[(i + (e.key === 'ArrowRight' ? 1 : live.length - 1)) % live.length][0], true);
   });
 
   function wardrobe(s) { return L.wardrobe ? L.wardrobe(s) : []; }
@@ -234,4 +240,5 @@
   });
   dot();
   if (root.location.hash === '#collection') showTab('collection');
+  else if (root.location.hash === '#links' && $('pp-tab-l')) showTab('links');
 })(typeof window !== 'undefined' ? window : globalThis);
