@@ -19,7 +19,7 @@
     { bg: '#efe7d8', bg2: '#e4d9c4', name: 'hoop' },
     { bg: '#f3dcd6', bg2: '#ead0c8', name: 'cushion' },
     { bg: '#d9e3f0', bg2: '#c8d5e8', name: 'dye' },
-    { bg: '#ecdcc0', bg2: '#dcc4a0', name: 'attic' }   // v1.235.0 World 8
+    { bg: '#ecdcc0', bg2: '#dcc4a0', name: 'attic' }   // v1.236.0 World 8
   ];
   // ---- grounds and set pieces, one function a world (x: ctx, R: the road, W, H, r: rng) ----
   var GROUND = [
@@ -91,7 +91,7 @@
       x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 2;
       for (var k = 0; k < 5; k++) { var sx = 16 + r() * (W - 32), sy = 40 + r() * (H - 80); x.beginPath(); x.moveTo(sx, sy); x.bezierCurveTo(sx - 6, sy - 8, sx + 6, sy - 14, sx, sy - 22); x.stroke(); }
     },
-    function attic(x, R, W, H, r) {   // v1.235.0: floorboards, a round window's light, cobwebs, trunks and a hat box by the walls
+    function attic(x, R, W, H, r) {   // v1.236.0: floorboards, a round window's light, cobwebs, trunks and a hat box by the walls
       x.strokeStyle = 'rgba(120,80,40,.22)'; x.lineWidth = 1.5;
       for (var y = 30; y < H; y += 34) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); var j = r() * W; x.beginPath(); x.moveTo(j, y); x.lineTo(j, y + 34); x.stroke(); }
       var lg = x.createRadialGradient(W * 0.7, 40, 6, W * 0.7, 40, 140); lg.addColorStop(0, 'rgba(255,246,214,.75)'); lg.addColorStop(1, 'rgba(255,246,214,0)');
@@ -151,7 +151,7 @@
     else if (wi === 5) both(function (a, b) {   // a green thread, pulled tight
       line(x, M, a, b); x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#2e6b39'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#61b06f'; x.lineWidth = 3; x.stroke();
     });
-    else if (wi === 7) both(function (a, b) {   // v1.235.0 a rug runner on the stairs: red with gold edges
+    else if (wi === 7) both(function (a, b) {   // v1.236.0 a rug runner on the stairs: red with gold edges
       line(x, M, a, b); x.lineCap = 'butt'; x.lineJoin = 'round'; x.strokeStyle = '#e8b830'; x.lineWidth = 18; x.stroke(); x.strokeStyle = '#a63a32'; x.lineWidth = 13; x.stroke();
       x.setLineDash([2, 6]); x.strokeStyle = 'rgba(255,230,180,.8)'; x.lineWidth = 3; x.stroke(); x.setLineDash([]);
     });
@@ -244,7 +244,7 @@
     { s: 26, n: 2, draw: wisp('#3f9a4f'), at: drift(12, 20) }],
     [{ s: 14, n: 8, draw: function (x, s) { x.strokeStyle = 'rgba(255,255,255,.95)'; x.fillStyle = 'rgba(120,150,230,.45)'; x.lineWidth = 1.4; x.beginPath(); x.arc(s / 2, s / 2, s * 0.38, 0, TAU); x.fill(); x.stroke(); },   // dye bubbles rise off the river and pop
       at: function (t, k, W, H, R) { var life = 3.2, ph = (t + k * 0.9) % life, cyc = Math.floor((t + k * 0.9) / life), n = R.nodes[(k * 5 + cyc * 3) % 20], p = R.main[(k * 37 + cyc * 53) % R.main.length] || n; return [p[0] + Math.sin(ph * 3 + k) * 5, p[1] - ph * 16, 0, ph < life - 0.3 ? 0.9 : 0]; } }],
-    // v1.235.0 World 8: dust motes drift slowly in the window's light
+    // v1.236.0 World 8: dust motes drift slowly in the window's light
     [{ s: 10, n: 9, draw: function (x, s) { x.fillStyle = 'rgba(255,250,230,.95)'; x.beginPath(); x.arc(s / 2, s / 2, s * 0.22, 0, TAU); x.fill(); },
       at: function (t, k, W) { var a = t * 0.15 + k * 0.7; return [W * (0.5 + 0.28 * Math.sin(a + k)) + 10 * Math.sin(t * 0.5 + k), 30 + ((k * 23 + t * 6) % 200), 0, 0.35 + 0.5 * Math.abs(Math.sin(t * 0.6 + k * 1.3))]; } }]
   ];

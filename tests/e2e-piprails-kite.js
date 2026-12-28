@@ -1,4 +1,4 @@
-// Browser test for Pip Rails Kite Coast (v1.235.0, Linked games Phase 7.2, offline-apps-design/linked-games/phase7-2/kite/NOTES.md).
+// Browser test for Pip Rails Kite Coast (v1.236.0, Linked games Phase 7.2, offline-apps-design/linked-games/phase7-2/kite/NOTES.md).
 // At 390x844 and 320x568, light (Pip Rails is light only): the 6th world card; Kite Coast Day locked for Solo and Host +
 // Play with its line (16 solo quests in all, 0 of 16, or 40 Pennies), open for Host only and a Player phone; open by its
 // own route with Linked games Off; Night locked until 4 Kite Coast quests; a Solo game on Day draws the 2 wind lanes

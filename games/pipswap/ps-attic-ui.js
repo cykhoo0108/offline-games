@@ -1,4 +1,4 @@
-// Pip Swap trunks on screen (v1.235.0, World 8 The Attic Trunk; offline-apps-design/linked-games/phase7-2/attic/). The
+// Pip Swap trunks on screen (v1.236.0, World 8 The Attic Trunk; offline-apps-design/linked-games/phase7-2/attic/). The
 // rules are in ps-attic.js. This file draws a trunk (a small wooden chest with a latch in its colour and shape, so the
 // colour never stands alone), and adds trunks to the level-type look (window.PSTypesUI): the board, the goal chip and
 // words, a square's words, the step words and World 8's card art. Light only. Loads after ps-types-ui.js.

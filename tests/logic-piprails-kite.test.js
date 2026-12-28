@@ -1,4 +1,4 @@
-// Pip Rails Kite Coast (v1.235.0, Linked games Phase 7.2): the 6th world, its wind lanes rule, quests and bands.
+// Pip Rails Kite Coast (v1.236.0, Linked games Phase 7.2): the 6th world, its wind lanes rule, quests and bands.
 // Pure logic. Run: node --test tests/logic-piprails-kite.test.js
 'use strict';
 const test = require('node:test');

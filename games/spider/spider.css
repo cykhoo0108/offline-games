@@ -160,7 +160,7 @@
 .code-input[aria-invalid="true"] { border-color: var(--danger); }
 .overlay .err { color: var(--danger); min-height: 1.2em; margin: 8px 0 12px; font-size: .9rem; }
 
-/* Red & Black mode button and its lock (v1.235.0, spider-mode-ui.js). */
+/* Red & Black mode button and its lock (v1.236.0, spider-mode-ui.js). */
 .levels .mode { line-height: 1.1; gap: 4px; }
 .levels .mode .lk-ic { width: 14px; height: 14px; flex: none; }
 .levels .mode.lk { color: var(--muted); border-style: dashed; }

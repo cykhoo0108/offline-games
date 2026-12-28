@@ -36,7 +36,7 @@ Light mode only, like Pip Climb and Bug Path (`<html data-theme-only="light">`):
 | `tools/pipswap-boss.js` | (not shipped) the boss solver: a beam search finds a winning line on the fixed board and drops (`tests/data/pipswap-boss-lines.json`); `--tune --write` sets a boss's moves for the human-like bot at about 22% |
 | `ui/calm.js`, `calm.css` | v1.234.0 Calm Swap (below) |
 | `tools/pipswap-calm-sim.js` | (not shipped) the casual bot plays every level in Calm: each must finish under the cap |
-| `ps-attic.js` | v1.235.0 trunks (rules only, `(E, HK)` plug-in, World 8) |
+| `ps-attic.js` | v1.236.0 trunks (rules only, `(E, HK)` plug-in, World 8) |
 | `ps-attic-ui.js` | Trunks on screen (`window.PSAtticUI`, wraps `PSTypesUI`): the trunk art, goal chip and words, square words, World 8's card art |
 | `ui/attic.js` | World 8's lock: `E.gateOpen` adds the Passport (`js/mode-gate.js`), `ui.gateLine` the card's words |
 | `tools/pipswap-attic-sim.js` | (not shipped) casual and human bots on Worlds 6-8, a table a level and a band a tier; `--tune --write` sets World 8's moves |
@@ -50,7 +50,7 @@ game, no Pennies, nothing opens ("Calm done in N moves"; Again stays Calm). Open
 Linked games off too), or claimed or bought (25 Pennies) in the Passport Collection (`js/mode-gate.js`). Locked: the
 button shows a lock and its task, and starts nothing. Sim (3 seeds a level): the casual bot finishes all 154 levels and bosses in Calm, 461 of 462 runs under 300 moves (one Level 51 run took 314).
 
-## World 8 The Attic Trunk (v1.235.0, Linked games Phase 7.2)
+## World 8 The Attic Trunk (v1.236.0, Linked games Phase 7.2)
 
 A gated world (`offline-apps-design/linked-games/phase7-2/attic/NOTES.md`): ids 155-174, bosses 175 The Locked Trunk and
 176 Moths in the Attic (shown 141-160, Boss 1, Boss 2). It opens by beating a World 7 boss (this save, Linked games off

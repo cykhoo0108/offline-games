@@ -319,7 +319,7 @@ test('pipswap: no swap left: the board shuffles itself (a small 3 x 3 board)', (
 });
 
 // v1.198.0: 154 levels in play order, 22 a world (tests/logic-pipswap-tiers.test.js checks the tiers and bosses).
-// v1.235.0: World 8 The Attic Trunk adds ids 155-174 and bosses 175, 176 (no old id moves).
+// v1.236.0: World 8 The Attic Trunk adds ids 155-174 and bosses 175, 176 (no old id moves).
 const W0 = (lv) => E.worldOf(lv.n);
 test('pipswap: the 176 levels are valid: 8 x 8 text, goals that exist on the board, moves and moves-left star marks', () => {
   assert.equal(E.LEVELS.length, 176);

@@ -67,7 +67,7 @@ NODE_PATH=/path/to/node_modules E2E_PORTS=8760-8779 node tests/e2e-spider-mode.j
 THINK=150 node tools/spider-sim.js 200 2 s1,s2,s4,alt4   # casual-bot win rates
 ```
 
-## Red & Black (v1.235.0, Linked games Phase 7.2)
+## Red & Black (v1.236.0, Linked games Phase 7.2)
 
 A gated mode (item `spider.mode.two`): 4 suits, but a run moves together and goes home when its colours alternate
 (red on black), like Klondike. Opens after 3 wins at 2 or 4 suits, or once claimed in the Passport Collection

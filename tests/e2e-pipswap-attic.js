@@ -1,4 +1,4 @@
-// Browser test for Pip Swap World 8 The Attic Trunk (v1.235.0, Linked games Phase 7.2; offline-apps-design/linked-games/
+// Browser test for Pip Swap World 8 The Attic Trunk (v1.236.0, Linked games Phase 7.2; offline-apps-design/linked-games/
 // phase7-2/attic/NOTES.md). At 390 x 844 and 320 x 568, light only: 8 world cards; World 8 locked with all of World 7 but
 // its bosses won (lock + "Beat a World 7 boss to open it. 0 of 1.", a tap opens nothing); open once Attic Trunk is
 // claimed in the Passport; open by its own route (a World 7 boss) with Linked games off; its map (22 stages, the stairs);

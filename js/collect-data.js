@@ -80,7 +80,7 @@
       { id: 'pipswap.mode.calm', game: 'pipswap', name: 'Calm Swap', task: 'Beat a World 2 boss', routes: [{ own: true, swapBoss: 2 }], price: 25 },
       { id: 'dice.mode.echo', game: 'dice', name: 'Echo Tower', task: 'Win 1 run at Level 2 or higher', routes: [{ own: true, climbLv: 2 }], price: 30 },
       { id: 'piprails.mode.trip', game: 'piprails', name: 'Long Trip', task: '4 quests on each of 2 worlds', routes: [{ own: true, qworlds: 2, n: 4 }], price: 40 },
-      // ---- v1.235.0 Phase 7.2 (offline-apps-design/linked-games/phase7-2/NOTES.md): 3 places and a mode. { bpWorld: w } every
+      // ---- v1.236.0 Phase 7.2 (offline-apps-design/linked-games/phase7-2/NOTES.md): 3 places and a mode. { bpWorld: w } every
       // stage of Bug Path world w won (og.bugpath.v2 best); { spider2: n } n Spider wins at 2 or 4 suits (og.stats.v1 spider sums.w2;
       // an old save with a 2- or 4-suit best counts 1). The Pip Swap world 7 boss is { swapBoss: 7 }.
       { id: 'pipswap.map.attic', game: 'pipswap', name: 'Attic Trunk', task: 'Beat a World 7 boss', routes: [{ own: true, swapBoss: 7 }], price: 60 },
@@ -97,7 +97,7 @@
       { id: 'piprails.map.shoresb', game: 'piprails', name: 'Sundered Shores Night', task: '2 solo quests on Sundered Shores', routes: [{ own: true, q: 'shores', n: 2 }], price: 15, needs: 'piprails.map.shores' },
       { id: 'piprails.map.realmsb', game: 'piprails', name: 'Banner Realms Night', task: '2 solo quests on Banner Realms', routes: [{ own: true, q: 'realms', n: 2 }], price: 15, needs: 'piprails.map.realms' },
       { id: 'piprails.map.valeb', game: 'piprails', name: 'Hollowmere Vale Night', task: '2 solo quests on Hollowmere Vale', routes: [{ own: true, q: 'vale', n: 2 }], price: 15, needs: 'piprails.map.vale' },
-      { id: 'piprails.map.kite', game: 'piprails', name: 'Kite Coast Day', task: '16 solo quests in all', routes: [{ own: true, qall: 16 }], price: 40 },   // v1.235.0 Phase 7.2
+      { id: 'piprails.map.kite', game: 'piprails', name: 'Kite Coast Day', task: '16 solo quests in all', routes: [{ own: true, qall: 16 }], price: 40 },   // v1.236.0 Phase 7.2
       { id: 'piprails.map.kiteb', game: 'piprails', name: 'Kite Coast Night', task: '4 solo quests on Kite Coast', routes: [{ own: true, q: 'kite', n: 4 }], price: 30, needs: 'piprails.map.kite' },
       // ---- v1.231.0 Pip Climb Mastery (offline-apps-design/linked-games/mastery/DESIGN.md): Pip Town pieces. Own routes read
       // og.dice.meta.v1 won.w (Pip Climb's own record). climb: a weapon, t 1 = an L3 win, t 2 = an L3 win with CLIMB.PTS+ threat points.
@@ -200,7 +200,7 @@
       'futo.7': 'Futoshiki: a 7 x 7 win'   // v1.233.0 Phase 7
     },
     // v1.233.0 the gated modes, in the Collection's Modes filter (their tiles and sheets say "a mode").
-    GATED: ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip', 'pipswap.mode.calm', 'dice.mode.echo', 'piprails.mode.trip', 'spider.mode.two'],   // v1.234.0 + 3, v1.235.0 + 1
+    GATED: ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip', 'pipswap.mode.calm', 'dice.mode.echo', 'piprails.mode.trip', 'spider.mode.two'],   // v1.234.0 + 3, v1.236.0 + 1
     SUDOKU_TOP: ['expert', 'master', 'extreme'],
     // ---- Festival weeks: one Home group a week, from Monday. Week 0 starts on FW_START (a Monday).
     FW_START: '2026-12-21',
