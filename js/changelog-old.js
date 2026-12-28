@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.223.0', date: '2026-12-27', items: [
+      { g: ['app'], h: 'New: Pip Passport', t: 'Linked games: your wins now count across the app. Every first win in a game puts its stamp in your new Pip Passport and gives Pip Pennies.' },
+      { g: ['pipswap'], h: 'Maths dailies send Snaps', t: 'Linked games: win any Maths daily and get a Snap for Pip Swap. Win 3 different Maths dailies in a day for a Spool.' },
+      { g: ['pipswap'], h: 'Snap and Spool items', t: 'Pip Swap: new Snap and Spool items. Tap one by the goals, then a plain button, and it turns into that special. Not on a boss\'s first try.' },
+      { g: ['pipswap'], t: 'Linked games: a coin chip by Search shows your Pennies, and a red badge says when items wait. The Rewards card on Home lets you Claim them, or just open Pip Swap.' },
+      { g: ['app'], t: 'Linked games: turn it off in Configuration. You keep what you have, and nothing new comes in.' }
+    ] },
     { version: 'v1.222.0', date: '2026-12-27', items: [
       { g: ['piprails'], h: 'Card history on every phone', t: 'Pip Rails: look back at the cards. Every phone now shows this round\'s cards in the order they came. Tap the row to see every round.' },
       { g: ['piprails'], t: 'Pip Rails: on a Host only phone, the cards so far sit big under Flip. The newest is the biggest. Earlier rounds are listed below.' },

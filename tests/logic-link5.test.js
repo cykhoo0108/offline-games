@@ -25,10 +25,10 @@ const opened = (st) => L.itemsOf(st).filter((x) => x.open).map((x) => x.id);
 test('data: item ids, games, rows and sets are sound', () => {
   const ids = new Set();
   for (const it of C.ITEMS) {
-    assert.match(it.id, /^[a-z]+\.(pieces|board|stones|map|flag|trophy|banner|tower)\.[a-z]+$/, it.id);
+    assert.match(it.id, /^[a-z]+\.(pieces|board|stones|map|flag|trophy|banner|tower|back|tiles|hazard|paper|frame)\.[a-z]+$/, it.id);   // v1.232.0 + Phase 6 kinds
     assert.ok(!ids.has(it.id), it.id); ids.add(it.id);
     assert.strictEqual(it.id.split('.')[0], it.game, it.id);
-    assert.ok(it.game === 'piprails' || L.BY_ID[it.game], it.id);
+    assert.ok(it.game === 'piprails' || it.game === 'cards' || it.game === 'passport' || L.BY_ID[it.game], it.id);   // v1.232.0 cards: all card games; passport: frames
     if (!it.starter) { assert.ok(it.routes && it.routes.length && it.task, it.id); }
     if (it.needs) assert.ok(ids.has(it.needs) || C.ITEMS.some((x) => x.id === it.needs), it.id);
     // Places always have a route in their own game (fairness rule 3); a look may be link-only.

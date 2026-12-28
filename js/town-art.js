@@ -130,12 +130,38 @@
     gold: '<path d="M0-5l1.5 3.2 3.4.4-2.5 2.3.7 3.4L0 2.6-3.1 4.3l.7-3.4-2.5-2.3 3.4-.4z" fill="#e6ad1f" stroke="#7a5a1c" stroke-width="1"/>',
     brick: '<rect x="-4.6" y="-3.4" width="9.2" height="6.8" rx="1" fill="#d9773a" stroke="#7a3a14" stroke-width="1.2"/><path d="M-4.6 0h9.2M0-3.4V0" stroke="#7a3a14" stroke-width=".8"/>'
   };
+  // v1.232.0 Linked games Phase 6: frames, a ring behind Pip (centre 32 40, radius 27). Looks only. Light colours.
+  function ringDots(n, r, body) { var s = '', i, a; for (i = 0; i < n; i++) { a = (i / n) * Math.PI * 2 - Math.PI / 2; s += '<g transform="translate(' + (32 + r * Math.cos(a)).toFixed(1) + ' ' + (40 + r * Math.sin(a)).toFixed(1) + ')">' + body(i) + '</g>'; } return s; }
+  var SUITS = ['M0-3.6C-1.4-1.6-3.4-.4-3.4 1.2a1.6 1.6 0 0 0 2.8 1L-1.2 3.6h2.4L.6 2.2a1.6 1.6 0 0 0 2.8-1C3.4-.4 1.4-1.6 0-3.6z', 'M0 3.4C-1-2.2-3.6-1.6-3.6-.8a1.8 1.8 0 0 1 3.6-1.2 1.8 1.8 0 0 1 3.6 1.2C3.6 1.6 1 2.2 0 3.4z', 'M0-3.6L2.8 0 0 3.6-2.8 0z', 'M0-3.4a1.4 1.4 0 1 1 0 .1zM-1.9-.2a1.4 1.4 0 1 1 0 .1zM1.9-.2a1.4 1.4 0 1 1 0 .1zM-.5 0h1l.6 3.6h-2.2z'];
+  var FRAME = {
+    klsentral: function () {
+      return '<circle cx="32" cy="40" r="27" fill="#eef1f4"/><circle cx="32" cy="40" r="27" fill="none" stroke="#6a6f78" stroke-width="5.5"/>' +
+        '<circle cx="32" cy="40" r="27" fill="none" stroke="#b9a07a" stroke-width="5.5" stroke-dasharray="1.6 3.2"/><circle cx="32" cy="40" r="29.4" fill="none" stroke="#3a3326" stroke-width="1"/><circle cx="32" cy="40" r="24.6" fill="none" stroke="#3a3326" stroke-width="1"/>' +
+        '<g transform="translate(55 22) rotate(48)"><rect x="-6" y="-3.6" width="12" height="7.2" rx="2" fill="#d8574b" stroke="#3a3326" stroke-width="1"/><rect x="-3.6" y="-2" width="3" height="2.4" fill="#fff"/><rect x="1" y="-2" width="3" height="2.4" fill="#fff"/></g>';
+    },
+    cards: function () {
+      return '<circle cx="32" cy="40" r="27" fill="#e3efe4"/><circle cx="32" cy="40" r="27" fill="none" stroke="#2f7a4f" stroke-width="6"/><circle cx="32" cy="40" r="29.6" fill="none" stroke="#3a3326" stroke-width="1"/><circle cx="32" cy="40" r="24.4" fill="none" stroke="#3a3326" stroke-width="1"/>' +
+        ringDots(4, 27, function (i) { return '<path d="' + SUITS[i] + '" fill="' + (i === 1 || i === 2 ? '#e8695e' : '#fbf8ef') + '" transform="scale(.95)"/>'; });
+    },
+    board: function () {
+      return '<circle cx="32" cy="40" r="27" fill="#f6ead8"/><circle cx="32" cy="40" r="27" fill="none" stroke="#c48a4c" stroke-width="6"/><circle cx="32" cy="40" r="27" fill="none" stroke="#6e4422" stroke-width="6" stroke-dasharray="4.24 4.24"/>' +
+        '<circle cx="32" cy="40" r="29.6" fill="none" stroke="#3a3326" stroke-width="1"/><circle cx="32" cy="40" r="24.4" fill="none" stroke="#3a3326" stroke-width="1"/>';
+    },
+    globe: function () {
+      return '<circle cx="32" cy="40" r="27" fill="#dcebf8"/><ellipse cx="32" cy="40" rx="12" ry="27" fill="none" stroke="#8fb6de" stroke-width="1.2"/><path d="M5 40h54M8.5 27h47M8.5 53h47" stroke="#8fb6de" stroke-width="1.2"/>' +
+        '<circle cx="32" cy="40" r="27" fill="none" stroke="#2f6fc0" stroke-width="4"/><circle cx="32" cy="40" r="29.2" fill="none" stroke="#3a3326" stroke-width="1"/>' +
+        ringDots(8, 27, function () { return '<circle r="1.3" fill="#fbf8ef"/>'; });
+    }
+  };
   function part(id) { var m = /^avatar\.[a-z]+\.([a-z]+)$/.exec(id || ''); return m ? m[1] : ''; }
-  // Pip in its look. w: { hat, coat, badge } item ids ('' for none). o.cls adds a class; o.title a name for screen readers.
+  function framePart(id) { var m = /^passport\.frame\.([a-z]+)$/.exec(id || ''); return m && FRAME[m[1]] ? m[1] : ''; }
+  // Pip in its look. w: { hat, coat, badge, frame } item ids ('' for none). o.cls adds a class; o.title a name for screen readers.
   function pip(w, o) {
     w = w || {}; o = o || {};
     var h = HAT[part(w.hat)], c = COAT[part(w.coat)], b = BADGE[part(w.badge)];
     var s = '<svg viewBox="0 0 64 72" class="tw-pip' + (o.cls ? ' ' + o.cls : '') + '"' + (o.title ? ' role="img" aria-label="' + esc(o.title) + '"' : ' aria-hidden="true"') + '><defs>' + CLIP + '</defs>';
+    var fr = framePart(w.frame);
+    if (fr) s += '<g class="tw-frame">' + FRAME[fr]() + '</g>';
     if (part(w.coat) === 'cape') s += '<path d="M14 44c-6 10-6 20 0 24h36c6-4 6-14 0-24z" fill="#2f7a3d" ' + SW + '/>';
     s += '<ellipse cx="24" cy="63" rx="6" ry="3.4" fill="#e8a65a" ' + SW + '/><ellipse cx="40" cy="63" rx="6" ry="3.4" fill="#e8a65a" ' + SW + '/>';
     s += '<circle cx="32" cy="42" r="20" fill="#fbf1d6"/>';
@@ -161,7 +187,7 @@
   var INKS = ['#2f5d9a', '#b8322a', '#2e7d4f', '#6a3d9a'];
   function colours(i, glyph) { return { roof: ROOFS[i % ROOFS.length], ink: INKS[i % INKS.length], glyph: glyph }; }
 
-  var Art = { building: building, colours: colours, pip: pip, part: part, SKY: SKY, KINDS: Object.keys(KINDS), HATS: Object.keys(HAT), COATS: Object.keys(COAT), BADGES: Object.keys(BADGE) };
+  var Art = { building: building, colours: colours, pip: pip, part: part, FRAMES: Object.keys(FRAME), SKY: SKY, KINDS: Object.keys(KINDS), HATS: Object.keys(HAT), COATS: Object.keys(COAT), BADGES: Object.keys(BADGE) };
   if (typeof module !== 'undefined' && module.exports) module.exports = Art;
   else root.OGTownArt = Art;
 })(typeof window !== 'undefined' ? window : globalThis);

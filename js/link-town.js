@@ -204,7 +204,8 @@
     s.wear[slot] = id || '';
     return L.write(store, s);
   }
-  function wearOf(s) { return { hat: s.wear.hat, coat: s.wear.coat, badge: s.wear.badge }; }
+  // v1.232.0 Phase 6: + the worn frame (og.link.v1 frame, set by js/link-collect.js wearFrame), drawn behind Pip.
+  function wearOf(s) { return { hat: s.wear.hat, coat: s.wear.coat, badge: s.wear.badge, frame: s.frame ? 'passport.frame.' + s.frame : '' }; }
 
   // ---- Missed dailies
   // For the Passport card: { price, canBuy, games: [{ g, name, open, pick, days: [{ d, won, late, open, now }] }] }.

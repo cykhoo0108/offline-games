@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="sudoku.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="../../css/link-hint.css">
+  <link rel="stylesheet" href="../../css/look-row.css">
+  <link rel="stylesheet" href="../../css/looks6.css">
 </head>
 <body>
   <header class="bar">
@@ -67,6 +69,7 @@
       <button id="assist" class="btn" type="button" aria-pressed="false" title="Shade full rows, columns and boxes, and where the chosen digit cannot go">Assist</button>
       <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
+    <div class="looks lk-page" data-look-game="sudoku" data-look-key="og.sudoku.looks.v1" data-look-rec="sudoku"></div>
     <p class="hint">Keys: arrows move, 1–9 enter, Backspace erases, N notes, U undo, P pause, Esc resume. Timer pauses when you leave.</p>
   </main>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
@@ -131,6 +134,10 @@
   <script src="../../js/link-hint.js"></script>
   <script src="../../js/link-late.js"></script>
   <script src="sudoku-ui.js"></script>
+  <script src="../../js/collect-art.js"></script>
+  <script src="../../js/collect-art6.js"></script>
+  <script src="../../js/look-row.js"></script>
+  <script src="../../js/looks-auto.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

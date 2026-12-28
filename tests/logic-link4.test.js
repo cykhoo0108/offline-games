@@ -130,7 +130,7 @@ test('wardrobe: shop items once each, outside the 3 items cap; earned ones never
   assert.equal(L.wear(st, 'hat', 'avatar.hat.party'), false, 'not owned');
   assert.equal(L.wear(st, 'coat', 'avatar.hat.beanie'), false, 'wrong slot');
   assert.equal(L.wear(st, 'hat', 'avatar.hat.beanie'), true);
-  assert.deepEqual(L.wearOf(L.read(st)), { hat: 'avatar.hat.beanie', coat: '', badge: '' });
+  assert.deepEqual(L.wearOf(L.read(st)), { hat: 'avatar.hat.beanie', coat: '', badge: '', frame: '' });   // v1.232.0 + frame
   assert.equal(L.wear(st, 'hat', ''), true);
   assert.equal(L.wearOf(L.read(st)).hat, '');
   const c = L.clean({ v: 1, own: { 'avatar.hat.party': MON, 'avatar.hat.fake': MON }, wear: { hat: 'avatar.hat.beanie', coat: 'avatar.hat.party', badge: 7 } });

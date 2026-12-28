@@ -37,6 +37,7 @@
       tour: null, streak: { n: 0, best: 0, last: '', frz: 0, off: '', days: [], ice: [] }, hint: 0,   // v1.227.0 Phase 3 (js/link-week.js)
       pd: {}, pdd: {}, dn: 0, town: {}, own: {}, wear: { hat: '', coat: '', badge: '' }, late: { open: {}, done: {} },   // v1.228.0 Phase 4 (js/link-town.js)
       cf: {}, bp: 0, pin: '', title: '', fw: { wk: '', n: 0, d: '', dn: 0 }, fs: {},   // v1.229.0 Phase 5 (js/link-collect.js)
+      frame: '',   // v1.232.0 Phase 6: the worn frame (js/link-collect.js wearFrame)
       early: {}, tried: { day: '', id: '', done: 0 }, tf: { g: '', d: '', wk: '' } };   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
   }
   // v1.227.0: later parts of OGLink (js/link-week.js, v1.228.0 js/link-town.js) hook into clean, note and mark here:

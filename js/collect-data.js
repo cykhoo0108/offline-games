@@ -10,14 +10,20 @@
   'use strict';
   var MED = ['medium', 'hard'];
   var C = {
-    KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker', mode: 'Mode', flag: 'Pennant', trophy: 'Gold trophy', banner: 'Class banner', tower: 'Landmark' },
+    KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker', mode: 'Mode', flag: 'Pennant', trophy: 'Gold trophy', banner: 'Class banner', tower: 'Landmark',
+      back: 'Back', tiles: 'Tiles', hazard: 'Hazards', paper: 'Paper', frame: 'Frame' },
     // Look rows each game shows (in this order) and their default item.
     ROWS: {
       xiangqi: [{ kind: 'pieces', def: 'xiangqi.pieces.trad' }, { kind: 'board', def: 'xiangqi.board.paper' }],
       chess: [{ kind: 'board', def: 'chess.board.classic' }],
       gomoku: [{ kind: 'board', def: 'gomoku.board.paper' }, { kind: 'stones', def: 'gomoku.stones.classic' }],
       animalchess: [{ kind: 'pieces', def: 'animalchess.pieces.classic' }],
-      mancala: [{ kind: 'board', def: 'mancala.board.paper' }]
+      mancala: [{ kind: 'board', def: 'mancala.board.paper' }],
+      // v1.232.0 Phase 6: one shared card back for every card game (og.cards.looks.v1), and 3 UI-game looks
+      cards: [{ kind: 'back', def: 'cards.back.classic' }],
+      word: [{ kind: 'tiles', def: 'word.tiles.classic' }],
+      tiptoe: [{ kind: 'hazard', def: 'tiptoe.hazard.classic' }],
+      sudoku: [{ kind: 'paper', def: 'sudoku.paper.plain' }]
     },
     ITEMS: [
       // ---- Two players. starter: free for everyone, always.
@@ -38,6 +44,31 @@
       { id: 'animalchess.pieces.paper', game: 'animalchess', name: 'Paper Animals', task: 'Win 3 games vs Medium or Hard', routes: [{ own: true, cpu: MED, n: 3 }], price: 20 },
       { id: 'mancala.board.paper', game: 'mancala', name: 'Paper', starter: true },
       { id: 'mancala.board.stone', game: 'mancala', name: 'Stone', task: 'Win 5 games vs the computer', routes: [{ own: true, cpu: ['cpuWin'], n: 5 }], price: 15 },
+      // ---- v1.232.0 Phase 6 (offline-apps-design/linked-games/phase6/NOTES.md). Card backs: game 'cards', shared by every card
+      // game. Each is won in a card game ({ won: stats id, n }: that game's wins in og.stats.v1); go: the game to open.
+      { id: 'cards.back.classic', game: 'cards', name: 'Classic', starter: true, go: 'klondike' },
+      { id: 'cards.back.star', game: 'cards', name: 'Star', task: 'Win 5 Klondike deals', routes: [{ own: true, won: 'klondike', n: 5, go: 'klondike' }], price: 20, go: 'klondike' },
+      { id: 'cards.back.leaf', game: 'cards', name: 'Leaf', task: 'Win 5 Golf deals', routes: [{ own: true, won: 'golf', n: 5, go: 'golf' }, { rails: 'wilds', n: 4, task: 'Pip Rails: 4 solo quests on Pebble Wilds', go: 'piprails' }], price: 20, go: 'golf' },
+      { id: 'cards.back.durian', game: 'cards', name: 'Durian', task: 'Win 5 Crazy Eights games vs the bots', routes: [{ own: true, won: 'eights', n: 5, go: 'eights' }, { rails: 'my', n: 4, task: 'Pip Rails: 4 solo quests on Malaysia', go: 'piprails' }], price: 20, go: 'eights' },
+      { id: 'cards.back.crane', game: 'cards', name: 'Crane', task: 'Win 3 Spider games', routes: [{ own: true, won: 'spider', n: 3, go: 'spider' }], price: 25, go: 'spider' },
+      { id: 'cards.back.button', game: 'cards', name: 'Button', task: 'Win 5 Gin Rummy games vs the bot', routes: [{ own: true, won: 'gin', n: 5, go: 'gin' }], price: 20, go: 'gin' },
+      { id: 'cards.back.lantern', game: 'cards', name: 'Lantern', task: 'Win 5 FreeCell deals', routes: [{ own: true, won: 'suitsort', n: 5, go: 'suitsort' }], price: 20, go: 'suitsort' },
+      { id: 'cards.back.thorn', game: 'cards', name: 'Thorn', task: 'Win 5 Pip Flip games vs bots', routes: [{ own: true, won: 'pipflip', n: 5, go: 'pipflip' }], price: 20, go: 'pipflip' },
+      { id: 'cards.back.gold', game: 'cards', name: 'Gold', task: 'All 7 card backs (the Card Sharp set)', routes: [{ own: true, set: 'cardsharp', go: 'klondike' }], only: 1, go: 'klondike' },
+      // Three UI-game looks, each won in its own game.
+      { id: 'word.tiles.classic', game: 'word', name: 'Classic', starter: true },
+      { id: 'word.tiles.wood', game: 'word', name: 'Wood', task: 'Win 10 Word games', routes: [{ own: true, won: 'word', n: 10 }], price: 15 },
+      { id: 'tiptoe.hazard.classic', game: 'tiptoe', name: 'Classic', starter: true },
+      { id: 'tiptoe.hazard.acorn', game: 'tiptoe', name: 'Acorns', task: 'Win 5 Minesweeper games', routes: [{ own: true, won: 'tiptoe', n: 5 }], price: 15 },
+      { id: 'sudoku.paper.plain', game: 'sudoku', name: 'Plain', starter: true },
+      { id: 'sudoku.paper.graph', game: 'sudoku', name: 'Graph paper', task: 'Win 10 Sudoku puzzles', routes: [{ own: true, won: 'sudoku', n: 10 }], price: 10 },
+      // Frames: a ring around your Pip (worn in the Passport, og.link.v1 frame). { set } a set done; { pages: n } Passport
+      // pages with a stamp. Never on scores.
+      { id: 'passport.frame.none', game: 'passport', name: 'No frame', starter: true },
+      { id: 'passport.frame.klsentral', game: 'passport', name: 'KL Sentral', task: 'Pip Rails: 8 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 8, go: 'piprails' }], price: 30 },
+      { id: 'passport.frame.cards', game: 'passport', name: 'Card Table', task: 'All 7 card backs (the Card Sharp set)', routes: [{ own: true, set: 'cardsharp', go: 'klondike' }], only: 1 },
+      { id: 'passport.frame.board', game: 'passport', name: 'Board Keeper', task: 'The 5 boards of the Board Keeper set', routes: [{ own: true, set: 'boardkeeper', go: 'chess' }], only: 1 },
+      { id: 'passport.frame.globe', game: 'passport', name: 'Globe', task: 'A stamp on all 8 Passport pages', routes: [{ pages: 8, go: 'passport' }], only: 1 },
       // ---- Pip Rails maps (places). Day = the world id, Night = world + 'b'. Malaysia Day is the classic map, free.
       { id: 'piprails.map.my', game: 'piprails', name: 'Malaysia Day', starter: true },
       { id: 'piprails.map.myb', game: 'piprails', name: 'Malaysia Night', task: '2 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 2 }], price: 15 },
@@ -122,7 +153,7 @@
         task: 'Open a world\u2019s boss gate before level 15', at: 'level 10 of the world won' }
     ],
     // ---- Try it once today (v1.230.0, Q5): one locked look a day, for one game. Looks only (these kinds).
-    TRY_KINDS: ['pieces', 'board', 'stones'],
+    TRY_KINDS: ['pieces', 'board', 'stones', 'back', 'tiles', 'hazard', 'paper'],
     // Pip Climb Mastery: the classes in cover order and their weapons (games/dice/logic/core.js D.CLASSES), the Tier 2 points.
     CLIMB: {
       PTS: 5,
@@ -157,7 +188,9 @@
     FW_N: 5, FW_DAY: 5,   // the week sticker: 5 wins in the group that week, at most 5 counted a day
     // Sets: when all are owned (or open by their own route), a title.
     SETS: [
-      { id: 'boardkeeper', name: 'Board Keeper', title: 'Board Keeper', items: ['xiangqi.board.meadow', 'xiangqi.board.dryplain', 'chess.board.marble', 'gomoku.board.bamboo', 'mancala.board.stone'], unit: 'boards' },
+      { id: 'boardkeeper', name: 'Board Keeper', title: 'Board Keeper', items: ['xiangqi.board.meadow', 'xiangqi.board.dryplain', 'chess.board.marble', 'gomoku.board.bamboo', 'mancala.board.stone'], unit: 'boards', gives: ['passport.frame.board'] },
+      { id: 'cardsharp', name: 'Card Sharp', title: 'Card Sharp', unit: 'card backs', items: ['cards.back.star', 'cards.back.leaf', 'cards.back.durian', 'cards.back.crane',
+        'cards.back.button', 'cards.back.lantern', 'cards.back.thorn'], gives: ['cards.back.gold', 'passport.frame.cards'] },
       { id: 'climbmaster', name: 'Climb Master', title: 'Climb Master', unit: 'gold trophies', items: ['dice.trophy.sword', 'dice.trophy.dual', 'dice.trophy.long', 'dice.trophy.fire',
         'dice.trophy.short', 'dice.trophy.longbow', 'dice.trophy.cross', 'dice.trophy.acid', 'dice.trophy.oak', 'dice.trophy.firestaff', 'dice.trophy.rune', 'dice.trophy.storm',
         'dice.trophy.tower', 'dice.trophy.spiked', 'dice.trophy.mace', 'dice.trophy.bash', 'dice.trophy.bear', 'dice.trophy.wolf', 'dice.trophy.wyvern', 'dice.trophy.owl',
