@@ -29,7 +29,7 @@
     btn.classList.toggle('lk', !o);
     btn.setAttribute('aria-pressed', String(!!on && o));
     btn.setAttribute('aria-label', o ? NAME + ': runs move and go home in alternating colours' : NAME + ', locked. ' + line());
-    lineEl.textContent = o ? '' : NAME + ' (new rule): ' + line();
+    lineEl.textContent = o ? '' : NAME + ': ' + line();
     lineEl.hidden = o;
   }
   function shake(lineEl) { lineEl.classList.remove('hit'); void lineEl.offsetWidth; lineEl.classList.add('hit'); }
