@@ -1,0 +1,11 @@
+/* Pip Hatchery: the final score screen. */
+.ph .final { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 10px 0; }
+.ph .final h2 { margin: 0; font-size: 1.3rem; }
+.ph .final .big { margin: 0; font-size: 3rem; font-weight: 900; line-height: 1; }
+.ph .final .big small { font-size: 1rem; color: var(--soft); font-weight: 400; }
+.ph .final .rank { margin: 0; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.ph .final .tgt { margin: 0; color: var(--soft); font-size: .9rem; }
+.ph .podium { margin: 6px 0 0; padding-left: 22px; text-align: left; }
+.ph .podium li { padding: 2px 0; }
+.ph #f-map .map { --cell: 26px; }
+@media (max-width: 359px) { .ph #f-map .map { --cell: 24px; } }

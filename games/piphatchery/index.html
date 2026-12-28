@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme-only="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pip Hatchery · Pip Games</title>
+  <meta name="theme-color" content="#eaf5f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#eaf5f6" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/pip-seat.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/park.css">
+  <link rel="stylesheet" href="css/end.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
+</head>
+<body class="ph-body">
+  <div class="decos" aria-hidden="true" id="decos"></div>
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1><span class="logo" id="logo" aria-hidden="true"></span>Pip Hatchery</h1>
+    <button id="b-menu" class="btn end" type="button" aria-label="Menu" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+
+  <!-- Home -->
+  <main class="ph wrap" id="v-home">
+    <div class="cover" id="cover" aria-hidden="true"></div>
+    <p class="intro">Draft dice, hatch round beasts, build a park and walk the tour. Three seasons, 1 or more phones.</p>
+    <div class="stack">
+      <button class="btn wide primary" id="b-cont" type="button" hidden>Continue <span class="sub" id="cont-sub"></span></button>
+      <button class="btn wide" id="b-new" type="button">New game <span class="sub">Solo, pass the phone, or a table</span></button>
+      <button class="btn wide" id="daily" type="button">Today&rsquo;s park <span class="sub" id="daily-sub">Solo, the same code for everyone</span></button>
+      <button class="btn wide" id="b-how" type="button">How to play</button>
+    </div>
+    <h2 class="rule-h">Best scores <small>this phone</small></h2>
+    <ul class="rows" id="bests"></ul>
+    <div class="settings"><button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Moving dice and beasts (all games)">Effects</button><button class="btn" type="button" id="b-jump" aria-pressed="true">Auto-jump</button></div>
+  </main>
+
+  <!-- Setup: this phone is, names / seat, map, code; then the solo goals -->
+  <section class="ph wrap" id="v-setup" hidden aria-labelledby="setup-h">
+    <h2 id="setup-h">This phone is</h2>
+    <div class="modes" id="modes" role="group" aria-label="This phone is"></div>
+    <p class="hint2" id="mode-hint"></p>
+    <div class="panel" id="names-box" hidden><div class="mrow"><b id="names-h">Keepers</b><span id="names"></span></div><p class="note">2 to 4, in seat order. Tap a name to change it.</p></div>
+    <div class="panel" id="join-box" hidden>
+      <label class="lbl" for="join-code">Code on the host phone</label>
+      <input id="join-code" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="HATCH-1234">
+      <div class="mrow"><b>Table size</b><span class="seg" id="sizes" role="group" aria-label="Table size"></span></div>
+      <div class="mrow"><b>My seat</b><span class="seg" id="seats" role="group" aria-label="My seat"></span></div>
+    </div>
+    <h2 class="sub-h">Park</h2>
+    <div class="maps" id="maps" role="group" aria-label="Park map"></div>
+    <div class="panel seed" id="seed"></div>
+    <button class="btn primary confirm" id="b-start" type="button">Start</button>
+  </section>
+
+  <section class="ph wrap" id="v-goals" hidden aria-labelledby="goals-h">
+    <h2 id="goals-h">Pick 3 goals <span id="daily-tag" class="tag" hidden>Daily</span></h2>
+    <p class="intro2" id="goals-intro"></p>
+    <div class="goals" id="goals" role="group" aria-label="Goals"></div>
+    <p class="targetline" id="target-line"></p>
+    <div class="row actions"><button class="btn" id="b-goals-back" type="button">Back</button><button class="btn primary grow" id="b-goals" type="button" disabled>Start: Spring</button></div>
+  </section>
+
+  <!-- Play: the strip, the 5 swipe panels, the tabs -->
+  <main class="ph play" id="v-play" hidden>
+    <div class="strip" id="strip"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
+    <div class="track" id="track">
+      <section class="pane" id="pn-dice" aria-label="Dice"></section>
+      <section class="pane" id="pn-park" aria-label="Park"></section>
+      <section class="pane" id="pn-lab" aria-label="Lab"></section>
+      <section class="pane" id="pn-crew" aria-label="Crew"></section>
+      <section class="pane" id="pn-score" aria-label="Score"></section>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Sheet"></nav>
+  </main>
+
+  <!-- Pass the phone -->
+  <main class="ph wrap" id="v-hand" hidden>
+    <div class="handbox panel">
+      <p class="hicon" id="hand-icon" aria-hidden="true"></p>
+      <h2 id="hand-h"></h2>
+      <p id="hand-p"></p>
+      <button class="btn primary confirm" id="b-hand" type="button"></button>
+    </div>
+  </main>
+
+  <!-- Host only: the draft board -->
+  <main class="ph wrap" id="v-host" hidden>
+    <div class="hostcode panel"><span>Game code <small>players type it in</small></span><code id="h-code"></code><span class="mchip" id="h-map"></span></div>
+    <div id="h-board"></div>
+    <div class="hist" id="h-hist" aria-label="Rounds so far"></div>
+  </main>
+
+  <!-- Final score -->
+  <main class="ph wrap" id="v-final" hidden>
+    <div class="final" id="f-top"></div>
+    <div class="panel"><table class="tally"><tbody id="f-tally"></tbody></table></div>
+    <div class="mapwrap" id="f-map"></div>
+    <div class="row actions"><button class="btn" id="f-home" type="button">Home</button><button class="btn primary grow" id="f-new" type="button">New game</button></div>
+  </main>
+
+  <!-- How to play -->
+  <section class="ph wrap how" id="v-how" hidden aria-labelledby="how-h">
+    <h2 id="how-h">How to play</h2>
+    <p>Build a beast park in 3 seasons. A roll-and-write park game. Rules text, beasts, helpers, map and art are our own.</p>
+    <table class="rules">
+      <tr><th scope="row">Dice</th><td>Each round the dice are rolled. Take 2 dice in turn. You get what they show. The last die is for everyone, and its danger comes too.</td></tr>
+      <tr><th scope="row">Jobs</th><td>Each die you took also does one job: <b>Hatch</b> beasts, <b>Forage</b> (2 Leaf or 1 Fang), <b>Stash</b> (2 Coins or 2 Shields), <b>Craft</b> (3 Paths or a hut, Whirly or stall) or <b>Echo</b> (its goods once more). The same job twice costs 1 danger.</td></tr>
+      <tr><th scope="row">Beasts</th><td>Spend sparks to hatch. A Star stands in for a missing Leaf or Fang. The first of a kind needs its pen on the map. 4 of a kind at most.</td></tr>
+      <tr><th scope="row">Park</th><td>Buildings never touch each other, not even at a corner. Paths start next to the Gate, a path or a building, and join at most 2 squares.</td></tr>
+      <tr><th scope="row">Crew</th><td>Pay coins into Keepers and Big Builds, one at a time. When full, you get the bonus. Swap 2 coins for 1 Fang, Path or Shield any time.</td></tr>
+      <tr><th scope="row">Park day</th><td>At the end of each season: huts pay coins, Whirlies cheer, stalls roll. Then walk a tour from the Gate. Each new building on it: +1 Cheer. End at an exit to circle it. Then Cheer marks pay out.</td></tr>
+      <tr><th scope="row">Danger</th><td>Danger above your Shields lets beasts out: 1 Escape each. Escapes 4, 8 and 12 bring a Mishap. Each Escape is &minus;1 point.</td></tr>
+      <tr><th scope="row">Score</th><td>Beasts, Keepers, Big Builds, circled exits the Gate still reaches, your Cheer row, 1 per 2 spare sparks, solo goals.</td></tr>
+      <tr><th scope="row">Solo</th><td>Pip takes 2 dice and sits on 2 jobs (using one costs Pip&rsquo;s die&rsquo;s danger). Take 2 of the 4 left; of the last 2, one gives its goods and the other its danger. Beat the target.</td></tr>
+      <tr><th scope="row">Phones</th><td>Pass the phone: 2 to 4 keepers on one phone. At a table: one phone is the host and shows the dice; each player types its code, size and seat, and taps the dice they took.</td></tr>
+    </table>
+    <p class="muted">Keys: 1 to 5 or the arrows switch panels. On the map, arrows move a shape, R turns it, F flips it, Enter places it.</p>
+    <div class="row"><button id="how-back" class="btn primary" type="button">Back</button></div>
+  </section>
+
+  <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-h">
+    <div class="panel">
+      <h2 id="menu-h">Menu</h2>
+      <p class="mcode" id="m-code"></p>
+      <div class="mstack">
+        <button class="btn" type="button" data-fx-toggle aria-pressed="true">Effects</button>
+        <button class="btn" type="button" id="m-how">How to play</button>
+        <button class="btn" type="button" id="m-new">New game</button>
+        <button class="btn primary" type="button" id="m-close">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="ask" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ask-h">
+    <div class="panel">
+      <h2 id="ask-h">Leave this game?</h2>
+      <p>The park of this game is lost.</p>
+      <div class="row"><button class="btn primary" id="ask-yes" type="button">New game</button><button class="btn" id="ask-no" type="button">Keep playing</button></div>
+    </div>
+  </div>
+  <div id="pick" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pick-h">
+    <div class="panel">
+      <h2 id="pick-h"></h2>
+      <p id="pick-p"></p>
+      <div class="mstack" id="pick-opts"></div>
+    </div>
+  </div>
+  <div id="namebox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="name-h">
+    <div class="panel">
+      <h2 id="name-h">Keeper name</h2>
+      <input id="name-in" type="text" maxlength="12" autocomplete="off" aria-label="Keeper name">
+      <div class="row"><button class="btn" id="name-del" type="button">Remove</button><button class="btn primary" id="name-ok" type="button">OK</button></div>
+    </div>
+  </div>
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  <p id="say" class="sr-only" aria-live="assertive"></p>
+  <script src="../../js/mail.js"></script>
+  <script src="../../js/link-data.js"></script>
+  <script src="../../js/link.js"></script>
+  <script src="../../js/link-week.js"></script>
+  <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
+  <script src="../../js/link-fest.js"></script>
+  <script src="../../js/town-art.js"></script>
+  <script src="../../js/pip-seat.js"></script>
+  <script src="../../js/stats.js"></script>
+  <script src="../../js/link-ui.js"></script>
+  <script src="../../js/link-toast.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="data/dice.js"></script>
+  <script src="data/beasts.js"></script>
+  <script src="data/keepers.js"></script>
+  <script src="data/maps.js"></script>
+  <script src="data/targets.js"></script>
+  <script src="logic/core.js"></script>
+  <script src="logic/sheet.js"></script>
+  <script src="logic/tour.js"></script>
+  <script src="logic/park.js"></script>
+  <script src="logic/score.js"></script>
+  <script src="logic/game.js"></script>
+  <script src="logic/table.js"></script>
+  <script src="ui/art.js"></script>
+  <script src="ui/core.js"></script>
+  <script src="ui/fx.js"></script>
+  <script src="ui/dice.js"></script>
+  <script src="ui/park.js"></script>
+  <script src="ui/lab.js"></script>
+  <script src="ui/crew.js"></script>
+  <script src="ui/score.js"></script>
+  <script src="ui/day.js"></script>
+  <script src="ui/setup.js"></script>
+  <script src="ui/host.js"></script>
+  <script src="ui/main.js"></script>
+  <script src="../../js/app.js" data-root="../../"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.244.0';
+const CACHE_VERSION = 'v1.245.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -121,13 +121,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/piphatchery.webp',
   './img/posters/sudoku-v1.244.0.webp',
   './img/posters/dice.webp',
   './img/posters/piprows-v1.242.0.webp',
   './img/posters/piprails.webp',
   './img/posters/pipswap.webp',
   './img/posters/bugpath.webp',
-  './img/posters/spider.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -346,6 +346,36 @@ const PRECACHE = [
   './games/pipatlas/ui/screens.js',
   './games/pipatlas/ui/host.js',
   './games/pipatlas/ui/main.js',
+  './games/piphatchery/',
+  './games/piphatchery/index.html',
+  './games/piphatchery/css/base.css',
+  './games/piphatchery/css/panels.css',
+  './games/piphatchery/css/park.css',
+  './games/piphatchery/css/end.css',
+  './games/piphatchery/data/dice.js',
+  './games/piphatchery/data/beasts.js',
+  './games/piphatchery/data/keepers.js',
+  './games/piphatchery/data/maps.js',
+  './games/piphatchery/data/targets.js',
+  './games/piphatchery/logic/core.js',
+  './games/piphatchery/logic/sheet.js',
+  './games/piphatchery/logic/tour.js',
+  './games/piphatchery/logic/park.js',
+  './games/piphatchery/logic/score.js',
+  './games/piphatchery/logic/game.js',
+  './games/piphatchery/logic/table.js',
+  './games/piphatchery/ui/art.js',
+  './games/piphatchery/ui/core.js',
+  './games/piphatchery/ui/fx.js',
+  './games/piphatchery/ui/dice.js',
+  './games/piphatchery/ui/park.js',
+  './games/piphatchery/ui/lab.js',
+  './games/piphatchery/ui/crew.js',
+  './games/piphatchery/ui/score.js',
+  './games/piphatchery/ui/day.js',
+  './games/piphatchery/ui/setup.js',
+  './games/piphatchery/ui/host.js',
+  './games/piphatchery/ui/main.js',
   './games/mancala/',
   './games/mancala/index.html',
   './games/mancala/mancala.css',
