@@ -1,6 +1,6 @@
 // Browser test for Pip Swap v1.193.0 level types (Worlds 5-7). Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pipswap-types.js [outDir] [shotsDir]
-// At 390 x 844, 320 x 568 and 844 x 390: the Worlds map (7 cards, World 5 open after World 4, 6 and 7 locked) and World
+// At 390 x 844, 320 x 568 and 844 x 390: the Worlds map (8 cards, World 5 open after World 4, 6-8 locked) and World
 // 5's road; a thread level (frame with pin and form, goal chip, square labels, played to a win by taps); a needle level
 // (the needle and cushion labels, a needle step by touch, a refused step says why); an indigo level (chip, labels, a
 // blue or blast dye); a combo order (the hint shows the pair; played to a win); How to play has the new rows. No side
@@ -74,8 +74,8 @@ const saveUpTo = (n) => { const best = {}; for (let k = 1; k <= n; k++) best[k] 
     const tagW = W + 'x' + H;
     const { cx, page } = await open({ W, H, save: saveUpTo(80) });
     // ---- the map ----
-    check(await page.locator('.wcard').count() === 7, tagW + ': 7 world cards');
-    check(await page.locator('.wcard.locked').count() === 2 && !(await page.locator('.wcard[data-w="4"].locked').count()), tagW + ': World 5 open after World 4; 6 and 7 locked');
+    check(await page.locator('.wcard').count() === 8, tagW + ': 8 world cards');
+    check(await page.locator('.wcard.locked').count() === 3 && !(await page.locator('.wcard[data-w="4"].locked').count()), tagW + ': World 5 open after World 4; 6, 7 and 8 locked');
     check(/Win level 90 to open/.test(await page.textContent('.wcard[data-w="5"]')), tagW + ': World 6 says what opens it');
     await page.locator('.wcard[data-w="4"]').scrollIntoViewIfNeeded();
     await shot(page, 'map-worlds-' + tagW);
@@ -152,7 +152,7 @@ const saveUpTo = (n) => { const best = {}; for (let k = 1; k <= n; k++) best[k] 
     const { cx, page } = await open({ W: 390, H: 844, save: saveUpTo(0) });
     await page.click('#b-how');
     const t = await page.textContent('#v-how');
-    check(/Thread/.test(t) && /Needle/.test(t) && /Indigo cloth/.test(t) && /Combo order/.test(t) && /140 levels and 14 bosses in 7 worlds/.test(t) && /Glass lid/.test(t), 'How to play has thread, needle, indigo, combo orders, bosses, 140 levels');
+    check(/Thread/.test(t) && /Needle/.test(t) && /Indigo cloth/.test(t) && /Combo order/.test(t) && /160 levels and 16 bosses in 8 worlds/.test(t) && /Glass lid/.test(t), 'How to play has thread, needle, indigo, combo orders, bosses, 160 levels');
     await shot(page, 'how-390');
     await cx.close();
   }

@@ -87,7 +87,7 @@
     },
     // 7 The Attic Trunk (v1.235.0): a stair of floorboards, down and across, two steps a flight, a round turn at each
     function (W) {
-      var o = [], L = EDGE, R = W - EDGE, y = TOP, run = (R - L) / 2, drop = 104, r = 40;
+      var o = [], L = EDGE, R = W - EDGE, y = TOP, run = (R - L) / 2, drop = 104, r = 30;
       seg(o, [L, y], [L, y]);
       for (var f = 0; f < 3; f++) {
         var x = f % 2 === 0 ? L : R, s = f % 2 === 0 ? 1 : -1;

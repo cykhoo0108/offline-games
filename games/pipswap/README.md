@@ -36,6 +36,10 @@ Light mode only, like Pip Climb and Bug Path (`<html data-theme-only="light">`):
 | `tools/pipswap-boss.js` | (not shipped) the boss solver: a beam search finds a winning line on the fixed board and drops (`tests/data/pipswap-boss-lines.json`); `--tune --write` sets a boss's moves for the human-like bot at about 22% |
 | `ui/calm.js`, `calm.css` | v1.234.0 Calm Swap (below) |
 | `tools/pipswap-calm-sim.js` | (not shipped) the casual bot plays every level in Calm: each must finish under the cap |
+| `ps-attic.js` | v1.235.0 trunks (rules only, `(E, HK)` plug-in, World 8) |
+| `ps-attic-ui.js` | Trunks on screen (`window.PSAtticUI`, wraps `PSTypesUI`): the trunk art, goal chip and words, square words, World 8's card art |
+| `ui/attic.js` | World 8's lock: `E.gateOpen` adds the Passport (`js/mode-gate.js`), `ui.gateLine` the card's words |
+| `tools/pipswap-attic-sim.js` | (not shipped) casual and human bots on Worlds 6-8, a table a level and a band a tier; `--tune --write` sets World 8's moves |
 
 ## Calm Swap (v1.234.0, Linked games Phase 7.1)
 
@@ -45,6 +49,17 @@ do not tick, mildew does not grow, no sewing finish, no stars, no loss, no items
 game, no Pennies, nothing opens ("Calm done in N moves"; Again stays Calm). Open by beating a World 2 boss (this save,
 Linked games off too), or claimed or bought (25 Pennies) in the Passport Collection (`js/mode-gate.js`). Locked: the
 button shows a lock and its task, and starts nothing. Sim (3 seeds a level): the casual bot finishes all 154 levels and bosses in Calm, 461 of 462 runs under 300 moves (one Level 51 run took 314).
+
+## World 8 The Attic Trunk (v1.235.0, Linked games Phase 7.2)
+
+A gated world (`offline-apps-design/linked-games/phase7-2/attic/NOTES.md`): ids 155-174, bosses 175 The Locked Trunk and
+176 Moths in the Attic (shown 141-160, Boss 1, Boss 2). It opens by beating a World 7 boss (this save, Linked games off
+too), not by level 10 of World 7, or once Attic Trunk is claimed or bought (60 Pennies) in the Passport Collection.
+Locked: the card shows a lock and "Beat a World 7 boss to open it. 0 of 1."; a tap opens nothing. Trunks ('0'-'5' in
+the rows, a trunk of that kind): a match of the trunk's colour next to it, or any blast on it, opens it; another colour
+does nothing. Under the hood a shut trunk is 1 layer of lint (`S.trunk` keeps its kind), so falls, fills, lids and
+thread paths treat it as lint, and a `lint` goal never counts it. Goal `trunk`: open every one. Map: a stair of
+floorboards with a rug runner, a window's light, cobwebs, dust motes.
 
 ## Worlds
 
@@ -70,6 +85,7 @@ Merry-go-round (needles ride a ring), The Stirring Pot (two rings turn opposite 
 | 5 The Embroidery Hoop | 81-100 | 6 | thread paths, mildew on a path | 81 First thread, 86 Damp path |
 | 6 The Pincushion | 101-120 | 6 | needles, two needles | 101 Thread the needle, 110 Two needles |
 | 7 The Dye Pot | 121-140 | 6 (5 on some) | indigo cloth, combo orders | 121 Indigo, 126 Sew a combo |
+| 8 The Attic Trunk | 155-174 | 6 | trunks (gated world) | 155 The trunk, 157 Blast it open |
 
 ## Rules
 
