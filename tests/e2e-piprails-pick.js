@@ -1,7 +1,7 @@
 // Pip Rails e2e helpers for New game's 3 steps: pick a phone role, then a world, in their carousels (a dot, then Choose).
 'use strict';
 const ROLES = ['player', 'hostplay', 'solo', 'host'];
-const MAPS = ['my', 'wilds', 'shores', 'realms', 'vale'];
+const MAPS = ['my', 'wilds', 'shores', 'realms', 'vale', 'kite'];
 async function role(p, id) {
   await p.waitForSelector('#st-role:not([hidden])');
   await p.click(`#st-role .car-dot[data-dot="${ROLES.indexOf(id)}"]`);
