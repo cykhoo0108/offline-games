@@ -229,7 +229,7 @@ const SWAP = (best) => JSON.stringify({ v: 2, best, open: {}, hint: true, tries:
         await go(BASE + 'passport/#collection');
         await page.click('#cl-filt [data-f="modes"]');
         await sleep(300);
-        check(/Gated modes/.test(await page.textContent('#cl-list')) && await page.locator('#cl-list .cl-tile[data-id*=".mode."]:not([data-id$=".early"])').count() === 6, tag + ': Collection: Gated modes has 6 tiles');
+        check(/Gated modes/.test(await page.textContent('#cl-list')) && await page.locator('#cl-list .cl-tile[data-id*=".mode."]:not([data-id$=".early"])').count() === 7, tag + ": Collection: Gated modes has 7 tiles (v1.238.0 + Red & Black)");
         check(await page.locator('.cl-tile[data-id="pipswap.mode.calm"]').count() >= 1, tag + ': Collection: Calm Swap tile');
         check(await page.locator('.cl-tile[data-id="dice.mode.echo"]').count() >= 1 && await page.locator('.cl-tile[data-id="piprails.mode.trip"]').count() >= 1, tag + ': Collection: Echo Tower and Long Trip tiles');
         check(await page.locator('.cl-tile.ready[data-id="pipswap.mode.calm"]').count() >= 1, tag + ': Collection: Calm Swap is Ready');
