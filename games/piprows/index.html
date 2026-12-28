@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/sheet.css">
   <link rel="stylesheet" href="css/end.css">
+  <link rel="stylesheet" href="css/table.css">
 </head>
 <body>
   <div class="deco" aria-hidden="true">
@@ -31,6 +32,26 @@
 
   <main class="pr" id="v-setup" hidden>
     <p class="cap">Roll, pick a sum, cross a box</p>
+    <section class="mode table" id="m-table" data-mode="table">
+      <h2><button type="button" id="pick-table" aria-pressed="false"><span class="die c leaf mini-die" aria-hidden="true"><i style="left:28%;top:28%"></i><i style="left:72%;top:28%"></i><i style="left:28%;top:72%"></i><i style="left:72%;top:72%"></i></span> At a table</button></h2>
+      <p>Everyone plays on their own phone. One phone shows the dice.</p>
+      <div class="phones" role="group" aria-label="This phone is">
+        <button class="btn" type="button" data-ph="host"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><rect x="9" y="8" width="6" height="6" rx="1"/></svg>Host only</button>
+        <button class="btn" type="button" data-ph="hostplay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Host + Play</button>
+        <button class="btn" type="button" data-ph="player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="m9 10 6 6M15 10l-6 6"/></svg>Player</button>
+      </div>
+      <p class="hint muted" id="ph-hint"></p>
+      <div class="names" id="t-names"></div>
+      <div class="join" id="t-join" hidden>
+        <label class="sr-only" for="t-code">Code on the host phone</label>
+        <input id="t-code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="R-40718" aria-describedby="t-err">
+        <p id="t-err" class="err" role="alert"></p>
+        <div><p class="cap" id="l-size">Players at the table</p><div class="seg" role="group" aria-labelledby="l-size">
+          <button class="btn" type="button" data-k="size" data-v="2">2</button><button class="btn" type="button" data-k="size" data-v="3">3</button><button class="btn" type="button" data-k="size" data-v="4">4</button><button class="btn" type="button" data-k="size" data-v="5">5</button>
+        </div></div>
+        <div><p class="cap" id="l-seat">Your seat</p><div class="seg" role="group" aria-labelledby="l-seat" id="t-seats"></div></div>
+      </div>
+    </section>
     <section class="mode" id="m-solo" data-mode="solo">
       <h2><button type="button" id="pick-solo" aria-pressed="true"><span class="die mini-die" aria-hidden="true"><i style="left:26%;top:26%"></i><i style="left:74%;top:26%"></i><i style="left:50%;top:50%"></i><i style="left:26%;top:74%"></i><i style="left:74%;top:74%"></i></span> Solo vs computer</button></h2>
       <p>You and 1 to 3 Pip bots. Each has its own sheet.</p>
@@ -87,6 +108,45 @@
     <button id="setup-b" class="btn" type="button">New game setup</button>
   </main>
 
+  <main class="pr" id="v-host" hidden>
+    <div class="hcard" id="h-card"></div>
+    <p class="turnline" id="h-turn" aria-live="polite"></p>
+    <div class="tray big" id="h-tray" aria-label="Dice"></div>
+    <p class="hsum" id="h-sum"></p>
+    <div class="hist" id="h-hist" aria-label="Rolls so far"></div>
+    <div class="locks"><p class="cap" id="l-hl">Row locked? Tap it</p><div class="chips" id="h-locks" role="group" aria-labelledby="l-hl"></div></div>
+    <div class="endc" id="h-end" hidden></div>
+    <div class="hgo"><button id="h-back" class="btn" type="button">Back one</button><button id="h-next" class="btn primary" type="button">Roll</button></div>
+    <p class="sure" id="h-sure" hidden>Someone took a 4th miss? <button id="h-sure-y" class="btn" type="button">Yes, game over</button><button id="h-sure-n" class="btn" type="button">No</button></p>
+    <div class="links">
+      <button id="h-over" class="btn" type="button">Game over</button>
+      <button id="h-new" class="btn" type="button">New game</button>
+    </div>
+    <p class="note">Host only: this phone crosses nothing. Same code, same dice.</p>
+  </main>
+
+  <main class="pr" id="v-table" hidden>
+    <div class="hcard" id="t-card"></div>
+    <p class="turnline" id="t-turn" aria-live="polite"></p>
+    <div class="tray" id="t-tray" aria-label="Dice"></div>
+    <div class="hist" id="t-hist" aria-label="Rolls so far"></div>
+    <p class="step" id="t-step" aria-live="polite"></p>
+    <div class="endc" id="t-end" hidden></div>
+    <div class="sheet-wrap"><div class="sheet" id="t-sheet" aria-label="Your sheet"></div></div>
+    <p class="sayit" id="t-say" aria-live="assertive"></p>
+    <p class="said" id="t-said" aria-live="polite"></p>
+    <table class="tally" id="t-tally" hidden></table>
+    <div class="picks" id="t-picks"></div>
+    <div class="actions" id="t-acts"></div>
+    <div class="locks" id="t-lockbox"><p class="cap" id="l-tl">Locked by someone? Tap it</p><div class="chips" id="t-locks" role="group" aria-labelledby="l-tl"></div></div>
+    <p class="sure" id="t-sure" hidden>Someone took a 4th miss? <button id="t-sure-y" class="btn" type="button">Yes, game over</button><button id="t-sure-n" class="btn" type="button">No</button></p>
+    <div class="links">
+      <button id="t-over" class="btn" type="button">Game over</button>
+      <button id="t-how" class="btn" type="button">How to play</button>
+    </div>
+    <button id="t-new" class="btn" type="button">New game</button>
+  </main>
+
   <main class="pr how" id="v-how" hidden aria-labelledby="how-t">
     <h2 id="how-t">How to play</h2>
     <p>Each player has a sheet with four rows. <b>Berry</b> and <b>Sun</b> run 2 to 12. <b>Leaf</b> and <b>Sky</b> run 12 to 2. Each row has its own shape too: dot, triangle, diamond, square.</p>
@@ -102,6 +162,7 @@
     <p><b>Points.</b> Each row scores by its crosses: 1 cross 1, 2 crosses 3, 3 crosses 6, 4 crosses 10 … 12 crosses 78. Add the rows and take off the misses. Most points wins.</p>
     <p class="muted"><b>Tap a row</b> to cross the nearest lit box in it, or use the big buttons under the sheet. <b>Undo</b> takes back your last mark before you pass.</p>
     <p class="muted"><b>Pip bots.</b> Easy skips too many boxes. Fair plays like most people. Sharp plans both steps of its roll and counts the odds.</p>
+    <p class="muted"><b>At a table.</b> One phone is the Host: it shows the code, whose roll and the dice. Everyone else picks Player, types the code, the number of players and their seat, and taps Show the roll when the host rolls: every phone gets the same dice. Only the roller's phone opens step 2. Lock a row? Say it out loud; the others tap that row's chip. Host + Play: the host phone plays seat 1 too.</p>
     <p class="muted"><b>Same code, same dice.</b> The Daily is one code for everyone today. Keys: 1-4 pick, S skip, Enter roll or pass, U undo.</p>
     <button id="how-back" class="btn primary wide" type="button">Back</button>
   </main>
@@ -137,11 +198,14 @@
   <script src="../../js/link-toast.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="piprows.js"></script>
+  <script src="piprows-table.js"></script>
   <script src="piprows-bot.js"></script>
   <script src="ui/core.js"></script>
   <script src="ui/setup.js"></script>
   <script src="ui/play.js"></script>
   <script src="ui/end.js"></script>
+  <script src="ui/host.js"></script>
+  <script src="ui/table.js"></script>
   <script src="piprows-fx.js"></script>
   <script src="ui/start.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>

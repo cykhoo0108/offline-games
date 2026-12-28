@@ -6,6 +6,8 @@
   var U = root.PipRowsUI = {};
   var KEY = 'og.piprows.v1', SET = 'og.piprows.settings';
   U.KEY = KEY; U.SET = SET;
+  var TABLE = ['host', 'hostplay', 'player'];
+  U.TABLE = TABLE;
   U.$ = function (id) { return doc.getElementById(id); };
   var $ = U.$;
   // U.S: the live state. { G, mode: 'solo' | 'pass', skill, daily: 'YYYY-MM-DD' | null, undo: [G json], ux: who may undo,
@@ -16,8 +18,14 @@
     try { if (U.S) localStorage.setItem(KEY, JSON.stringify(U.S)); else localStorage.removeItem(KEY); } catch (e) { /* storage full or blocked */ }
   };
   U.load = function () {
-    var s = null;
+    var s = null, PT = root.PipRowsTable;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
+    // At a table: S.T is the host game or this phone's sheet (piprows-table.js); no S.G.
+    if (s && TABLE.indexOf(s.mode) >= 0) {
+      if (!PT || !PT.valid(s.T) || (s.mode === 'host') !== (s.T.k === 'host') || (s.mode === 'hostplay') !== !!s.T.names) return null;
+      if (!Array.isArray(s.undo)) s.undo = [];
+      return s;
+    }
     if (!s || !R.valid(s.G)) return null;
     if (!Array.isArray(s.undo)) s.undo = [];
     s.mode = s.mode === 'pass' ? 'pass' : 'solo';
@@ -29,13 +37,16 @@
     o = o && typeof o === 'object' ? o : {};
     var names = Array.isArray(o.names) ? o.names.filter(function (n) { return typeof n === 'string'; }).slice(0, 5) : [];
     while (names.length < 2) names.push('Player ' + (names.length + 1));
-    return { mode: o.mode === 'pass' ? 'pass' : 'solo', bots: [1, 2, 3].indexOf(o.bots) >= 0 ? o.bots : 2,
-      skill: R.SKILLS.indexOf(o.skill) >= 0 ? o.skill : 'fair', names: names };
+    var size = [2, 3, 4, 5].indexOf(o.size) >= 0 ? o.size : 3;
+    return { mode: ['pass', 'table'].indexOf(o.mode) >= 0 ? o.mode : 'solo', bots: [1, 2, 3].indexOf(o.bots) >= 0 ? o.bots : 2,
+      skill: R.SKILLS.indexOf(o.skill) >= 0 ? o.skill : 'fair', names: names,
+      phone: TABLE.indexOf(o.phone) >= 0 ? o.phone : 'player', size: size, seat: o.seat >= 1 && o.seat <= size ? o.seat | 0 : 1,
+      code: typeof o.code === 'string' ? o.code.slice(0, 10) : '' };
   };
   U.saveSettings = function (o) { try { localStorage.setItem(SET, JSON.stringify(o)); } catch (e) { /* ignore */ } };
 
   U.show = function (id) {
-    ['v-setup', 'v-play', 'v-end', 'v-how'].forEach(function (v) { $(v).hidden = v !== id; });
+    ['v-setup', 'v-play', 'v-end', 'v-how', 'v-host', 'v-table'].forEach(function (v) { $(v).hidden = v !== id; });
     U.cur = id;
     root.scrollTo && root.scrollTo(0, 0);
   };

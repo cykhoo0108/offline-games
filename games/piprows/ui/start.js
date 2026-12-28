@@ -8,7 +8,8 @@
   if (/[?&]daily\b/.test(q)) {
     try { root.history.replaceState(null, '', root.location.pathname + root.location.hash); } catch (e) { /* ignore */ }
     U.setup(); U.daily();
-  } else if (s) { if (s.G.over) U.end(); else U.play(); }
+  } else if (s && U.TABLE.indexOf(s.mode) >= 0) U.openTable();
+  else if (s) { if (s.G.over) U.end(); else U.play(); }
   else U.setup();
   root.addEventListener('pagehide', function () { U.save(); });
 })(typeof window !== 'undefined' ? window : globalThis);

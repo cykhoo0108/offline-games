@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.242.0', date: '2026-12-28', items: [
+      { g: ['piprows'], h: 'Play at a table', t: 'Pip Rows: everyone plays on their own phone. One phone is the Host and shows the dice. Pick Player, type its code, the table size and your seat.' },
+      { g: ['piprows'], h: 'Same code, same dice', t: 'Pip Rows: tap Show the roll when the host rolls. Every phone gets the same dice, no internet. Step 2 opens only on your own roll.' },
+      { g: ['piprows'], h: 'Host + Play, lock chips', t: 'Pip Rows: Host + Play shows the dice and your sheet on one phone. Someone locks a row? They say it, and you tap that row\u2019s chip.' }
+    ] },
     { version: 'v1.241.0', date: '2026-12-28', items: [
       { g: ['app'], h: 'New: Chinese New Year', t: 'Pip Passport: a new festival, Chinese New Year. It runs 15 days, from New Year day to Chap Goh Mei, first on 6-20 Feb 2027. Win on 5 different days for its sticker and pieces.' },
       { g: ['app'], h: 'A red packet a day', t: 'Pip Passport: during Chinese New Year, your first win each day opens a red packet: +2 Pip Pennies.' },
@@ -57,12 +62,6 @@
       { g: ['sudoku', 'futoshiki'], h: 'New: Sudoku Cross', t: 'Sudoku: new Cross mode. Both long diagonals hold 1 to 9 too. Win 5 Expert or harder puzzles to open it, or win a 7 x 7 Futoshiki.' },
       { g: ['nonogram'], h: 'New: the Pip pack', t: 'Nonogram: new Pip pack, 10 pictures of Pip game heroes. Solve 30 puzzles to open it, or get 10 Passport stamps.' },
       { g: ['app'], h: 'Modes in the Collection', t: 'Pip Passport: the Collection lists these under Modes. Your old wins count.' }
-    ] },
-    { version: 'v1.232.0', date: '2026-12-28', items: [
-      { g: ['klondike', 'spider', 'golf', 'eights', 'gin', 'pipflip'], h: 'New: card backs', t: 'Klondike, Spider, Golf, Crazy Eights, Gin Rummy and Pip Flip: new card backs under the table, like Star, Leaf and Lantern. One back for all card games. Win card games to open them.' },
-      { g: ['suitsort'], h: 'The Card Sharp set', t: 'FreeCell: 5 wins open the Lantern back. All 7 backs give the Gold back, the Card Table frame and the title Card Sharp.' },
-      { g: ['word', 'tiptoe', 'sudoku'], h: 'Wood tiles, acorns, graph paper', t: 'Word: Wood tiles. Minesweeper: acorns and leaf flags. Sudoku: Graph paper. Win games to open each look, or try it once today.' },
-      { g: ['app'], h: 'New: frames for your Pip', t: 'Pip Passport: new frames for your Pip, like KL Sentral and Globe. Wear one in the Collection. It shows in Pip Town and at the table. Looks only.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

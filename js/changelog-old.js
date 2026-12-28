@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.232.0', date: '2026-12-28', items: [
+      { g: ['klondike', 'spider', 'golf', 'eights', 'gin', 'pipflip'], h: 'New: card backs', t: 'Klondike, Spider, Golf, Crazy Eights, Gin Rummy and Pip Flip: new card backs under the table, like Star, Leaf and Lantern. One back for all card games. Win card games to open them.' },
+      { g: ['suitsort'], h: 'The Card Sharp set', t: 'FreeCell: 5 wins open the Lantern back. All 7 backs give the Gold back, the Card Table frame and the title Card Sharp.' },
+      { g: ['word', 'tiptoe', 'sudoku'], h: 'Wood tiles, acorns, graph paper', t: 'Word: Wood tiles. Minesweeper: acorns and leaf flags. Sudoku: Graph paper. Win games to open each look, or try it once today.' },
+      { g: ['app'], h: 'New: frames for your Pip', t: 'Pip Passport: new frames for your Pip, like KL Sentral and Globe. Wear one in the Collection. It shows in Pip Town and at the table. Looks only.' }
+    ] },
     { version: 'v1.231.0', date: '2026-12-28', items: [
       { g: ['dice'], h: 'New: Pip Climb Mastery', t: 'Pip Climb: new Mastery. Win L3 with a weapon to get its pennant for your Pip Town. Win L3+5 or higher with it to get its gold trophy.' },
       { g: ['dice'], h: 'Class banners and the Climb Tower', t: 'Pip Climb: a pennant for every weapon of a class raises its class banner. A gold trophy for all 22 weapons raises the Climb Tower and the title Climb Master.' },

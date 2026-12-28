@@ -1,0 +1,85 @@
+/* Pip Rows, part 4: at a table (Host only, Host + Play, Player). After css/end.css. */
+
+/* Setup: the table section and its three phones */
+.mode.table { border-width: 2px; }
+.mode .hint { font-size: .82rem; }
+.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.phones .btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; min-height: 64px; font-size: .86rem; line-height: 1.15; }
+.phones .btn svg { width: 26px; height: 26px; }
+.phones .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.join { display: flex; flex-direction: column; gap: 8px; }
+.join .code-input { margin: 0; }
+.join[hidden], .names[hidden] { display: none; }
+
+/* The host card: code, how to join, seats */
+.hcard { background: var(--card); border: 2px solid var(--fg); border-radius: var(--radius); padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; }
+.hcard .code { font-family: var(--mono); font-size: 1.45rem; font-weight: 700; letter-spacing: .06em; grid-row: span 2; }
+.hcard .join-l { font-size: .78rem; color: var(--muted); }
+.hcard .seats { font-size: .84rem; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.hcard .seats span b { font-variant-numeric: tabular-nums; margin-right: 2px; color: var(--muted); }
+.hcard .seats .on { font-weight: 700; color: var(--pencil); }
+.hcard .seats .on b { color: var(--pencil); }
+.hcard.slim .code { font-size: 1.1rem; grid-row: auto; }
+
+/* Whose roll */
+.turnline { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0; min-height: 34px; }
+.turnline .tn { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); }
+.turnline .who { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; }
+.turnline.mine .who { color: var(--pencil); }
+.turnline.mine .who::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--sun-die); margin-right: 6px; vertical-align: 2px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun-die) 30%, transparent); }
+
+/* The host's big tray and sum */
+.tray.big { gap: 8px; padding: 14px 6px; min-height: 92px; }
+.tray.big .die { width: 48px; height: 48px; border-radius: 11px; }
+.hsum { margin: 0; text-align: center; font-size: 1rem; }
+.hsum b { font-family: var(--serif); font-size: 1.6rem; margin-left: 4px; }
+.hsum small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+
+/* Lock chips: a row locked by someone at the table */
+.locks { display: flex; flex-direction: column; gap: 4px; }
+.locks .cap { margin: 0; text-align: center; }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lchip { font: inherit; font-size: .86rem; font-weight: 700; min-height: 44px; border-radius: var(--radius); border: 1.5px dashed var(--c); background: var(--card); color: var(--c); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; }
+.lchip svg { width: 15px; height: 15px; opacity: .45; }
+.lchip.berry { --c: var(--berry); } .lchip.sun { --c: var(--sun); } .lchip.leaf { --c: var(--leaf); } .lchip.sky { --c: var(--sky); }
+.lchip[aria-pressed="true"] { border-style: solid; background: var(--c); color: var(--bg); }
+.lchip[aria-pressed="true"] svg { opacity: 1; }
+.lchip.own { cursor: default; }
+.lchip:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+
+/* Rolls so far */
+.hist { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.hist::-webkit-scrollbar { display: none; }
+.hist .cap { margin: 0; align-self: center; flex: none; }
+.hist .r { flex: none; min-width: 46px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 2px 6px; font-size: .72rem; color: var(--muted); line-height: 1.15; }
+.hist .r b { display: block; font-family: var(--serif); font-size: 1.1rem; color: var(--fg); }
+.hist .r.now { border: 2px solid var(--pencil); }
+
+/* Say it out loud */
+.sayit { margin: 0; text-align: center; font-weight: 700; color: var(--spot); font-size: 1rem; }
+.sayit::before { content: "\201C"; } .sayit::after { content: "\201D"; }
+.sayit:empty { display: none; }
+.sayit:empty::before, .sayit:empty::after { content: none; }
+
+.hgo { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; }
+.hgo .primary { min-height: 54px; font-size: 1.1rem; }
+.endc { background: var(--card); border: 2px solid var(--fg); border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: 4px 4px 0 var(--fg); }
+.endc h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.5rem; }
+.endc p { margin: 0; color: var(--muted); }
+.endc[hidden] { display: none; }
+.sure { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: .9rem; flex-wrap: wrap; }
+.sure[hidden] { display: none; }
+
+@media (max-width: 340px) {
+  .tray.big .die { width: 40px; height: 40px; border-radius: 9px; }
+  .tray.big { gap: 5px; }
+  .turnline .who { font-size: 1.3rem; }
+  .hcard .code { font-size: 1.2rem; }
+  .lchip { font-size: .78rem; }
+  .lchip svg { display: none; }
+  .phones .btn { font-size: .8rem; }
+}
+.endc .big { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--fg); margin: 6px 0; }
+.tray.done .die { opacity: .45; }
+.tray.done .die.out { opacity: .2; }
+.locks[hidden], .tray[hidden], .hist[hidden], .tally[hidden], .step:empty { display: none; }

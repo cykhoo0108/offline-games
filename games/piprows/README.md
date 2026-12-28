@@ -16,6 +16,25 @@ static and animated mocks, build shots in `build/`).
 - The game ends at 2 locked rows or 4 misses on one sheet. Row points n(n+1)/2; total = rows − 5 × misses.
   A tie on points goes to fewer misses, else the place is shared (a shared first place counts as a win in Stats).
 
+## At a table (v1.242.0)
+
+Every person on their own phone; one phone shows the dice. Design and mocks: `offline-apps-design/new-ideas/rows/HOSTPLAYER.md`,
+`hostplayer/` (static, animated, build shots). Nothing talks to anything: `PipRows.roll(seed, n)` gives turn n's dice from
+the code, so the host's turn 7 and each player's turn 7 are the same dice.
+
+| Phone | What it does |
+|---|---|
+| Host only | Shows the code, the table's names by seat, whose roll (turn n is seat n mod size), the dice, rolls so far, lock chips. Roll / Next roll / Back one, Game over. Crosses and records nothing. |
+| Host + Play | The host card on top, seat 1's sheet below; Roll gives the table's dice. |
+| Player | Types the code, the table size and their seat. Show the roll when the host rolls. Step 1 always; step 2 and the miss only on their own roll. The turn ends by itself. |
+
+- Locks: my own lock is set by itself (`Say it: Berry locked!`). A lock by someone else is said out loud and tapped on
+  the row's chip (tap again to take it back). 2 locked rows end the game once the turn is done.
+- End: my 4th miss ends it (`Say it: 4 misses, game over!`); someone else's: Game over (with Sure?). The host ends on
+  2 lock chips (Not over yet takes it back) or Game over. Each phone shows its total: read them out.
+- Undo goes back 8 steps, across turns. Saves: `og.piprows.v1` with `mode` host / hostplay / player and the game in `T`.
+- Stats: Player and Host + Play record `result: 'end'`, level `table`, `extra.table`.
+
 ## Files
 
 | File | Job |
@@ -23,12 +42,15 @@ static and animated mocks, build shots in `build/`).
 | `piprows.js` | Rules, pure: codes, daily, dice of turn n (seed + n only), steps, locks, end, scores, save check |
 | `piprows-bot.js` | Pip bots Easy / Fair / Sharp and `casual` (for sims): human-like (cross worth, miss fear, slips, noise) |
 | `ui/core.js` | State `PipRowsUI.S`, save `og.piprows.v1`, settings `og.piprows.settings`, drawing (dice, sheet, players) |
-| `ui/setup.js` | Setup: Solo vs computer (1-3 bots, skill) or Pass the phone (2-5 names), Daily, Enter a code, How to play |
+| `ui/setup.js` | Setup: At a table (Host only, Host + Play, Player: code, size, seat), Solo vs computer (1-3 bots, skill) or Pass the phone (2-5 names), Daily, Enter a code, How to play |
 | `ui/play.js` | The turn flow: bots act at once, people are asked; row tap snaps to the nearest lit box; Undo; cover |
 | `ui/end.js` | End screen, row table, Stats.record (`piprows`, level = skill or `table`) |
+| `piprows-table.js` | At a table, pure: the host game (roll, next, back, lock chips, end) and one sheet at a table (roll by code, steps, roller rule, reported locks, end, valid) |
+| `ui/host.js` | Host only screen, and the table pieces (code card, whose roll, lock chips, rolls so far) |
+| `ui/table.js` | Player and Host + Play screen: Show the roll, steps, lock chips, Game over, Undo, end, Stats.record |
 | `piprows-fx.js` | Dice tumble, pencil X, +n, LOCKED stamp, shake; off with Effects or reduced motion |
 | `ui/start.js` | Opens the saved game or the setup |
-| `css/base.css`, `css/sheet.css`, `css/end.css` | Row colours (light + dark), setup; tray and sheet; notes, cover, end, effects |
+| `css/base.css`, `css/sheet.css`, `css/end.css`, `css/table.css` | Row colours (light + dark), setup; tray and sheet; notes, cover, end, effects |
 
 ## Bots
 
@@ -41,4 +63,5 @@ static and animated mocks, build shots in `build/`).
 | Sharp vs casual | 70 / 30 | 79 / 64 |
 
 Tests: `tests/logic-piprows.test.js`, `tests/e2e-piprows.js` (390 + 320, light + dark, solo, pass the phone, miss, lock,
-daily, codes, peek, keys, reload, offline, 0 outside requests).
+daily, codes, peek, keys, reload, offline, 0 outside requests), `tests/logic-piprows-table.test.js`,
+`tests/e2e-piprows-table.js` (Host only, Host + Play, Player at 390 + 320, light + dark).
