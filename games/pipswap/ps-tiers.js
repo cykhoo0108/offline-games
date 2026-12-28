@@ -16,7 +16,10 @@
       { name: 'The Tailor\u2019s Bench', about: 'Bobbins that count down and needle eyes.', teaches: ['bobbins', 'needle eyes'] },
       { name: 'The Embroidery Hoop', about: 'Run the thread from the pin to the gold form.', teaches: ['thread paths', 'mildew on a path', 'two threads'] },
       { name: 'The Pincushion', about: 'Walk the needle to the pincushion.', teaches: ['needles', 'two needles'] },
-      { name: 'The Dye Pot', about: 'Indigo cloth and combo orders.', teaches: ['indigo cloth', 'combo orders'] }
+      { name: 'The Dye Pot', about: 'Indigo cloth and combo orders.', teaches: ['indigo cloth', 'combo orders'] },
+      // v1.235.0 (Linked games Phase 7.2): a gated world. It opens by beating a World 7 boss (gate: E.gateOpen), not by
+      // level 10 of World 7; or once Attic Trunk is claimed or bought in the Passport Collection (the page sets that).
+      { name: 'The Attic Trunk', about: 'Trunks that open to their own colour.', teaches: ['trunks', 'trunks of two colours'], gate: 'pipswap.map.attic' }
     ];
     var POS = {};   // id -> { w, p } (p 1-22; 21 and 22 are the bosses)
     WORLDS.forEach(function (W, w) {
@@ -36,9 +39,12 @@
     // v1.230.0 (Linked games Phase 5.1): Early bosses open a world's gate once its level 10 is won. E.bossEarly(w) says if
     // they were bought (the page sets it from js/link-collect.js earlyHas; here always false, so the rules stay pure).
     E.bossEarly = function () { return false; };
+    // v1.235.0: a gated world (W.gate) opens by its own route, a boss of the world before won (this save, Linked games
+    // off too). The page wraps E.gateOpen to add the Passport Collection (js/mode-gate.js); here it stays pure.
+    E.gateOpen = function (sv, w) { return WORLDS[w - 1].boss.some(function (n) { return won(sv, n); }); };
     function worldOpen(sv, w) {
       if (!w) return true;
-      if (won(sv, idAt(w - 1, 10))) return true;
+      if (WORLDS[w].gate ? E.gateOpen(sv, w) : won(sv, idAt(w - 1, 10))) return true;
       return WORLDS[w].ids.some(function (n) { return won(sv, n) || (sv.open && sv.open[n]); });
     }
     // A level: its world is open and the one before it in play order is won (1 is always open); a boss once 15 is won.
