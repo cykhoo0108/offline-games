@@ -41,6 +41,12 @@
 .overlay .words.all { width: 100%; margin: 0 0 14px; text-align: left; max-height: 40vh; overflow: auto; }
 .overlay .words.all h2 { font-size: .95rem; }
 
+/* v1.251.0 Short phones: the grid takes the height into account, so Clear / Finish / Enter stay on screen. */
+@media (max-height: 700px) {
+  .grid { --side: min(calc(100vw - 20px), 360px, calc(100dvh - 296px)); }
+  .hunt .modes .btn { font-size: var(--fs-play); }
+}
+
 @media (max-width: 360px) {
   .grid { gap: 5px; padding: 6px; }
   .hunt .entry { font-size: 1.45rem; }

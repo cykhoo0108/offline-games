@@ -9,6 +9,28 @@ in the menu footer):
 
 
 
+## v1.251.0
+
+- Small screens (it_ae54d292; critic 2026-12-29, UX points 1, 2 and 4). Design and mock:
+  `offline-apps-design/new-ideas/small-screen/`.
+- Fit: on 320 x 568 and 390 x 664 the board and the keys for every move fit with no scroll in every grid and keypad
+  game (Sudoku, CalcuDoku, Futoshiki, Skyscrapers, Codewords, Nonogram, Word, Word Hunt, Middle Letter, Letter Sums,
+  Hidden Sums, Target Sums, Angle Hunt, Bar Models, Fraction Pieces, Shape Area, Dot Lanes, Five Moves). Under
+  700 px tall the top bar is tighter; Codewords hides the number key strip and the letter guide and sizes the grid by
+  the height; Hidden Sums, Letter Sums and the 4 maths games keep their pad in a bottom `.key-dock` (sticky) while a
+  tall sum scrolls. Codewords' number key is 9 a row at 320 (keys 30 px+, were 23 px).
+- More sheet (`js/more.js`, styles in `css/common.css`): at most 4 buttons under a board, More last. A page marks a
+  button `data-more="<slot>"` and the row `data-more-row`; the button is moved into one shared bottom sheet, in the
+  same order everywhere (New, Restart, Daily, Enter #, Random, Share, the game's options, Learn, Effects). 30 games.
+  Esc, the dim area or Close shut it; a toggle keeps it open; focus stays inside and goes back to More.
+  Chess, Chinese Chess and Gomoku give the View row's height back to the board (`--keep`).
+- Text floor: tokens `--fs-min` (12 px), `--fs-sm`, `--fs-play` (14 px) in `css/common.css`; 438 sizes under 12 px
+  became `var(--fs-min)` (Passport's weekly trail "+10" was 9 px). `tests/logic-fontfloor.test.js` fails on a new
+  one; SVG text in user units opts out with `/* fs-ok: why */` (15 lines).
+- Pip Rails: "New game" no longer wraps at 320.
+- Tests: `tests/e2e-smallscreen.js` (keys on screen at both sizes, More sheet light and dark, 371 checks);
+  `tests/e2e-more.js` lets older suites click a moved button by id (it opens and closes the sheet).
+
 ## v1.250.0
 
 - Service worker: delta updates and lazy games (it_7adb488c; critic 2026-12-29, CTO points 1 and 2).

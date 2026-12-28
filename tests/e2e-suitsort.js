@@ -42,6 +42,7 @@ async function pickPort() {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   // Reduced motion: cards land at once, so their boxes can be measured right after a move.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -225,6 +226,7 @@ async function pickPort() {
     await page.screenshot({ path: path.join(OUT, `suitsort-${W}-daily.png`), fullPage: true });
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);   // v1.251.0: 700 -> 844 tall leaves the short-phone layout; let the cards settle
 
   // ---- Continue on the menu ----
   { const dd = SS.fromCode(want); await playMove(dd.answer[0], SS.replay(dd, []).board); }

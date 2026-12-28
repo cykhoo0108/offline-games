@@ -1,5 +1,5 @@
 /* v1.225.1 Save backup and restore: the Saves part of Configuration and the #bk-sheet panel (js/backup-ui.js). */
-#cfg-bk .tag { margin-left: 4px; font-size: .7rem; }
+#cfg-bk .tag { margin-left: 4px; font-size: var(--fs-min); }
 .bk-help { margin: 0 0 8px; font-size: .85rem; line-height: 1.35; }
 .bk-undo { margin-top: 8px; align-items: center; }
 .bk-undo[hidden], .bk-ok[hidden], #bk-o[hidden], #bk-i[hidden], #bk-toast[hidden], #bk-toast-undo[hidden] { display: none; }

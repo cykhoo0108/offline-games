@@ -76,6 +76,7 @@ const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
   console.log(`before v1.250.0: every install and update = ${pre.length} downloads, ${kb(sum(oldRows, 1))} raw, ${kb(sum(oldRows, 2))} gzip`);
 
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [], requested = new Set();
   async function phone() {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });

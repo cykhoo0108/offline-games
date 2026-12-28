@@ -74,13 +74,13 @@
 .g-slot { fill: color-mix(in srgb, var(--pencil) 12%, var(--card)); stroke: var(--pencil); stroke-width: 2.5; }
 .g-intent { fill: color-mix(in srgb, var(--spot) 8%, var(--card)); stroke: var(--spot); stroke-width: 1.5; }
 .g-spot { fill: none; stroke: var(--spot); stroke-width: 1.8; stroke-linejoin: round; }
-.g-t { fill: var(--spot); font: 700 11px var(--font); }
+.g-t { fill: var(--spot); font: 700 11px var(--font); } /* fs-ok: SVG text, scales with the drawing */
 .g-card + .g-ink + .g-t { fill: var(--fg); }
 .g-btn { fill: var(--accent); }
-.g-t2 { fill: var(--accent-fg); font: 600 11px var(--font); text-anchor: middle; }
+.g-t2 { fill: var(--accent-fg); font: 600 11px var(--font); text-anchor: middle; } /* fs-ok: SVG text, scales with the drawing */
 .utable { width: 100%; border-collapse: collapse; font-size: .85rem; margin: 4px 0 8px; }
 .utable th, .utable td { padding: 5px 3px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.utable thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+.utable thead th { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
 .utable tbody th { font-family: var(--serif); white-space: nowrap; }
 .utable td:nth-child(2) { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
 .settings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -182,7 +182,7 @@ button.chip.herb.off svg { stroke: var(--muted); }
 .eq p { margin: 0; font-size: .85rem; line-height: 1.25; }
 .eq p b { color: var(--spot); }
 /* Magic Quiver (v1.23.0): 3 short rows, the one the die picks is lit. */
-.eq .mq { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .74rem; line-height: 1.2; text-align: left; }
+.eq .mq { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-min); line-height: 1.2; text-align: left; }
 .eq .mq { width: 100%; min-width: 0; }
 .eq { min-width: 0; grid-template-columns: minmax(0, 1fr); }   /* long names (Magic Quiver+) wrap, never widen the card */
 .eq-h b { min-width: 0; }
@@ -194,7 +194,7 @@ button.chip.herb.off svg { stroke: var(--muted); }
 .eq .mq li.on { background: var(--spot); color: var(--card); }
 .eq.k-def p b { color: var(--pencil); }
 .eq.spent { opacity: .5; }
-.eq .uses { font-size: .72rem; color: var(--muted); }
+.eq .uses { font-size: var(--fs-min); color: var(--muted); }
 .eq.tut-on { outline: 3px solid var(--pencil); outline-offset: 2px; }
 .die.tut-on:not(.lift) { outline: 3px dashed var(--pencil); outline-offset: 3px; }
 @keyframes dd-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
@@ -278,9 +278,9 @@ button.chip.herb.off svg { stroke: var(--muted); }
 .st-chip.freeze { color: var(--pencil); }
 .eq.frozen { opacity: .6; border-style: dashed; border-top-style: solid; border-top-color: var(--pencil); background: color-mix(in srgb, var(--pencil) 10%, var(--card)); }
 .eq.thrown { opacity: .45; border-style: dashed; }
-.eq .tagline { font-size: .72rem; font-weight: 700; color: var(--pencil); display: inline-flex; align-items: center; gap: 2px; }
+.eq .tagline { font-size: var(--fs-min); font-weight: 700; color: var(--pencil); display: inline-flex; align-items: center; gap: 2px; }
 .eq .tagline svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
-.eq .pv { font-size: .74rem; font-weight: 700; color: var(--spot); }
+.eq .pv { font-size: var(--fs-min); font-weight: 700; color: var(--spot); }
 /* Artifacts: a row of small icons under your health */
 .arts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
 .arts:empty { display: none; }
@@ -294,7 +294,7 @@ button.chip.herb.off svg { stroke: var(--muted); }
 .chip.gold svg { stroke: var(--fg); }
 .note.old { color: var(--spot); }
 .note.old:empty { display: none; }
-.fmap text { font-family: var(--font); font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.fmap text { font-family: var(--font); font-size: 11px; fill: var(--muted); text-anchor: middle; } /* fs-ok: SVG text, user units */
 .fmap text.you { fill: var(--pencil); font-weight: 700; }
 /* Map art (map-art.js): static, light only. Clicks go through it to the rooms. Labels get a paper
    edge (like text.gate) and paths a pale line under them (drawn in the art), so both read on it. */

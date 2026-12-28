@@ -13,7 +13,7 @@
 .bld svg { display: block; width: 56px; height: 42px; transform-origin: 50% 100%; }
 .bld.big svg { width: 76px; height: 57px; }
 .bld:active svg { transform: scale(.96); }
-.bld > span { display: block; font: 700 .72rem/1.25 var(--font); background: var(--paper); border: 1px solid var(--wood-d); border-radius: 3px;
+.bld > span { display: block; font: 700 var(--fs-min)/1.25 var(--font); background: var(--paper); border: 1px solid var(--wood-d); border-radius: 3px;
   padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bld > span b { font-weight: 700; color: var(--muted); }
 .bld:focus-visible { outline: 3px solid var(--pencil); outline-offset: 0; }
@@ -71,7 +71,7 @@
   .bld { min-width: 56px; }
   .bld svg { width: 50px; height: 38px; }
   .bld.big svg { width: 66px; height: 50px; }
-  .bld > span { font-size: .66rem; padding: 0 3px; }
+  .bld > span { font-size: var(--fs-min); padding: 0 3px; }
   .headland { height: 56px; padding: 0 6px 2px; }
   .g-scare { height: calc(30px + var(--lv) * 7px); width: calc((30px + var(--lv) * 7px) * .84); }
   .g-barrel { height: calc(26px + var(--lv) * 7px); width: calc((26px + var(--lv) * 7px) * .84); }

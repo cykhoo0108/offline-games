@@ -51,28 +51,28 @@
     <div id="keyrow" class="keyrow" role="group" aria-label="Number key"></div>
     <p id="guide" class="guide" aria-label="Letter guide: English letters, most used first" title="English letters, most used first. Dim: in your key."></p>
     <div id="abc" class="abc" role="group" aria-label="Letters"></div>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Undo (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
-      <button id="clear" class="btn" type="button" title="Clear this number (Backspace)">Clear</button>
+      <button id="clear" data-more="opt" class="btn" type="button" title="Clear this number (Backspace)">Clear</button>
       <button id="hint" class="btn" type="button" title="Show the letter that helps most"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg> Hint</button>
       <button id="check" class="btn primary" type="button" title="Check (Enter)">Check</button>
     </div>
     <div class="tools">
-      <button id="new" class="btn" type="button">New</button>
-      <button id="daily" class="btn" type="button" title="Today's puzzle, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
-      <button id="enter-code" class="btn" type="button" title="Play a puzzle code">Enter #</button>
-      <button id="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
+      <button id="new" data-more="new" class="btn" type="button">New</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's puzzle, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
+      <button id="enter-code" data-more="code" class="btn" type="button" title="Play a puzzle code">Enter #</button>
+      <button id="share" data-more="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
     </div>
     <section id="clue-list" class="clue-list" aria-label="Clues" hidden></section>
-    <div class="clue-mode" role="group" aria-labelledby="clue-lbl">
+    <div class="clue-mode" id="clue-mode" data-more="opt" role="group" aria-labelledby="clue-lbl">
       <span id="clue-lbl" class="clue-lbl">Clues</span>
       <button id="clue-off" class="btn" type="button" aria-pressed="false">Off</button>
       <button id="clue-tap" class="btn" type="button" aria-pressed="true" title="Tap a word to see its clue (1 hint a word)">On tap</button>
       <button id="clue-all" class="btn" type="button" aria-pressed="false" title="A list of every clue (1 hint)">All clues</button>
     </div>
     <div class="settings">
-      <button id="helper-toggle" class="btn" type="button" aria-pressed="false" title="Tap a word to see common words that fit it">Pattern helper</button>
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button id="helper-toggle" data-more="opt" class="btn" type="button" aria-pressed="false" title="Tap a word to see common words that fit it">Pattern helper</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
     <details class="howto">
       <summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg> How to play</summary>
@@ -144,6 +144,7 @@
   <script src="codewords.js"></script>
   <script src="../../js/link-late.js"></script>
   <script src="codewords-ui.js"></script>
+  <script src="../../js/more.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

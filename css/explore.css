@@ -52,7 +52,7 @@
   .ex-p { gap: 6px; padding-left: 4px; }
   .ex-p .ex-ic { width: 34px; height: 34px; }
   .ex-pt b { font-size: .92rem; }
-  .ex-pt small { font-size: .74rem; }
+  .ex-pt small { font-size: var(--fs-min); }
   .ex-row > svg { width: 38px; height: 38px; }
   .ex-acts .btn { min-width: 68px; padding: 0 6px; }
   .ex-deco { width: 130px; }

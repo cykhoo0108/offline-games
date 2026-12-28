@@ -121,3 +121,13 @@ How Pip Climb was split, and what is left (Phase 2), is in `offline-apps-design/
 - `./x/` and `./x/index.html` are one cache entry and one download. Keep the folder lines in `PRECACHE`: tests read them.
 - Offline, a game never opened goes to `offline.html` ("needs the internet once").
 - Browser test: `tests/e2e-sw-delta.js` (counts every byte the worker downloads).
+
+## 7. Small screens (v1.251.0)
+
+- **Fit**: on 320 x 568 and 390 x 664 the board and the keys for every move fit with no scroll
+  (`tests/e2e-smallscreen.js`). Use `@media (max-height: 700px)` for short phones; a tall board can keep its keys in
+  a `<div class="key-dock">` (sticky at the bottom there, no effect elsewhere).
+- **At most 4 buttons under a board**, More last. Mark the rest `data-more="new|restart|daily|code|random|share|opt|learn|fx"`
+  and the row that gets More `data-more-row`, and load `../../js/more.js` before `app.js`. The sheet's order is fixed.
+- **Text**: never under 12 px. Use `var(--fs-min)`, `--fs-sm` or `--fs-play` (14 px, text you must read to play)
+  **(test: `tests/logic-fontfloor.test.js`)**. SVG text in user units: `/* fs-ok: why */` on the line.

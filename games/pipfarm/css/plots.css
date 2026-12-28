@@ -18,7 +18,7 @@
 .plot .gap { width: 72%; border: 2px dashed #5f8a42; border-radius: 8px; display: grid; place-items: center; color: #4a7a30; }
 .plot .gap:not(.flat)::after { content: "+"; font: 700 1.2rem/1 var(--font); opacity: .7; }
 .plot.flat { background: linear-gradient(170deg, var(--soil) 0 55%, var(--soil-d) 55%); box-shadow: 0 0 0 1.5px #5a3a1e; }
-.plot .gap.flat { width: 100%; height: 100%; border: 0; border-radius: 8px; color: var(--fg); font: 700 .66rem/1 var(--font);
+.plot .gap.flat { width: 100%; height: 100%; border: 0; border-radius: 8px; color: var(--fg); font: 700 var(--fs-min)/1 var(--font);
   background: repeating-linear-gradient(-30deg, transparent 0 9px, rgba(60, 90, 30, .55) 9px 11px); }
 .plot.rest { filter: saturate(.35) brightness(1.12); }
 .plot.weedy { box-shadow: inset 0 0 0 3px #4c8a2e, 0 0 0 1.5px #5a3a1e; }

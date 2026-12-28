@@ -32,9 +32,9 @@
 .pa .nofit { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #a63a2a; }
 
 .pa .goals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
-.pa .goal { border: 1.5px dashed var(--line2); border-radius: 10px; padding: 4px 5px; background: var(--paper); font-size: .7rem; line-height: 1.15; color: var(--soft); min-height: 48px; }
+.pa .goal { border: 1.5px dashed var(--line2); border-radius: 10px; padding: 4px 5px; background: var(--paper); font-size: var(--fs-min); line-height: 1.15; color: var(--soft); min-height: 48px; }
 .pa .goal b { display: flex; align-items: center; gap: 4px; color: var(--ink); font-size: .78rem; }
-.pa .goal b em { font-style: normal; font: 700 .72rem var(--mono); background: var(--sand); border-radius: 5px; padding: 1px 4px; }
+.pa .goal b em { font-style: normal; font: 700 var(--fs-min) var(--mono); background: var(--sand); border-radius: 5px; padding: 1px 4px; }
 .pa .goal.on { border: 2px solid var(--ink); background: #fff8dd; color: var(--ink); }
 .pa .goal.on b em { background: var(--sun); }
 
@@ -60,12 +60,12 @@
 @media (max-width: 359px) {
   .pa .card { width: 96px; }
   .pa-body .land small { display: none; }
-  .pa .goal { font-size: .64rem; padding: 3px 4px; }
+  .pa .goal { font-size: var(--fs-min); padding: 3px 4px; }
   .pa .goal span { display: none; }
   .pa .status { flex-wrap: nowrap; gap: 4px; }
   .pa .status .chip { font-size: .78rem; padding: 3px 6px; }
   .pa .time u { width: 5px; }
-  .pa .card .top { font-size: .7rem; padding: 5px 6px; }
+  .pa .card .top { font-size: var(--fs-min); padding: 5px 6px; }
   .pa-body .ctrl .btn { min-height: 52px; }
   .pa .alert .card { width: 86px; }
 }

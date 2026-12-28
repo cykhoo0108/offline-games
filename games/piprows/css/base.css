@@ -24,7 +24,7 @@ body { background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); bac
 .deco .d1 { top: 64px; right: -14px; width: 58px; transform: rotate(14deg); }
 .deco .d2 { bottom: 10px; left: -10px; width: 50px; transform: rotate(-12deg); }
 .deco .d3 { bottom: 90px; right: 6px; width: 34px; transform: rotate(30deg); }
-.cap { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); margin: 0 0 4px; }
+.cap { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); margin: 0 0 4px; }
 .muted { color: var(--muted); }
 .wide { width: 100%; font-size: 1.05rem; min-height: 50px; }
 .tag { background: var(--spot); color: var(--spot-fg); border-radius: 2px; padding: 0 5px; font-size: .75rem; font-weight: 700; }

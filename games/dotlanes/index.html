@@ -51,11 +51,11 @@
       </div>
     </div>
     <p id="caption" class="dl-caption" aria-live="polite"></p>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Take back the last line (U)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Undo</button>
       <button id="reset" class="btn" type="button" title="Clear every line">Reset</button>
       <button id="hint" class="btn" type="button" title="Show one lane (H)">Hint</button>
-      <button id="daily" class="btn" type="button" title="Today's board, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's board, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
     </div>
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
@@ -71,8 +71,8 @@
       </div>
     </details>
     <div class="settings">
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
-      <button id="show-timer" class="btn" type="button" aria-pressed="true" title="Show the clock while you play">Timer</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button id="show-timer" data-more="opt" class="btn" type="button" aria-pressed="true" title="Show the clock while you play">Timer</button>
     </div>
     <p class="hint">Keys: arrows move, Space picks up a dot and puts it down, U undo, H hint, P pause, Esc resume.</p>
   </main>
@@ -107,6 +107,7 @@
   <script src="dotlanes-levels.js"></script>
   <script src="dotlanes.js"></script>
   <script src="dotlanes-ui.js"></script>
+  <script src="../../js/more.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

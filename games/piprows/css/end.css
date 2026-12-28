@@ -18,7 +18,7 @@
 table.tally { width: 100%; border-collapse: collapse; background: var(--card); border: 2px solid var(--fg); font-variant-numeric: tabular-nums; }
 .tally caption { text-align: left; font-size: .8rem; color: var(--muted); padding: 0 0 4px; }
 .tally th, .tally td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; font-size: .95rem; }
-.tally th { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tally th { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .tally td:first-child, .tally th:first-child { text-align: left; }
 .tally .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .tally tr.total td { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; border-top: 3px double var(--fg); border-bottom: 0; }

@@ -113,7 +113,7 @@
   .lvlist li { padding: 5px 4px; }
   .talk.face .tcard.big .q { font-size: 1.12rem; }
   .talk.face .tcard { padding: 10px 12px; }
-  .talk.face .tcard .lvtag { font-size: .7rem; }
+  .talk.face .tcard .lvtag { font-size: var(--fs-min); }
   .talk.face .tcard .corner { display: none; }
   .stamp svg { width: 84px; height: 84px; }
   .fin h2 { font-size: 1.4rem; }

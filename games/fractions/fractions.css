@@ -114,7 +114,7 @@
 .piece svg.wedge path { stroke: var(--fg); stroke-width: 1.2; }
 .wedge .pc-2 { fill: var(--p2); } .wedge .pc-3 { fill: var(--p3); } .wedge .pc-4 { fill: var(--p4); } .wedge .pc-5 { fill: var(--p5); } .wedge .pc-6 { fill: var(--p6); }
 .wedge .pc-8 { fill: var(--p8); } .wedge .pc-10 { fill: var(--p10); } .wedge .pc-12 { fill: var(--p12); }
-.piece .inf { position: absolute; right: 2px; bottom: 0; font-size: .65rem; color: var(--muted); font-family: var(--font); font-weight: 400; }
+.piece .inf { position: absolute; right: 2px; bottom: 0; font-size: var(--fs-min); color: var(--muted); font-family: var(--font); font-weight: 400; }
 .piece.used { opacity: .35; border-style: dashed; }
 .pc-1 { background: var(--p1); } .pc-2 { background: var(--p2); } .pc-3 { background: var(--p3); } .pc-4 { background: var(--p4); }
 .pc-5 { background: var(--p5); } .pc-6 { background: var(--p6); } .pc-8 { background: var(--p8); } .pc-10 { background: var(--p10); } .pc-12 { background: var(--p12); }

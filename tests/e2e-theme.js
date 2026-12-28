@@ -33,6 +33,7 @@ const EARLY = `new MutationObserver(function (m, o) {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [];
 
   async function newPage(scheme, width) {

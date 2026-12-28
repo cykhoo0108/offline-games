@@ -34,7 +34,7 @@
 .xqp-mini .md { fill: var(--card); stroke-width: 1; }
 .xqp-mini .md.r { stroke: var(--spot); }
 .xqp-mini .md.b { stroke: var(--fg); }
-.xqp-mini .mt { font: 700 4.6px "Kaiti TC", "STKaiti", "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC", "Microsoft YaHei", serif; }
+.xqp-mini .mt { font: 700 var(--fs-min) "Kaiti TC", "STKaiti", "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC", "Microsoft YaHei", serif; }
 .xqp-mini .mt.r { fill: var(--spot); }
 .xqp-mini .mt.b { fill: var(--fg); }
 .sec { margin: 6px 2px 0; font-family: var(--serif); font-size: 1.05rem; }

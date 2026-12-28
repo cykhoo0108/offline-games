@@ -46,7 +46,7 @@
       </div>
     </div>
     <p id="line" class="line" aria-live="polite">Make words with the centre letter.</p>
-    <div class="tools t3 entry-tools">
+    <div data-more-row class="tools t3 entry-tools">
       <button id="del" class="btn big" type="button" title="Delete (Backspace)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12z"/><path d="m18 9-6 6M12 9l6 6"/></svg> Delete</button>
       <button id="shuffle" class="btn big" type="button" title="Shuffle (Space)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Shuffle</button>
       <button id="enter" class="btn primary big" type="button" title="Enter">Enter</button>
@@ -62,18 +62,18 @@
     </section>
     <div class="kind" role="group" aria-labelledby="kind-lbl">
       <span id="kind-lbl" class="kind-lbl">New hives</span>
-      <button id="kind-easy" class="btn" type="button" aria-pressed="true" title="12-25 everyday words to find">Easy</button>
-      <button id="kind-classic" class="btn" type="button" aria-pressed="false" title="The bigger hives">Classic</button>
+      <button id="kind-easy" data-more="opt" class="btn" type="button" aria-pressed="true" title="12-25 everyday words to find">Easy</button>
+      <button id="kind-classic" data-more="opt" class="btn" type="button" aria-pressed="false" title="The bigger hives">Classic</button>
       <span id="kind-note" class="kind-note muted"></span>
     </div>
     <div class="tools">
-      <button id="hints" class="btn" type="button" title="Words left by first two letters"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg> Hints</button>
-      <button id="daily" class="btn" type="button" title="Today's hive, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
-      <button id="enter-code" class="btn" type="button" title="Play a puzzle code">Enter #</button>
-      <button id="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
+      <button id="hints" data-more="opt" class="btn" type="button" title="Words left by first two letters"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg> Hints</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's hive, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
+      <button id="enter-code" data-more="code" class="btn" type="button" title="Play a puzzle code">Enter #</button>
+      <button id="share" data-more="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
     </div>
     <div class="settings">
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
     <details class="howto">
       <summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg> How to play</summary>
@@ -154,6 +154,7 @@
   <script src="common.js"></script>
   <script src="hive.js"></script>
   <script src="hive-ui.js"></script>
+  <script src="../../js/more.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

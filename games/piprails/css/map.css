@@ -15,7 +15,7 @@
 .ls.now { flex: 1 1 auto; min-width: 0; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 10px 4px 8px; border: 2.5px solid var(--c); background: #fffdf6; box-shadow: inset 6px 0 0 var(--c); }
 .ls.now i { display: none; }
 .ls.now .nm { flex: 1; min-width: 0; font-weight: 700; font-size: .92rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
-.ls.now .nm small { display: block; font-weight: 400; font-size: .72rem; color: var(--soft); }
+.ls.now .nm small { display: block; font-weight: 400; font-size: var(--fs-min); color: var(--soft); }
 .ls.now b { font-size: 1.35rem; color: var(--ink); }
 /* Live bonus so far: tap a row to light it on the map. */
 .bonus { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 5px; margin-top: 5px; }
@@ -23,7 +23,7 @@
 .bn { appearance: none; font: inherit; color: var(--ink); text-align: left; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 6px; align-items: center;
   background: var(--paper); border: 1px solid var(--line2); border-radius: 10px; padding: 3px 8px; min-height: 40px; cursor: pointer; touch-action: manipulation; }
 .bn .bt { font-weight: 700; font-size: .8rem; }
-.bn .bd { grid-row: 2; font-size: .7rem; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn .bd { grid-row: 2; font-size: var(--fs-min); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bn b { grid-row: 1 / 3; grid-column: 2; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .bn[aria-pressed="true"] { background: #ffe48a; box-shadow: inset 0 0 0 2px var(--ink); }
 .bn:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }

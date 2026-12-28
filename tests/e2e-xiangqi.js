@@ -27,6 +27,7 @@ function check(ok, msg) {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];
@@ -71,7 +72,7 @@ function check(ok, msg) {
   await page.click('#setup [data-v="two"]');
   await page.screenshot({ path: path.join(OUT, 'xiangqi-setup.png') });
   await page.click('#su-go');
-  check(!(await page.isVisible('#setup.show')) && await page.isVisible('#view') && (await page.textContent('#info')) === 'Two players.',
+  check(!(await page.isVisible('#setup.show')) && await page.$eval('#view', (e) => !e.hidden) && (await page.textContent('#info')) === 'Two players.',
     'Start: two players, the view buttons show');
   check(await page.locator('#board .pc').count() === 32 && (await turn()).includes('Red to move'), 'starts with 32 pieces, "Red to move"');
   check(await page.textContent(`.pt[data-i="${at(9, 4)}"]`) === '帥' && await page.textContent(`.pt[data-i="${at(0, 4)}"]`) === '將',
@@ -249,7 +250,7 @@ function check(ok, msg) {
   await page.evaluate(() => localStorage.setItem('og.xiangqi.v1', JSON.stringify({ moves: [[64, 67]], result: null, paused: false, rec: false })));
   await page.reload(); await page.waitForSelector('.pt .pc');
   check(await page.isVisible('#panel') && !(await page.isVisible('#setup.show')) && await moves() === 1 &&
-    (await page.textContent('#info')) === 'Two players.' && await page.isVisible('#view'), 'an old save opens paused as a two-player game');
+    (await page.textContent('#info')) === 'Two players.' && await page.$eval('#view', (e) => !e.hidden), 'an old save opens paused as a two-player game');
 
   // ---- against the computer: Easy, you are Red ----
   const ui = (f) => page.evaluate(f);
@@ -257,7 +258,7 @@ function check(ok, msg) {
   await page.click('#new');
   await page.click('#setup [data-v="cpu"]'); await page.click('#setup [data-v="easy"]'); await page.click('#setup [data-k="you"][data-v="r"]');
   await page.click('#su-go');
-  check((await page.textContent('#info')) === 'Against the computer, Easy. You are Red.' && !(await page.isVisible('#view')) &&
+  check((await page.textContent('#info')) === 'Against the computer, Easy. You are Red.' && !(await page.$eval('#view', (e) => !e.hidden)) &&
     (await turn()).includes('You (Red) to move'), 'vs computer: info line, no view buttons, your turn');
   await tap(at(7, 1)); await tap(at(7, 4));
   check((await turn()).includes('Thinking') || await moves() === 2, 'the computer thinks after your move');

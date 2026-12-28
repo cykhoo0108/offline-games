@@ -12,7 +12,7 @@
 .status .right { display: flex; align-items: center; gap: 10px; }
 .tag { background: var(--spot); color: var(--spot-fg); border-radius: 2px; padding: 0 5px; font-size: .75rem; font-weight: 700; }
 .stat { text-align: right; line-height: 1.1; }
-.stat small { display: block; font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.stat small { display: block; font-size: var(--fs-min); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
 .stat b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .pause-btn { min-width: 48px; min-height: 44px; padding: 0; flex: none; }
 .pause-btn .ic { width: 18px; height: 18px; }

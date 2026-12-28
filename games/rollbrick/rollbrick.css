@@ -16,7 +16,7 @@
   flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 6px;
   background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius); line-height: 1.15; min-width: 0;
 }
-.score small { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.score small { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .score b { font-family: var(--serif); font-size: 1.3rem; font-variant-numeric: tabular-nums lining-nums; }
 .score .tag { position: absolute; top: -8px; right: -4px; }
 .tag { background: var(--spot); color: var(--spot-fg); border-radius: 2px; padding: 0 5px; font-size: .75rem; font-weight: 700; }
@@ -79,7 +79,7 @@
   font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg);
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
 }
-.lvb small { font-size: .7rem; letter-spacing: .05em; font-weight: 400; line-height: 1; }
+.lvb small { font-size: var(--fs-min); letter-spacing: .05em; font-weight: 400; line-height: 1; }
 .lvb.done { border-color: var(--fg); }
 .lvb.cur { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .lvb.cur .off { color: inherit; opacity: .45; }
@@ -89,4 +89,4 @@
 .howto-body p.muted { color: var(--muted); }
 .hint { color: var(--muted); font-size: .8rem; margin: 2px 0 0; text-align: center; }
 @media (hover: none) { .hint { display: none; } }
-@media (max-width: 360px) { .score small { font-size: .62rem; letter-spacing: .02em; } .score b { font-size: 1.15rem; } }
+@media (max-width: 360px) { .score small { font-size: var(--fs-min); letter-spacing: .02em; } .score b { font-size: 1.15rem; } }

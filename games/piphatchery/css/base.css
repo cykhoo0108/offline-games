@@ -78,7 +78,7 @@ body.in-play .decos { display: none; }
 .ph .goals { display: flex; flex-direction: column; gap: 6px; }
 .ph .goal { justify-content: flex-start; text-align: left; }
 .ph .targetline { font-size: .88rem; }
-.ph .tag { font-size: .7rem; background: var(--sun); border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
+.ph .tag { font-size: var(--fs-min); background: var(--sun); border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
 
 /* Hand the phone */
 .ph .handbox { text-align: center; margin-top: 30px; padding: 20px; }

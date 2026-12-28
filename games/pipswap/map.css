@@ -16,7 +16,7 @@
 /* the gate on the boss road: a 60 x 52 drawing in a 60 x 70 button with its tag under it */
 .track .gate { position: absolute; z-index: 2; width: 60px; height: 70px; margin: -40px 0 0 -30px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
 .track .gate canvas { display: block; }
-.track .gate .gtag { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); font: 700 11px/1.5 var(--font); background: var(--plum, #4a2f5e); color: var(--gold2, #ffe28a); border-radius: 8px; padding: 0 7px; white-space: nowrap; }
+.track .gate .gtag { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); font: 700 var(--fs-min)/1.5 var(--font); background: var(--plum, #4a2f5e); color: var(--gold2, #ffe28a); border-radius: 8px; padding: 0 7px; white-space: nowrap; }
 .track .gate.shut .gtag { background: #ece6da; color: #5d5568; border: 1px solid #c9bfd2; }
 .track .gate:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .track .gate.shake { animation: ps-shake .35s; }

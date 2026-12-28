@@ -5,7 +5,7 @@
 .bar.hb .ln-chip { width: auto; gap: 5px; padding: 0 12px 0 6px; margin-right: 2px; border: 1.5px solid var(--fg); border-radius: 99px; height: 44px; box-sizing: border-box; text-decoration: none; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ln-coin, .ln-penny { display: inline-flex; }
 .ln-coin svg, .ln-chip .ln-penny { width: 24px; height: 24px; }
-.ln-badge { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: #c62828; color: #fff; font: 700 .72rem/20px var(--font); text-align: center; }
+.ln-badge { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: #c62828; color: #fff; font: 700 var(--fs-min)/20px var(--font); text-align: center; }
 .ln-badge[hidden] { display: none; }
 .ln-chip .ln-badge { position: absolute; top: -7px; right: -7px; box-shadow: 0 0 0 2px var(--bg); }
 .ln-rb { margin-left: auto; }
@@ -44,7 +44,7 @@
 
 /* Configuration: the Linked games switch. */
 .ln-about { margin: 6px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.35; }
-#cfg-ln .tag { font-size: .7rem; margin-left: 4px; }
+#cfg-ln .tag { font-size: var(--fs-min); margin-left: 4px; }
 
 /* The Maths win toast (js/link-toast.js): "+1 Snap for Pip Swap" with Open. */
 .ln-toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 1000;

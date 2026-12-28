@@ -20,6 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [], outside = [];
   async function page(W, scheme) {
     const ctx = await browser.newContext({ viewport: { width: W, height: 820 }, deviceScaleFactor: 2, colorScheme: scheme || 'light' });

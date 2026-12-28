@@ -49,24 +49,24 @@
       </div>
     </div>
     <p id="hint-text" class="hint-text" aria-live="polite"></p>
+    <div class="key-dock">
     <div id="pad" class="pad" role="group" aria-label="Digits"></div>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Undo (U or Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
       <button id="clear" class="btn" type="button" title="Clear this box (Backspace)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12z"/><path d="m18 9-6 6M12 9l6 6"/></svg> Clear</button>
-      <button id="hint" class="btn" type="button" title="One step of the working"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg> Hint</button>
-      <button id="reveal" class="btn" type="button" title="Show one box">Reveal</button>
-    </div>
-    <div class="tools tools-1">
+      <button id="hint" data-more="opt" class="btn" type="button" title="One step of the working"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg> Hint</button>
+      <button id="reveal" data-more="opt" class="btn" type="button" title="Show one box">Reveal</button>
       <button id="check" class="btn primary" type="button" title="Check (Enter)">Check</button>
     </div>
+    </div>
     <div class="tools">
-      <button id="daily" class="btn" type="button" title="Today's puzzle, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
-      <button id="enter" class="btn" type="button" title="Play a puzzle code">Enter #</button>
-      <button id="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
-      <button id="new" class="btn" type="button">New</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's puzzle, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
+      <button id="enter" data-more="code" class="btn" type="button" title="Play a puzzle code">Enter #</button>
+      <button id="share" data-more="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
+      <button id="new" data-more="new" class="btn" type="button">New</button>
     </div>
     <div class="settings">
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
     <p class="hint">Keys: arrows move, 0–9 fill, Backspace clears, Enter checks, U undo, P pause, Esc resume.</p>
   </main>
@@ -118,6 +118,7 @@
   <script src="../../js/fx.js"></script>
   <script src="hidden.js"></script>
   <script src="hidden-ui.js"></script>
+  <script src="../../js/more.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

@@ -46,6 +46,7 @@ async function pickPort() {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];
@@ -179,7 +180,7 @@ async function pickPort() {
     if (await page.isVisible('#panel')) await page.click('#resume');
     const m = await page.evaluate(() => {
       const b = document.getElementById('board').getBoundingClientRect(), h = document.querySelector('polygon.hx').getBoundingClientRect();
-      const btns = [...document.querySelectorAll('.tools .btn, .seg .btn, #pause, #play-code')].map((x) => x.getBoundingClientRect());
+      const btns = [...document.querySelectorAll('.tools .btn, .seg .btn, #pause, #play-code')].map((x) => x.getBoundingClientRect()).filter((r) => r.height > 0);   // v1.251.0: not the closed More sheet
       return { sw: document.documentElement.scrollWidth, bw: b.right, hex: h.width, minH: Math.min(...btns.map((r) => r.height)), right: Math.max(...btns.map((r) => r.right)) };
     });
     check(m.sw <= w && m.bw <= w && m.right <= w, `${w}px: nothing wider than the screen (page ${m.sw}, board ${Math.round(m.bw)})`);

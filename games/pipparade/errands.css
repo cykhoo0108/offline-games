@@ -7,14 +7,14 @@
 .pq .err .et { min-width: 0; display: grid; gap: 3px; }
 .pq .err .et b { font-size: .76rem; line-height: 1.2; overflow-wrap: anywhere; }
 .pq .err .et .sh { display: none; }
-.pq .err .ep { display: flex; align-items: center; gap: 6px; font-size: .66rem; color: var(--muted); }
+.pq .err .ep { display: flex; align-items: center; gap: 6px; font-size: var(--fs-min); color: var(--muted); }
 .pq .err .pr { flex: 1; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; min-width: 30px; }
 .pq .err .pr i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
 .pq .err.done .pr i { background: var(--green); }
-.pq .err .erw { font-size: .62rem; font-weight: 800; padding: 3px 6px; border-radius: 8px; background: var(--goldbg); color: var(--goldtxt); text-align: center; max-width: 76px; line-height: 1.2; }
-.pq .err .gb.sm { min-height: 36px; padding: 4px 8px; font-size: .72rem; }
+.pq .err .erw { font-size: var(--fs-min); font-weight: 800; padding: 3px 6px; border-radius: 8px; background: var(--goldbg); color: var(--goldtxt); text-align: center; max-width: 76px; line-height: 1.2; }
+.pq .err .gb.sm { min-height: 36px; padding: 4px 8px; font-size: var(--fs-min); }
 .pq .err .etk { grid-column: 3 / 5; display: grid; line-height: 1.1; background: var(--green); color: #fff; }
-.pq .err .etk small { font-size: .58rem; font-weight: 700; }
+.pq .err .etk small { font-size: var(--fs-min); font-weight: 700; }
 .pq .err.wq { box-shadow: inset 3px 0 0 var(--gold), var(--shadow); }
 .pq .errd { margin: 4px 0; font-size: .8rem; }
 @media (max-width: 360px) { .pq .err .et .lg { display: none; } .pq .err .et .sh { display: inline; } .pq .err { gap: 6px; padding: 6px; } }

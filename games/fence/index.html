@@ -41,16 +41,16 @@
         <button id="resume" class="btn primary" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Resume</button>
       </div>
     </div>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Take back your last fence, once a game (U)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo <small id="undo-n">1</small></button>
       <button id="new" class="btn" type="button" title="A new board (N)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> New</button>
-      <button id="daily" class="btn" type="button" title="Today's board: the same for everyone">Daily</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's board: the same for everyone">Daily</button>
     </div>
     <div class="seg" role="group" aria-label="Level">
-      <button id="lv-easy" class="btn" type="button" aria-pressed="true">Easy</button>
-      <button id="lv-hard" class="btn" type="button" aria-pressed="false" title="Fewer fences to start, and a smarter runner">Hard</button>
+      <button id="lv-easy" data-more="opt" class="btn" type="button" aria-pressed="true">Easy</button>
+      <button id="lv-hard" data-more="opt" class="btn" type="button" aria-pressed="false" title="Fewer fences to start, and a smarter runner">Hard</button>
     </div>
-    <div class="codebox"><input id="code-in" aria-label="Board code" placeholder="Code, like E-04213" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button class="btn" id="play-code" type="button">Play code</button></div>
+    <div class="codebox"><input id="code-in" aria-label="Board code" placeholder="Code, like E-04213" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button class="btn" id="play-code" data-more="code" type="button">Play code</button></div>
     <p class="err" id="code-err" role="alert"></p>
     <details class="howto" id="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
@@ -63,7 +63,7 @@
       </div>
     </details>
     <div class="settings">
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small effects on a win, a hit and a new best (all games)">Effects</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small effects on a win, a hit and a new best (all games)">Effects</button>
     </div>
   </main>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
@@ -90,6 +90,7 @@
   <script src="../../js/run.js"></script>
   <script src="fence.js"></script>
   <script src="fence-ui.js"></script>
+  <script src="../../js/more.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

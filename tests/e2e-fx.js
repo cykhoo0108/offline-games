@@ -42,6 +42,7 @@ function watchFx() {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [];
   const requested = new Set();
   async function newPage(opts) {
@@ -88,15 +89,15 @@ function watchFx() {
     await p.waitForSelector('.cell.given');
   };
   await openSudoku(page);
-  check(await page.getAttribute('.settings [data-fx-toggle]', 'aria-pressed') === 'false', 'Sudoku settings row shows the same Effects setting (off)');
+  check(await page.getAttribute('#more-sheet [data-fx-toggle]', 'aria-pressed') === 'false', 'Sudoku More sheet shows the same Effects setting (off)');
   for (let k = 0; k < 4; k++) await enter(page, empties[k], z.solution[empties[k]]);
   let f = await fx(page);
   check(f.canvas === 0 && f.badge === 0 && await anims(page, `.cell[data-i="${empties[3]}"]`) === 0,
     'Effects off: 4 quick correct entries make no effects nodes and no animations');
 
-  // Turn it back on from the Sudoku settings row.
-  await page.click('.settings [data-fx-toggle]');
-  check(await page.evaluate(() => JSON.parse(localStorage.getItem('og.fx.v1')).on === true), 'Effects can be turned on from the Sudoku settings row');
+  // Turn it back on from the Sudoku More sheet (v1.251.0: Effects moved there).
+  await page.click('#more-sheet [data-fx-toggle]');
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('og.fx.v1')).on === true), 'Effects can be turned on from the Sudoku More sheet');
   await page.context().close();
 
   // ---- Sudoku combo ----

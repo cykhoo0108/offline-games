@@ -26,6 +26,7 @@ function check(ok, msg) {
   let server = await startServer(path.dirname(ROOT), PORT);
   process.on('exit', () => { if (server) server.kill(); });
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];
