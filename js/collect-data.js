@@ -104,7 +104,7 @@
       { id: 'piprails.map.myb', game: 'piprails', name: 'Malaysia Night', task: '2 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 2 }], price: 15 },
       { id: 'piprails.map.wilds', game: 'piprails', name: 'Pebble Wilds Day', task: 'Finish 1 Solo game on Malaysia', routes: [{ own: true, solo: ['my', 'myb'], n: 1 }, { own: true, q: 'my', n: 1 }], price: 10 },
       { id: 'piprails.map.shores', game: 'piprails', name: 'Sundered Shores Day', task: '3 solo quests in all', routes: [{ own: true, qall: 3 }, { cf: 'dice.l1', task: 'Pip Climb: win a run at L1 or higher', go: 'dice' }] },
-      { id: 'piprails.map.realms', game: 'piprails', name: 'Banner Realms Day', task: '6 solo quests in all', routes: [{ own: true, qall: 6 }, { cf: 'two.medium', task: 'Chess or Chinese Chess: win vs Medium', go: 'chess' }] },
+      { id: 'piprails.map.realms', game: 'piprails', name: 'Banner Realms Day', task: '6 solo quests in all', routes: [{ own: true, qall: 6 }, { cf: 'two.medium', task: 'Chess or Chinese Chess: win vs Medium', go: 'chess', from: ['chess', 'xiangqi'] }] },
       { id: 'piprails.map.vale', game: 'piprails', name: 'Hollowmere Vale Day', task: '10 solo quests in all', routes: [{ own: true, qall: 10 }, { cf: 'sudoku.expert', task: 'Sudoku: win an Expert, Master or Extreme', go: 'sudoku' }] },
       { id: 'piprails.map.wildsb', game: 'piprails', name: 'Pebble Wilds Night', task: '2 solo quests on Pebble Wilds', routes: [{ own: true, q: 'wilds', n: 2 }], price: 15, needs: 'piprails.map.wilds' },
       { id: 'piprails.map.shoresb', game: 'piprails', name: 'Sundered Shores Night', task: '2 solo quests on Sundered Shores', routes: [{ own: true, q: 'shores', n: 2 }], price: 15, needs: 'piprails.map.shores' },
