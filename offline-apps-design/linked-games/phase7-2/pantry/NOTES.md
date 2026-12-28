@@ -70,6 +70,22 @@ New: `games/bugpath/data/pantry.js`, `games/bugpath/logic/pantry.js`, `games/bug
 `games/bugpath/css/pantry.css`, `tests/logic-bugpath-pantry.test.js`, `tests/e2e-bugpath-pantry.js`,
 `tools/bugpath-pantry-sim.js`, and this folder (mocks and `after-*.png`).
 
+## UI hooks (ui/pantry.js; small edits elsewhere)
+
+- The card is a `section.ptw` (not `.world`, and its art is `.ptart`, not `.wart`), so the existing world counts and
+  tests still see 6 worlds. `ui/home.js` adds the card and its dot, skips it when binding world cards, and exposes
+  `UI.tapStage` and `UI.homeToast`. It also reads `.ptw` in `dotsNow`.
+- `ui/main.js` (begin, abandon, restart, waveDone, waveOk, Home), `ui/state.js` (no saved run),
+  `ui/screens-mode.js` (pause line, end panel), `ui/screens-hud.js` (wave text), `ui/screens-kit.js` (no marks).
+
+## Tests
+
+- `tests/logic-bugpath-pantry.test.js`: 6 pass, 0 fail.
+- `tests/e2e-bugpath-pantry.js`: 48 pass, 0 fail, at 390x844 and 320x568.
+- All other `tests/logic-bugpath*.test.js` suites pass, and so do `e2e-bugpath`, `-bg`, `-house`, `-progress` and `-taps`.
+- `e2e-bugpath-update` fails 1 check (offline `ERR_FAILED`), and `logic-structure` fails its precache check. Both are
+  the 4 new files that are not yet in the `sw.js` precache, which the integrator adds.
+
 ## Left
 
 - The new-bug cards still use their usual words ("Moths fly: on the Desk only Pins and Lamps hit them").
