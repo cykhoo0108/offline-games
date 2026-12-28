@@ -162,6 +162,7 @@
       { id: 'avatar.hat.wizard', name: 'Wizard hat', need: { pd: ['word', 'hive'], n: 5 }, task: 'Play 5 days of Word or Middle Letter', go: 'word' },
       // v1.239.0 Phase 8: festival pieces. need { fest }: that festival's task (js/link-fest.js); price: the base, sold at x2 out of season.
       { id: 'avatar.hat.kite', name: 'Kite cap', fest: 'kite', need: { fest: 'kite' }, price: 20, task: 'Kite Week (1-7 Mar): 5 wins in 3 different groups', go: '' },
+      { id: 'avatar.hat.lion', name: 'Lion hat', fest: 'cny', need: { fest: 'cny' }, price: 20, task: 'Chinese New Year (15 days from New Year day): win on 5 different days', go: '' },   // v1.240.0
       { id: 'avatar.hat.umbrella', name: 'Umbrella hat', fest: 'rain', need: { fest: 'rain' }, price: 20, task: 'Rain Week (1-7 Jun): 5 daily puzzle wins', go: '' },
       { id: 'avatar.coat.rain', name: 'Raincoat', price: 15 },
       { id: 'avatar.coat.lab', name: 'Lab coat', need: { pd: ['hidden', 'letters', 'target', 'barmodels', 'anglehunt', 'shapearea', 'fractions'], n: 5 }, task: 'Play 5 days of Maths games', go: 'target' },

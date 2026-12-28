@@ -51,6 +51,7 @@
     var w = r.why.split(','), bits = [];
     if (w.indexOf('daily') >= 0) bits.push(gameName(r.g) + ' daily'); else if (w.indexOf('first') >= 0) bits.push(gameName(r.g) + ', first win today');
     if (w.indexOf('cat3') >= 0) bits.push('3 dailies in one page');
+    if (w.indexOf('packet') >= 0) bits.push((L.FESTS && L.FESTS[r.g] ? L.FESTS[r.g].name : 'Festival') + ' red packet');   // v1.240.0
     return { icon: ART.penny, title: '+' + plural(r.n, 'Penny', 'Pennies'), sub: bits.join('. ') + '.' };
   }
 

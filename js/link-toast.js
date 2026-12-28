@@ -66,6 +66,18 @@
       clearTimeout(timer); timer = setTimeout(hide, 8000);
       return;
     }
+    // v1.240.0 Chinese New Year: the day's red packet (its first win of the day). Open: the Collection.
+    if (d.packet && d.packet.n && !d.snap && !d.spool && !(d.open && d.open.length) && !(d.fest && d.fest.got)) {
+      var A9 = root.OGCollectArt8, px = L.FESTS ? L.FESTS[d.packet.id] : null;
+      el.querySelector('.rw-ic').innerHTML = A9 && A9.packet ? '<svg viewBox="-8 -9 16 18" aria-hidden="true" class="ca">' + A9.packet(0, 0, 1) + '</svg>' : U.ART.penny;
+      el.querySelector('b').textContent = 'Red packet! +' + U.plural(d.packet.n, 'Pip Penny', 'Pip Pennies');
+      el.querySelector('.lt-t span').textContent = (px ? px.name : 'Festival') + ': one on your first win each day.';
+      el.querySelector('a').href = BASE + 'passport/#collection';
+      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
+      if (!U.calm()) el.classList.add('lt-in');
+      clearTimeout(timer); timer = setTimeout(hide, 6000);
+      return;
+    }
     // v1.229.0 Phase 5.0: the festival week sticker won (5 wins in the week's group). Open: the Collection.
     if (d.fest && d.fest.got && !d.snap && !d.spool && !(d.open && d.open.length)) {
       var fn = L.COLLECT ? L.COLLECT.FW_NAME[d.fest.group] : 'Festival week';
@@ -100,7 +112,7 @@
   }
   root.addEventListener('oglink', function (e) {
     var d = e.detail || {};
-    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got) && !(d.season && d.season.done) && !d.tfree) return;
+    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got) && !(d.season && d.season.done) && !d.tfree && !(d.packet && d.packet.n)) return;
     setTimeout(function () { show(d); }, 700);   // after the win panel is up
   });
 })(typeof window !== 'undefined' ? window : globalThis);

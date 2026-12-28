@@ -103,7 +103,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       // 4. Wardrobe: buy a Beanie (10), it goes on; Knight helm (5 Chess days) is ready to claim
       await page.click('#tw-dress');
       check(await page.isVisible('#tw-ward'), tag + ': wardrobe opens');
-      check(await page.locator('#tw-items .tw-item').count() === 8, tag + ': 8 hats');   // v1.239.0 + Kite cap, Umbrella hat
+      check(await page.locator('#tw-items .tw-item').count() === 9, tag + ': 9 hats');   // v1.239.0 + Kite cap, Umbrella hat; v1.240.0 + Lion hat
       await page.click('#tw-items .tw-item:has-text("Beanie") .btn');
       check((await link()).wear.hat === 'avatar.hat.beanie' && (await link()).coins === 60, tag + ': Beanie bought and worn');
       check((await page.textContent('#tw-ward-say')).includes('Beanie'), tag + ': said');

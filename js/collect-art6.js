@@ -14,6 +14,7 @@
     button: { name: 'Button', a: '#2f8a8a', b: '#f4e6c4', da: '#1e5757', db: '#c8b996', m: '<circle cx="8" cy="8" r="5"/><g fill="#2f8a8a"><circle cx="6.5" cy="6.5" r=".9"/><circle cx="9.5" cy="6.5" r=".9"/><circle cx="6.5" cy="9.5" r=".9"/><circle cx="9.5" cy="9.5" r=".9"/></g>' },
     lantern: { name: 'Lantern', a: '#9e252a', b: '#f2b84b', da: '#68181c', db: '#c6943a', m: '<rect x="7" y="2" width="2" height="1.6"/><ellipse cx="8" cy="8.2" rx="4.2" ry="4.6"/><rect x="6.6" y="12.6" width="2.8" height="1.6"/>' },
     kite: { name: 'Kite', a: '#3f7fb8', b: '#fff3c4', da: '#244a6e', db: '#d9c98e', m: '<path d="M8 1.6l3.6 4.2L8 10.4 4.4 5.8z"/><path d="M8 10.4q-1.6 1.6 0 2.6t0 2.4" stroke="#fff3c4" stroke-width=".9" fill="none"/>' },   // v1.239.0 Kite Week
+    mandarin: { name: 'Mandarin', a: '#b3261e', b: '#f7a531', da: '#741915', db: '#c9862a', m: '<circle cx="8" cy="9" r="4.4"/><path d="M8 4.6q2.6-2.8 4.8-1.4-2 2.2-4.8 1.4z" fill="#7cc46a"/>' },   // v1.240.0 Chinese New Year
     thorn: { name: 'Thorn', a: '#5a3a7a', b: '#dcbdf2', da: '#3a2550', db: '#a78dc2', m: '<path d="M1 12c4-1 6-4 7-8 1 4 3 7 7 8-4 .3-6 1.4-7 3-1-1.6-3-2.7-7-3z"/>' },
     gold: { name: 'Gold', a: '#d4a136', b: '#fff0b8', da: '#9e7623', db: '#e8cd78', m: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z" fill="none" stroke-width="1.3" stroke="#fff0b8"/><circle cx="8" cy="8" r="1.6"/>' }
   };

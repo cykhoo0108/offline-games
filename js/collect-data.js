@@ -89,10 +89,12 @@
       // ---- v1.239.0 Phase 8 (offline-apps-design/linked-games/phase8/NOTES.md): seasonal festivals. { fest: id } the festival's
       // task done (js/link-fest.js; a link route: pauses with Linked games off). fest: the festival; price: the base price, sold
       // at FEST_X times it only while its festival is not running. Stickers (game 'season') are never for sale.
+      { id: 'season.fest.cny', game: 'season', name: 'Chinese New Year', fest: 'cny', task: 'Chinese New Year (15 days from New Year day): win on 5 different days', routes: [{ fest: 'cny' }], only: 1 },   // v1.240.0 (linked-games/cny/DESIGN.md)
       { id: 'season.fest.kite', game: 'season', name: 'Kite Week', fest: 'kite', task: 'Kite Week (1-7 Mar): 5 wins in 3 different groups', routes: [{ fest: 'kite' }], only: 1 },
       { id: 'season.fest.rain', game: 'season', name: 'Rain Week', fest: 'rain', task: 'Rain Week (1-7 Jun): 5 daily puzzle wins', routes: [{ fest: 'rain' }], only: 1 },
       { id: 'season.fest.lantern', game: 'season', name: 'Lantern Week', fest: 'lantern', task: 'Lantern Week (1-7 Sep): 5 card or two-player wins', routes: [{ fest: 'lantern' }], only: 1 },
       { id: 'season.fest.snow', game: 'season', name: 'Snow Week', fest: 'snow', task: 'Snow Week (15-21 Dec): wins in 7 different games', routes: [{ fest: 'snow' }], only: 1 },
+      { id: 'cards.back.mandarin', game: 'cards', name: 'Mandarin', fest: 'cny', task: 'Chinese New Year (15 days from New Year day): win on 5 different days', routes: [{ fest: 'cny' }], price: 25, go: 'klondike' },
       { id: 'cards.back.kite', game: 'cards', name: 'Kite', fest: 'kite', task: 'Kite Week (1-7 Mar): 5 wins in 3 different groups', routes: [{ fest: 'kite' }], price: 25, go: 'klondike' },
       { id: 'tiptoe.hazard.rain', game: 'tiptoe', name: 'Raindrops', fest: 'rain', task: 'Rain Week (1-7 Jun): 5 daily puzzle wins', routes: [{ fest: 'rain' }], price: 25 },
       { id: 'xiangqi.board.lantern', game: 'xiangqi', name: 'Lantern River', fest: 'lantern', task: 'Lantern Week (1-7 Sep): 5 card or two-player wins', routes: [{ fest: 'lantern' }], price: 25 },
@@ -217,13 +219,21 @@
     //   groups: n wins from k different Home groups; daily: n daily wins; pages: n wins in games of those groups; games: wins in n different games.
     // items: its Collection pieces (sticker first), wear: its Pip item. FEST_DAY: wins counted a day. FEST_X: the shop's
     // price times. FEST_PAY: Pennies when the task is done again with every piece owned (once a festival a year).
+    // v1.240.0 Chinese New Year (offline-apps-design/linked-games/cny/DESIGN.md): no m / from / to; dates: its New Year day
+    // a year ('MM-DD', an offline table, checked to 2046), len: days from it (to Chap Goh Mei, day 15), cut the day before
+    // another festival starts. task 'days': wins on n different days. pkt: Pennies in a red packet on the first win of each
+    // of its days (not in the day cap). A year with no date: it does not run.
     FESTS: [
+      { id: 'cny', name: 'Chinese New Year', len: 15, dates: { 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28',
+        2037: '02-15', 2038: '02-04', 2039: '01-24', 2040: '02-12', 2041: '02-01', 2042: '01-22', 2043: '02-10', 2044: '01-30', 2045: '02-17', 2046: '02-06' },
+        task: 'days', n: 5, pkt: 2, what: 'win on 5 different days', items: ['season.fest.cny', 'cards.back.mandarin'], wear: 'avatar.hat.lion', go: '' },
       { id: 'kite', name: 'Kite Week', m: 3, from: 1, to: 7, task: 'groups', n: 5, k: 3, what: '5 wins in 3 different groups', items: ['season.fest.kite', 'cards.back.kite'], wear: 'avatar.hat.kite', go: '' },
       { id: 'rain', name: 'Rain Week', m: 6, from: 1, to: 7, task: 'daily', n: 5, what: '5 daily puzzle wins', items: ['season.fest.rain', 'tiptoe.hazard.rain'], wear: 'avatar.hat.umbrella', go: 'sudoku' },
       { id: 'lantern', name: 'Lantern Week', m: 9, from: 1, to: 7, task: 'pages', pages: ['cards', 'two'], n: 5, what: '5 card or two-player wins', items: ['season.fest.lantern', 'xiangqi.board.lantern'], wear: 'avatar.badge.lantern', go: 'klondike' },
       { id: 'snow', name: 'Snow Week', m: 12, from: 15, to: 21, task: 'games', n: 7, what: 'wins in 7 different games', items: ['season.fest.snow', 'gomoku.stones.snow'], wear: 'avatar.coat.snow', go: '' }
     ],
     FEST_DAY: 5, FEST_X: 2, FEST_PAY: 10,
+    BOOK_N: 4,   // v1.240.0 the Festival Book: pieces of 4 different festivals (of 5), so every old owner stays done
     // ---- Festival weeks: one Home group a week, from Monday. Week 0 starts on FW_START (a Monday).
     FW_START: '2026-12-21',
     FW_ORDER: ['grids', 'pics', 'maths', 'word', 'cards', 'quick', 'two', 'adventure'],

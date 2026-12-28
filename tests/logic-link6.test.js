@@ -33,7 +33,7 @@ test('data: 8 backs + Classic, each won in a card game, art and css for every on
     own.forEach((r) => assert.ok(r.set || cardGames.indexOf(r.won) >= 0, x.id + ' own route is a card game'));
     assert.ok(cardGames.indexOf(x.go) >= 0, x.id + ' go is a card game');
   });
-  assert.deepStrictEqual(Object.keys(A6.BACKS).sort(), BACKS.concat('gold', 'kite').sort());
+  assert.deepStrictEqual(Object.keys(A6.BACKS).sort(), BACKS.concat('gold', 'kite', 'mandarin').sort());   // v1.240.0 Mandarin: Chinese New Year
   const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'card-backs.css'), 'utf8');
   Object.keys(A6.BACKS).forEach((n) => {
     assert.ok(css.indexOf('html.lk-back-' + n + ' {') >= 0 && css.indexOf('html[data-theme="dark"].lk-back-' + n + ' {') >= 0, n + ' light and dark');

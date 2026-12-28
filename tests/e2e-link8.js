@@ -93,7 +93,7 @@ const LINK = (x) => JSON.stringify(Object.assign({ v: 1, on: 1, coins: 120, life
       await c.put({ 'og.link.v1': LINK() });
       await c.go(BASE + 'passport/#collection'); await sleep(400);
       await c.page.click('[data-f="festival"]'); await sleep(200);
-      check(await c.page.$$eval('.cf-row', (a) => a.length) === 4, tag + ' Collection lists 4 seasonal festivals');
+      check(await c.page.$$eval('.cf-row', (a) => a.length) === 5, tag + ' Collection lists 5 festivals (v1.240.0 Chinese New Year)');
       check(/On now/.test(await c.page.textContent('.cf-row[data-fest="kite"] .cf-st')), tag + ' Kite Week row says On now');
       await c.noScroll(tag + ' Collection');
       await shot(c.page, 'collection-fest-' + W, '.cf');

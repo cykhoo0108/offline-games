@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.231.0', date: '2026-12-28', items: [
+      { g: ['dice'], h: 'New: Pip Climb Mastery', t: 'Pip Climb: new Mastery. Win L3 with a weapon to get its pennant for your Pip Town. Win L3+5 or higher with it to get its gold trophy.' },
+      { g: ['dice'], h: 'Class banners and the Climb Tower', t: 'Pip Climb: a pennant for every weapon of a class raises its class banner. A gold trophy for all 22 weapons raises the Climb Tower and the title Climb Master.' },
+      { g: ['dice'], h: 'A Climb Yard in Pip Town', t: 'Pip Climb: your pieces stand in a new Climb Yard in Pip Town and show in the Collection. Your old L3 wins count. Looks only: they never change a run.' }
+    ] },
     { version: 'v1.230.0', date: '2026-12-28', items: [
       { g: ['bugpath', 'pipparade', 'pipswap'], h: 'Hard modes sooner', t: 'Bug Path, Pip Parade and Pip Swap: open a harder mode sooner with Pennies. A challenge at 2 stars, Hard before the boss win, or the boss gate after level 10.' },
       { g: ['xiangqi', 'chess', 'gomoku', 'animalchess', 'mancala'], h: 'Try a look once a day', t: 'Chinese Chess, Chess, Gomoku, Animal Chess and Mancala: try a locked look once a day. It goes on for one game and is not kept.' },
