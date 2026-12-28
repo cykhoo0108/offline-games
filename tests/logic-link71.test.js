@@ -26,7 +26,7 @@ const AT = new Date(2026, 11, 28, 10);
 const NEW = ['pipswap.mode.calm', 'dice.mode.echo', 'piprails.mode.trip'];
 
 test('data: 3 more gated modes, each with an own route in its own game, a price, art; never a Try kind', () => {
-  assert.deepStrictEqual(C.GATED.slice(3), NEW);
+  assert.deepStrictEqual(C.GATED.slice(3, 6), NEW);
   NEW.forEach((id) => {
     const it = C.ITEMS.find((x) => x.id === id);
     assert.ok(it, id);

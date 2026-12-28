@@ -364,7 +364,7 @@
     S.won = true;
     var prev = bestScore(), pts = score();
     if (window.Stats) Stats.record('spider', { result: 'win', level: 's' + S.ns, score: pts, timeMs: S.elapsed, daily: isDaily(),
-      extra: { hints: S.hints } });
+      extra: { hints: S.hints, w2: S.ns >= 2 } });   // v1.235.0 w2: wins at 2+ suits (Two Decks' route, js/link-collect.js)
     hintEl.textContent = 'All eight runs are home!';
     setTimeout(function () { showResult(pts > prev ? ' (new best!)' : ''); }, REDUCED ? 0 : 1100);
     if (FX) { setTimeout(function () { FX.confetti(); FX.vibrate(30); }, REDUCED ? 0 : 800); }
