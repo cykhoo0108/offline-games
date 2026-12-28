@@ -6,7 +6,7 @@
 // bots' eyes differ run to run (seed s * 7919, as tests/logic-pipswap-tiers.test.js plays them).
 // --tune [--write]: first set each World 8 level's moves (not the bosses: tools/pipswap-boss.js --tune) so the casual bot
 // wins near its tier's World 6-7 mean (TARGET) while the human-like bot stays in the band
-// tests/logic-pipswap.test.js asks (its tier's rate +-0.2); star marks from the human bot's moves left (PipSwap.starMarks).
+// tests/logic-pipswap.test.js asks (its tier's rate +-0.22; the tune keeps it inside +-0.12); star marks from the human bot's moves left (PipSwap.starMarks).
 // node tools/pipswap-attic-sim.js [seeds=40] [w6,w7,w8] [--tune [--write]]   e.g. node tools/pipswap-attic-sim.js 100 w8
 'use strict';
 const fs = require('fs');
@@ -58,7 +58,7 @@ function tune() {
     const at = (a, m) => a.filter((x) => x <= m).length / a.length;
     let m = 0, bd = 1e9;
     for (let k = 6; k <= 60; k++) {
-      const hr = at(need.human, k), off = Math.abs(at(need.casual, k) - TARGET[t]) + (Math.abs(hr - HRATE[t]) > 0.16 ? 10 : 0);
+      const hr = at(need.human, k), off = Math.abs(at(need.casual, k) - TARGET[t]) + (Math.abs(hr - HRATE[t]) > 0.12 ? 10 : 0);
       if (off < bd - 1e-9) { bd = off; m = k; }
     }
     const d = Object.assign({}, def, { m }), left = [];
