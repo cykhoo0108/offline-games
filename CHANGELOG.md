@@ -9,6 +9,14 @@ in the menu footer):
 
 
 
+## v1.233.0
+
+- Linked games Phase 7, gated modes (it_ade46087; notes, mocks in `offline-apps-design/linked-games/phase7/`).
+- Chess Shuffled start: gated (5 wins vs the computer). Sudoku Cross: new (diagonals, C- codes, `games/sudoku/sudoku-cross.js`).
+  Nonogram Pip pack: new (10 pictures, P codes, `games/nonogram/pip-pack.js`). Each opens in its own game; links and Pennies sooner.
+- Collection: a Gated modes block under Modes (early modes now "Early modes"). New `js/mode-gate.js`, `js/collect-art7.js`;
+  tests `logic-link7`, `e2e-link7`.
+
 ## v1.228.0
 
 - Linked games Phase 4 (it_c404e3d1; notes, static and animated mocks in `offline-apps-design/linked-games/phase4/`).

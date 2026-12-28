@@ -58,7 +58,7 @@ test('early modes: Modes tiles read Owned once used, never Ready, not in items o
   ms = L.modesOf(st);
   assert.strictEqual(ms[0].own, true); assert.strictEqual(ms[0].used, 2);
   assert.strictEqual(L.itemOf(st, 'bugpath.mode.early').used, 2);
-  assert.ok(!L.itemsOf(st).some((x) => x.kind === 'mode'));
+  assert.ok(!L.itemsOf(st).some((x) => x.early));   // v1.233.0 gated modes are items (kind mode), early modes are not
   const before = L.readyCount(st);
   assert.strictEqual(before, 0);
   assert.strictEqual(L.claimItem(st, 'bugpath.mode.early').why, 'item');

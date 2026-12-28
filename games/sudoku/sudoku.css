@@ -206,3 +206,11 @@
   --a-zone: color-mix(in srgb, var(--pencil) 9%, var(--card));
   --a-hatch: color-mix(in srgb, var(--pencil) 50%, var(--card));
 }
+
+/* v1.233.0 Linked games Phase 7: Cross, both long diagonals tinted (light and dark). Weak (:where) like Graph paper, so the
+   selected cell, same digit, peers and Assist shading paint over it. */
+.sudoku { --dg: color-mix(in srgb, #e9c23a 26%, var(--card)); }
+:root[data-theme="dark"] .sudoku { --dg: color-mix(in srgb, #e9c23a 16%, var(--card)); }
+:where(.board.cross) .dg { background-color: var(--dg); }
+.cross-line { margin: 4px 2px 0; text-align: center; font-size: .85rem; color: var(--muted); }
+.cross-line[hidden] { display: none; }

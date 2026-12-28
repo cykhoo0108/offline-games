@@ -12,6 +12,19 @@
   var statusEl = $('status'), mistakesEl = $('mistakes');
   var overlay = $('overlay'), codeOv = $('code-ov'), codeInput = $('code-input'), codeErr = $('code-err');
   var codeEl = $('code'), dailyTag = $('daily-tag'), timerEl = $('timer');
+  // v1.233.0 Linked games Phase 7: Cross (games/sudoku/sudoku-cross.js), a gated mode: both long diagonals hold 1-9 too.
+  // C- codes; no daily, no Challenge. Opened by 5 wins at Expert or harder (js/mode-gate.js), or in the Passport.
+  var X = window.SudokuCross || null;
+  function parse(code) { return (X && X.parseCode(code)) || Sudoku.parseCode(code); }
+  function build(code) { return X && X.parseCode(code) ? X.fromCode(code) : Sudoku.fromCode(code); }
+  function crossGate() { return window.OGModeGate && X ? OGModeGate.state(X.ID) : { open: !!X, line: '' }; }
+  function isCross() { return !!S && S.difficulty === 'cross' && !!X; }
+  function crossLocked() {
+    var gt = crossGate(), msg = 'Cross is locked on this phone. ' + gt.line;
+    if (gt.open) return false;
+    toast(msg, 6000); setTimeout(function () { toast(msg, 6000); }, 60);   // after a "Generating" line clears
+    return true;
+  }
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
   var pauseBtn = $('pause'), pauseOv = $('pause-ov'), resumeBtn = $('resume'), liveEl = $('pause-live');
@@ -80,7 +93,7 @@
           s.puzzle && s.puzzle.length === 81 && s.notes && s.notes.length === 81) {
         s.history = s.history || [];
         s.elapsed = +s.elapsed || 0;
-        s.code = Sudoku.parseCode(s.code) ? s.code : null;  // saves from before codes have none
+        s.code = parse(s.code) ? s.code : null;  // saves from before codes have none
         // Cells that already gave their combo (v1.20.0); older saves: every right digit on the board.
         if (!Array.isArray(s.counted) || s.counted.length !== 81) s.counted = Sudoku.countedFrom(s.values, s.puzzle, s.solution);
         // Opening the app mid-game always starts paused, so the clock waits for the player.
@@ -98,7 +111,7 @@
 
   // Start the puzzle for a code. daily: 'YYYYMMDD' when it is today's puzzle.
   function newGame(code, daily) {
-    var c = Sudoku.parseCode(code);
+    var c = parse(code);
     if (!c || c.missing) return;
     stopClock();
     // A game left unsolved counts as played, not won.
@@ -106,7 +119,7 @@
     statusEl.textContent = 'Generating…';
     hideOverlay();
     setTimeout(function () {
-      var g = Sudoku.fromCode(c.code);
+      var g = build(c.code);
       S = {
         code: c.code,
         daily: daily || null,
@@ -133,7 +146,11 @@
     }, 10);
   }
 
-  function newRandom(diff) { newGame(Sudoku.randomCode(diff)); }
+  function newRandom(diff) {
+    if (diff === 'cross' && crossLocked()) { if (S) diffSel.value = S.difficulty; return false; }
+    newGame(diff === 'cross' ? X.randomCode() : Sudoku.randomCode(diff));
+    return true;
+  }
 
   // v1.226.0 Sudoku Challenge (Sudoku.challengeDeal): a fresh shuffle of a Master or Extreme puzzle, Assist off, at most
   // Sudoku.CHALLENGE.mistakes mistakes. One more ends the try; leaving it for a new game counts as a lost try too.
@@ -160,7 +177,7 @@
     $('ch-new').focus();
   }
 
-  function label(diff) { return Sudoku.LABELS[diff] || diff; }
+  function label(diff) { return Sudoku.LABELS[diff] || (diff === 'cross' ? 'Cross' : diff); }
 
   // ---- timer ----
   function syncClock() {
@@ -264,7 +281,7 @@
     if (won) { FX.dismiss(timerEl); FX.confetti(); FX.vibrate(30); return; }
     if (!fresh) return;
     FX.pop(el); FX.glow(el);
-    Sudoku.completedUnits(S.values, S.solution, i).forEach(function (u) {
+    (isCross() ? X : Sudoku).completedUnits(S.values, S.solution, i).forEach(function (u) {
       // Sweep outward from the cell just filled.
       var order = u.cells.slice().sort(function (a, b) { return Math.abs(a - i) - Math.abs(b - i); });
       FX.sweep(order.map(function (j) { return cells[j]; }));
@@ -301,6 +318,7 @@
     // v1.226.0 a clean Challenge says so (extra.challenge: Linked games opens Marked Deck in Pip Climb on the first one).
     var ex = S.assist ? { mistakes: S.mistakes, assist: true } : { mistakes: S.mistakes };
     if (S.challenge && Sudoku.challengeState(S) === 'won') ex.challenge = true;
+    if (/^(expert|master|extreme)$/.test(S.difficulty)) ex.top = true;   // v1.233.0 a win at Expert or harder (opens Cross: 5 of them)
     if (S.phints) ex.hints = S.phints;   // v1.227.0 Pip hints used (the game also counts as Assist)
     if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day;   // v1.228.0 a missed daily, played late
     var rec = window.Stats ? Stats.record('sudoku', { result: 'win', timeMs: S.elapsed, level: bk, extra: ex, daily: !!S.daily && S.daily === Sudoku.dateKey() }) : null;
@@ -372,11 +390,18 @@
   }
 
   // ---- render ----
+  function crossUI() {   // v1.233.0 the Cross pick's name (locked or not), the rule line, the board's tint class
+    var o = diffSel.querySelector('option[value="cross"]');
+    if (o) o.textContent = crossGate().open ? 'Cross' : 'Cross (locked)';
+    $('cross-line').hidden = !isCross();
+    boardEl.classList.toggle('cross', isCross());
+  }
   function render() {
+    crossUI();
     if (hintUI) hintUI.refresh();
     var sv = S.values[sel];
     var ad = aOn() ? (sv || pick) : 0;
-    var sh = aOn() ? Sudoku.assistShade(S.values, S.solution, ad) : null;
+    var sh = aOn() ? (isCross() ? X : Sudoku).assistShade(S.values, S.solution, ad) : null, cx = isCross(), sd = cx && X.onDiag(sel);
     var placed = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     var focused = document.activeElement && document.activeElement.classList.contains('cell');
     for (var i = 0; i < 81; i++) {
@@ -385,11 +410,12 @@
       var cls = 'cell';
       if (i % 9 % 3 === 2 && i % 9 < 8) cls += ' br';
       if ((i / 9 | 0) % 3 === 2 && i < 72) cls += ' bb';
+      if (cx && X.onDiag(i)) cls += ' dg';
       if (S.puzzle[i]) cls += ' given';
       if (v && v !== S.solution[i]) cls += ' wrong';
       if (i === sel) cls += ' sel';
       else if (sv && v === sv) cls += ' same';
-      else if (PEERS[sel].indexOf(i) >= 0) cls += ' rel';
+      else if (PEERS[sel].indexOf(i) >= 0 || (sd && ((X.D1.indexOf(sel) >= 0 && X.D1.indexOf(i) >= 0) || (X.D2.indexOf(sel) >= 0 && X.D2.indexOf(i) >= 0)))) cls += ' rel';
       if (sh) { if (sh.done[i]) cls += ' a-done'; else if (sh.zone[i]) cls += ' a-zone'; }
       var locked = aOn() && v && !S.puzzle[i] && v === S.solution[i];
       if (locked) cls += ' locked';
@@ -447,16 +473,16 @@
 
   function confirmNew(diff) {
     if (!inProgress() || window.confirm('Start a new ' + label(diff) + ' game? Your current game will be lost.')) {
-      newRandom(diff);
-      return true;
+      return newRandom(diff);
     }
     return false;
   }
 
   // Play a code (from the dialog, a link or Daily). Returns false if cancelled.
   function playCode(code, daily) {
-    var c = Sudoku.parseCode(code);
+    var c = parse(code);
     if (!c) return false;
+    if (c.difficulty === 'cross' && !(S && S.code === c.code) && crossLocked()) return false;
     if (c.missing) {
       toast('Puzzle ' + c.code + ' is not in this version of the app. Update the app, then try again.');
       return false;
@@ -565,6 +591,7 @@
   });
   $('share').addEventListener('click', function () { share('Play Sudoku puzzle ' + S.code + ' with me.'); });
   $('daily').addEventListener('click', function () {
+    if (diffSel.value === 'cross') { toast('Cross has no daily. Pick another level for the daily.'); return; }
     var now = new Date();
     playCode(Sudoku.dailyCode(diffSel.value, now), Sudoku.dateKey(now));
   });
@@ -572,7 +599,7 @@
   $('code-cancel').addEventListener('click', closeCodeDialog);
   $('code-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var c = Sudoku.parseCode(codeInput.value);
+    var c = parse(codeInput.value);
     if (!c || c.missing) {
       codeErr.textContent = c ? 'Puzzle ' + c.code + ' is not in this version of the app. Update the app, then try again.'
         : 'That is not a puzzle code. Use a level letter and a number, like X-0412 or M-48213.';
@@ -646,7 +673,7 @@
   // v1.228.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
   var late = window.OGLinkLate ? OGLinkLate.ticket('sudoku') : null;
   S = load();
-  var linked = Sudoku.parseCode(new URLSearchParams(location.search).get('p'));
+  var linked = parse(new URLSearchParams(location.search).get('p'));
   if (S) {
     if (assist && !S.solved && !S.challenge) S.assist = true;
     diffSel.value = S.difficulty;
@@ -655,7 +682,7 @@
     render();
   }
   if (late) {
-    var lc = Sudoku.parseCode(Sudoku.dailyCode(diffSel.value, late.date));
+    var lc = Sudoku.parseCode(Sudoku.dailyCode(diffSel.value === 'cross' ? 'medium' : diffSel.value, late.date));
     late.code = lc ? lc.code : '';
     if (!playCode(late.code, Sudoku.dateKey(late.date)) && !S) newRandom('easy');
     else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.', 6000); }, 700);   // after Generating

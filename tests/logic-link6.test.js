@@ -40,7 +40,7 @@ test('data: 8 backs + Classic, each won in a card game, art and css for every on
     assert.ok(A6.ART['cards.back.' + n]().startsWith('<svg'), n + ' art');
   });
   assert.doesNotMatch(css, /url\((?!"data:)/, 'no file or web url');
-  C.ITEMS.filter((x) => /^(word|tiptoe|sudoku|passport)\./.test(x.id)).forEach((x) => assert.ok(A6.ART[x.id], x.id + ' art'));
+  C.ITEMS.filter((x) => /^(word|tiptoe|sudoku|passport)\./.test(x.id) && x.id.split('.')[1] !== 'mode').forEach((x) => assert.ok(A6.ART[x.id], x.id + ' art'));   // v1.233.0 modes: js/collect-art7.js
   ['back', 'tiles', 'hazard', 'paper'].forEach((k) => assert.ok(C.TRY_KINDS.indexOf(k) >= 0));
   assert.ok(C.TRY_KINDS.indexOf('frame') < 0, 'no try for frames');
 });

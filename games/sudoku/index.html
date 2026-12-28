@@ -29,6 +29,7 @@
       <option value="expert">Expert</option>
       <option value="master">Master</option>
       <option value="extreme">Extreme</option>
+      <option value="cross">Cross</option>
       <option value="hard">Classic hard</option>
     </select>
   </header>
@@ -51,6 +52,7 @@
         <button id="resume" class="btn primary resume" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Resume</button>
       </div>
     </div>
+    <p class="cross-line" id="cross-line" hidden>Cross: both long diagonals hold 1 to 9 too.</p>
     <div class="tools">
       <button id="undo" class="btn" type="button" title="Undo (U or Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
       <button id="erase" class="btn" type="button" title="Erase (Backspace)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12z"/><path d="m18 9-6 6M12 9l6 6"/></svg> Erase</button>
@@ -102,7 +104,7 @@
   <div id="code-ov" class="overlay" role="dialog" aria-modal="true" aria-labelledby="code-title">
     <form id="code-form" class="panel" novalidate>
       <h2 id="code-title">Enter puzzle #</h2>
-      <p>Type the code your friend sees, like <b class="code">X-0412</b> or <b class="code">M-48213</b>.</p>
+      <p>Type the code your friend sees, like <b class="code">X-0412</b>, <b class="code">M-48213</b> or <b class="code">C-48213</b> (Cross).</p>
       <label class="sr-only" for="code-input">Puzzle code</label>
       <input id="code-input" class="code-input" type="text" autocomplete="off" autocapitalize="characters"
         spellcheck="false" maxlength="12" placeholder="X-0412" aria-describedby="code-err">
@@ -126,11 +128,13 @@
   <script src="../../js/link-town.js"></script>
   <script src="../../js/collect-data.js"></script>
   <script src="../../js/link-collect.js"></script>
+  <script src="../../js/mode-gate.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/link-ui.js"></script>
   <script src="../../js/link-toast.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="sudoku.js"></script>
+  <script src="sudoku-cross.js"></script>
   <script src="../../js/link-hint.js"></script>
   <script src="../../js/link-late.js"></script>
   <script src="sudoku-ui.js"></script>

@@ -208,6 +208,11 @@ async function pickPort() {
     await page.click('#ov-close');
 
     // ---- Shuffled start ----
+    // v1.233.0 Linked games Phase 7: a gated mode, 5 wins vs the computer open it (tests/e2e-link7.js tests the lock).
+    await page.click('#new');
+    check(await page.locator('#su-shuf.lk').count() === 1, 'Shuffled start locked with no wins vs the computer');
+    await page.click('#su-x');
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('og.stats.v1')); s.games.chess.sums.easy = 5; localStorage.setItem('og.stats.v1', JSON.stringify(s)); });
     await setup(page, [['mode', 'two'], ['shuffle', '1']]);
     const s = await saved(page);
     const row = await page.evaluate(() => Chess.fen(ChessUI.g.pos).split('/')[7].split(' ')[0]);

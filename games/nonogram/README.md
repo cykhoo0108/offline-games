@@ -41,6 +41,11 @@ daily), `pictures.js` (the picture list), `nonogram-ui.js` (play screen),
   puzzles median 3 / 4 / 6 (10 / 15 / 20). p95 generation 6 / 10 / 21 / 37 ms here
   (phone estimate x5: up to ~185 ms at 25 × 25). Do not change `roughBlob()`,
   `hardGrid()` or `difficulty()`: L codes would change.
+- **Pip pack** (v1.233.0, Linked games Phase 7): 10 of our own pictures of Pip game heroes in `pip-pack.js` (append-only,
+  `P10-0001` .. `P10-0006`, `P15-0001` .. `P15-0004`; `Nonogram.addPack`, `packOf`). N codes, the daily and the gallery
+  count do not change. A gated mode: 30 puzzles solved open it, or 10 Passport stamps (link) or 25 Pennies in the Passport
+  Collection (`nonogram.mode.pip`, `js/mode-gate.js`). The gallery's first block: locked (task, n of 30) or the 10 tiles.
+  A `P` code on a phone that has not opened it says so. `node tools/pack-check.js` checks the pictures.
 - **Level** (Normal / Hard, kept in `og.nonogram.settings.v1`): New, Random and
   Daily follow it. With Hard at 5 × 5 they use 10 × 10. **Daily Hard**: an L code
   from the local date (FNV hash).

@@ -69,6 +69,11 @@
       { id: 'passport.frame.cards', game: 'passport', name: 'Card Table', task: 'All 7 card backs (the Card Sharp set)', routes: [{ own: true, set: 'cardsharp', go: 'klondike' }], only: 1 },
       { id: 'passport.frame.board', game: 'passport', name: 'Board Keeper', task: 'The 5 boards of the Board Keeper set', routes: [{ own: true, set: 'boardkeeper', go: 'chess' }], only: 1 },
       { id: 'passport.frame.globe', game: 'passport', name: 'Globe', task: 'A stamp on all 8 Passport pages', routes: [{ pages: 8, go: 'passport' }], only: 1 },
+      // ---- v1.233.0 Phase 7 (offline-apps-design/linked-games/phase7/NOTES.md): gated modes, each opened in its own game.
+      // { top: n } Sudoku wins at Expert or harder (og.stats.v1 sums.top; an old Expert+ best counts 1); { stamps: n } stamped games.
+      { id: 'chess.mode.shuffled', game: 'chess', name: 'Shuffled start', task: 'Win 5 games vs the computer', routes: [{ own: true, cpu: ['easy', 'medium', 'hard'], n: 5 }], price: 20 },
+      { id: 'sudoku.mode.cross', game: 'sudoku', name: 'Cross', task: 'Win 5 Sudoku puzzles at Expert or harder', routes: [{ own: true, top: 5 }, { cf: 'futo.7', best: ['futoshiki', ['s7', 's7-h']], task: 'Futoshiki: win a 7 \u00d7 7', go: 'futoshiki' }], price: 30 },
+      { id: 'nonogram.mode.pip', game: 'nonogram', name: 'Pip pack', task: 'Solve 30 Nonogram puzzles', routes: [{ own: true, won: 'nonogram', n: 30 }, { stamps: 10, task: '10 Passport stamps', go: 'passport' }], price: 25 },
       // ---- Pip Rails maps (places). Day = the world id, Night = world + 'b'. Malaysia Day is the classic map, free.
       { id: 'piprails.map.my', game: 'piprails', name: 'Malaysia Day', starter: true },
       { id: 'piprails.map.myb', game: 'piprails', name: 'Malaysia Night', task: '2 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 2 }], price: 15 },
@@ -177,8 +182,11 @@
     FACTS: {
       'dice.l1': 'Pip Climb: a run won at L1 or higher',
       'two.medium': 'Chess or Chinese Chess: a win vs Medium or Hard',
-      'sudoku.expert': 'Sudoku: an Expert, Master or Extreme win'
+      'sudoku.expert': 'Sudoku: an Expert, Master or Extreme win',
+      'futo.7': 'Futoshiki: a 7 x 7 win'   // v1.233.0 Phase 7
     },
+    // v1.233.0 the gated modes, in the Collection's Modes filter (their tiles and sheets say "a mode").
+    GATED: ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip'],
     SUDOKU_TOP: ['expert', 'master', 'extreme'],
     // ---- Festival weeks: one Home group a week, from Monday. Week 0 starts on FW_START (a Monday).
     FW_START: '2026-12-21',

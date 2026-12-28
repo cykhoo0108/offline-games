@@ -61,13 +61,18 @@
     if (r.q) return [Math.min(qcount(f, r.q), r.n), r.n];
     if (r.qall) return [Math.min(qall(f), r.qall), r.qall];
     if (r.solo) { var t = 0; r.solo.forEach(function (m) { t += num(obj(f.solo[m]).n); }); return [Math.min(t, r.n), r.n]; }
-    if (r.cf) return [f.s.cf[r.cf] ? 1 : 0, 1];
+    // best: [game, levels] also proves the fact from og.stats.v1 (v1.233.0: saves whose one-time back pay ran before the fact existed)
+    if (r.cf) return [f.s.cf[r.cf] || (r.best && r.best[1].some(function (lv) { return obj(obj(f.stats[r.best[0]]).best)[lv]; })) ? 1 : 0, 1];
     if (r.rails) return [Math.min((f.s.rails[r.rails] || []).length, r.n), r.n];
     if (r.climb) return [climbMet(f, r.climb, r.t) ? 1 : 0, 1];
     // v1.232.0 Phase 6: a game's wins (og.stats.v1 won), a set done, Passport pages with a stamp
     if (r.won) return [Math.min(num(obj(f.stats[r.won]).won), r.n), r.n];
     if (r.set) { var st = SET[r.set], k = 0; st.items.forEach(function (id) { if (isOpen(f, id)) k++; }); return [k, st.items.length]; }
     if (r.pages) { var pg = {}; Object.keys(f.s.stamps || {}).forEach(function (g) { var x = L.BY_ID[g]; if (x) pg[x.page] = 1; }); return [Math.min(Object.keys(pg).length, r.pages), r.pages]; }
+    // v1.233.0 Phase 7: Sudoku wins at Expert or harder (sums.top from now; an old Expert+ best counts 1), stamped games
+    if (r.top) { var sd = obj(f.stats.sudoku), bs = obj(sd.best), old = C.SUDOKU_TOP.some(function (lv) { return bs[lv] || bs[lv + '-assist']; }) ? 1 : 0;
+      return [Math.min(Math.max(num(obj(sd.sums).top), old), r.top), r.top]; }
+    if (r.stamps) return [Math.min(Object.keys(f.s.stamps || {}).length, r.stamps), r.stamps];
     if (r.climbAll) {
       var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;
       ws.forEach(function (w) { if (climbMet(f, w, r.t)) n++; });
@@ -167,6 +172,7 @@
     if (num(obj(obj(st.dice).max).level) >= 1) put('dice.l1');
     if (['chess', 'xiangqi'].some(function (g) { var sm = obj(obj(st[g]).sums); return num(sm.medium) + num(sm.hard) > 0; })) put('two.medium');
     if (C.SUDOKU_TOP.some(function (lv) { var b = obj(obj(st.sudoku).best); return b[lv] || b[lv + '-assist']; })) put('sudoku.expert');
+    if (['s7', 's7-h'].some(function (lv) { return obj(obj(st.futoshiki).best)[lv]; })) put('futo.7');   // v1.233.0
     s.bp = 1;
     return L.write(store, s) ? got : [];
   }
@@ -199,7 +205,7 @@
   // A Modes tile: { id, name, game, kind: 'mode', open/own (used once), used (how many), price, task, at, per, on }.
   function modeOf(s, m) {
     var n = (s.early[m.game] || []).length;
-    return { id: m.id, name: m.name, game: m.game, kind: 'mode', starter: false, own: n > 0, open: n > 0, ready: false, used: n, have: n, need: 0,
+    return { id: m.id, name: m.name, game: m.game, kind: 'mode', early: true, starter: false, own: n > 0, open: n > 0, ready: false, used: n, have: n, need: 0,
       price: m.price, task: m.task, at: m.at, per: m.per, on: !!s.on, routes: [], canBuy: false, why: s.on ? '' : 'off', go: m.game };
   }
   function modesOf(store) { var s = L.read(store); return (C.MODES || []).map(function (m) { return modeOf(s, m); }); }
@@ -259,6 +265,7 @@
       if (statsId === 'dice' && +x.level >= 1 && !s.cf['dice.l1']) s.cf['dice.l1'] = d;
       if ((statsId === 'chess' || statsId === 'xiangqi') && (x.medium || x.hard) && !s.cf['two.medium']) s.cf['two.medium'] = d;
       if (statsId === 'sudoku' && /^(expert|master|extreme)/.test(lv) && !s.cf['sudoku.expert']) s.cf['sudoku.expert'] = d;
+    if (statsId === 'futoshiki' && /^s7(-h)?$/.test(lv) && !s.cf['futo.7']) s.cf['futo.7'] = d;   // v1.233.0
       // the festival week: a win in its group counts (5 a day) toward the week sticker
       var wk = festOf(d);
       if (g.page !== wk.group || s.fs[wk.group]) return;

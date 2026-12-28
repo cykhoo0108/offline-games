@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.232.0';
+const CACHE_VERSION = 'v1.233.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -34,6 +34,8 @@ const PRECACHE = [
   './js/collect-art.js',
   './js/collect-art6.js',
   './js/looks-auto.js',
+  './js/collect-art7.js',
+  './js/mode-gate.js',
   './js/mastery-art.js',
   './js/collect-ui.js',
   './js/look-row.js',
@@ -103,15 +105,17 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/sudoku-v1.233.0.webp',
+  './img/posters/futoshiki.webp',
+  './img/posters/nonogram.webp',
   './img/posters/golf.webp',
   './img/posters/spider.webp',
-  './img/posters/klondike-v1.232.0.webp',
-  './img/posters/suitsort.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
   './games/sudoku/sudoku.css',
   './games/sudoku/sudoku.js',
+  './games/sudoku/sudoku-cross.js',
   './games/sudoku/sudoku-ui.js',
   './games/sudoku/lists/hard.js',
   './games/sudoku/lists/expert.js',
@@ -613,6 +617,7 @@ const PRECACHE = [
   './games/nonogram/nonogram.css',
   './games/nonogram/nonogram.js',
   './games/nonogram/pictures.js',
+  './games/nonogram/pip-pack.js',
   './games/nonogram/nonogram-ui.js',
   './games/dotlanes/',
   './games/dotlanes/index.html',

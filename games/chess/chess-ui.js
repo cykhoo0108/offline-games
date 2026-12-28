@@ -33,6 +33,10 @@
     }
   } catch (e) { s0 = null; }
   set.ftf = FaceToFace.initial(s0);
+  // v1.233.0 Linked games Phase 7: Shuffled start is a gated mode (js/mode-gate.js): 5 wins vs the computer open it, or a
+  // claim or Pennies in the Passport. A saved pick falls back to Normal while it is locked; a shuffled game in progress plays on.
+  function shufGate() { return window.OGModeGate ? OGModeGate.state('chess.mode.shuffled') : { open: true, line: '' }; }
+  if (set.shuffle && !shufGate().open) set.shuffle = false;
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
   // v1.229.0 Collection looks under the board (js/look-row.js): only an open look is kept; kept in og.chess.settings.
   var LOOKS = window.OGLookRow ? OGLookRow.attach({ game: 'chess', main: main, el: $('looks'), saved: s0, set: set, save: function () { saveSet(); }, after: function () {  } }) : null;
@@ -370,16 +374,21 @@
       bt.setAttribute('aria-pressed', String(pick[bt.dataset.k]) === bt.dataset.v ? 'true' : 'false');
     });
     $('su-cpu').hidden = pick.mode !== 'cpu';
+    var gt = shufGate(), sb = $('su-shuf');
+    sb.classList.toggle('lk', !gt.open); sb.setAttribute('aria-disabled', String(!gt.open));
+    sb.setAttribute('aria-describedby', gt.open ? '' : 'su-lock');
+    $('su-lock').hidden = gt.open; $('su-lock').textContent = gt.line;
   }
   setupEl.addEventListener('click', function (e) {
     var bt = e.target.closest('.seg .btn');
     if (!bt) return;
+    if (bt.dataset.k === 'shuffle' && bt.dataset.v === '1' && !shufGate().open) { $('su-lock').classList.remove('say'); void $('su-lock').offsetWidth; $('su-lock').classList.add('say'); return; }
     pick[bt.dataset.k] = bt.dataset.v;
     drawSetup();
   });
   $('su-go').addEventListener('click', function () {
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
-    set.mode = pick.mode; set.level = pick.level; set.you = pick.you; set.shuffle = pick.shuffle === '1';
+    set.mode = pick.mode; set.level = pick.level; set.you = pick.you; set.shuffle = pick.shuffle === '1' && shufGate().open;
     saveSet();
     setupEl.classList.remove('show');
     newGame({ mode: set.mode, level: set.level, you: set.you, n: set.shuffle ? pickNumber() : null });
