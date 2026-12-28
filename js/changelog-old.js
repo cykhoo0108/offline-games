@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.243.1', date: '2026-12-28', items: [
+      { g: ['dice'], h: 'Warrior rage vs threats', t: 'Pip Climb: Warrior\u2019s Deep Rage box now also helps with threats on. A foe hit of 5 or more past your block gives 1 more Fury.' }
+    ] },
     { version: 'v1.243.0', date: '2026-12-28', items: [
       { g: ['app'], h: 'New: the Link Book', t: 'Pip Passport: a new Links tab. Each game has a page: what other games give it, and what it gives them.' },
       { g: ['app'], h: 'Find the ??? links', t: 'Pip Passport: a link you have not found shows ??? and what it gives. Find it in play and it turns over with a tick.' },

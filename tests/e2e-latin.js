@@ -270,9 +270,10 @@ async function skyChecks(G, open, put, save) {
     if (G.id === 'skyscrapers') await skyChecks(G, open, put, save);
 
     // ---- stats page ----
-    await page.goto(BASE + 'stats/');
+    await page.goto(BASE + 'stats/#stats-' + G.id);   // v1.211.0: stats live in the game's (i) sheet
     const sec = await page.waitForSelector(`#stats-${G.id}`, { timeout: 5000 }).catch(() => null);
     check(sec && (await page.textContent(`#stats-${G.id}`)).includes('5 × 5'), `${G.name}: Stats page shows it with a 5 x 5 best`);
+    await page.goto('about:blank');   // the sheet is a modal on the home page; the next goto is a full load, not a hash change
   }
 
   // ---- every file precached, no external requests ----

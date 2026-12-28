@@ -9,6 +9,24 @@ in the menu footer):
 
 
 
+## v1.251.1
+
+- Tests (it_a1602d7a; critic 2026-12-29, CTO point 3): every e2e suite green on main again, a smoke e2e for every
+  page, and a release gate. `tests/TESTING.md` rewritten.
+- New `tests/e2e-smoke.js`: every page (Home, Passport, Stats, Town, What's new, Credits and each game in the app's own
+  list, `MenuParts.GAMES`) at 390 x 664 and 320 x 568, light, and dark unless the page is light only. Fails on a
+  console error, an uncaught error, a failed or 400+ request, or a request off 127.0.0.1. 224 loads, about 35 s.
+- New `tools/release-check.js`: the logic suite, then the smoke e2e; exit 0 only when both pass.
+- App fixes: `.no-zoom` on the boards of Pip Atlas, Pip Hatchery, Pip Rows and Pip Porch (issue #2); the shared top
+  bar keeps 44 px buttons on short phones (v1.251.0 had 40); Pip Atlas and Pip Hatchery header buttons were 48 px
+  (Exit sat lower than in every other game); Pip Climb's class won mark clears the name at 12 px; Bug Path's 320 tower
+  card hides its aim heading (the row keeps its aria-label) to fit its 186 x 188 budget; Pip Parade: slot names,
+  TRICK and the Home buttons fit with 12 px text.
+- Stale tests updated: Stats checks open `stats/#stats-<id>` (v1.211.0); Continue shows 2 rows + "N more" (v1.204.0);
+  Pip Town lots and light-only pages are read from the app, not listed; Kite Coast is the 5th locked world; races
+  fixed in e2e-link (Passport scripts), e2e-pipswirl (live line), e2e-bugpath-taps (first-open caching since
+  v1.250.0); the Pip Parade clash check clips boxes to their scroll area.
+
 ## v1.251.0
 
 - Small screens (it_ae54d292; critic 2026-12-29, UX points 1, 2 and 4). Design and mock:

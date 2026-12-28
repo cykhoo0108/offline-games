@@ -169,7 +169,7 @@ function finishedGame() {
   await page.reload();
   await page.waitForTimeout(200);
   check((await page.evaluate(() => JSON.parse(localStorage.getItem('og.stats.v1')).games.gin.played)) === 1, 'stats: counted once (reload does not count it again)');
-  await page.goto(BASE + 'stats/');
+  await page.goto(BASE + 'stats/#stats-gin');   // v1.211.0: stats live in the game's (i) sheet
   await page.waitForSelector('#stats-gin');
   check(/Won vs Hard|Lost vs Hard/.test(await page.textContent('#stats-gin')), 'Stats page: Gin Rummy with per-level lines');
 

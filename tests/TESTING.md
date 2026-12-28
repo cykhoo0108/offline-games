@@ -1,54 +1,78 @@
-# Testing Pip Climb fast
+# Testing Pip Games
 
-Run from the repo root. These are the commands every build should use. They print little: failures and totals.
+Run from the repo root. Nothing here is shipped. Run one suite at a time on the shared build machine, keep temp
+files and browser profiles under `$KIROCREW_SCRATCH` (not `/tmp`), and stop any server you start.
+
+The browser suites need Playwright and a Chromium:
+
+```sh
+export NODE_PATH=<dir with node_modules/playwright>
+export E2E_CHROME=<chromium or chrome-headless-shell>   # optional: suites that read it skip Playwright's own download
+```
+
+Every e2e server binds 127.0.0.1 on a free port (`tests/e2e-port.js`: `E2E_PORT` if free, never 8765 or 8000).
+
+## Before a release: the gate
+
+```sh
+node tools/release-check.js            # logic suite, then the smoke e2e; exit 0 only if both pass
+```
+
+`--jobs N` sets logic files at a time (default 2) and smoke pages at a time (default 4).
 
 ## Logic tests
 
 ```sh
-node --test --test-concurrency=4 --test-reporter=./tests/short-reporter.mjs tests/*.test.js
+node --test --test-concurrency=2 --test-reporter=./tests/short-reporter.mjs tests/*.test.js
 ```
 
-- Prints each failing test (file, name, first error lines) and one line: `logic: 409 pass, 0 fail, 15 files, 146.4 s`.
-- `--test-concurrency=4` runs 4 files at a time: 2m26s on a quiet machine; 3m05s against 6m07s one file at a time
-  with other builds running (16 cores). 8 is no faster (2m42s): `logic-dice.test.js` alone takes about 2.5 min.
-- The timing tests passed at 4 and 8 under load. If one fails, rerun that file alone before you trust it:
-  `node --test --test-reporter=./tests/short-reporter.mjs tests/logic-words.test.js`.
-- The built-in `--test-reporter=dot` is shorter still but prints no totals.
+- Prints each failure and one line: `logic: <n> pass, <n> fail, <n> files, <s> s`. About 10 minutes at 2.
+- One file: `node --test --test-reporter=./tests/short-reporter.mjs tests/logic-words.test.js`.
+- A timing test that fails under load: rerun that file alone before you trust it.
 
-## Browser test (e2e-dice)
+## Smoke e2e (every page)
 
 ```sh
-NODE_PATH=<dir>/node_modules E2E_CHROME=<chromium> E2E_PORTS=8780-8799 node tests/e2e-dice.js <outDir> [shotsDir]
+node tests/e2e-smoke.js [--jobs 4] [--only sudoku,home]
 ```
 
-- 3 shards by default (`--shards N`). Each shard is its own Node process, browser, server port (the `E2E_PORTS` range
-  is split between the shards) and storage. Each section starts from its own setup, so any subset runs alone.
-- Quiet by default: `FAIL [section] ...` lines, one line a shard, then the total:
-  `e2e-dice: 810 pass, 0 fail, 3 shards, 1m37s` (one process: 4m19s, 812 lines). The exit code is 1 on any FAIL.
-- `--verbose` prints every PASS line in section order, as the old single run did.
-- `--only mage` (or `--only mage:320,offline`) reruns some sections. `--list` shows the sections and their tags.
-- `--tags map,tree` runs the sections with those tags. `--changed` picks the tags from `git diff main`
-  (`--changed=<base>` for another base): files (dice-meta.js: tree, pacts; map-art.js: map; sw.js: offline ...) and
-  words on the changed lines of dice.js, dice-ui.js, dice.css and index.html. Add `--list` to see what it picks.
-- Use `--only`, `--tags` or `--changed` while you work. Run the full test (no filter) once before landing a release.
-- A new section: add it to `SECTIONS` (id, tags, about how many seconds) and wrap it in `sec('id', async (SEC_W) => { ... })`.
-  A section opens its own context, or calls `await main(setup)` for the shared 390 px page. A 390 + 320 loop is
-  `for (const W of SEC_W)`, with `w: 1` in `SECTIONS`, so each width can run in its own shard.
+- Reads the games from the app's own list (`js/menu/games.js`, `MenuParts.GAMES` on Home), so a new game is in it
+  with no edit. Also Home, Passport, Stats, Town, What's new and Credits.
+- Each page at 390 x 664 and 320 x 568, light, and dark unless the page is light only
+  (`<html data-theme-only="light">`). Fails on a console error, an uncaught error, a failed or 400+ request, a
+  request off 127.0.0.1, or a `games/` folder that is not in the game list.
+- Last line: `e2e-smoke: 224 pass, 0 fail, 61 pages (55 games), 224 loads, 0m35s`.
 
-## Bot sims
+## One game's e2e
 
 ```sh
-node tools/dice-sim.js 500 0,3,5 S,AS,MO,GT        # one compact table, a row for each weapon and level
-node tools/dice-sim.js 500 3 SN                    # one row: the JSON as before
-node tools/dice-wsim.js weapons 200 0,3 --jobs 6 > out.jsonl
-node tools/dice-msim.js 200 0,3,5 --jobs 6 > out.jsonl
-node tools/dice-journey.js 2 200 --jobs 2           # v1.85.0 pacing: a regular player, runs to buy the trees
+node tests/e2e-<game>.js [outDir] [shotsDir]          # e.g. tests/e2e-sudoku.js, tests/e2e-pipparade-chute.js
 ```
 
-- The codes of each row are split over `--jobs N` worker threads (default 6; `--jobs 1` runs in one thread). The
-  numbers are the same as one thread for the same codes (`tests/logic-dicepar.test.js`).
-- Other builds share the machine: keep `--jobs` at 6 or less, and use 200 codes while tuning.
+- Prints `PASS` / `FAIL` lines (some suites only `FAIL` lines and a total). Exit code 1 on any FAIL.
+- `tests/e2e-piprails-*.js` are parts of `tests/e2e-piprails.js`; `tests/e2e-port.js`, `tests/e2e-pq-util.js` and
+  `tests/e2e-more.js` are helpers. Run `tests/e2e.js` for the home page and the shared parts.
+- `tests/e2e-dice.js` runs in 3 shards (`--shards N`, ports from `E2E_PORTS=8780-8799`); `--only <section>`,
+  `--tags map,tree`, `--changed` and `--list` pick sections. Run it unfiltered once before landing a Pip Climb change.
 
-## Ports (v1.132.3)
+## Full e2e
 
-Every e2e server binds 127.0.0.1 only. Suites without a port range use `tests/e2e-port.js`: `freePortSync()` takes `E2E_PORT` if it is free, else a port the system picks (never 8765 or 8000), so parallel sessions do not collide. Suites with `pickPort()` check each port in their `E2E_PORTS` range before they bind.
+Every `tests/e2e*.js` except the helpers above, one after another:
+
+```sh
+for f in tests/e2e*.js; do case $f in *e2e-port.js|*e2e-pq-util.js|*e2e-more.js|*e2e-piprails-?*) continue;; esac
+  node "$f" "$KIROCREW_SCRATCH/out/$(basename "$f" .js)" > "$KIROCREW_SCRATCH/out/$(basename "$f" .js).log" 2>&1 \
+    && echo "ok   $f" || echo "FAIL $f"; done
+```
+
+About 75 minutes. The long ones: e2e-bugpath (6.5 min), e2e-dice (4 min), e2e-piprails (3 min), e2e-seabattle.
+A red e2e blocks a release: fix the app, or update the test when the app changed on purpose.
+
+## Bot sims (Pip Climb and others)
+
+```sh
+node tools/dice-sim.js 200 0,3,5 S,AS,MO,GT     # one table, a row for each weapon and level
+node tools/dice-wsim.js weapons 200 0,3 --jobs 2 > out.jsonl
+```
+
+Keep `--jobs` at 2 and 200 codes while tuning on the shared machine; run the full table once before landing.

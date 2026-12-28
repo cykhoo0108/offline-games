@@ -156,6 +156,7 @@
             the world's question (2 lines)
             ★ 8/15 ▬▬  Next: 2.5 Toaster Top   [Loot ×2] */
 .pq .wpick .world { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto auto auto; gap: 3px 10px; align-content: center; }
+.pq .wpick .world { padding-top: 4px; padding-bottom: 4px; }   /* v1.251.0 12 px text: 2 px less a side, so How to play and Bag stay on a 390 x 844 first screen */
 .pq .wpick .world .wtop { display: contents; }
 .pq .wpick .world .wn { grid-column: 1; grid-row: 1 / 3; align-self: start; }
 .pq .wpick .world .wt { grid-column: 2; grid-row: 1; flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }

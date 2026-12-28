@@ -226,7 +226,7 @@ select.btn { padding-right: 10px; }
 /* v1.251.0 Short phones (320 x 568, 390 x 664): a tighter masthead, so board and keys fit with no scroll. */
 @media (max-height: 700px) {
   .bar { padding-top: 6px; padding-bottom: 5px; }
-  .bar .btn { min-height: 40px; }
+  .bar .btn { min-height: 44px; }   /* the 44 px tap floor stays; the padding above is what tightens */
 }
 
 /* v1.251.0 Key dock: on a short phone the keys you need for every move (answer line, pad, the 4 tools)

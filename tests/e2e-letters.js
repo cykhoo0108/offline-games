@@ -202,7 +202,7 @@ const firstTwist = (lv, none) => {
   await page.screenshot({ path: path.join(OUT, 'letters-l4.png'), fullPage: true });
 
   // ---- stats page ----
-  await page.goto(BASE + 'stats/');
+  await page.goto(BASE + 'stats/#stats-letters');   // v1.211.0: stats live in the game's (i) sheet
   await page.waitForSelector('#stats-letters');
   const fv = (f) => page.textContent(`#stats-letters [data-field="${f}"] dd`);
   check((await fv('won')) === '2' && (await fv('sum-hints')) === '2' && (await page.textContent('#stats-letters')).includes('Level 2'), 'Stats page: Letter Sums solved, hints used, best per level');

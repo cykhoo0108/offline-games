@@ -258,7 +258,7 @@ async function pickPort() {
   check((await page.textContent('#continue').catch(() => '')).includes('Klondike'), 'menu Continue lists Klondike');
 
   // ---- stats page ----
-  await page.goto(BASE + 'stats/');
+  await page.goto(BASE + 'stats/#stats-klondike');   // v1.211.0: stats live in the game's (i) sheet
   await page.waitForSelector('#stats-klondike');
   const fv = (f) => page.textContent(`#stats-klondike [data-field="${f}"] dd`);
   check((await fv('won')) === '1', 'Stats page: Klondike won 1');

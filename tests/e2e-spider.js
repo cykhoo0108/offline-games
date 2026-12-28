@@ -255,7 +255,7 @@ async function pickPort() {
   check((await page.textContent('#continue').catch(() => '')).includes('Spider'), 'menu Continue lists Spider');
 
   // ---- stats page ----
-  await page.goto(BASE + 'stats/');
+  await page.goto(BASE + 'stats/#stats-spider');   // v1.211.0: stats live in the game's (i) sheet
   await page.waitForSelector('#stats-spider');
   check((await page.textContent('#stats-spider [data-field="won"] dd')) === '1', 'Stats page: Spider won 1');
 

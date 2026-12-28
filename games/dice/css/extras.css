@@ -127,7 +127,7 @@ svg.deepmark { width: 12px; height: 12px; fill: none; stroke: currentColor; stro
    the most threat points on level 5) on each level won with the picked class + weapon. Marks never take taps. */
 .levels button, .weapons button { position: relative; }
 .won-mk, .won-tk, .won-thr { position: absolute; pointer-events: none; display: inline-flex; align-items: center; color: var(--pencil); font: 700 var(--fs-min)/1 var(--mono); }
-.won-mk { top: 3px; right: 3px; gap: 1px; }
+.won-mk { top: 1px; right: 3px; gap: 1px; }   /* v1.251.0 12 px text: 2 px higher, so it clears the name */
 .won-tk { top: 2px; right: 2px; }
 .won-thr { bottom: 2px; left: 0; right: 0; justify-content: center; gap: 1px; color: var(--ty-atk); font-size: var(--fs-min); }
 .weapons button .won-mk svg, .levels button .won-tk svg, .levels button .won-thr svg { width: 10px; height: 10px; stroke-width: 3; }

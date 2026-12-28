@@ -102,7 +102,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await page.reload();
       check(!(await vis('#rw')), tag + ': still hidden after a reload');
       check(((await link()).wait || {}).snap === 1, tag + ': nothing lost on x');
-      await page.click('#ln-chip'); await page.waitForSelector('#pp');
+      await page.click('#ln-chip'); await page.waitForSelector('#pp'); await page.waitForLoadState('load');   // #pp is parsed before the page's scripts run
       check(await vis('#rw') && (await page.textContent('#rw-list')).includes('1 Snap'), tag + ': chip opens the Passport, Rewards at the top');
       check(await page.evaluate(() => document.getElementById('rw').getBoundingClientRect().top < document.querySelector('.pp-bal').getBoundingClientRect().top), tag + ': Rewards above the balance');
 

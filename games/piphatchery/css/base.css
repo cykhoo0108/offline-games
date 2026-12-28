@@ -19,6 +19,7 @@
 .ph.wrap { max-width: 560px; margin: 0 auto; padding: 8px 12px 28px; position: relative; z-index: 1; }
 .ph h2 { font-size: 1.25rem; line-height: 1.15; margin: 4px 0 8px; color: var(--ink); }
 .ph-body .btn { border: 1.5px solid var(--line2); background: var(--paper); color: var(--ink); border-radius: 12px; min-height: 48px; }
+.ph-body header.bar .btn { min-height: 44px; }   /* the shared header: Exit is 44 px high in every game */
 .ph-body .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
 .ph-body .btn[aria-pressed="true"] { background: #fff3cc; color: var(--ink); border: 2.5px solid var(--ink); font-weight: 700; }
 .ph-body .btn:disabled { opacity: .5; }

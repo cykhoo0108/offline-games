@@ -5,7 +5,7 @@
 .pq .hchip .pips.sv { bottom: -9px; }
 .pq .blk.silver { background: linear-gradient(160deg, #ffffff, #cfd5e6 45%, #8a93ad); color: #2a2f45; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 0 0 2px #fff, 0 0 10px rgba(150, 160, 190, .7); }
 .pq .blk.silver .ic { inset: 8px 9px 15px; opacity: .95; }
-.pq .blk.silver .ul { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: var(--fs-min); font-weight: 900; letter-spacing: .04em; }
+.pq .blk.silver .ul { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: var(--fs-min); font-weight: 800; letter-spacing: -.03em; }   /* v1.251.0 12 px: tight tracking, so TRICK fits a 33 px block at 320 */
 .pq .blk.silver.wait { filter: saturate(.4); opacity: .75; }
 .pq .fl.trf { color: #eef1f8; text-shadow: 0 1px 0 #5a6380, 0 0 6px rgba(90, 99, 128, .7); }
 .pq .skill .trw { color: #5a6380; }

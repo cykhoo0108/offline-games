@@ -92,7 +92,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await page.click('#side-pick [data-side="A"]');
       for (let i = 1; i < 5; i++) { await mapDot(i); check(await page.isDisabled('#b-map'), tag + ': Solo: world ' + i + ' locked'); }
       check((await page.textContent('#map-lock')).includes('10 solo quests in all, 0 of 10'), tag + ': Vale says 10 quests');
-      check(await page.locator('#maps .wban.locked').count() === 4, tag + ': 4 world cards greyed');
+      await mapDot(5);   // Kite Coast (v1.238.0)
+      check(await page.isDisabled('#b-map') && (await page.textContent('#map-lock')).includes('16 solo quests in all, 0 of 16'), tag + ': Solo: Kite Coast locked, 16 quests');
+      check(await page.locator('#maps .wban.locked').count() === 5, tag + ': 5 world cards greyed (Kite Coast since v1.238.0)');
       await shot(page, 'after-rails-locked-' + W);
       await page.click('#b-map-back');
       await page.click('#car-role + .car-dots [data-dot="3"]'); await page.click('#b-role');

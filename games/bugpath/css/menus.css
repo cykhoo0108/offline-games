@@ -98,6 +98,9 @@
 .tm-pop .aimb svg { width: 15px; height: 15px; flex: none; }
 .tm-pop .aimb[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .tmenu.sm .tm-pop .aimb { flex-direction: column; gap: 1px; font-size: var(--fs-min); }
+/* v1.251.0 12 px text made the 320 card 14 px taller than its 186 x 188 budget (ui/place.js). The aim row says "Shoot first"
+   (or "Mix") in its aria-label, so the narrow card drops the visible heading line. */
+.tmenu.sm .tm-pop .aimh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tm-fks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
 .tm-pop .fcard { align-items: flex-start; justify-content: flex-start; text-align: left; gap: 0; padding: 4px 6px; border: 2px solid var(--fg); }
 .fcard .fc1 { display: flex; width: 100%; justify-content: space-between; align-items: center; }
