@@ -2,6 +2,7 @@
 // position where the side to move has a forced mate in 1-5, or is threatened with mate in 1. Seeded, so the same
 // --seed gives the same games. Writes candidates (JSON lines) for tools/xiangqi-puzzles.js.
 //   node tools/xiangqi-mine.js --games 60 --seed 1 --out $KIROCREW_SCRATCH/xq-gen.jsonl
+//   --m1: keep mate in 1 only (fast; for tools/xiangqi-m1-mix.js)
 'use strict';
 const fs = require('fs');
 const X = require('../games/xiangqi/xiangqi-mate.js');
@@ -9,6 +10,7 @@ const P = X._p;
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const GAMES = +arg('games', 20), SEED = +arg('seed', 1), OUT = arg('out', 'xq-gen.jsonl');
+const M1 = process.argv.includes('--m1');
 
 function rng(a) {
   return function () {
@@ -29,7 +31,9 @@ for (let g = 0; g < GAMES; g++) {
   let kept = 0;
   while (!st.result && st.moves.length < 160) {
     const fen = X.toFen(st.board, st.turn);
-    if (st.moves.length >= 14) {
+    if (M1 && st.moves.length >= 14) {
+      if (new X.MateSearch().len(P.position(st.board, st.turn), 1)) { fs.writeSync(out, JSON.stringify({ fen, game: gid, kind: 'mate', n: 1 }) + '\n'); found++; kept++; }
+    } else if (st.moves.length >= 14) {
       const p = P.position(st.board, st.turn), S = new X.MateSearch({ maxNodes: 4e5 });
       let n = 0;
       try { n = S.len(p, 3); } catch (e) { n = -1; }

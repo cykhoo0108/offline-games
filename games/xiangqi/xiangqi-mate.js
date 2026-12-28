@@ -167,6 +167,19 @@
     return rows.join('/') + ' ' + (turn === 'b' ? 'b' : 'w');
   }
 
+  // The kind of mate a mating move gives, so a puzzle set can mix them: 'R-file', 'R-rank', 'C-file', 'C-rank',
+  // 'N-jump', 'P-up', 'P-side', plus '-disc' when another piece gives the check (a discovered check) and '-double'
+  // when two pieces do. fen: Red to move; m: 'h2e2'.
+  function matePattern(fen, m) {
+    var st = X.create(fen), f = idx(m.slice(0, 2)), t = idx(m.slice(2, 4)), pc = st.board[f].toUpperCase();
+    if (!X.move(st, f, t)) throw new Error('illegal move ' + m + ' in ' + fen);
+    var ch = X.checkers(st.board, st.turn), own = ch.some(function (c) { return c.f === t; });
+    var file = f % 9 === t % 9;
+    var shape = pc === 'N' ? 'jump' : pc === 'P' ? (file ? 'up' : 'side') : file ? 'file' : 'rank';
+    return pc + '-' + shape + (ch.length > 1 ? '-double' : own ? '' : '-disc');
+  }
+
+  X.matePattern = matePattern;
   X.mateIn = mateIn; X.mateTree = mateTree; X.lostIn = lostIn; X.mateThreat = threat; X.playMoves = play; X.toFen = toFen;
   X.sqName = sq; X.sqIndex = idx; X.MateSearch = Search;
   if (typeof module !== 'undefined' && module.exports) module.exports = X;

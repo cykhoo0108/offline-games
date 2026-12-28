@@ -120,7 +120,8 @@ position is turned round at build time). Types: Mate in 1, Mate in 2, Mate in 3,
 threatens mate in 1, or in 2 for Hard; find the one safe move); an Old books row shows only when old-book puzzles ship
 (none yet: the scans we found could not be read reliably). The list has today's puzzle (same on every phone, from the
 date: Monday and Tuesday Easy, Wednesday to Friday Medium, the weekend Hard, never a Mate in 1) with a day streak,
-then a row a type with solved count and stars; a type opens a grid of tiles (5 across, 4 under 360 px), all open.
+then a row a type with solved count and stars; the header button is Back (v1.246.1), to the Chinese Chess page with the
+New game box open (`./?new`); a type opens a grid of tiles (5 across, 4 under 360 px), all open.
 Play: a goal line, Moves left, **Hint** (1: rings the piece, 2: also the point; each costs a star), **Retry** (back to
 the start; stars already lost stay lost), **Show answer** after 3 wrong moves (plays the line; solved with 0 stars),
 **Next** after solving. A good move: their stored reply plays 400 ms later. Any move that mates at once is always
@@ -137,7 +138,9 @@ with noise) and keeps positions with a forced mate in 1-5 or a mate-in-1 threat;
 the solver `xiangqi-mate.js` (exhaustive, no null move, no time limit, no draw by repeat; a side with no move loses)
 and keeps it only if: mate in exactly n, one key move (or one piece to two points), Red not more than a chariot ahead,
 the key move does not just take a free chariot, at most 2 from one game, at most 3 stalemate wins, no one mating piece
-for more than half a type. Defend: Red is not in check, has no mate of its own in 2, Black has a mate in 1, and only 1-2
+for more than half a type. Mate in 1 (v1.246.1): at most 4 of one mate kind (`X.matePattern`: the piece, its move
+(file, rank, jump, up, side), and discovered or double check), at most 9 of one mating piece, no two with the same kind
+and key move; `tools/xiangqi-m1-mix.js` remixes that group alone from `xiangqi-mine.js --m1` games, keeping ids. Defend: Red is not in check, has no mate of its own in 2, Black has a mate in 1, and only 1-2
 moves (of one piece) stop it. A second source fills gaps: board positions (FEN only) from the MIT-licensed
 wukong-xiangqi puzzle set (see credits.html), each proved again; a mate in 1 there with the other side to move also
 makes a Defend. Stored per puzzle: the FEN, n, the tier, and `ok`, the tree of accepted moves (every move that still
