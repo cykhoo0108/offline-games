@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.236.0';
+const CACHE_VERSION = 'v1.237.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -106,12 +106,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/porch.webp',
   './img/posters/pipatlas.webp',
   './img/posters/piprows.webp',
   './img/posters/pipswap.webp',
   './img/posters/dice-v1.234.0.webp',
   './img/posters/piprails.webp',
-  './img/posters/sudoku-v1.233.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -330,6 +330,22 @@ const PRECACHE = [
   './games/gomoku/gomoku-fx.js',
   './games/gomoku/gomoku-ui.js',
   './games/gomoku/gomoku-worker.js',
+  './games/porch/',
+  './games/porch/index.html',
+  './games/porch/css/porch.css',
+  './games/porch/css/setup.css',
+  './games/porch/css/talk.css',
+  './games/porch/css/journal.css',
+  './games/porch/data/questions.js',
+  './games/porch/data/wilds.js',
+  './games/porch/porch.js',
+  './games/porch/porch-art.js',
+  './games/porch/porch-fx.js',
+  './games/porch/ui/core.js',
+  './games/porch/ui/setup.js',
+  './games/porch/ui/talk.js',
+  './games/porch/ui/journal.js',
+  './games/porch/ui/main.js',
   './js/run.js',
   './games/dice/',
   './games/dice/index.html',

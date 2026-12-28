@@ -42,7 +42,7 @@
       var it = L.ITEM[r.id];
       return { icon: ART[r.id], title: plural(r.n, it.name, it.many), sub: 'For Pip Swap. ' + (r.why === 'three' ? '3 Maths dailies in a day.' : gameName(r.why) ? gameName(r.why) + ' daily.' : 'A Maths daily.') };
     }
-    if (r.kind === 'stamp') return { icon: stamp(L.BY_ID[r.g] || { glyph: '?' }, 0), title: 'New stamp', sub: gameName(r.g) + '. +' + r.n + ' Pennies.' };
+    if (r.kind === 'stamp') return { icon: stamp(L.BY_ID[r.g] || { glyph: '?' }, 0), title: 'New stamp', sub: gameName(r.g) + (r.n ? '. +' + r.n + ' Pennies.' : '. A stamp only.') };
     // v1.226.0 Phase 2 rows: an open (a pact or box for another game), a keepsake, a milestone or quest prize.
     if (r.kind === 'open') { var op = L.OPEN[r.g]; return { icon: ART.open, title: 'Open: ' + (op ? op.name : ''), sub: op ? op.what + (op.game === 'dice' ? ' in Pip Climb' : '') + '. Buy it there.' : '' }; }
     if (r.kind === 'look') { var lk = L.LOOK[r.g]; return { icon: ART.look, title: lk ? lk.name : 'Keepsake', sub: lk && lk.soon ? 'Kept for a later update.' : 'In your Passport.' }; }

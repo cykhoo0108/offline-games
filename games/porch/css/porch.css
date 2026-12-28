@@ -1,0 +1,102 @@
+/* Pip Porch: shared tokens, the page frame, the talk card, the porch decorations. After ../../css/common.css
+   (Newsprint: paper, ink, a blue pencil, one red). Light and dark follow the app theme. Each level has its own ink
+   (and its own icon and name, so colour is never the only sign); Wild is lamp gold. */
+:root {
+  --pp-l1: #24548a;  /* First Look: pencil blue */
+  --pp-l2: #2f6b4a;  /* Open Up: porch green */
+  --pp-l3: #8a3b5c;  /* Look Back: dusk plum */
+  --pp-wild: #a86b00;
+  --pp-lamp: #f0c060;
+  --pp-face: #fbf8ef;
+  --pp-wildface: #fbefcf;
+  --pp-back: #e9e2d0;
+  --pp-wood: #b9a37c;
+}
+:root[data-theme="dark"] {
+  --pp-l1: #92b9e6;
+  --pp-l2: #8fd0a8;
+  --pp-l3: #e6a2c0;
+  --pp-wild: #f0c060;
+  --pp-lamp: #f0c060;
+  --pp-face: #232320;
+  --pp-wildface: #3a3220;
+  --pp-back: #2c2a24;
+  --pp-wood: #6b604c;
+}
+.lv1 { --lv: var(--pp-l1); }
+.lv2 { --lv: var(--pp-l2); }
+.lv3 { --lv: var(--pp-l3); }
+.lvw { --lv: var(--pp-wild); }
+
+.bar { position: relative; z-index: 3; background: var(--bg); }
+.how-b { width: 44px; padding: 0; }
+.how-b[hidden] { display: none; }
+.pp { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  min-height: calc(100vh - 62px); min-height: calc(100dvh - 62px); padding: 46px 14px 64px; display: flex; flex-direction: column; }
+.view { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.view[hidden] { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.small { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
+.foot { margin: 2px 0 0; text-align: center; font-size: .82rem; color: var(--muted); }
+.link { appearance: none; background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-size: .9rem; color: var(--pencil);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link.danger { color: var(--danger); }
+.link[hidden] { display: none; }
+.btn svg { width: 18px; height: 18px; }
+.acts { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+.acts.one { grid-template-columns: 1fr; }
+.acts .btn { min-height: 52px; font-size: 1.02rem; }
+.acts .next { font-weight: 700; }
+.skip { color: var(--muted); }
+.go { width: 100%; min-height: 50px; font-size: 1.05rem; font-weight: 700; }
+.go2 { width: 100%; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Decorations: a lamp on a cord, a string of small lights, a porch rail, a mug, a plant. Never in the way of a tap. */
+.deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.deco svg { position: absolute; }
+.deco .lights { top: 64px; left: 0; width: 100%; height: 26px; opacity: .55; }
+.deco .rail { bottom: 0; left: 0; width: 100%; height: 34px; opacity: .3; }
+.deco .lamp { top: 64px; right: 8px; width: 20px; height: 42px; opacity: .7; }
+.deco .mug { bottom: 22px; left: 8px; width: 28px; height: 25px; opacity: .55; }
+.deco .plant { bottom: 22px; right: 6px; width: 28px; height: 36px; opacity: .55; }
+:root[data-theme="dark"] .deco .lights { opacity: .7; }
+
+/* The talk card. */
+.tcard { position: relative; background: var(--pp-face); border: 1.5px solid var(--fg); border-radius: 14px;
+  box-shadow: 0 1px 0 var(--fg), 0 6px 18px rgba(0, 0, 0, .08); padding: 16px 18px 18px; display: flex; flex-direction: column; }
+:root[data-theme="dark"] .tcard { border-color: #5a5a55; box-shadow: 0 1px 0 #000, 0 6px 18px rgba(0, 0, 0, .4); }
+.tcard::before { content: ""; position: absolute; inset: 6px; border: 1px dashed color-mix(in srgb, var(--lv) 45%, transparent); border-radius: 10px; pointer-events: none; }
+.tcard .lvtag { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; color: var(--lv); font-weight: 700; font-size: .78rem;
+  letter-spacing: .06em; text-transform: uppercase; border: 1.5px solid currentColor; border-radius: 20px; padding: 2px 10px 2px 7px; background: var(--pp-face); }
+.tcard .lvtag svg { width: 15px; height: 15px; }
+.tcard .q { font-family: var(--serif); font-weight: 700; font-size: 1.62rem; line-height: 1.22; margin: 18px 0 10px; text-wrap: balance; }
+.tcard.big .q { margin: auto 0; padding: 0 0 12px; font-size: 1.9rem; text-align: center; }
+.tcard.big .hint { margin: 0 0 0; padding-right: 30px; }
+.tcard .hint { color: var(--muted); font-size: .88rem; margin: auto 0 0; }
+.tcard .corner { position: absolute; right: 14px; bottom: 12px; width: 26px; height: 26px; color: var(--lv); opacity: .8; }
+.tcard.wild { background: var(--pp-wildface); border-color: var(--pp-wild); }
+.tcard.wild::before { border-style: solid; border-width: 2px; border-color: color-mix(in srgb, var(--pp-wild) 40%, transparent); }
+.tcard.cback { background: var(--pp-back);
+  background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pp-wild) 30%, transparent) 2px, transparent 2.5px);
+  background-size: 18px 18px; align-items: center; justify-content: center; }
+.tcard.cback::before { border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+.tcard.cback .bk { width: 64px; height: 64px; color: var(--fg); opacity: .75; }
+
+/* Level strip: three steps, the current one lit. */
+.steps { display: flex; gap: 4px; }
+.steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.steps i.done { background: color-mix(in srgb, var(--fg) 55%, transparent); }
+.steps i.on { background: var(--lv); }
+
+@media (max-width: 360px) {
+  .pp { padding: 34px 10px 52px; }
+  .bar h1 { font-size: 1.25rem; }
+  .tcard { padding: 14px 14px 14px; }
+  .tcard .q { font-size: 1.36rem; margin: 14px 0 8px; }
+  .tcard.big .q { font-size: 1.5rem; }
+  .deco .mug, .deco .plant { display: none; }
+}
+
+/* The card back laid over a card while it is dealt (porch-fx.js removes it). */
+.tcard .fxback { position: absolute; inset: -1.5px; z-index: 2; margin: 0; }
