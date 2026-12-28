@@ -1,0 +1,126 @@
+/* Sudoku Learn (v1.244.0): the lesson list, a lesson, and the Next trick hint on the game board. Light and dark.
+   Colour is never the only sign: trick cells have a ring, notes that go are struck, a placed digit is filled. */
+.sudoku, .learn {
+  --l-blue: #1f6fd1; --l-blue-soft: #dbe8f8;   /* colours from the mock (offline-apps-design/new-ideas/sudoku-tutorial/) */
+  --l-coral: #d9583b; --l-gold: #d9a63a; --l-gold-soft: #f6e6b0;
+  --l-area: color-mix(in srgb, var(--pencil) 10%, var(--card)); --l-area2: color-mix(in srgb, #d9a63a 16%, var(--card));
+  --l-ca: color-mix(in srgb, #2f6fd0 16%, var(--card)); --l-cb: color-mix(in srgb, #d9533b 15%, var(--card));
+}
+:root[data-theme="dark"] .sudoku, :root[data-theme="dark"] .learn {
+  --l-blue: #6fb0ff; --l-blue-soft: #1b2b40;
+  --l-coral: #ff9a6b; --l-gold: #e9c23a; --l-gold-soft: #4a3c12;
+  --l-area: color-mix(in srgb, var(--pencil) 14%, var(--card)); --l-area2: color-mix(in srgb, #e8bf5a 14%, var(--card));
+  --l-ca: color-mix(in srgb, #7aa9f5 20%, var(--card)); --l-cb: color-mix(in srgb, #ff8a73 18%, var(--card));
+}
+
+/* ---- the screen ---- */
+.learn {
+  --board: min(94vw, 420px, calc(100vh - 330px));
+  --board: min(94vw, 420px, calc(100dvh - 330px));
+  --wide: max(var(--board), min(100%, 420px));
+  --given: var(--fg); --entered: var(--pencil);
+  max-width: 560px; margin: 0 auto; padding: 10px 10px 16px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.sudoku[hidden], .learn[hidden], .l-list[hidden], .l-lesson[hidden] { display: none; }
+.l-list, .l-lesson { width: var(--wide); min-width: 270px; display: flex; flex-direction: column; gap: 10px; }
+.l-lesson { align-items: center; }
+.l-top { width: 100%; display: flex; align-items: center; gap: 8px; }
+.l-top h2 { margin: 0; flex: 1; font-family: var(--serif); font-size: 1.25rem; line-height: 1.15; min-width: 0; }
+.l-list .l-top h2 { text-align: right; }
+.l-top .btn { min-height: 44px; min-width: 44px; }
+.l-step { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* list */
+.l-next { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.l-next .btn { min-height: 44px; min-width: 64px; }
+.l-chapters { display: flex; flex-direction: column; gap: 6px; }
+.l-ch { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.l-ch summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px; box-sizing: border-box; font-weight: 700; }
+.l-chn { font-family: var(--serif); width: 1.4em; text-align: center; }
+.l-chname { flex: 1; }
+.l-chc { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+.l-rows { list-style: none; margin: 0; padding: 0 0 6px; }
+.l-row { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px 6px 22px; border: 0; border-top: 1px solid var(--line);
+  background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.l-row:hover { background: var(--rel, color-mix(in srgb, var(--fg) 6%, var(--card))); }
+.l-num { width: 1.6em; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.l-name { flex: 1; }
+.l-mark { width: 1.4em; text-align: center; font-size: 1.1rem; color: var(--muted); }
+.l-tick .l-mark { color: var(--ok); }
+.l-star .l-mark { color: var(--l-gold); }
+
+/* lesson card: 3 lines at 320 wide, never scrolls */
+.l-card { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; min-height: calc(3 * 1.35em + 20px); line-height: 1.35;
+  border: 1px solid var(--line); border-left: 4px solid var(--l-blue); border-radius: var(--radius); background: var(--card); font-size: 1rem; }
+.l-right .l-card { border-left-color: var(--ok); color: var(--ok); font-weight: 700; }
+.l-board-wrap { position: relative; }
+.l-board .cell { cursor: pointer; }
+.l-links { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); pointer-events: none; overflow: visible; }
+.l-ln { stroke: var(--l-blue); stroke-width: .9; stroke-linecap: round; }
+.l-weak { stroke-dasharray: 1.6 1.6; }
+.l-dots { display: flex; gap: 6px; justify-content: center; min-height: 10px; }
+.l-dots span { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--fg); box-sizing: border-box; }
+.l-dots span.on { background: var(--fg); }
+.l-btns { width: 100%; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.l-btns .btn { flex: 1; min-height: 48px; max-width: 200px; font-size: 1rem; }
+.l-pad { width: 100%; }
+.l-pad[hidden] { display: none; }
+.l-pad.l-notes .btn { font-family: inherit; font-size: 1.05rem; font-weight: 500; color: var(--pencil); }
+
+/* tally strip (Phistomefel ring) */
+.l-tally { width: 100%; display: grid; grid-template-columns: auto repeat(9, 1fr); gap: 2px; font-size: .8rem; text-align: center; font-variant-numeric: tabular-nums; }
+.l-tally[hidden] { display: none; }
+.l-tally span { padding: 2px 0; line-height: 1.25; border-radius: 3px; }
+.l-tally b { display: block; border-bottom: 1px solid var(--line); }
+.l-tl { text-align: right; padding-right: 4px !important; color: var(--muted); }
+.l-tl::first-line { color: var(--l-blue); }
+.l-tc-on { background: var(--l-gold-soft); font-weight: 700; }
+
+/* ---- marks on a lesson board (and their shapes) ---- */
+.cell.l-area { background: var(--l-area); }
+.cell.l-area2 { background: var(--l-area2); }
+.cell.l-area.l-area2 { background: repeating-linear-gradient(135deg, var(--l-area) 0 4px, var(--l-area2) 4px 8px); }
+.cell.l-ca { background: var(--l-ca); }
+.cell.l-cb { background: var(--l-cb); }
+.cell.l-blk { background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--fg) 30%, transparent) 4px 5px), var(--l-area); }
+.cell.l-pat, .cell.tr-pat { box-shadow: inset 0 0 0 3px var(--l-blue); }
+.cell.l-tap { box-shadow: inset 0 0 0 2px var(--l-coral); }
+.cell.l-pat.l-tap { box-shadow: inset 0 0 0 2px var(--l-coral), inset 0 0 0 4px var(--l-blue); }
+.cell.l-sel { box-shadow: inset 0 0 0 3px var(--fg); background: var(--accent-soft); }
+.cell.l-place, .cell.tr-place { background: var(--l-gold-soft); color: var(--fg); font-weight: 700; box-shadow: inset 0 0 0 3px var(--l-gold); }
+.notes .l-dig { font-weight: 800; color: var(--fg); }
+.l-board .notes span:not(.l-dig) { opacity: .72; }
+.cell.l-clr .notes span, .cell.tr-clr .notes span { position: relative; }
+.cell.l-s1 .notes span:nth-child(1), .cell.l-s2 .notes span:nth-child(2), .cell.l-s3 .notes span:nth-child(3),
+.cell.l-s4 .notes span:nth-child(4), .cell.l-s5 .notes span:nth-child(5), .cell.l-s6 .notes span:nth-child(6),
+.cell.l-s7 .notes span:nth-child(7), .cell.l-s8 .notes span:nth-child(8), .cell.l-s9 .notes span:nth-child(9),
+.cell.tr-c1 .notes span:nth-child(1), .cell.tr-c2 .notes span:nth-child(2), .cell.tr-c3 .notes span:nth-child(3),
+.cell.tr-c4 .notes span:nth-child(4), .cell.tr-c5 .notes span:nth-child(5), .cell.tr-c6 .notes span:nth-child(6),
+.cell.tr-c7 .notes span:nth-child(7), .cell.tr-c8 .notes span:nth-child(8), .cell.tr-c9 .notes span:nth-child(9) {
+  color: var(--l-coral); opacity: 1; font-weight: 800; text-decoration: line-through; text-decoration-thickness: 2px;
+}
+.cell.tr-area { background: var(--l-area); }
+.cell.tr-clr { box-shadow: inset 0 0 0 2px var(--l-coral); }
+.cell.tr-wrong { box-shadow: inset 0 0 0 3px var(--danger); }
+
+/* right: a green pulse; wrong: a small shake */
+.l-right .l-board { animation: l-pulse .6s ease-out; }
+@keyframes l-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.l-shake .l-card { animation: l-shake .35s ease-in-out; }
+@keyframes l-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.l-board .cell, .l-card { transition: background-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .l-right .l-board, .l-shake .l-card { animation: none; }
+  .l-board .cell, .l-card { transition: none; }
+}
+.l-lesson.l-still .l-board, .l-lesson.l-still .l-card { animation: none; transition: none; }   /* Effects off */
+
+/* ---- the game screen: Learn button, Next trick ---- */
+.hint-pair { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.hint-pair .ln-hint-row { margin-top: 0; }
+.tr-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.tr-line { width: var(--wide); min-width: 270px; margin: 0; text-align: center; font-size: .92rem; color: var(--fg); }
+.tr-line[hidden] { display: none; }
+.tr-learn { background: none; border: 0; padding: 4px 2px; color: var(--pencil); text-decoration: underline; font: inherit; font-weight: 700; cursor: pointer; min-height: 32px; }
+@media (max-width: 360px) { .settings .btn { padding: 6px 4px; font-size: .85rem; } }

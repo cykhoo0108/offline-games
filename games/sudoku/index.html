@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="sudoku.css">
+  <link rel="stylesheet" href="sudoku-learn.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="../../css/link-hint.css">
   <link rel="stylesheet" href="../../css/look-row.css">
@@ -65,8 +66,13 @@
       <button id="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
     </div>
     <div id="pad" class="pad no-zoom" aria-label="Number pad"></div>
-    <div class="ln-hint-row" id="ln-hint-row" hidden><button id="ln-hint" class="btn ln-hint" type="button">Pip hint</button></div>
+    <div class="hint-pair">
+      <div class="ln-hint-row" id="ln-hint-row" hidden><button id="ln-hint" class="btn ln-hint" type="button">Pip hint</button></div>
+      <div class="ln-hint-row tr-row" id="tr-row" hidden><button id="trick" class="btn tr-btn" type="button" title="Names the next solving trick; tap again to light it, again to play it (counts as Assist)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg> Next trick</button></div>
+    </div>
+    <p id="tr-line" class="tr-line" aria-live="polite" hidden></p>
     <div class="settings">
+      <button id="learn-btn" class="btn" type="button" title="Learn the solving tricks, one at a time">Learn</button>
       <button id="challenge" class="btn" type="button" title="A shuffled Master or Extreme puzzle: Assist off, 2 mistakes at most, first try">Challenge</button>
       <button id="assist" class="btn" type="button" aria-pressed="false" title="Shade full rows, columns and boxes, and where the chosen digit cannot go">Assist</button>
       <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
@@ -74,6 +80,22 @@
     <div class="looks lk-page" data-look-game="sudoku" data-look-key="og.sudoku.looks.v1" data-look-rec="sudoku"></div>
     <p class="hint">Keys: arrows move, 1–9 enter, Backspace erases, N notes, U undo, P pause, Esc resume. Timer pauses when you leave.</p>
   </main>
+  <section id="learn" class="learn" aria-label="Learn Sudoku tricks" hidden>
+    <div id="l-list" class="l-list">
+      <div class="l-top"><button id="l-back" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Sudoku</button><h2>Learn</h2></div>
+      <div id="l-next" class="l-next"></div>
+      <div id="l-chapters" class="l-chapters"></div>
+    </div>
+    <div id="l-lesson" class="l-lesson" hidden>
+      <div class="l-top"><button id="l-up" class="btn" type="button" aria-label="Back to the lessons"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="l-title"></h2><span id="l-step" class="l-step"></span></div>
+      <p id="l-card" class="l-card" aria-live="polite"></p>
+      <div class="l-board-wrap"><div id="l-board" class="board l-board" role="grid" aria-label="Lesson board"></div><svg id="l-links" class="l-links" viewBox="0 0 90 90" aria-hidden="true"></svg></div>
+      <div id="l-tally" class="l-tally" role="img" hidden></div>
+      <div id="l-dots" class="l-dots" aria-hidden="true"></div>
+      <div id="l-btns" class="l-btns"></div>
+      <div id="l-pad" class="pad l-pad" aria-label="Number pad" hidden></div>
+    </div>
+  </section>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
     <div class="panel">
       <h2 id="ov-title">Solved!</h2>
@@ -139,6 +161,14 @@
   <script src="../../js/link-hint.js"></script>
   <script src="../../js/link-late.js"></script>
   <script src="sudoku-ui.js"></script>
+  <script src="sudoku-steps.js"></script>
+  <script src="data/lesson-text.js"></script>
+  <script src="data/lesson-grids.js"></script>
+  <script src="sudoku-learn.js"></script>
+  <script src="sudoku-learn-board.js"></script>
+  <script src="sudoku-learn-list.js"></script>
+  <script src="sudoku-trick-ui.js"></script>
+  <script src="sudoku-learn-lesson.js"></script>
   <script src="../../js/collect-art.js"></script>
   <script src="../../js/collect-art6.js"></script>
   <script src="../../js/look-row.js"></script>

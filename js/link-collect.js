@@ -37,7 +37,7 @@
   // What routes read. store: localStorage (or a test store). s: the og.link.v1 state (read from store when left out).
   function facts(store, s, now) {
     var st = json(store, 'og.stats.v1'), q = json(store, 'og.piprails.quests.v1'), so = json(store, 'og.piprails.solo.v1');
-    return { s: s || L.read(store), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now),
+    return { s: s || L.read(store), learn: obj(obj(json(store, 'og.sudoku.learn')).l), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now),
       climb: climbOf(json(store, 'og.dice.meta.v1'), json(store, 'og.dice.level.v1')), swap: swapOf(json(store, 'og.pipswap.v1')), bp: json(store, 'og.bugpath.v2') || {} };
   }
   // v1.231.0 Pip Climb Mastery: what Pip Climb's own record proves (og.dice.meta.v1 won.w, games/dice/meta/player.js M.winAdd and,
@@ -84,6 +84,9 @@
     // v1.233.0 Phase 7: Sudoku wins at Expert or harder (sums.top from now; an old Expert+ best counts 1), stamped games
     if (r.top) { var sd = obj(f.stats.sudoku), bs = obj(sd.best), old = C.SUDOKU_TOP.some(function (lv) { return bs[lv] || bs[lv + '-assist']; }) ? 1 : 0;
       return [Math.min(Math.max(num(obj(sd.sums).top), old), r.top), r.top]; }
+    // v1.244.0 Sudoku Learn: lessons whose Try it is done (og.sudoku.learn l.<id>.t)
+    if (r.learn) { var nl = 0; Object.keys(f.learn).forEach(function (k) { if (obj(f.learn[k]).t) nl++; }); return [Math.min(nl, r.learn), r.learn]; }
+    if (r.learnAll) return [r.learnAll.filter(function (k) { return obj(f.learn[k]).t; }).length, r.learnAll.length];
     if (r.stamps) return [Math.min(Object.keys(f.s.stamps || {}).length, r.stamps), r.stamps];
     if (r.swapBoss) return [swapBoss(f, r.swapBoss), 1];   // v1.234.0
     if (r.climbLv) return [f.climb.top >= r.climbLv ? 1 : 0, 1];

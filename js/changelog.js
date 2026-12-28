@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.244.0', date: '2026-12-28', items: [
+      { g: ['sudoku'], h: 'New: Learn 27 tricks', t: 'Sudoku: tap Learn to learn 27 solving tricks, one at a time. See each one, try it on a real board, then practise it.' },
+      { g: ['sudoku'], h: 'Next trick hint', t: 'Sudoku: the Next trick button names the trick that moves your puzzle on. Tap again to light its cells, again to play it. Free, counts as Assist.' },
+      { g: ['sudoku'], h: 'Chalk board paper', t: 'Sudoku: learn 10 tricks for the Chalk board paper. Learn every trick in chapter 4 to open Cross.' }
+    ] },
     { version: 'v1.243.1', date: '2026-12-28', items: [
       { g: ['dice'], h: 'Warrior rage vs threats', t: 'Pip Climb: Warrior\u2019s Deep Rage box now also helps with threats on. A foe hit of 5 or more past your block gives 1 more Fury.' }
     ] },
@@ -53,11 +58,6 @@
       { g: ['pipatlas'], h: '4 seasons, 4 goals', t: 'Pip Atlas: each season scores 2 of 4 goal cards. Coins pay every season. Moles dig in, and each empty square next to them costs a star.' },
       { g: ['pipatlas'], h: 'Solo, friends or a table', t: 'Pip Atlas: beat the solo target, pass one phone round 2 to 4 mappers, or let a Host phone flip for the table. The same code deals the same game.' },
       { g: ['pipatlas'], h: 'Two maps and a daily', t: 'Pip Atlas: Green Vale has hills, Misty Isles has lakes. Today\u2019s map is the same for everyone. Tap the map to move the shape, drag it, then Draw it here.' }
-    ] },
-    { version: 'v1.235.0', date: '2026-12-28', items: [
-      { g: ['piprows'], h: 'New game: Pip Rows', t: 'Pip Rows: a new dice game in Quick play. Roll 6 dice and cross numbers in 4 rows, left to right only. Skip too many and you lose points.' },
-      { g: ['piprows'], h: 'Bots or friends', t: 'Pip Rows: play 1 to 3 Pip bots (Easy, Fair or Sharp), or pass one phone round 2 to 5 people. Tap a row to cross its lit box.' },
-      { g: ['piprows'], h: 'Daily and dice codes', t: 'Pip Rows: a Daily for everyone, and codes like R-40718: same code, same dice. Undo your last mark before you pass. Light and dark.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

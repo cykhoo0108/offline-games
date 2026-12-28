@@ -65,6 +65,12 @@
     for (i = 1; i < 12; i++) if (i % 4) g += 'M' + (8 + i * 4) + ' 8v48M8 ' + (8 + i * 4) + 'h48';
     return svg(sgrid('<rect x="8" y="8" width="48" height="48" fill="#f3f8fd"/><path d="' + g + '" stroke="#9cc2e6" stroke-width=".6"/>'));
   };
+  // v1.244.0 Chalk board: a green board with chalk lines and digits.
+  ART['sudoku.paper.chalk'] = function () {
+    var s = '<rect x="6" y="6" width="52" height="52" rx="3" fill="#8a5a2b"/><rect x="9" y="9" width="46" height="46" fill="#2f4f3e"/>', i;
+    for (i = 1; i < 3; i++) s += '<path d="M' + (9 + i * 15.3) + ' 10v44M10 ' + (9 + i * 15.3) + 'h44" stroke="#e8efe6" stroke-width="1.1" opacity=".75"/>';
+    return svg(s + '<text x="16.5" y="21" text-anchor="middle" font-family="serif" font-weight="700" font-size="10" fill="#f4f6ef">7</text><text x="47.5" y="37" text-anchor="middle" font-family="serif" font-size="10" fill="#f3e3a0">3</text>');
+  };
   // Frames: your Pip in the frame (js/town-art.js draws the ring behind Pip). Without town-art: the ring alone.
   function frameArt(n) {
     var T = root.OGTownArt;

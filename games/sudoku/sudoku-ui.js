@@ -31,6 +31,7 @@
   var mainEl = document.querySelector('.sudoku');
   var assistBtn = $('assist'), assistTag = $('assist-tag');
   var chOv = $('ch-ov'), chTag = $('ch-tag');   // v1.226.0 Sudoku Challenge
+  var G = window.SudokuGame = {};   // v1.244.0 hooks for Learn and the Next trick hint (filled in below)
 
   // Row, column and box neighbours of each cell.
   var PEERS = [];
@@ -137,6 +138,7 @@
         assist: assist   // Assist was on at some point in this game (Stats extra)
       };
       combo = null;
+      if (G.onMove) G.onMove();
       sel = firstEmpty();
       diffSel.value = c.difficulty;
       statusEl.textContent = '';
@@ -162,7 +164,7 @@
     if (!g) return;
     S = { code: null, daily: null, challenge: 1, elapsed: 0, difficulty: g.difficulty, puzzle: g.puzzle, solution: g.solution, values: g.puzzle.slice(),
       notes: new Array(81).fill(0), counted: new Array(81).fill(0), history: [], mistakes: 0, solved: false, lost: false, paused: false, assist: false };
-    combo = null; sel = firstEmpty(); diffSel.value = g.difficulty;
+    combo = null; if (G.onMove) G.onMove(); sel = firstEmpty(); diffSel.value = g.difficulty;
     save(); render(); startClock();
     toast('Challenge: ' + label(g.difficulty) + ', shuffled. Assist is off. ' + Sudoku.CHALLENGE.mistakes + ' mistakes at most.', 6000);
   }
@@ -187,7 +189,7 @@
     runningSince = now;
   }
   function startClock() {
-    if (S && !S.solved && !S.paused && !runningSince && document.visibilityState !== 'hidden') runningSince = Date.now();
+    if (S && !S.solved && !S.paused && !G.held && !runningSince && document.visibilityState !== 'hidden') runningSince = Date.now();
     renderTime();
   }
   function stopClock() {
@@ -227,6 +229,7 @@
   function aOn() { return assist && !(S && S.challenge); }
 
   function record(idxs) {
+    if (G.onMove) G.onMove();   // v1.244.0 a move clears the Next trick hint's taps and marks
     S.history.push(idxs.map(function (j) { return [j, S.values[j], S.notes[j]]; }));
     if (S.history.length > 300) S.history.shift();
   }
@@ -319,7 +322,8 @@
     var ex = S.assist ? { mistakes: S.mistakes, assist: true } : { mistakes: S.mistakes };
     if (S.challenge && Sudoku.challengeState(S) === 'won') ex.challenge = true;
     if (/^(expert|master|extreme)$/.test(S.difficulty)) ex.top = true;   // v1.233.0 a win at Expert or harder (opens Cross: 5 of them)
-    if (S.phints) ex.hints = S.phints;   // v1.227.0 Pip hints used (the game also counts as Assist)
+    if (S.phints) ex.hints = S.phints;
+    if (S.tricks) ex.tricks = S.tricks;   // v1.244.0 Next trick hint taps (the game also counts as Assist)   // v1.227.0 Pip hints used (the game also counts as Assist)
     if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day;   // v1.228.0 a missed daily, played late
     var rec = window.Stats ? Stats.record('sudoku', { result: 'win', timeMs: S.elapsed, level: bk, extra: ex, daily: !!S.daily && S.daily === Sudoku.dateKey() }) : null;
     showResult(isBest && prev ? ' (new best!)' : '');
@@ -399,6 +403,7 @@
   function render() {
     crossUI();
     if (hintUI) hintUI.refresh();
+    if (G.onRender) G.onRender();
     var sv = S.values[sel];
     var ad = aOn() ? (sv || pick) : 0;
     var sh = aOn() ? (isCross() ? X : Sudoku).assistShade(S.values, S.solution, ad) : null, cx = isCross(), sd = cx && X.onDiag(sel);
@@ -417,6 +422,7 @@
       else if (sv && v === sv) cls += ' same';
       else if (PEERS[sel].indexOf(i) >= 0 || (sd && ((X.D1.indexOf(sel) >= 0 && X.D1.indexOf(i) >= 0) || (X.D2.indexOf(sel) >= 0 && X.D2.indexOf(i) >= 0)))) cls += ' rel';
       if (sh) { if (sh.done[i]) cls += ' a-done'; else if (sh.zone[i]) cls += ' a-zone'; }
+      if (G.marks && G.marks[i]) cls += ' ' + G.marks[i];   // v1.244.0 Next trick hint (sudoku-trick-ui.js)
       var locked = aOn() && v && !S.puzzle[i] && v === S.solution[i];
       if (locked) cls += ' locked';
       var el = cells[i];
@@ -612,7 +618,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (!S) return;
+    if (!S || G.held) return;   // v1.244.0 Learn is open: its own keys
     if (codeOv.classList.contains('show')) {
       if (e.key === 'Escape') closeCodeDialog();
       return;
@@ -646,6 +652,35 @@
     else handled = false;
     if (handled) e.preventDefault();
   });
+
+  // ---- v1.244.0 the game for Learn (sudoku-learn-*.js) and the Next trick hint (sudoku-trick-ui.js). ----
+  // place(i): the right digit, as a hint (Assist). clear([[cell, mask]]): notes off. hold(on): Learn covers the game.
+  G.state = function () { return S; };
+  G.isCross = isCross;
+  G.can = function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused && !isCross(); };
+  G.select = function (i) { sel = i; render(); };
+  G.toast = toast;
+  G.render = function () { if (S) render(); };
+  G.place = function (i) {
+    var v = S.solution[i], bit = 1 << v, changed = [i];
+    PEERS[i].forEach(function (p) { if (S.notes[p] & bit) changed.push(p); });
+    record(changed);
+    S.values[i] = v; S.notes[i] = 0;
+    PEERS[i].forEach(function (p) { S.notes[p] &= ~bit; });
+    Sudoku.countEntry(S.counted, i, true);
+    sel = i;
+    checkWin(); save(); render();
+  };
+  G.clear = function (list) {
+    var hit = list.filter(function (e) { return !S.values[e[0]] && (S.notes[e[0]] & e[1]); });
+    if (hit.length) { record(hit.map(function (e) { return e[0]; })); hit.forEach(function (e) { S.notes[e[0]] &= ~e[1]; }); }
+    save(); render();
+  };
+  G.assist = function () { startClock(); S.assist = true; S.tricks = (S.tricks || 0) + 1; save(); };
+  G.hold = function (on) { G.held = !!on; if (on) { stopClock(); if (S) save(); } else startClock(); };
+  G.playCode = function (code) { return playCode(code, null); };
+  G.newRandom = function (diff) { return inProgress() ? confirmNew(diff) : newRandom(diff); };
+  G.cells = cells;
 
   // ---- v1.227.0 Pip hint (Linked games, js/link-hint.js): a token fills one right digit. Not in a daily or a Challenge.
   // A hinted game counts as Assist (its own best, Stats counts it), so bests stay honest.
