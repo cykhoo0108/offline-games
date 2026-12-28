@@ -9,7 +9,7 @@
   function stopsOf(L) { var set = {}; L.forEach(function (id) { var l = MAP.links[id]; set[l.a] = 1; set[l.b] = 1; }); return Object.keys(set).map(Number); }
   // The numbers a quest can ask for, from a finished sheet S (of the map in play).
   R.questStats = function (S) {
-    var F = R.finalScore(S, true), cnt = {}, mons = {}, corners = {}, hubLines = 0, bridges = {}, sets = {}, gatesOnOne = 0, run = 0, stairs = 0;
+    var F = R.finalScore(S, true), cnt = {}, mons = {}, corners = {}, hubLines = 0, bridges = {}, sets = {}, gatesOnOne = 0, run = 0, stairs = 0, lanes = 0, laneLine = 0;
     S.lines.forEach(function (L) {
       var st = stopsOf(L), g = 0;
       st.forEach(function (s) {
@@ -23,6 +23,7 @@
       gatesOnOne = Math.max(gatesOnOne, g);
       L.forEach(function (id) { var t = MAP.links[id].tag; if (t === 'bridge') bridges[id] = 1; if (t && t.charAt(0) === 's') { sets[t] = 1; stairs++; } });
       run = Math.max(run, R.mapBonus(L).run.length);
+      if (D.rule === 'wind') { var ln = R.mapBonus(L).n; lanes += ln; laneLine = Math.max(laneLine, ln); }   // Kite Coast: wind lane squares
     });
     var j3 = 0;
     for (var s in cnt) if (cnt[s] >= 3) j3++;
@@ -30,7 +31,7 @@
       total: F.total, best: F.best, districts: Math.max.apply(null, F.lines.map(function (l) { return l.districts; })),
       landmarks: Object.keys(mons).length, flyTwice: F.fly.twice, flyUsed: F.fly.once + F.fly.twice, junc3: j3, junc: F.junc.pts,
       corners: Object.keys(corners).length, hubLines: hubLines, run: run, bridges: Object.keys(bridges).length,
-      stairSets: Object.keys(sets).length, stairs: stairs, gatesOnOne: gatesOnOne, wild: S.wild || 0,
+      stairSets: Object.keys(sets).length, stairs: stairs, gatesOnOne: gatesOnOne, lanes: lanes, laneLine: laneLine, wild: S.wild || 0,
       noWildTotal: (S.wild || 0) ? 0 : F.total
     };
   };
@@ -87,6 +88,17 @@
       Q('jn', 'junc3', 1, 2, 'Meeting point', 'A stop on 3 or more of your lines.'),
       Q('mr', 'stairs', 2, 2, 'Stair climber', 'Ride 2 stairs in one game.'),
       Q('hd', 'noWildTotal', 125, 3, 'No shortcuts', 'Score 125 or more and never use a Secret Passage.')
+    ],
+    // v1.235.0 (Phase 7.2): casual bot rates, Day / Night, in offline-apps-design/linked-games/phase7-2/kite/NOTES.md
+    kite: [
+      Q('s1', 'total', 140, 1, 'Good start', 'Score 140 or more in one game.'),
+      Q('wd', 'lanes', 6, 1, 'Catch the wind', 'Draw 6 squares of track along the wind lanes in one game.'),
+      Q('s2', 'total', 160, 2, 'High flyer', 'Score 160 or more in one game.'),
+      Q('ln', 'districts', 7, 2, 'Long line', 'One line through 7 districts.'),
+      Q('lm', 'landmarks', 8, 2, 'Every sight', 'Visit all 8 landmarks in one game.'),
+      Q('fl', 'flyTwice', 3, 2, 'Over and under', 'Use both ways of 3 flyovers.'),
+      Q('mr', 'laneLine', 6, 2, 'Ride the wind', 'One line runs 6 squares along the wind lanes.'),
+      Q('hd', 'noWildTotal', 125, 3, 'No shortcuts', 'Score 125 or more and never use a Sea Breeze.')
     ]
   };
   // A world's 2 maps (A day, B night) share its 8 quests and their record (v1.212.0).
