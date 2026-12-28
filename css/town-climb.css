@@ -1,0 +1,40 @@
+/* Pip Town's Climb Yard (v1.231.0, Pip Climb Mastery, offline-apps-design/linked-games/mastery/DESIGN.md): the hill with
+   the Climb Tower, then 6 class plots (2 a row at 390 and 320): a class banner and one post a weapon (pennant on top,
+   gold trophy below). Light only, after css/town.css. js/town-climb.js. */
+.cy { margin: 0 0 18px; }
+.cy-box { border: 2px solid #3a3326; border-radius: 8px; border-bottom-width: 8px; border-bottom-color: #a9a294; background: #e4efcf; overflow: hidden; }
+.cy-hillw { position: relative; border-bottom: 2px solid #3a3326; background: linear-gradient(#dcebf2, #eef5e6); }
+.cy-hill { display: block; width: 100%; height: auto; }
+.cy-tw { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 700 .74rem var(--font); color: #3a3326; }
+.cy-tw span { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #fffaf0; border: 1.5px solid #3a3326; }
+.cy-tw.on span { background: #f6d978; }
+.cy-plots { list-style: none; margin: 0; padding: 8px 6px 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 6px; }
+.cy-plot { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 6px; border: 1.5px solid transparent; border-radius: 8px; background: #edf4dc; color: #3a3326; font: inherit; cursor: pointer; text-align: left; }
+.cy-plot:focus-visible { outline: 3px solid #2f6fc0; outline-offset: 1px; }
+.cy-plot.ready { border-color: #2e7d4f; box-shadow: 0 0 0 2px #cfe8d4; }
+.cy-ph { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.cy-ph b { font-size: .8rem; }
+.cy-ph small { font-size: .7rem; color: #5a5242; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cy-row { display: flex; align-items: flex-end; gap: 1px; min-height: 50px; }
+.cy-ban { flex: none; width: 26px; height: 40px; margin-right: 2px; align-self: flex-start; }
+.cy-ban svg { width: 100%; height: 100%; display: block; }
+.cy-ban svg.ca { width: 40px; height: 40px; margin-left: -7px; }
+.cy-p { flex: 1 1 0; min-width: 0; max-width: 30px; }
+.cy-p svg { width: 100%; height: auto; display: block; }
+.cy-note { margin: 0; padding: 2px 10px 8px; font-size: .78rem; color: #5a5242; }
+.cy-sh-list { list-style: none; margin: 0 0 6px; padding: 0; }
+.cy-sh-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; min-height: 48px; padding: 4px 0; }
+.cy-sh-list li + li { border-top: 1px solid #e2d8bf; }
+.cy-sh-list .ic2 { width: 34px; height: 34px; }
+.cy-sh-list .ic2 svg { width: 100%; height: 100%; display: block; }
+.cy-sh-list b { display: block; font-size: .95rem; line-height: 1.2; }
+.cy-sh-list small { display: block; font-size: .78rem; color: #5a5242; line-height: 1.25; }
+.cy-tick { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 26px; padding: 0 6px; border: 1.5px dashed #b7ab8e; border-radius: 99px; font: 700 .74rem var(--font); color: #8a7f68; white-space: nowrap; }
+.cy-tick.on { border-style: solid; border-color: #3a3326; background: #e4efcf; color: #2a2014; }
+.cy-tick.gold.on { background: #f6d978; }
+.cy-big { width: 120px; height: 120px; margin: 0 auto 2px; }
+.cy-big svg { width: 100%; height: 100%; display: block; }
+/* A new piece: the post hops once (js/town-climb.js adds it only with Effects on and no reduced motion). */
+.cy-p.cy-new svg { animation: cy-hop .7s cubic-bezier(.2, .9, .3, 1.3); transform-origin: 50% 100%; }
+@keyframes cy-hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-8px) scale(1.06); } 70% { transform: translateY(1px) scale(.98); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cy-p.cy-new svg { animation: none; } }

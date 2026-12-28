@@ -12,7 +12,7 @@
   try { L.backPay(U.store()); } catch (e) { /* never breaks the page */ }
   var st = U.store(), C = L.COLLECT, esc = U.esc, filt = 'all', sheetId = '', lastFocus = null;
   var GAMES = ['xiangqi', 'chess', 'gomoku', 'animalchess', 'mancala'];
-  var FILTERS = [['all', 'All'], ['looks', 'Looks'], ['places', 'Places'], ['modes', 'Modes'], ['festival', 'Festival'], ['wardrobe', 'Wardrobe'], ['sets', 'Sets']];
+  var FILTERS = [['all', 'All'], ['looks', 'Looks'], ['places', 'Places'], ['modes', 'Modes'], ['climb', 'Pip Climb'], ['festival', 'Festival'], ['wardrobe', 'Wardrobe'], ['sets', 'Sets']];
   var ROOT = '../';
   function gname(g) { return g === 'piprails' ? 'Pip Rails' : L.BY_ID[g] ? L.BY_ID[g].name : g; }
   function pageName(id) { var p = L.DATA.PAGES.filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
@@ -80,6 +80,7 @@
     }
     if (filt === 'all' || filt === 'looks') GAMES.forEach(function (g) { out += gameBlock(g); });
     if (filt === 'all' || filt === 'places') out += gameBlock('piprails');
+    if (filt === 'all' || filt === 'climb') out += climbBlocks(all, pin);
     // v1.230.0 Phase 5.1: early modes, one tile a game (bought in the game; Owned once used)
     if ((filt === 'all' || filt === 'modes') && L.modesOf) {
       var ms = L.modesOf(st);
@@ -97,12 +98,30 @@
     }
     if (filt === 'all' || filt === 'sets') {
       out += '<section class="cl-blk"><h3>Sets</h3><div class="cl-sets">' + sets.map(function (x) {
-        return '<div class="cl-set' + (x.done ? '' : ' no') + '">' + A.ribbon(x.title) + '<div><b>' + esc(x.name) + '</b><small>' + (x.done ? 'Done: the title \u201c' + esc(x.title) + '\u201d is yours.' : x.have + ' of ' + x.need + (x.items.length ? ' boards' : ' week stickers') + '. Done gives the title \u201c' + esc(x.title) + '\u201d.') + '</small></div>' +
+        return '<div class="cl-set' + (x.done ? '' : ' no') + '">' + A.ribbon(x.title) + '<div><b>' + esc(x.name) + '</b><small>' + (x.done ? 'Done: the title \u201c' + esc(x.title) + '\u201d is yours.' : x.have + ' of ' + x.need + ' ' + esc(x.unit) + '. Done gives the title \u201c' + esc(x.title) + '\u201d.') + '</small></div>' +
           (x.done ? '<button class="btn" type="button" data-title="' + x.id + '" aria-pressed="' + (s.title === x.id) + '">' + (s.title === x.id ? 'Worn' : 'Wear') + '</button>' : '') + '</div>';
       }).join('') + '</div><p class="cl-empty">Titles show on your Passport only, never on scores.</p></section>';
     }
     $('cl-list').innerHTML = out;
     dot();
+  }
+
+  // v1.231.0 Pip Climb Mastery: a block a class (pennants, gold trophies, its banner), then the Climb Tower. The Armsmaster's
+  // two stay a secret until Pip Climb opens it.
+  function climbBlocks(all, pin) {
+    var CL = C.CLIMB, by = {}, out = '';
+    all.forEach(function (x) { if (x.game === 'dice') by[x.id] = x; });
+    if (!CL || !by['dice.tower.climb']) return '';
+    CL.order.forEach(function (c) {
+      var xs = [];
+      CL.cls[c].weapons.forEach(function (w) { xs.push(by['dice.flag.' + w], by['dice.trophy.' + w]); });
+      xs.push(by['dice.banner.' + c]);
+      out += block('Pip Climb \u00b7 ' + CL.cls[c].name, xs.map(function (x) {
+        return x.secret ? tile(Object.assign({}, x, { name: 'Secret weapon' }), { task: 'Open it in Pip Climb first', kind: 'Pip Climb piece', pin: pin === x.id, art: root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : '' }) : tile(x, { kind: 'Pip Town ' + (C.KINDS[x.kind] || '').toLowerCase(), pin: pin === x.id });
+      }), xs.filter(function (x) { return x.open; }).length, xs.length);
+    });
+    var t = by['dice.tower.climb'];
+    return out + block('Pip Climb \u00b7 Climb Tower', [tile(t, { kind: 'Pip Town landmark', pin: pin === t.id })], t.open ? 1 : 0, 1);
   }
 
   // ---- The item sheet
@@ -132,10 +151,12 @@
     } else {
       lock = !x.open && !x.ready;
       var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
-      h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(x.name) + (x.kind === 'map' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
-        '<p class="cl-meta">' + kind + (x.kind === 'map' ? ' &middot; a place' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
+      var climb = x.game === 'dice';   // v1.231.0 a Pip Climb Mastery piece: its name says what it is; it stands in Pip Town
+      h = '<span class="cl-big">' + (x.secret && root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : A.of(id)) + '</span><h2 id="cl-sh">' + esc(x.secret ? 'Secret weapon' : x.name) + (climb || x.kind === 'map' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
+        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
         '<span class="cl-st' + (x.ready ? ' ready' : x.open ? ' own' : '') + '">' + (x.ready ? 'Ready' : x.starter ? 'Starter' : x.open ? 'Owned' : 'Locked') + '</span>';
       var rows = x.routes.map(function (r, i) {
+        if (x.secret) return '<li><span>A secret: open it in Pip Climb first.</span></li>';
         return '<li><span>' + (i ? 'Or: ' : '') + esc(r.task) + (r.own ? '' : ' <small>(link)</small>') + '</span>' + (r.met ? '<span class="met">Done</span>' : seg(r.have, r.need) + '<span class="n">' + r.have + ' of ' + r.need + '</span>') + '</li>';
       });
       if (x.kind === 'sticker') rows.push('<li><span>' + esc(x.task) + '</span>' + (x.own ? '<span class="met">Won</span>' : x.now ? seg(x.have, x.need) + '<span class="n">' + x.have + ' of ' + x.need + '</span>' : '<span class="n">back in ' + Math.max(1, Math.round(x.back / 7)) + ' wk</span>') + '</li>');
@@ -150,7 +171,8 @@
       else if (!x.open && (C.TRY_KINDS || []).indexOf(x.kind) >= 0 && tn && tn.on && tn.id) btns += '<span class="cl-tried">Try used today. Next try tomorrow.</span>';
       if (!x.open && !x.starter) btns += '<button class="btn" type="button" data-act="pin" aria-pressed="' + (s.pin === id) + '">' + (s.pin === id ? 'Pinned' : 'Pin') + '</button>';
       var go = x.open ? x.game : (x.routes.filter(function (r) { return !r.met; })[0] || {}).go || x.game;
-      if (go) btns += '<a class="btn" href="' + ROOT + 'games/' + go + '/">' + (x.open && x.kind !== 'map' ? 'Use it in ' : 'Go: ') + esc(gname(go)) + '</a>';
+      if (climb && x.open) btns += '<a class="btn" href="' + ROOT + 'town/">See it in Pip Town</a>';
+      else if (go) btns += '<a class="btn" href="' + ROOT + 'games/' + go + '/">' + (x.open && x.kind !== 'map' ? 'Use it in ' : 'Go: ') + esc(gname(go)) + '</a>';
     }
     h += '<div class="cl-btns">' + btns + '<button class="btn" type="button" data-act="x">Close</button></div><p class="cl-say" id="cl-say" role="status"></p>';
     el.querySelector('.in').innerHTML = h;

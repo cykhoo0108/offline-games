@@ -36,8 +36,22 @@
   // What routes read. store: localStorage (or a test store). s: the og.link.v1 state (read from store when left out).
   function facts(store, s, now) {
     var st = json(store, 'og.stats.v1'), q = json(store, 'og.piprails.quests.v1'), so = json(store, 'og.piprails.solo.v1');
-    return { s: s || L.read(store), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now) };
+    return { s: s || L.read(store), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now),
+      climb: climbOf(json(store, 'og.dice.meta.v1')) };
   }
+  // v1.231.0 Pip Climb Mastery: what Pip Climb's own record proves (og.dice.meta.v1 won.w, games/dice/meta/player.js M.winAdd and,
+  // for old saves, M.winFill). { w: { weapon: the most threat points of an L3 win, or -1 }, arms: the Armsmaster is open }.
+  // Only L3 counts ('3'; an old '4' or '5' is L3). A '?' (level not known) and Zen ('z') never count.
+  function climbOf(m) {
+    var won = obj(obj(m && m.won).w), w = {}, CL = C.CLIMB;
+    Object.keys(CL.names).forEach(function (id) {
+      var x = obj(won[id]), best = -1;
+      ['3', '4', '5'].forEach(function (k) { if (x.hasOwnProperty(k)) best = Math.max(best, Math.min(CL.MAX, num(x[k]))); });
+      w[id] = best;
+    });
+    return { w: w, arms: !!(m && m.armsOpen) };
+  }
+  function climbMet(f, id, t) { var p = f.climb.w[id]; return p >= 0 && (t !== 2 || p >= C.CLIMB.PTS); }
   function qcount(f, w) { var m = obj(f.quests[w]), n = 0; Object.keys(m).forEach(function (k) { if (m[k]) n++; }); return n; }
   function qall(f) { var n = 0; ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) { n += qcount(f, w); }); return n; }
   // One route: [have, need].
@@ -48,6 +62,12 @@
     if (r.solo) { var t = 0; r.solo.forEach(function (m) { t += num(obj(f.solo[m]).n); }); return [Math.min(t, r.n), r.n]; }
     if (r.cf) return [f.s.cf[r.cf] ? 1 : 0, 1];
     if (r.rails) return [Math.min((f.s.rails[r.rails] || []).length, r.n), r.n];
+    if (r.climb) return [climbMet(f, r.climb, r.t) ? 1 : 0, 1];
+    if (r.climbAll) {
+      var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;
+      ws.forEach(function (w) { if (climbMet(f, w, r.t)) n++; });
+      return [n, ws.length];
+    }
     return [0, 1];
   }
   // A Pip Rails world with a quest of its own stays open (old saves: you played it). Night maps still need their task.
@@ -68,7 +88,8 @@
     return { id: id, name: it.name, game: it.game, kind: it.kind, starter: !!it.starter, own: own || !!it.starter, open: open,
       ready: !it.starter && !own && (ownMet || linkMet), have: best.have, need: best.need, task: it.task || '', routes: rs,
       price: it.price || 0, needs: it.needs || '', canBuy: !open && !!it.price && on && needOk && s.coins >= it.price,
-      why: open ? '' : !on ? 'off' : !it.price ? '' : !needOk ? 'needs' : s.coins < it.price ? 'coins' : '', only: !!it.only, go: it.go || it.game };
+      why: open ? '' : !on ? 'off' : !it.price ? '' : !needOk ? 'needs' : s.coins < it.price ? 'coins' : '', only: !!it.only, go: it.go || it.game,
+      secret: !!it.secret && !f.climb.arms && !open && !own };   // v1.231.0 the Armsmaster's pieces stay a secret until Pip Climb opens it
   }
   function isOpen(f, id) { var x = stateOf(f, id); return !!x && x.open; }
   // A week sticker: owned when won in its week; ready never (it lands at the 5th win).
@@ -118,7 +139,7 @@
       var have = 0, need;
       if (st.stickers) { need = C.FW_ORDER.length; C.FW_ORDER.forEach(function (g) { if (f.s.fs[g]) have++; }); }
       else { need = st.items.length; st.items.forEach(function (id) { if (isOpen(f, id)) have++; }); }
-      return { id: st.id, name: st.name, title: st.title, have: have, need: need, done: have >= need, items: st.items || [] };
+      return { id: st.id, name: st.name, title: st.title, have: have, need: need, done: have >= need, items: st.items || [], unit: st.unit || (st.stickers ? 'week stickers' : '') };
     });
   }
   // Wears a title from a done set ('' takes it off). Looks only: no game reads it.

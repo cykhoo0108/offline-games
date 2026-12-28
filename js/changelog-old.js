@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.222.0', date: '2026-12-27', items: [
+      { g: ['piprails'], h: 'Card history on every phone', t: 'Pip Rails: look back at the cards. Every phone now shows this round\'s cards in the order they came. Tap the row to see every round.' },
+      { g: ['piprails'], t: 'Pip Rails: on a Host only phone, the cards so far sit big under Flip. The newest is the biggest. Earlier rounds are listed below.' },
+      { g: ['piprails'], h: 'Simpang you cannot miss', t: 'Pip Rails: a Simpang is now hard to miss. A dark banner says what to do, and a yellow Y marks each stop of your line you may leave from.' },
+      { g: ['piprails'], h: 'Livelier start stops', t: 'Pip Rails: no more dead starts. Every start stop on all 10 maps now has more stops and shapes close by, so your first moves give real choices.' },
+      { g: ['piprails'], t: 'Pip Rails: a game saved on a map that changed shows the map was updated note.' }
+    ] },
     { version: 'v1.221.1', date: '2026-12-27', items: [
       { g: ['pipswap'], h: 'No more hair on the screen', t: 'Pip Swap: no more thin thread lines that look like a hair on your screen. The thread behind How to play is now short, thick and stitched, and the art there is softer so the words stand out.' },
       { g: ['pipswap'], t: 'Pip Swap: on the world maps the floating thread snips are thick stitched bits, the needle hangs on a thick red thread, and the wood lines in The Tailor’s Bench are softer.' }

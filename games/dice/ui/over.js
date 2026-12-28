@@ -26,8 +26,10 @@
       s.pipsGot = Mt.earn(mst, s);
       var ach = Mt.achRun(mst, s);   // v1.38.0 pact challenges
       s.achGot = ach.got;
+      var msBefore = priv.masteryMet ? priv.masteryMet() : null;   // v1.231.0 Mastery pieces open before this win (ui/mastery.js)
       Mt.winAdd(mst, s);   // v1.88.0 won before: the start screen marks
       metaWrite(mst);
+      if (priv.masteryToast) priv.masteryToast(msBefore);
       if (ach.done.length) setTimeout(function () { achToast(ach.done); }, 400);
       // Zen counts for nothing in Stats; a won level opens the next one.
       if (window.Stats && !zen) {

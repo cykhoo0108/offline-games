@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.230.0';
+const CACHE_VERSION = 'v1.231.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -32,6 +32,7 @@ const PRECACHE = [
   './js/collect-data.js',
   './js/link-collect.js',
   './js/collect-art.js',
+  './js/mastery-art.js',
   './js/collect-ui.js',
   './js/look-row.js',
   './js/menu/fest-card.js',
@@ -43,6 +44,7 @@ const PRECACHE = [
   './css/pip-seat.css',
   './js/link-late.js',
   './js/town-art.js',
+  './js/town-climb.js',
   './js/town-ui.js',
   './js/menu/town-card.js',
   './js/passport-late.js',
@@ -60,6 +62,7 @@ const PRECACHE = [
   './css/passport-week.css',
   './css/passport-late.css',
   './css/town.css',
+  './css/town-climb.css',
   './css/town-card.css',
   './town/',
   './town/index.html',
@@ -96,11 +99,11 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/dice-v1.231.0.webp',
   './img/posters/pipswap.webp',
   './img/posters/bugpath.webp',
   './img/posters/pipparade.webp',
   './img/posters/xiangqi.webp',
-  './img/posters/mancala.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -303,6 +306,7 @@ const PRECACHE = [
   './games/dice/css/classes.css',
   './games/dice/css/fight.css',
   './games/dice/css/extras.css',
+  './games/dice/css/mastery.css',
   './games/dice/logic/core.js',
   './games/dice/logic/cards.js',
   './games/dice/logic/card-text.js',
@@ -342,6 +346,7 @@ const PRECACHE = [
   './games/dice/ui/tree.js',
   './games/dice/ui/over.js',
   './games/dice/ui/input.js',
+  './games/dice/ui/mastery.js',
   './games/dice/ui/start.js',
   './games/dice/dice-fx.js',
   './games/dice/fight-bg.js',

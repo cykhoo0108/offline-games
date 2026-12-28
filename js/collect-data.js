@@ -10,7 +10,7 @@
   'use strict';
   var MED = ['medium', 'hard'];
   var C = {
-    KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker', mode: 'Mode' },
+    KINDS: { pieces: 'Pieces', board: 'Board', stones: 'Stones', map: 'Map', sticker: 'Sticker', mode: 'Mode', flag: 'Pennant', trophy: 'Gold trophy', banner: 'Class banner', tower: 'Landmark' },
     // Look rows each game shows (in this order) and their default item.
     ROWS: {
       xiangqi: [{ kind: 'pieces', def: 'xiangqi.pieces.trad' }, { kind: 'board', def: 'xiangqi.board.paper' }],
@@ -48,7 +48,67 @@
       { id: 'piprails.map.wildsb', game: 'piprails', name: 'Pebble Wilds Night', task: '2 solo quests on Pebble Wilds', routes: [{ own: true, q: 'wilds', n: 2 }], price: 15, needs: 'piprails.map.wilds' },
       { id: 'piprails.map.shoresb', game: 'piprails', name: 'Sundered Shores Night', task: '2 solo quests on Sundered Shores', routes: [{ own: true, q: 'shores', n: 2 }], price: 15, needs: 'piprails.map.shores' },
       { id: 'piprails.map.realmsb', game: 'piprails', name: 'Banner Realms Night', task: '2 solo quests on Banner Realms', routes: [{ own: true, q: 'realms', n: 2 }], price: 15, needs: 'piprails.map.realms' },
-      { id: 'piprails.map.valeb', game: 'piprails', name: 'Hollowmere Vale Night', task: '2 solo quests on Hollowmere Vale', routes: [{ own: true, q: 'vale', n: 2 }], price: 15, needs: 'piprails.map.vale' }
+      { id: 'piprails.map.valeb', game: 'piprails', name: 'Hollowmere Vale Night', task: '2 solo quests on Hollowmere Vale', routes: [{ own: true, q: 'vale', n: 2 }], price: 15, needs: 'piprails.map.vale' },
+      // ---- v1.231.0 Pip Climb Mastery (offline-apps-design/linked-games/mastery/DESIGN.md): Pip Town pieces. Own routes read
+      // og.dice.meta.v1 won.w (Pip Climb's own record). climb: a weapon, t 1 = an L3 win, t 2 = an L3 win with CLIMB.PTS+ threat points.
+      // climbAll: a class's weapons (or '*' all 22) at tier t. secret: hidden until Pip Climb opens it. only: never for sale.
+      // Warrior
+      { id: 'dice.flag.sword', game: 'dice', name: 'Sword pennant', task: 'Win L3 with the Sword', routes: [{ own: true, climb: 'sword', t: 1 }], only: 1 },
+      { id: 'dice.trophy.sword', game: 'dice', name: 'Gold Sword', task: 'Win L3+5 or higher with the Sword', routes: [{ own: true, climb: 'sword', t: 2 }], only: 1 },
+      { id: 'dice.flag.dual', game: 'dice', name: 'Dual Swords pennant', task: 'Win L3 with the Dual Swords', routes: [{ own: true, climb: 'dual', t: 1 }], only: 1 },
+      { id: 'dice.trophy.dual', game: 'dice', name: 'Gold Dual Swords', task: 'Win L3+5 or higher with the Dual Swords', routes: [{ own: true, climb: 'dual', t: 2 }], only: 1 },
+      { id: 'dice.flag.long', game: 'dice', name: 'Long Sword pennant', task: 'Win L3 with the Long Sword', routes: [{ own: true, climb: 'long', t: 1 }], only: 1 },
+      { id: 'dice.trophy.long', game: 'dice', name: 'Gold Long Sword', task: 'Win L3+5 or higher with the Long Sword', routes: [{ own: true, climb: 'long', t: 2 }], only: 1 },
+      { id: 'dice.flag.fire', game: 'dice', name: 'Fire Sword pennant', task: 'Win L3 with the Fire Sword', routes: [{ own: true, climb: 'fire', t: 1 }], only: 1 },
+      { id: 'dice.trophy.fire', game: 'dice', name: 'Gold Fire Sword', task: 'Win L3+5 or higher with the Fire Sword', routes: [{ own: true, climb: 'fire', t: 2 }], only: 1 },
+      { id: 'dice.banner.warrior', game: 'dice', name: 'Warrior banner', task: 'A pennant for all 4 Warrior weapons', routes: [{ own: true, climbAll: 'warrior', t: 1 }], only: 1 },
+      // Archer
+      { id: 'dice.flag.short', game: 'dice', name: 'Short Bow pennant', task: 'Win L3 with the Short Bow', routes: [{ own: true, climb: 'short', t: 1 }], only: 1 },
+      { id: 'dice.trophy.short', game: 'dice', name: 'Gold Short Bow', task: 'Win L3+5 or higher with the Short Bow', routes: [{ own: true, climb: 'short', t: 2 }], only: 1 },
+      { id: 'dice.flag.longbow', game: 'dice', name: 'Long Bow pennant', task: 'Win L3 with the Long Bow', routes: [{ own: true, climb: 'longbow', t: 1 }], only: 1 },
+      { id: 'dice.trophy.longbow', game: 'dice', name: 'Gold Long Bow', task: 'Win L3+5 or higher with the Long Bow', routes: [{ own: true, climb: 'longbow', t: 2 }], only: 1 },
+      { id: 'dice.flag.cross', game: 'dice', name: 'Crossbow pennant', task: 'Win L3 with the Crossbow', routes: [{ own: true, climb: 'cross', t: 1 }], only: 1 },
+      { id: 'dice.trophy.cross', game: 'dice', name: 'Gold Crossbow', task: 'Win L3+5 or higher with the Crossbow', routes: [{ own: true, climb: 'cross', t: 2 }], only: 1 },
+      { id: 'dice.flag.acid', game: 'dice', name: 'Acid Bow pennant', task: 'Win L3 with the Acid Bow', routes: [{ own: true, climb: 'acid', t: 1 }], only: 1 },
+      { id: 'dice.trophy.acid', game: 'dice', name: 'Gold Acid Bow', task: 'Win L3+5 or higher with the Acid Bow', routes: [{ own: true, climb: 'acid', t: 2 }], only: 1 },
+      { id: 'dice.banner.archer', game: 'dice', name: 'Archer banner', task: 'A pennant for all 4 Archer weapons', routes: [{ own: true, climbAll: 'archer', t: 1 }], only: 1 },
+      // Mage
+      { id: 'dice.flag.oak', game: 'dice', name: 'Oak Well pennant', task: 'Win L3 with the Oak Well', routes: [{ own: true, climb: 'oak', t: 1 }], only: 1 },
+      { id: 'dice.trophy.oak', game: 'dice', name: 'Gold Oak Well', task: 'Win L3+5 or higher with the Oak Well', routes: [{ own: true, climb: 'oak', t: 2 }], only: 1 },
+      { id: 'dice.flag.firestaff', game: 'dice', name: 'Fire Well pennant', task: 'Win L3 with the Fire Well', routes: [{ own: true, climb: 'firestaff', t: 1 }], only: 1 },
+      { id: 'dice.trophy.firestaff', game: 'dice', name: 'Gold Fire Well', task: 'Win L3+5 or higher with the Fire Well', routes: [{ own: true, climb: 'firestaff', t: 2 }], only: 1 },
+      { id: 'dice.flag.rune', game: 'dice', name: 'Rune Well pennant', task: 'Win L3 with the Rune Well', routes: [{ own: true, climb: 'rune', t: 1 }], only: 1 },
+      { id: 'dice.trophy.rune', game: 'dice', name: 'Gold Rune Well', task: 'Win L3+5 or higher with the Rune Well', routes: [{ own: true, climb: 'rune', t: 2 }], only: 1 },
+      { id: 'dice.flag.storm', game: 'dice', name: 'Storm Well pennant', task: 'Win L3 with the Storm Well', routes: [{ own: true, climb: 'storm', t: 1 }], only: 1 },
+      { id: 'dice.trophy.storm', game: 'dice', name: 'Gold Storm Well', task: 'Win L3+5 or higher with the Storm Well', routes: [{ own: true, climb: 'storm', t: 2 }], only: 1 },
+      { id: 'dice.banner.mage', game: 'dice', name: 'Mage banner', task: 'A pennant for all 4 Mage weapons', routes: [{ own: true, climbAll: 'mage', t: 1 }], only: 1 },
+      // Guardian
+      { id: 'dice.flag.tower', game: 'dice', name: 'Tower Shield pennant', task: 'Win L3 with the Tower Shield', routes: [{ own: true, climb: 'tower', t: 1 }], only: 1 },
+      { id: 'dice.trophy.tower', game: 'dice', name: 'Gold Tower Shield', task: 'Win L3+5 or higher with the Tower Shield', routes: [{ own: true, climb: 'tower', t: 2 }], only: 1 },
+      { id: 'dice.flag.spiked', game: 'dice', name: 'Spiked Shield pennant', task: 'Win L3 with the Spiked Shield', routes: [{ own: true, climb: 'spiked', t: 1 }], only: 1 },
+      { id: 'dice.trophy.spiked', game: 'dice', name: 'Gold Spiked Shield', task: 'Win L3+5 or higher with the Spiked Shield', routes: [{ own: true, climb: 'spiked', t: 2 }], only: 1 },
+      { id: 'dice.flag.mace', game: 'dice', name: 'Grudge Mace pennant', task: 'Win L3 with the Grudge Mace', routes: [{ own: true, climb: 'mace', t: 1 }], only: 1 },
+      { id: 'dice.trophy.mace', game: 'dice', name: 'Gold Grudge Mace', task: 'Win L3+5 or higher with the Grudge Mace', routes: [{ own: true, climb: 'mace', t: 2 }], only: 1 },
+      { id: 'dice.flag.bash', game: 'dice', name: 'Shove Shield pennant', task: 'Win L3 with the Shove Shield', routes: [{ own: true, climb: 'bash', t: 1 }], only: 1 },
+      { id: 'dice.trophy.bash', game: 'dice', name: 'Gold Shove Shield', task: 'Win L3+5 or higher with the Shove Shield', routes: [{ own: true, climb: 'bash', t: 2 }], only: 1 },
+      { id: 'dice.banner.guardian', game: 'dice', name: 'Guardian banner', task: 'A pennant for all 4 Guardian weapons', routes: [{ own: true, climbAll: 'guardian', t: 1 }], only: 1 },
+      // Druid
+      { id: 'dice.flag.bear', game: 'dice', name: 'Bear pennant', task: 'Win L3 with the Bear', routes: [{ own: true, climb: 'bear', t: 1 }], only: 1 },
+      { id: 'dice.trophy.bear', game: 'dice', name: 'Gold Bear', task: 'Win L3+5 or higher with the Bear', routes: [{ own: true, climb: 'bear', t: 2 }], only: 1 },
+      { id: 'dice.flag.wolf', game: 'dice', name: 'Wolf pennant', task: 'Win L3 with the Wolf', routes: [{ own: true, climb: 'wolf', t: 1 }], only: 1 },
+      { id: 'dice.trophy.wolf', game: 'dice', name: 'Gold Wolf', task: 'Win L3+5 or higher with the Wolf', routes: [{ own: true, climb: 'wolf', t: 2 }], only: 1 },
+      { id: 'dice.flag.wyvern', game: 'dice', name: 'Wyvern pennant', task: 'Win L3 with the Wyvern', routes: [{ own: true, climb: 'wyvern', t: 1 }], only: 1 },
+      { id: 'dice.trophy.wyvern', game: 'dice', name: 'Gold Wyvern', task: 'Win L3+5 or higher with the Wyvern', routes: [{ own: true, climb: 'wyvern', t: 2 }], only: 1 },
+      { id: 'dice.flag.owl', game: 'dice', name: 'Owl pennant', task: 'Win L3 with the Owl', routes: [{ own: true, climb: 'owl', t: 1 }], only: 1 },
+      { id: 'dice.trophy.owl', game: 'dice', name: 'Gold Owl', task: 'Win L3+5 or higher with the Owl', routes: [{ own: true, climb: 'owl', t: 2 }], only: 1 },
+      { id: 'dice.banner.druid', game: 'dice', name: 'Druid banner', task: 'A pennant for all 4 Druid weapons', routes: [{ own: true, climbAll: 'druid', t: 1 }], only: 1 },
+      // Magician
+      { id: 'dice.flag.hands', game: 'dice', name: 'Cardician pennant', task: 'Win L3 with the Cardician', routes: [{ own: true, climb: 'hands', t: 1 }], only: 1 },
+      { id: 'dice.trophy.hands', game: 'dice', name: 'Gold Cardician', task: 'Win L3+5 or higher with the Cardician', routes: [{ own: true, climb: 'hands', t: 2 }], only: 1 },
+      { id: 'dice.flag.arms', game: 'dice', name: 'Armsmaster pennant', task: 'Win L3 with the Armsmaster', routes: [{ own: true, climb: 'arms', t: 1 }], only: 1, secret: 'arms' },
+      { id: 'dice.trophy.arms', game: 'dice', name: 'Gold Armsmaster', task: 'Win L3+5 or higher with the Armsmaster', routes: [{ own: true, climb: 'arms', t: 2 }], only: 1, secret: 'arms' },
+      { id: 'dice.banner.magician', game: 'dice', name: 'Magician banner', task: 'A pennant for both Magician weapons', routes: [{ own: true, climbAll: 'magician', t: 1 }], only: 1 },
+      { id: 'dice.tower.climb', game: 'dice', name: 'Climb Tower', task: 'A gold trophy for all 22 weapons', routes: [{ own: true, climbAll: '*', t: 2 }], only: 1 }
     ],
     // ---- Early modes (v1.230.0, Phase 5.1, PHASE5-PLUS 7.3): a harder mode a bit sooner, bought in its game with
     // Pennies, once a stage or world (keys: Bug Path stage ids, Pip Parade and Pip Swap world index). Not items: no Claim,
@@ -63,6 +123,23 @@
     ],
     // ---- Try it once today (v1.230.0, Q5): one locked look a day, for one game. Looks only (these kinds).
     TRY_KINDS: ['pieces', 'board', 'stones'],
+    // Pip Climb Mastery: the classes in cover order and their weapons (games/dice/logic/core.js D.CLASSES), the Tier 2 points.
+    CLIMB: {
+      PTS: 5,
+      MAX: 23,   // DiceMeta.MAX_PTS: the most threat points a run can have
+      order: ['warrior', 'archer', 'mage', 'guardian', 'druid', 'magician'],
+      cls: {
+        warrior: { name: 'Warrior', weapons: ['sword', 'dual', 'long', 'fire'] },
+        archer: { name: 'Archer', weapons: ['short', 'longbow', 'cross', 'acid'] },
+        mage: { name: 'Mage', weapons: ['oak', 'firestaff', 'rune', 'storm'] },
+        guardian: { name: 'Guardian', weapons: ['tower', 'spiked', 'mace', 'bash'] },
+        druid: { name: 'Druid', weapons: ['bear', 'wolf', 'wyvern', 'owl'] },
+        magician: { name: 'Magician', weapons: ['hands', 'arms'] }
+      },
+      names: { sword: 'Sword', dual: 'Dual Swords', long: 'Long Sword', fire: 'Fire Sword', short: 'Short Bow', longbow: 'Long Bow', cross: 'Crossbow', acid: 'Acid Bow',
+        oak: 'Oak Well', firestaff: 'Fire Well', rune: 'Rune Well', storm: 'Storm Well', tower: 'Tower Shield', spiked: 'Spiked Shield', mace: 'Grudge Mace', bash: 'Shove Shield',
+        bear: 'Bear', wolf: 'Wolf', wyvern: 'Wyvern', owl: 'Owl', hands: 'Cardician', arms: 'Armsmaster' }
+    },
     // Which kind of thing an item is, for the Collection filters.
     PLACE: ['map'],
     // Link facts (og.link.v1 cf): set by a won Stats.record while Linked games is on, and once from og.stats.v1 (back pay).
@@ -80,7 +157,11 @@
     FW_N: 5, FW_DAY: 5,   // the week sticker: 5 wins in the group that week, at most 5 counted a day
     // Sets: when all are owned (or open by their own route), a title.
     SETS: [
-      { id: 'boardkeeper', name: 'Board Keeper', title: 'Board Keeper', items: ['xiangqi.board.meadow', 'xiangqi.board.dryplain', 'chess.board.marble', 'gomoku.board.bamboo', 'mancala.board.stone'] },
+      { id: 'boardkeeper', name: 'Board Keeper', title: 'Board Keeper', items: ['xiangqi.board.meadow', 'xiangqi.board.dryplain', 'chess.board.marble', 'gomoku.board.bamboo', 'mancala.board.stone'], unit: 'boards' },
+      { id: 'climbmaster', name: 'Climb Master', title: 'Climb Master', unit: 'gold trophies', items: ['dice.trophy.sword', 'dice.trophy.dual', 'dice.trophy.long', 'dice.trophy.fire',
+        'dice.trophy.short', 'dice.trophy.longbow', 'dice.trophy.cross', 'dice.trophy.acid', 'dice.trophy.oak', 'dice.trophy.firestaff', 'dice.trophy.rune', 'dice.trophy.storm',
+        'dice.trophy.tower', 'dice.trophy.spiked', 'dice.trophy.mace', 'dice.trophy.bash', 'dice.trophy.bear', 'dice.trophy.wolf', 'dice.trophy.wyvern', 'dice.trophy.owl',
+        'dice.trophy.hands', 'dice.trophy.arms'] },
       { id: 'festfriend', name: 'Festival Friend', title: 'Festival Friend', stickers: true }
     ]
   };

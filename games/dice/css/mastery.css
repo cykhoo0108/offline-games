@@ -1,0 +1,38 @@
+/* v1.231.0 Pip Climb Mastery (offline-apps-design/linked-games/mastery/DESIGN.md): the cover button's count and the Mastery
+   sheet (a bottom dialog): one block a class (its banner, then a row a weapon: pennant, name, L3 and L3+5 ticks) and the
+   Climb Tower. Light only, like all of Pip Climb. ui/mastery.js. */
+#mastery-open .sub b { color: var(--pencil); }
+#mastery-open .ms-dot { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; background: #2e7d4f; vertical-align: middle; }
+.ms { width: min(100vw, 464px); max-width: 100vw; max-height: 88vh; margin: auto auto 0; padding: 8px 14px calc(14px + env(safe-area-inset-bottom)); border: 1px solid var(--fg); border-bottom: 0;
+  border-radius: 10px 10px 0 0; background: var(--card); color: var(--fg); box-shadow: 0 -6px 24px rgba(0, 0, 0, .18); overflow-y: auto; }
+.ms::backdrop { background: rgba(0, 0, 0, .28); }
+.ms[open] { animation: tsh-in2 .2s cubic-bezier(.16, 1, .3, 1); }
+@keyframes tsh-in2 { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ms[open] { animation: none; } }
+.ms-top { display: flex; align-items: center; gap: 8px; position: sticky; top: -8px; padding: 6px 0 4px; background: var(--card); z-index: 1; }
+.ms-top h2 { flex: 1; margin: 0; font: 700 1.3rem/1.2 var(--serif); }
+.ms-x { min-width: 44px; min-height: 44px; }
+.ms-sum { margin: 0 0 10px; font-size: .9rem; line-height: 1.4; }
+.ms-sum b { font-variant-numeric: tabular-nums; }
+.ms-cls { margin: 0 0 12px; padding: 8px 8px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-2, #f4f2ea); }
+.ms-cls h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 700 1rem var(--serif); }
+.ms-cls h3 small { margin-left: auto; font: 400 .78rem var(--font); color: var(--muted); text-align: right; }
+.ms-ban { flex: none; width: 34px; height: 34px; }
+.ms-ban svg, .ms-ic svg { width: 100%; height: 100%; display: block; }
+.ms-list { list-style: none; margin: 0; padding: 0; }
+.ms-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; min-height: 44px; padding: 2px 0; }
+.ms-list li + li { border-top: 1px dashed var(--line); }
+.ms-ic { width: 32px; height: 32px; }
+.ms-list b { font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.ms-list small { display: block; font-size: .76rem; color: var(--muted); line-height: 1.2; }
+.ms-t { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 26px; padding: 0 6px; border: 1.5px dashed var(--line); border-radius: 99px;
+  font: 700 .74rem var(--mono); color: var(--muted); white-space: nowrap; }
+.ms-t.on { border-style: solid; border-color: var(--fg); color: var(--fg); background: #e4efcf; }
+.ms-t.gold.on { background: #f6d978; }
+.ms-tower { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.ms-tower .ms-ic { width: 56px; height: 56px; flex: none; }
+.ms-tower b { display: block; font: 700 1rem var(--serif); }
+.ms-tower small { display: block; font-size: .8rem; color: var(--muted); }
+.ms-note { margin: 0 0 10px; font-size: .82rem; color: var(--muted); }
+.ms-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ms-acts .btn { min-height: 48px; justify-content: center; text-align: center; text-decoration: none; display: inline-flex; align-items: center; }
