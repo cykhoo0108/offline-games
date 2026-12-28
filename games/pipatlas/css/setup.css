@@ -1,0 +1,41 @@
+/* Pip Atlas: New game (mode cards, mappers, maps, game code, the dealt goals). */
+.pa .steps { display: flex; justify-content: center; gap: 6px; margin: 2px 0 8px; }
+.pa .steps span { font-size: .85rem; padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--line2); background: var(--paper); }
+.pa .steps span.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pa .intro2 { color: var(--soft); margin: 0 0 10px; font-size: .92rem; }
+.pa .sub-h { margin-top: 12px; }
+.pa-body .mode { display: flex; align-items: center; gap: 10px; text-align: left; justify-content: flex-start; min-height: 66px; padding: 8px 10px; width: 100%; }
+.pa-body .mode .ic { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--sand); display: grid; place-items: center; }
+.pa-body .mode b { display: block; font-size: 1.02rem; }
+.pa-body .mode small { display: block; color: var(--soft); font-size: .8rem; line-height: 1.25; }
+.pa-body .mode.on { box-shadow: 0 0 0 2px #f0c060; }
+.pa-body .mode.on small { color: var(--ink); }
+.pa-body .mode .tick { margin-left: auto; flex: none; }
+.pa #mappers { margin-top: 10px; }
+.pa .mrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pa .mrow > b { font-size: .9rem; margin-right: 2px; }
+.pa .mrow #names { display: contents; }
+.pa-body .namechip { min-height: 40px; cursor: pointer; font: inherit; }
+.pa-body .namechip.on { border-color: var(--ink); background: #fff3cc; }
+.pa-body .add { min-height: 40px; flex: none; }
+.pa .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pa-body .mapbtn { flex-direction: column; align-items: stretch; padding: 6px; gap: 4px; text-align: left; }
+.pa-body .mapbtn svg { width: 100%; height: auto; display: block; }
+.pa-body .mapbtn b { font-size: .92rem; } .pa-body .mapbtn small { color: var(--soft); font-size: .75rem; }
+.pa .seed { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; margin-top: 10px; }
+.pa .seed small { color: var(--soft); }
+.pa .seed code { white-space: nowrap; flex: none; font: 700 1.05rem var(--mono); background: #fff3cc; padding: 4px 10px; border-radius: 8px; letter-spacing: .08em; margin-left: auto; }
+.pa .codein { font: 700 1.05rem var(--mono); display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.pa .codein input { width: 4.6em; font: 700 1.15rem var(--mono); letter-spacing: .12em; padding: 8px; border: 2px solid var(--ink); border-radius: 8px; background: #fff3cc; color: var(--ink); }
+.pa .confirm { width: 100%; margin-top: 10px; min-height: 54px; font-size: 1.05rem; }
+.pa .dealt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pa .goal.big { font-size: .85rem; min-height: 96px; padding: 8px; }
+.pa .goal.big b { font-size: .95rem; }
+.pa .goal.big small { display: block; margin-top: 4px; font-weight: 700; color: var(--soft); font-size: .75rem; }
+.pa .targetline { text-align: center; font-size: 1.05rem; margin: 12px 0 4px; }
+.pa .targetline .star { vertical-align: -2px; }
+@media (max-width: 359px) {
+  .pa-body .mode small { font-size: .76rem; }
+  .pa .goal.big { font-size: .78rem; }
+}
+.pa .tag { background: var(--sun); color: var(--ink); border-radius: 6px; padding: 1px 7px; font: 700 .75rem var(--font); vertical-align: middle; }

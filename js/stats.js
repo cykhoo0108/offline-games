@@ -370,6 +370,14 @@
     sums: [{ key: 'junctions', label: 'Junctions built' }, { key: 'goals', label: 'Goals met' }]
   });
 
+  // Pip Atlas: a game = 4 seasons on this phone; a solo win = its target beaten; best per mode (a host scores nothing).
+  register({
+    id: 'pipatlas', name: 'Pip Atlas', href: 'games/pipatlas/',
+    fields: ['played', { id: 'won', label: 'Solo targets beaten' }, 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'all', label: 'Best score' }, { id: 'solo', label: 'Best solo score' }],
+    sums: [{ key: 'coins', label: 'Coins won' }, { key: 'daily', label: 'Daily maps beaten' }]
+  });
+
   // Pip Burrow: a win = out of the exit; best score per run; sums: deaths, foes, rooms.
   register({
     id: 'pipburrow', name: 'Pip Burrow', href: 'games/pipburrow/',

@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.235.0';
+const CACHE_VERSION = 'v1.236.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -106,12 +106,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pipatlas.webp',
   './img/posters/piprows.webp',
   './img/posters/pipswap.webp',
   './img/posters/dice-v1.234.0.webp',
   './img/posters/piprails.webp',
   './img/posters/sudoku-v1.233.0.webp',
-  './img/posters/futoshiki.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -296,6 +296,25 @@ const PRECACHE = [
   './games/piprails/ui/progress.js',
   './games/piprails/ui/library.js',
   './games/piprails/ui/main.js',
+  './games/pipatlas/',
+  './games/pipatlas/index.html',
+  './games/pipatlas/css/base.css',
+  './games/pipatlas/css/setup.css',
+  './games/pipatlas/css/play.css',
+  './games/pipatlas/css/end.css',
+  './games/pipatlas/data/cards.js',
+  './games/pipatlas/data/targets.js',
+  './games/pipatlas/logic/core.js',
+  './games/pipatlas/logic/score.js',
+  './games/pipatlas/logic/game.js',
+  './games/pipatlas/ui/art.js',
+  './games/pipatlas/ui/core.js',
+  './games/pipatlas/ui/fx.js',
+  './games/pipatlas/ui/setup.js',
+  './games/pipatlas/ui/play.js',
+  './games/pipatlas/ui/screens.js',
+  './games/pipatlas/ui/host.js',
+  './games/pipatlas/ui/main.js',
   './games/mancala/',
   './games/mancala/index.html',
   './games/mancala/mancala.css',

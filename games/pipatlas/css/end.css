@@ -1,0 +1,54 @@
+/* Pip Atlas: season end (banner, season boxes, tally), the final score, the host's screen. */
+.pa .banner { text-align: center; background: var(--paper); border: 2px solid var(--ink); border-radius: 18px; padding: 10px 44px 8px; margin-bottom: 10px; position: relative; overflow: hidden; }
+.pa .banner h2 { margin: 2px 0; font-size: 1.45rem; }
+.pa .banner p { margin: 0; color: var(--soft); font-size: .88rem; }
+.pa .banner .leaf { position: absolute; top: 8px; }
+.pa .banner .leaf.l { left: 8px; } .pa .banner .leaf.r { right: 8px; transform: scaleX(-1); }
+.pa .seasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 8px 0; }
+.pa .sbox { border: 1.5px solid var(--line2); border-radius: 10px; background: var(--paper); text-align: center; padding: 4px 2px; font-size: .74rem; color: var(--soft); }
+.pa .sbox b { display: block; font: 700 1.2rem var(--mono); color: var(--ink); }
+.pa .sbox.now { border: 2px solid var(--ink); background: #fff8dd; }
+.pa .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.pa-body .tab { flex: 1; min-width: 0; min-height: 44px; font-size: .88rem; }
+.pa .tally { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.pa .tally td { padding: 7px 2px; border-bottom: 1px dashed var(--line2); vertical-align: middle; }
+.pa .tally td:last-child { text-align: right; font: 700 1.05rem var(--mono); white-space: nowrap; }
+.pa .tally td small { display: block; color: var(--soft); font-size: .76rem; }
+.pa .tally .hrow { cursor: pointer; }
+.pa .tally .hrow.lit td { background: #fff8dd; }
+.pa .tally .hrow:focus-visible { outline: 3px solid var(--sun); }
+.pa .tally .neg td:last-child { color: #a63a2a; }
+.pa .tally .sum td { border: 0; font-size: 1.1rem; font-weight: 700; padding-top: 9px; }
+.pa .tally .sum td:last-child { font-size: 1.4rem; }
+.pa .gk { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--sun); font: 700 .8rem var(--mono); margin-right: 6px; vertical-align: middle; }
+.pa .gk.mk { background: #c6b2e0; }
+.pa .coin.gc { margin: 0 10px 0 4px; }
+.pa .star { vertical-align: -2px; margin-left: 2px; }
+
+.pa .final { text-align: center; }
+.pa .trophy { margin: 0 auto; display: block; }
+.pa .big { font: 700 3rem/1 var(--mono); margin: 2px 0; display: inline-flex; align-items: center; gap: 4px; }
+.pa .rank { display: inline-block; background: var(--ink); color: #fff; border-radius: 99px; padding: 4px 14px; font-weight: 700; font-size: .95rem; }
+.pa .target { margin: 8px 0 0; font-size: .92rem; }
+.pa .target b { color: #1d6b3c; } .pa .target .miss { color: #a63a2a; font-weight: 700; }
+.pa .splitmap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.pa .splitmap .panel { margin: 0; }
+.pa .onemap { max-width: 340px; margin: 0 auto; }
+.pa .board td:first-child { text-align: left; }
+.pa .board tr { cursor: pointer; }
+.pa .board .me td { font-weight: 700; background: #fff8dd; }
+
+.pa .hostcode { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .88rem; }
+.pa .hostcode small { display: block; color: var(--soft); }
+.pa .hostcode code { font: 700 1.2rem var(--mono); background: #fff3cc; padding: 4px 10px; border-radius: 8px; letter-spacing: .08em; }
+.pa .mchip { margin-left: auto; font-weight: 700; }
+.pa .hostcard { text-align: center; perspective: 600px; }
+.pa .hostcard .card { width: 190px; margin: 0 auto; }
+.pa .hostcard .card .top { font-size: 1rem; padding: 8px 10px; }
+.pa .hostcard .lbl { color: var(--soft); margin: 4px 0 8px; font-size: .9rem; }
+.pa .hsay { margin: 10px 0 0; }
+@media (max-width: 359px) {
+  .pa .big { font-size: 2.5rem; }
+  .pa .banner { padding: 8px 38px 6px; }
+  .pa .hostcard .card { width: 160px; }
+}
