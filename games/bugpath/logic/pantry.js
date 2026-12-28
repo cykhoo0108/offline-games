@@ -40,9 +40,10 @@
   function pantryHp(w) { var P = DATA.PANTRY; return w > P.hpFrom ? Math.round(Math.pow(P.hpK, w - P.hpFrom) * 10000) / 10000 : 1; }
   // Elites and Leaders of wave w: { from, per20 } (the stages' tiers shape), or null.
   function pantryTiers(w) { var T = DATA.PANTRY.tiers, o = null; T.forEach(function (t) { if (w >= t[0]) o = { from: t[0], per20: t[1] }; }); return o; }
-  // A run's wave list, grown as it is read (wavesOf): always the wave being played and the next one.
+  // A run's wave list, grown as it is read (wavesOf): the first 30 (the loadout's kit aid reads them), then always the
+  // wave being played and the next one.
   function endGrow(s) {
-    var W = s.endW, want = (s.wave | 0) + 2;
+    var W = s.endW, want = Math.max(30, (s.wave | 0) + 2);
     while (W.length < want) W.push(pantryWave(s.endSeed, W.length + 1));
     return W;
   }
