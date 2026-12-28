@@ -21,7 +21,7 @@
   var N = 8, EMPTY = -1, SPOOL = 40, THIMBLE = 48, NEEDLE = 56, MOTH = 57, KNOT = 64, KNOT2 = 128, BOB = 256;
   // Hooks the level-type files add to: start(S, def), ready(S) once filled, fillAt(S, i) -> piece, canSwap(S, a, b, x, y) -> bool, hit(S, i, v,
   // ev, line), count(S, ev, g), afterMove(S, steps), afterGrow(S, steps), combo(S, ev) a swapped combo, clone(S, C), value(S, ev, a, b, x, y) -> n, snap(S, o),
-  // near(S, j, v) -> false: a match of v next to the lint at j leaves it (v1.237.0 trunks), lint(S, i, ev) -> true: the layer taken at i is not lint.
+  // near(S, j, v) -> false: a match of v next to the lint at j leaves it (v1.238.0 trunks), lint(S, i, ev) -> true: the layer taken at i is not lint.
   var HK = { start: [], ready: [], fillAt: [], canSwap: [], hit: [], count: [], afterMove: [], afterGrow: [], combo: [], clone: [], value: [], snap: [], near: [], lint: [] };
   function hook(name) { var a = HK[name], r, args = Array.prototype.slice.call(arguments, 1); for (var k = 0; k < a.length; k++) { var o = a[k].apply(null, args); if (o !== undefined) r = typeof o === 'number' && typeof r === 'number' ? r + o : o; } return r; }
   var ZH = 1, ZV = 2, SNAP = 3;
@@ -58,7 +58,7 @@
   // 8 rows of 8: '#' square, '.' hole, 'f' felt, 'F' 2-layer felt, 'l' lint, 'L' 2-layer lint, 'k' knot,
   // 'K' knot on felt, 'd' double knot, 't' thimble at the start, 'm' mildew, 'b' bobbin, 'z' row Zip, 'v' column
   // Zip, 's' Snap, 'o' Spool at the start. def.eyes: [[r, c, r2, c2]] buttons fall out of (r, c) into (r2, c2).
-  var CH = /^[#.fFlLkKtdmbzvsony0-5]{8}$/;   // v1.193.0: 'n' needle (ps-needle.js), 'y' indigo cloth (ps-indigo.js); v1.237.0 '0'-'5' a trunk (ps-attic.js)
+  var CH = /^[#.fFlLkKtdmbzvsony0-5]{8}$/;   // v1.193.0: 'n' needle (ps-needle.js), 'y' indigo cloth (ps-indigo.js); v1.238.0 '0'-'5' a trunk (ps-attic.js)
   var PRE = { z: ZH, v: ZV, s: SNAP, o: 4 };
   function parse(def) {
     var L = { mask: [], felt: [], lint: [], mold: [], knot: [], th: [], bob: [], pre: {}, eyes: [] }, r, c;

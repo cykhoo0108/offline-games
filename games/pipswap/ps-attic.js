@@ -1,4 +1,4 @@
-// Pip Swap trunks (v1.237.0, World 8 The Attic Trunk; offline-apps-design/linked-games/phase7-2/attic/NOTES.md). Rules
+// Pip Swap trunks (v1.238.0, World 8 The Attic Trunk; offline-apps-design/linked-games/phase7-2/attic/NOTES.md). Rules
 // only; runs in the page (before pipswap.js, waiting in window.PSTypes) and in Node.
 // A trunk: '0'-'5' in a level's rows, latched with that kind's colour (0 red ... 5 brown). It fills its square like lint
 // (nothing falls through it; the squares under it fill by a slide). It opens when a match of ITS colour clears a square

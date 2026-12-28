@@ -1,4 +1,4 @@
-// Bug Path Pantry Raid sim (v1.235.0, offline-apps-design/linked-games/phase7-2/pantry/NOTES.md). Not shipped.
+// Bug Path Pantry Raid sim (v1.238.0, offline-apps-design/linked-games/phase7-2/pantry/NOTES.md). Not shipped.
 // The casual bot (tools/bugpath-sim.js with CASUAL=1: a square from the 6 best, acts every 3 s, forgets 1 upgrade in 5)
 // plays the endless pantry map, one run a seed (each seed its own waves), until it loses. Reports the waves held.
 //   node tools/bugpath-pantry-sim.js [runs=200] [trees=empty,max] [from=1]

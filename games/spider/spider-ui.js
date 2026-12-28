@@ -2,7 +2,7 @@
 // codes (enter, share, ?p= links), daily, score, timer, pause, save, stats. Copied from FreeCell's UI.
 (function () {
   'use strict';
-  var SP = window.Spider, MO = window.SpiderMode, MU = window.SpiderModeUI;   // MO: Red & Black rules (v1.237.0)
+  var SP = window.Spider, MO = window.SpiderMode, MU = window.SpiderModeUI;   // MO: Red & Black rules (v1.238.0)
   var KEY = 'og.spider.v1', LVKEY = 'og.spider.level';
   var FX = window.FX || null;
   var $ = function (id) { return document.getElementById(id); };
@@ -382,7 +382,7 @@
     var prev = bestScore(), pts = score();
     // A Red & Black win records under its own level ('two') and does not count toward w2.
     if (window.Stats) Stats.record('spider', { result: 'win', level: lvId(), score: pts, timeMs: S.elapsed, daily: isDaily(),
-      extra: { hints: S.hints, w2: !S.mode && S.ns >= 2 } });   // v1.237.0 w2: wins at 2+ suits (Two Decks' route, js/link-collect.js)
+      extra: { hints: S.hints, w2: !S.mode && S.ns >= 2 } });   // v1.238.0 w2: wins at 2+ suits (Two Decks' route, js/link-collect.js)
     hintEl.textContent = 'All eight runs are home!';
     setTimeout(function () { showResult(pts > prev ? ' (new best!)' : ''); }, REDUCED ? 0 : 1100);
     if (FX) { setTimeout(function () { FX.confetti(); FX.vibrate(30); }, REDUCED ? 0 : 800); }

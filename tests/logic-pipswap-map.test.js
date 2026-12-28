@@ -18,7 +18,7 @@ test('pipswap map: each world has its own road, 22 stages, fork at 15', () => {
     const side = R.right ? 1 : -1;
     assert.ok(R.nodes.slice(20).every((p) => (p[0] - 180) * side > 0) && R.nodes.slice(15, 20).every((p) => (p[0] - 180) * side < 0), 'world ' + (w + 1) + ': bosses one side, 16-20 the other');
   }
-  assert.equal(firsts.size, 8, 'eight different roads (v1.237.0 World 8 The Attic Trunk)');
+  assert.equal(firsts.size, 8, 'eight different roads (v1.238.0 World 8 The Attic Trunk)');
 });
 
 test('pipswap map: 300-360 px wide, stages apart, inside, in order', () => {

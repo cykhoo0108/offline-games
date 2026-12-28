@@ -1,4 +1,4 @@
-// Linked games Phase 7.2 (v1.237.0, js/collect-data.js, js/link-collect.js, js/collect-art72.js;
+// Linked games Phase 7.2 (v1.238.0, js/collect-data.js, js/link-collect.js, js/collect-art72.js;
 // offline-apps-design/linked-games/phase7-2/NOTES.md): Pip Rails Kite Coast Day + Night, Pip Swap World 8 The Attic
 // Trunk, Bug Path Pantry Raid (places) and Spider Red & Black (a mode, id spider.mode.two). Own routes from each game's
 // own save (old progress counts, Linked games off still opens), Pennies, never a Try; art for each tile; files precached.
@@ -77,7 +77,8 @@ test('Pennies buy them sooner (on only)', () => {
 test('every new file is precached and under the size cap', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
   ['js/collect-art72.js', 'games/spider/spider-mode.js', 'games/spider/spider-mode-ui.js', 'games/pipswap/ps-attic.js', 'games/pipswap/ps-attic-ui.js',
-    'games/pipswap/ui/attic.js', 'games/piprails/data/maps/kite.js', 'games/piprails/data/maps/kite-b.js'].forEach((f) => {
+    'games/pipswap/ui/attic.js', 'games/piprails/data/maps/kite.js', 'games/piprails/data/maps/kite-b.js',
+    'games/bugpath/data/pantry.js', 'games/bugpath/logic/pantry.js', 'games/bugpath/ui/pantry.js', 'games/bugpath/css/pantry.css'].forEach((f) => {
     assert.ok(sw.indexOf("'./" + f + "'") > 0, f + ' precached');
     assert.ok(fs.statSync(path.join(__dirname, '..', f)).size < 80000, f + ' size');
   });

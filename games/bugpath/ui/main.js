@@ -38,13 +38,13 @@
   // Leaving a run that was under way: its best still counts, Stats gets a loss, and its Crumbs are paid.
   function abandon() {
     // (v1.140.0 a challenge run left: no best, no Stats, no Crumbs)
-    if (UI.s && UI.s.endless) UI.pantryEnd();   // v1.235.0 Pantry Raid: its own record, no best, Stats or Crumbs
+    if (UI.s && UI.s.endless) UI.pantryEnd();   // v1.238.0 Pantry Raid: its own record, no best, Stats or Crumbs
     else if (UI.s && !UI.s.over && UI.s.wave > 0 && !UI.s.ch) { BP.noteBest(UI.save, UI.s); record(false); BP.payCrumbs(UI.save, UI.s); }
     UI.save.run = null; write();
   }
   // v1.129.0: once a world's marks are open, every stage there opens the loadout (the marks sit under the towers).
   function begin(m, kit, mk) {
-    var PT = m === BP.PANTRY_MAP;   // v1.235.0 Pantry Raid: open by its lock (ui/pantry.js), no marks, a new seed a run
+    var PT = m === BP.PANTRY_MAP;   // v1.238.0 Pantry Raid: open by its lock (ui/pantry.js), no marks, a new seed a run
     if (PT ? !(UI.pantryOpen && UI.pantryOpen()) : !BP.unlocked(UI.save, m)) return;
     var own = BP.owned(UI.save), wid = BP.worldOf(m).id, mo = !PT && BP.marksOpen(UI.save, wid);
     if (!kit && (own.length > BP.KIT || mo)) {
@@ -151,7 +151,7 @@
   function pause() { if (UI.mode === 'play') { setMode('paused'); saveRun(); } }
   function resume() { if (UI.mode === 'paused') { UI.last = 0; setMode('play'); } }
   function waveDone(w) {
-    if (UI.s.endless && UI.s.over) {   // v1.235.0 Pantry Raid: the run ends; its waves held and best (ui/pantry.js)
+    if (UI.s.endless && UI.s.over) {   // v1.238.0 Pantry Raid: the run ends; its waves held and best (ui/pantry.js)
       var pr = UI.pantryEnd(); UI.toastEl.textContent = '';
       setMode('over', { pt: pr });
       if (pr && pr.newBest && window.FX) FX.confetti(50);
@@ -352,7 +352,7 @@
     else if (UI.mode === 'over') begin(UI.s.won && nextStage(UI.s.map) ? nextStage(UI.s.map) : UI.s.map);
   });
   // Home shows the worlds; the run you were in stays (the Continue card) until you pick a stage.
-  againBtn.addEventListener('click', function () { if (UI.s && UI.s.endless && !UI.s.over && UI.mode === 'paused') UI.pantryEnd(); setMode('pick'); });   // v1.235.0 a Pantry Raid run left for Home ends (no Continue)
+  againBtn.addEventListener('click', function () { if (UI.s && UI.s.endless && !UI.s.over && UI.mode === 'paused') UI.pantryEnd(); setMode('pick'); });   // v1.238.0 a Pantry Raid run left for Home ends (no Continue)
   $('libp').addEventListener('click', function () { if (window.BugPathLib) BugPathLib.open({}); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); });
   window.addEventListener('pagehide', pause);

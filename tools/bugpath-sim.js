@@ -8,7 +8,7 @@
 // EARLY=1 (review fix 12): the smart bot calls each wave early, as soon as its last bug is out (off by default: the bands).
 // Each bot follows a build list; tiles are picked from the 3 best by path cover (seeded random).
 // tests/logic-bugpath.test.js requires run() for its bot checks.
-// CASUAL=1 (v1.235.0 Pantry Raid, tools/bugpath-pantry-sim.js): a casual human-like player: a square from the 6 best
+// CASUAL=1 (v1.238.0 Pantry Raid, tools/bugpath-pantry-sim.js): a casual human-like player: a square from the 6 best
 // (not 3), builds and upgrades only every 3 s (not 1 s), forgets 1 upgrade in 5. Off by default (the bands).
 const BP = require('../games/bugpath/bugpath.js');
 

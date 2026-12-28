@@ -16,7 +16,7 @@
   function hud() {
     $('lives').textContent = UI.s ? UI.s.lives : BP.LIVES;
     $('gold').textContent = UI.s ? UI.s.gold : BP.GOLD;
-    $('wave').textContent = UI.s ? (UI.s.endless ? String(UI.s.wave) : UI.s.wave + '/' + UI.s.waves) : '0/20';   // v1.235.0 Pantry Raid: no end
+    $('wave').textContent = UI.s ? (UI.s.endless ? String(UI.s.wave) : UI.s.wave + '/' + UI.s.waves) : '0/20';   // v1.238.0 Pantry Raid: no end
     var mkn = UI.s ? BP.markCount(UI.s.mk) : 0, mh = $('mkhud');   // v1.129.0 the run's marks
     if (mh) { mh.hidden = !mkn; mh.textContent = mkn ? '\u25c6' + mkn : ''; mh.setAttribute('aria-label', mkn + (mkn === 1 ? ' mark' : ' marks')); }
     $('lives-box').classList.toggle('low', !!UI.s && UI.s.lives <= 5);

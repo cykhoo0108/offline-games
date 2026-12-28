@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.237.0';
+const CACHE_VERSION = 'v1.238.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -107,12 +107,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/piprails.webp',
+  './img/posters/pipswap.webp',
+  './img/posters/bugpath.webp',
+  './img/posters/spider.webp',
   './img/posters/porch.webp',
   './img/posters/pipatlas.webp',
   './img/posters/piprows.webp',
-  './img/posters/pipswap.webp',
-  './img/posters/dice-v1.234.0.webp',
-  './img/posters/piprails.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -503,6 +504,10 @@ const PRECACHE = [
   './games/bugpath/ui/library-tabs.js',
   './games/bugpath/ui/library-cards.js',
   './games/bugpath/ui/library-anim.js',
+  './games/bugpath/data/pantry.js',
+  './games/bugpath/logic/pantry.js',
+  './games/bugpath/ui/pantry.js',
+  './games/bugpath/css/pantry.css',
   './games/tile/',
   './games/tile/index.html',
   './games/tile/tile.css',

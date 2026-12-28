@@ -1,4 +1,4 @@
-// Linked games Phase 7.2 (v1.237.0, offline-apps-design/linked-games/phase7-2/NOTES.md) art: tile pictures for Pip Swap
+// Linked games Phase 7.2 (v1.238.0, offline-apps-design/linked-games/phase7-2/NOTES.md) art: tile pictures for Pip Swap
 // World 8 The Attic Trunk and Bug Path Pantry Raid (places: a scene card, no tab) and Spider Red & Black (a mode: a paper
 // card with the blue corner tab, as in Phase 7). Kite Coast uses the Pip Rails map art (js/collect-art.js). Strings only,
 // no rules. Adds to OGCollectArt.of (after js/collect-art71.js). Light colours: the two places are light-only games.

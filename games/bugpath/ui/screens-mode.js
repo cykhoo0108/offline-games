@@ -45,7 +45,7 @@
       pnTitle.textContent = 'Paused';
       pnText.textContent = BP.MAPS[UI.s.map].name + ' · ' + (UI.s.endless ? UI.pantryText(UI.s) : 'wave ' + UI.s.wave + ' of ' + UI.s.waves) + ' · ' + UI.s.lives + ' lives · ' + UI.s.gold + ' gold';
       goBtn.textContent = 'Resume'; againBtn.textContent = 'Home';
-    } else if (m === 'over' && UI.s.endless) {   // v1.235.0 Pantry Raid: waves held and the best, no stars
+    } else if (m === 'over' && UI.s.endless) {   // v1.238.0 Pantry Raid: waves held and the best, no stars
       var pr = opts.pt || UI.pantryEnd();
       pnTitle.textContent = pr && pr.newBest ? 'New best!' : 'The bugs got in';
       pnText.textContent = 'You held ' + (pr ? pr.held : 0) + ' waves in the Pantry Raid.';

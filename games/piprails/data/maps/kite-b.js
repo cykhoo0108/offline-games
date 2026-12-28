@@ -1,4 +1,4 @@
-// Pip Rails: Kite Coast B, the night map of Kite Coast (v1.237.0). Tables only; the rest (districts, names, rule, wind lanes)
+// Pip Rails: Kite Coast B, the night map of Kite Coast (v1.238.0). Tables only; the rest (districts, names, rule, wind lanes)
 // is Kite Coast's (data/maps/kite.js). Drafted by tools/piprails-mapb.js (seed 5, draft 23): the landmarks, starts, shapes and
 // flyovers moved; the starts re-picked to clear the start-area bar (offline-apps-design/linked-games/phase7-2/kite/fixstarts.js).
 (function (root) {

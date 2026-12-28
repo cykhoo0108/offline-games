@@ -1,4 +1,4 @@
-// Pip Swap screens: World 8 The Attic Trunk's lock (v1.237.0, Linked games Phase 7.2; offline-apps-design/linked-games/
+// Pip Swap screens: World 8 The Attic Trunk's lock (v1.238.0, Linked games Phase 7.2; offline-apps-design/linked-games/
 // phase7-2/attic/NOTES.md). A gated world (ps-tiers.js W.gate): open by its own route (a World 7 boss beaten, this game's
 // own save, Linked games off too) or once Attic Trunk is claimed or bought in the Passport Collection (js/mode-gate.js
 // reads og.link.v1; this file never writes it). Locked: the world card shows a lock and the line, and nothing starts.

@@ -17,7 +17,7 @@
       { name: 'The Embroidery Hoop', about: 'Run the thread from the pin to the gold form.', teaches: ['thread paths', 'mildew on a path', 'two threads'] },
       { name: 'The Pincushion', about: 'Walk the needle to the pincushion.', teaches: ['needles', 'two needles'] },
       { name: 'The Dye Pot', about: 'Indigo cloth and combo orders.', teaches: ['indigo cloth', 'combo orders'] },
-      // v1.237.0 (Linked games Phase 7.2): a gated world. It opens by beating a World 7 boss (gate: E.gateOpen), not by
+      // v1.238.0 (Linked games Phase 7.2): a gated world. It opens by beating a World 7 boss (gate: E.gateOpen), not by
       // level 10 of World 7; or once Attic Trunk is claimed or bought in the Passport Collection (the page sets that).
       { name: 'The Attic Trunk', about: 'Trunks that open to their own colour.', teaches: ['trunks', 'trunks of two colours'], gate: 'pipswap.map.attic' }
     ];
@@ -39,7 +39,7 @@
     // v1.230.0 (Linked games Phase 5.1): Early bosses open a world's gate once its level 10 is won. E.bossEarly(w) says if
     // they were bought (the page sets it from js/link-collect.js earlyHas; here always false, so the rules stay pure).
     E.bossEarly = function () { return false; };
-    // v1.237.0: a gated world (W.gate) opens by its own route, a boss of the world before won (this save, Linked games
+    // v1.238.0: a gated world (W.gate) opens by its own route, a boss of the world before won (this save, Linked games
     // off too). The page wraps E.gateOpen to add the Passport Collection (js/mode-gate.js); here it stays pure.
     E.gateOpen = function (sv, w) { return WORLDS[w - 1].boss.some(function (n) { return won(sv, n); }); };
     function worldOpen(sv, w) {

@@ -82,7 +82,7 @@
       shores: [{ n: 2, open: 'spark' }, { n: 4, coins: 5 }, { n: 8, coins: 10, look: 'anvil' }],
       realms: [{ n: 2, coins: 3 }, { n: 4, look: 'crown' }, { n: 8, coins: 10, look: 'banner' }],
       vale: [{ n: 2, coins: 3 }, { n: 4, look: 'star' }, { n: 8, coins: 10, look: 'starcliff' }],
-      kite: [{ n: 2, coins: 3 }, { n: 4, coins: 5 }, { n: 8, coins: 10 }]   // v1.237.0 Kite Coast (Phase 7.2); RAILS_ALL stays 40
+      kite: [{ n: 2, coins: 3 }, { n: 4, coins: 5 }, { n: 8, coins: 10 }]   // v1.238.0 Kite Coast (Phase 7.2); RAILS_ALL stays 40
     },
     RAILS_WORLD: { my: 'Malaysia', wilds: 'Pebble Wilds', shores: 'Sundered Shores', realms: 'Banner Realms', vale: 'Hollowmere Vale', kite: 'Kite Coast' },
     RAILS_ALL: { n: 40, coins: 25, look: 'railpass' }, RAILS_PER: 8,

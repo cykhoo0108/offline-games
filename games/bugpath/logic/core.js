@@ -53,7 +53,7 @@
   var PIN_AIR = 0.67;   // v1.155.0 a Pin (not Big Needle) on a flyer
   var WIN_X = 1.3, WIN_T = { lamp: 1, mirror: 1 };   // v1.126.0 window light (env-effects): a Lamp or Mirror there +30% range
   var HIDE_FROM = { 3: [5, 10], 4: [1, 6], 5: [5, 10], 6: [4, 8] }, HIDE_BOSS = { smother: 1 };
-  function worldOf(m) { var M = DATA.MAPS[m]; if (M && M.world) return WORLDS[M.world - 1];   // v1.235.0 Pantry Raid (map 31): the Kitchen's look and rules, in no world's stages
+  function worldOf(m) { var M = DATA.MAPS[m]; if (M && M.world) return WORLDS[M.world - 1];   // v1.238.0 Pantry Raid (map 31): the Kitchen's look and rules, in no world's stages
     for (var i = 0; i < WORLDS.length; i++) if (WORLDS[i].stages.indexOf(m) >= 0) return WORLDS[i]; return WORLDS[0]; }
   var HP_STEP = 0.05; // bug health grows 5% a wave (bosses too)
 

@@ -1,5 +1,5 @@
 // Pip Rails art, part 2: the 5 worlds' shapes, landmarks and hub glyphs (our own simple drawings). Drawing only.
-// v1.237.0: Kite Coast (shell, gull, sun, anchor; its 8 landmarks; the wind lane kite, A.windKite).
+// v1.238.0: Kite Coast (shell, gull, sun, anchor; its 8 landmarks; the wind lane kite, A.windKite).
 // art.js asks here when the map in play is not Malaysia.
 (function (root) {
   'use strict';
@@ -94,7 +94,7 @@
     inn: '<path d="M-.7 .75V-.2L0 -.75L.7 -.2V.75Z" fill="#e9dcc0"/><path d="M-.35 .1h.7v.4h-.7Z" fill="#ffd34d"/>',
     wandshop: '<path d="M-.7 .75V-.45h1.4V.75Z" fill="#d8c8ee"/><path d="M-.45 .5L.45 -.25" stroke-width=".12"/><circle cx=".5" cy="-.3" r=".1" fill="#ffd34d"/>',
     stones: '<path d="M-.75 .7V-.2h.3V.7ZM-.15 .7V-.45h.3V.7ZM.45 .7V-.2h.3V.7Z" fill="#b8b0a0"/><path d="M-.8 -.3h1.6" stroke-width=".14"/>',
-    // Kite Coast (v1.237.0)
+    // Kite Coast (v1.238.0)
     lighthouse: '<path d="M-.3 .8L-.18 -.4h.36L.3 .8Z" fill="#fff"/><path d="M-.26 .4h.52M-.22 0h.44" stroke="#d9483b" stroke-width=".16"/><path d="M-.25 -.4h.5v-.25h-.5Z" fill="#ffd34d"/><path d="M-.3 -.65L0 -.9L.3 -.65Z" fill="#d9483b"/>',
     windmill: '<path d="M-.3 .8L-.18 -.15h.36L.3 .8Z" fill="#e9dcc0"/><path d="M0 -.3L-.7 -.85M0 -.3L.7 -.85M0 -.3L-.55 .25M0 -.3L.55 .25" stroke-width=".14"/><circle cx="0" cy="-.3" r=".1" fill="#c98a6a"/>',
     kitefield: '<path d="M0 -.85L.45 -.3L0 .2L-.45 -.3Z" fill="#f29a86"/><path d="M0 .2q.2 .2 0 .35t0 .3" fill="none" stroke-width=".07"/><path d="M-.85 .8h1.7" stroke="#7cb342" stroke-width=".14"/>',

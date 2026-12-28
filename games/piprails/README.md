@@ -6,7 +6,7 @@ the name, the map of Peninsular Malaysia, the shapes and all the art are our own
 
 Design and research: `offline-apps-design/next-station/DESIGN-malaysia.md`.
 
-## Kite Coast (v1.237.0, Linked games Phase 7.2)
+## Kite Coast (v1.238.0, Linked games Phase 7.2)
 
 The 6th world (`data/maps/kite.js`, Night `kite-b.js`, id `kite` / `kiteb`): an 8 x 12 coast with a bay on the east,
 hub Kite Harbour, shapes Shell, Gull, Sun, Anchor, wild Sea Breeze, switch Tide Turn. **Wind lanes**: rows 3 and 8

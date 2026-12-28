@@ -55,7 +55,7 @@
     if (D.rule === 'gates') {
       for (c = 0; c < W; c++) if (dAt(c, 2) === '=') b += '<rect class="wall" x="' + (c - 0.5) + '" y="1.72" width="1.02" height="0.56" fill="#d3e9f2" stroke="#8fb4c6" stroke-width="0.04"/><path d="M' + (c - 0.5) + ' 2H' + (c + 0.52) + 'M' + (c - 0.1) + ' 1.72V2M' + (c + 0.25) + ' 2V2.28" stroke="#8fb4c6" stroke-width="0.035"/>';
     }
-    // Kite Coast (v1.237.0): each wind lane, a sky band along its row with a few gusts, a kite at each end in the margin
+    // Kite Coast (v1.238.0): each wind lane, a sky band along its row with a few gusts, a kite at each end in the margin
     if (D.lanes) D.lanes.forEach(function (lr) {
       b += '<g class="lane" data-lane="' + lr + '"><rect x="-0.5" y="' + f(lr - 0.21) + '" width="' + W + '" height="0.42" rx="0.21" fill="' + (NT ? A.night('#cfe9f7', 0.4) : '#cfe9f7') + '" opacity=".9"/>' +
         '<path d="M0.25 ' + f(lr - 0.07) + 'q.25-.12.5 0M' + f(W / 2 - 0.25) + ' ' + f(lr + 0.08) + 'q.25-.12.5 0M' + f(W - 2.2) + ' ' + f(lr - 0.07) + 'q.25-.12.5 0" stroke="#fff" stroke-opacity=".9" stroke-width="0.04" fill="none" stroke-linecap="round"/></g>' +

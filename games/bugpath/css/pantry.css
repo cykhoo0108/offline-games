@@ -1,4 +1,4 @@
-/* Bug Path: Pantry Raid (v1.235.0, ui/pantry.js). Light only, like the rest of Bug Path's boards. Its card is a .ptw
+/* Bug Path: Pantry Raid (v1.238.0, ui/pantry.js). Light only, like the rest of Bug Path's boards. Its card is a .ptw
    (not a .world, so no world rule or count sees it), drawn like the world cards (css/home.css, css/extras.css). */
 .home .ptw { position: relative; border: 1px solid var(--fg); border-radius: var(--radius); overflow: hidden; box-shadow: 2px 2px 0 rgba(0, 0, 0, .08); text-align: left; scroll-margin-top: 128px; background: #f3ead6; }
 .wcar .ptw { flex: 0 0 82%; max-width: 340px; scroll-snap-align: center; border: 2px solid var(--fg); border-radius: 14px; box-shadow: 3px 3px 0 rgba(0, 0, 0, .12); cursor: pointer; }

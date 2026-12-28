@@ -248,7 +248,7 @@
       b.onkeydown = function (e) { stepKey(e, +b.dataset.map); };
     });
     body.querySelectorAll('.wmk[data-mkw]').forEach(function (b) { b.onclick = function () { openMarks(+b.dataset.mkw); }; });
-    body.querySelectorAll('.wcar .world:not(.pantry)').forEach(function (c) {   // (v1.235.0 Pantry Raid: ui/pantry.js binds its own card)
+    body.querySelectorAll('.wcar .world:not(.pantry)').forEach(function (c) {   // (v1.238.0 Pantry Raid: ui/pantry.js binds its own card)
       var go = function () { if (c.classList.contains('locked')) tapLocked(c); else showWorld(+c.dataset.w, true); };
       c.onclick = go;
       c.onkeydown = function (e) {
@@ -408,7 +408,7 @@
     }
     UI.begin(m);
   }
-  UI.tapStage = tapStage;   // v1.235.0 (ui/pantry.js: the Pantry Raid card)
+  UI.tapStage = tapStage;   // v1.238.0 (ui/pantry.js: the Pantry Raid card)
   function closeLeave() { $('leave').hidden = true; leaveTo = 0; }
   $('leave-keep').onclick = function () { var m = leaveTo; closeLeave(); var b = document.querySelector('#home .mapb[data-map="' + m + '"]'); if (b) b.focus({ preventScroll: true }); };
   $('leave-go').onclick = function () { var m = leaveTo; closeLeave(); UI.begin(m); };
