@@ -302,6 +302,7 @@
     var ex = S.assist ? { mistakes: S.mistakes, assist: true } : { mistakes: S.mistakes };
     if (S.challenge && Sudoku.challengeState(S) === 'won') ex.challenge = true;
     if (S.phints) ex.hints = S.phints;   // v1.227.0 Pip hints used (the game also counts as Assist)
+    if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day;   // v1.228.0 a missed daily, played late
     var rec = window.Stats ? Stats.record('sudoku', { result: 'win', timeMs: S.elapsed, level: bk, extra: ex, daily: !!S.daily && S.daily === Sudoku.dateKey() }) : null;
     showResult(isBest && prev ? ' (new best!)' : '');
     if (S.challenge) {
@@ -317,7 +318,7 @@
     var best = loadBest()[Sudoku.bestKey(S.difficulty, S.assist)];
     var lv = label(S.difficulty) + (S.assist ? ' Assist' : '');
     $('ov-title').textContent = 'Solved!';
-    $('ov-text').textContent = 'You solved ' + (S.daily ? "today's " : 'a ') + label(S.difficulty) + ' puzzle' + (S.assist ? ' with Assist.' : '.');
+    $('ov-text').textContent = 'You solved ' + (S.daily && S.daily === Sudoku.dateKey() ? "today's " : S.daily ? 'a past daily ' : 'a ') + label(S.difficulty) + ' puzzle' + (S.assist ? ' with Assist.' : '.');
     $('ov-time').textContent = fmt(S.elapsed);
     $('ov-mistakes').textContent = String(S.mistakes);
     $('ov-code').textContent = S.code || '–';
@@ -642,6 +643,8 @@
   // ---- start ----
   // A link like ./?p=M-48213 opens that puzzle. The service worker ignores the
   // query string, so this works offline too.
+  // v1.228.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
+  var late = window.OGLinkLate ? OGLinkLate.ticket('sudoku') : null;
   S = load();
   var linked = Sudoku.parseCode(new URLSearchParams(location.search).get('p'));
   if (S) {
@@ -651,7 +654,12 @@
     if (S.paused) save();  // load() opens a game in progress paused; keep that
     render();
   }
-  if (linked) {
+  if (late) {
+    var lc = Sudoku.parseCode(Sudoku.dailyCode(diffSel.value, late.date));
+    late.code = lc ? lc.code : '';
+    if (!playCode(late.code, Sudoku.dateKey(late.date)) && !S) newRandom('easy');
+    else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.', 6000); }, 700);   // after Generating
+  } else if (linked) {
     // Drop ?p= so a reload does not ask again.
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     if (!playCode(linked.code, null) && !S) newRandom('easy');

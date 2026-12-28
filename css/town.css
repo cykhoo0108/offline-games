@@ -1,0 +1,99 @@
+/* Pip Town (v1.228.0, Linked games Phase 4): the page, the lot sheet and the wardrobe. Light only (an art-led page),
+   after css/common.css and css/rewards.css. 390 and 320 wide: 3 lots a row at 390, 3 smaller at 320. js/town-ui.js. */
+.tw-body { background: #f3ecd9 radial-gradient(circle at 18% 12%, #fff7e2 0 2px, transparent 3px) 0 0 / 38px 38px; }
+.tw-body .bar { background: #dcebf2; border-bottom: 2px solid #3a3326; }
+.tw-coins { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px 0 5px; border: 1.5px solid #3a3326; border-radius: 99px; background: #fffaf0; color: #3a3326; font-weight: 800; text-decoration: none; font-variant-numeric: tabular-nums; }
+.tw-coins .ln-coin svg { width: 26px; height: 26px; display: block; }
+.tw { max-width: 560px; margin: 0 auto; padding: 0 12px 40px; color: #3a3326; }
+
+/* The hill: your Pip waves under a soft sky. */
+.tw-hero { position: relative; display: flex; align-items: flex-end; gap: 12px; margin: 0 -12px 12px; padding: 18px 16px 14px; min-height: 150px; overflow: hidden;
+  background: linear-gradient(#dcebf2, #eef5e6 70%); border-bottom: 2px solid #3a3326; }
+.tw-skyw { position: absolute; inset: 0; pointer-events: none; }
+.tw-sky { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.tw-me { position: relative; flex: none; width: 104px; height: 117px; }
+.tw-me .tw-pip { width: 100%; height: 100%; display: block; }
+.tw-hi { position: relative; flex: 1; min-width: 0; padding-bottom: 4px; }
+.tw-hi h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; }
+.tw-count { margin: 2px 0 10px; font-size: .92rem; }
+.tw-hi .btn { min-height: 44px; }
+.tw-off { margin: 0 0 12px; padding: 10px 12px; border: 1.5px dashed #3a3326; border-radius: 8px; background: #fffaf0; }
+.tw-off[hidden] { display: none; }
+.tw-help { margin: 0 0 14px; font-size: .9rem; color: #5a5242; }
+
+/* A street: a wooden sign, then the lots on a strip of grass and a road. */
+.tw-street { margin: 0 0 18px; }
+.tw-sn { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
+.tw-sign { display: inline-block; padding: 3px 10px; border: 1.5px solid #3a3326; border-radius: 3px; background: #c99a62; color: #2a2014; font-family: var(--serif); font-weight: 700; box-shadow: 2px 2px 0 #3a3326; }
+.tw-sn small { font-weight: 400; color: #5a5242; font-size: .82rem; }
+.tw-lots { list-style: none; margin: 0; padding: 6px 4px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px;
+  border: 2px solid #3a3326; border-radius: 8px; background: #e4efcf; border-bottom-width: 8px; border-bottom-color: #a9a294; }
+.tw-lot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px 6px; border: 0; border-radius: 6px; background: none; color: #3a3326; font: inherit; cursor: pointer; text-align: center; }
+.tw-lot:focus-visible { outline: 3px solid #2f6fc0; outline-offset: 1px; }
+.tw-lot .tw-art { display: block; width: 84px; max-width: 100%; aspect-ratio: 80 / 112; }
+.tw-art svg, .tw-big svg { width: 100%; height: 100%; display: block; }
+.tw-lot b { font-size: .78rem; line-height: 1.15; overflow-wrap: anywhere; }
+.tw-ln { font-size: .72rem; color: #5a5242; font-variant-numeric: tabular-nums; }
+.tw-lot.tw-l0 b { font-weight: 600; color: #6a6252; }
+.tw-lot.tw-can .tw-ln { color: #fff; background: #2e7d4f; border-radius: 99px; padding: 0 7px; font-weight: 700; }
+.tw-lot.tw-l3 .tw-ln { color: #7a5a1c; font-weight: 700; }
+
+/* The sheets (a lot and the wardrobe): a bottom card. */
+.tw-sheet { width: min(480px, calc(100vw - 20px)); max-height: calc(100vh - 40px); margin: auto auto 10px; padding: 0 14px 14px; border: 2px solid #3a3326; border-radius: 12px; background: #fffaf0; color: #3a3326; box-shadow: 0 6px 0 #3a3326; overflow: auto; }
+.tw-sheet::backdrop { background: rgba(40, 34, 20, .35); }
+.tw-sh-top { display: flex; align-items: center; gap: 8px; padding: 10px 0 4px; position: sticky; top: 0; background: #fffaf0; }
+.tw-sh-top h2 { margin: 0; flex: 1; font-family: var(--serif); font-size: 1.2rem; }
+.tw-x { color: #3a3326; }
+.tw-big { width: 150px; aspect-ratio: 80 / 112; margin: 0 auto 4px; }
+.tw-st { margin: 4px 0 8px; text-align: center; }
+.tw-days { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 0 0 10px; font-size: .88rem; }
+.tw-days[hidden] { display: none; }
+.tw-bar { display: block; width: 120px; height: 8px; border-radius: 4px; background: #e7dcc2; overflow: hidden; border: 1px solid #b7ab8e; }
+.tw-bar i { display: block; height: 100%; background: #e0a52a; }
+.tw-acts { display: flex; gap: 10px; }
+.tw-acts .btn { flex: 1; min-height: 46px; justify-content: center; text-align: center; text-decoration: none; display: inline-flex; align-items: center; }
+.tw-acts .btn[hidden] { display: none; }
+.tw-msg { min-height: 1.3em; margin: 8px 0 0; text-align: center; font-weight: 600; }
+.tw-note { margin: 8px 0 0; font-size: .82rem; color: #5a5242; text-align: center; }
+
+.tw-try { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 4px 0 8px; }
+.tw-try .tw-pip { width: 84px; height: 95px; }
+.tw-try p { margin: 0; font-weight: 700; }
+.tw-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.tw-tab { flex: 1; min-width: 0; white-space: nowrap; padding: 0 6px; min-height: 44px; border: 1.5px solid #3a3326; border-radius: 99px; background: #fffaf0; color: #3a3326; font: 700 .92rem var(--font); cursor: pointer; }
+.tw-tab span { font-weight: 400; font-size: .78rem; }
+.tw-tab[aria-selected="true"] { background: #3a3326; color: #fffaf0; }
+.tw-tab:focus-visible { outline: 3px solid #2f6fc0; outline-offset: 2px; }
+.tw-items { list-style: none; margin: 0; padding: 0; }
+.tw-item { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 0; }
+.tw-item + .tw-item { border-top: 1px solid #e2d8bf; }
+.tw-ia { flex: none; width: 46px; height: 52px; }
+.tw-ia .tw-pip { width: 100%; height: 100%; }
+.tw-item.locked .tw-ia { filter: grayscale(.85); opacity: .6; }
+.tw-it { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.tw-it b { font-size: .98rem; }
+.tw-it span { font-size: .82rem; color: #5a5242; }
+.tw-item .btn { flex: none; min-width: 78px; min-height: 44px; justify-content: center; text-decoration: none; display: inline-flex; align-items: center; }
+.tw-item.on { background: linear-gradient(90deg, #fbefc8, transparent); }
+
+/* Motion (js/town-ui.js adds these only with Effects on and no reduced motion). */
+.tw-pip .tw-arm { transform-origin: 50px 45px; animation: tw-wave 2.8s ease-in-out infinite; }
+.tw-pip .tw-eyes { transform-origin: 32px 37px; animation: tw-blink 5s infinite; }
+@keyframes tw-wave { 0%, 60%, 100% { transform: none; } 70%, 90% { transform: rotate(-16deg); } 80% { transform: rotate(8deg); } }
+@keyframes tw-blink { 0%, 94%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+.tw-hop { animation: tw-hop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tw-hop { 40% { transform: translateY(-10px) scale(1.04, .96); } }
+.tw-pop svg { transform-origin: 50% 92%; animation: tw-rise .7s cubic-bezier(.25, 1.5, .5, 1); }
+.tw-pop3 .tw-flag { transform-origin: 50% 0; animation: tw-run .8s .1s ease-out both; }
+@keyframes tw-rise { 0% { transform: scale(.4, .1); opacity: .2; } 60% { transform: scale(1.06, 1.04); opacity: 1; } 100% { transform: none; } }
+@keyframes tw-run { 0% { transform: translateY(14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tw-pip .tw-arm, .tw-pip .tw-eyes, .tw-hop, .tw-pop svg, .tw-pop3 .tw-flag { animation: none; } }
+
+@media (max-width: 359px) {
+  .tw { padding: 0 8px 36px; }
+  .tw-hero { margin: 0 -8px 12px; padding: 14px 10px 12px; }
+  .tw-me { width: 86px; height: 97px; }
+  .tw-lot .tw-art { width: 74px; }
+  .tw-lots { gap: 6px 2px; }
+  .tw-tab { font-size: .84rem; }
+}

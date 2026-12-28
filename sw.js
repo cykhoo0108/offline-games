@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.227.0';
+const CACHE_VERSION = 'v1.228.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -28,6 +28,12 @@ const PRECACHE = [
   './js/link-data.js',
   './js/link.js',
   './js/link-week.js',
+  './js/link-town.js',
+  './js/link-late.js',
+  './js/town-art.js',
+  './js/town-ui.js',
+  './js/menu/town-card.js',
+  './js/passport-late.js',
   './js/link-hint.js',
   './js/link-ui.js',
   './js/link-toast.js',
@@ -40,6 +46,11 @@ const PRECACHE = [
   './js/backup-ui.js',
   './css/passport.css',
   './css/passport-week.css',
+  './css/passport-late.css',
+  './css/town.css',
+  './css/town-card.css',
+  './town/',
+  './town/index.html',
   './css/link-hint.css',
   './passport/',
   './passport/index.html',
@@ -73,13 +84,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
-  './img/posters/sudoku-v1.227.0.webp',
+  './img/posters/sudoku-v1.228.0.webp',
   './img/posters/calcudoku.webp',
   './img/posters/futoshiki.webp',
   './img/posters/skyscrapers.webp',
+  './img/posters/target.webp',
   './img/posters/dice.webp',
   './img/posters/bugpath.webp',
-  './img/posters/piprails.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',

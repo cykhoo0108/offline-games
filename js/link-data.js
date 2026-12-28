@@ -67,7 +67,7 @@
       { id: 'durian', name: 'Durian sticker', page: 'cards' }, { id: 'anvil', name: 'Anvil sticker', page: 'cards' },
       { id: 'crown', name: 'Crown sticker', page: 'cards' }, { id: 'star', name: 'Star sticker', page: 'cards' },
       { id: 'klsentral', name: 'KL Sentral Passport frame', frame: true }, { id: 'railpass', name: 'Rail Pass page prize', frame: true },
-      { id: 'leaf', name: 'Leaf pencil for Pip Rails', soon: true }, { id: 'banner', name: 'Banner hat', soon: true },
+      { id: 'leaf', name: 'Leaf pencil for Pip Rails', soon: true }, { id: 'banner', name: 'Banner hat for your Pip' },
       { id: 'starcliff', name: 'Starcliff door frame for Pip Climb', soon: true }
     ],
     // Pip Rails solo quests (8 a world, kept by the game): prizes at 2, 4 and 8 in a world, and at all 40. One-time, outside the cap.
@@ -127,7 +127,47 @@
     // Streak freeze: FREEZE Pennies, hold FREEZE_MAX; each saves one missed day at the next win.
     FREEZE: 8, FREEZE_MAX: 2,
     // Pip hint: HINT Pennies, HINT_BUY buys a day, hold HINT_MAX. Used in the grids with no Hint button of their own.
-    HINT: 2, HINT_BUY: 3, HINT_MAX: 9, HINT_GAMES: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers']
+    HINT: 2, HINT_BUY: 3, HINT_MAX: 9, HINT_GAMES: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers'],
+    // ---- Phase 4 (v1.228.0, offline-apps-design/linked-games/phase4/NOTES.md): js/link-town.js reads these.
+    // Pip Town, the Pip avatar wardrobe (ids <avatar>.<slot>.<name>, the shape the Phase 5 Collection uses) and missed dailies.
+    // One street a Passport page (same order), one building kind a street. name: what the lot is called.
+    TOWN_KINDS: {
+      grids: { kind: 'tower', name: 'Number tower' }, pics: { kind: 'gallery', name: 'Gallery' }, maths: { kind: 'school', name: 'School' },
+      word: { kind: 'library', name: 'Library' }, cards: { kind: 'cardhouse', name: 'Card house' }, quick: { kind: 'arcade', name: 'Arcade' },
+      adventure: { kind: 'keep', name: 'Keep' }, two: { kind: 'hall', name: 'Game hall' }
+    },
+    // Stages 1 Built, 2 Lit, 3 Flag: Pennies and play days needed (stage 1 also needs the game's stamp).
+    TOWN_STAGES: [
+      null,
+      { id: 'build', name: 'Build', price: 30, days: 0 },
+      { id: 'grow', name: 'Light up', price: 40, days: 5 },
+      { id: 'flag', name: 'Raise the flag', price: 60, days: 12 }
+    ],
+    PD_MAX: 999,
+    // The wardrobe. slot: hat | coat | badge. price: in the Passport shop (once). need: earned, never sold:
+    //   { pd: [game ids], n } play days in those games together; { dn: n } dailies won; { stamps: n }; { pages: n }; { look: id }.
+    SLOTS: ['hat', 'coat', 'badge'],
+    WEAR: [
+      { id: 'avatar.hat.beanie', name: 'Beanie', price: 10 },
+      { id: 'avatar.hat.party', name: 'Party hat', price: 15 },
+      { id: 'avatar.hat.knight', name: 'Knight helm', need: { pd: ['chess', 'xiangqi', 'animalchess'], n: 5 }, task: 'Play 5 days of Chess, Chinese Chess or Animal Chess', go: 'chess' },
+      { id: 'avatar.hat.chef', name: 'Chef hat', need: { pd: ['pipfarm'], n: 5 }, task: 'Play Pip Farm on 5 days', go: 'pipfarm' },
+      { id: 'avatar.hat.banner', name: 'Banner hat', need: { look: 'banner' }, task: 'Pip Rails: 8 solo quests on Banner Realms', go: 'piprails' },
+      { id: 'avatar.hat.wizard', name: 'Wizard hat', need: { pd: ['word', 'hive'], n: 5 }, task: 'Play 5 days of Word or Middle Letter', go: 'word' },
+      { id: 'avatar.coat.rain', name: 'Raincoat', price: 15 },
+      { id: 'avatar.coat.lab', name: 'Lab coat', need: { pd: ['hidden', 'letters', 'target', 'barmodels', 'anglehunt', 'shapearea', 'fractions'], n: 5 }, task: 'Play 5 days of Maths games', go: 'target' },
+      { id: 'avatar.coat.vest', name: 'Card vest', need: { pd: ['suitsort', 'eights', 'golf', 'spider', 'klondike', 'gin', 'pipdefenders', 'pipflip', 'piprails'], n: 5 }, task: 'Play 5 days of Card games', go: 'klondike' },
+      { id: 'avatar.coat.cape', name: 'Climber\u2019s cape', need: { pd: ['dice'], n: 5 }, task: 'Play Pip Climb on 5 days', go: 'dice' },
+      { id: 'avatar.coat.sailor', name: 'Sailor coat', need: { pd: ['seabattle'], n: 3 }, task: 'Play Sea Battle on 3 days', go: 'seabattle' },
+      { id: 'avatar.badge.penny', name: 'Penny badge', price: 20 },
+      { id: 'avatar.badge.daily', name: 'Daily badge', need: { dn: 30 }, task: 'Win 30 daily puzzles', go: '' },
+      { id: 'avatar.badge.stamp', name: 'Stamp badge', need: { stamps: 25 }, task: 'Collect 25 Passport stamps', go: '' },
+      { id: 'avatar.badge.gold', name: 'Gold page', need: { pages: 1 }, task: 'Fill a Passport page', go: '' },
+      { id: 'avatar.badge.brick', name: 'Brick badge', need: { pd: ['rollbrick'], n: 10 }, task: 'Play Roll Brick on 10 days', go: 'rollbrick' }
+    ],
+    // Missed dailies: a daily from the last LATE_DAYS days (not today) with no daily win yet. LATE Pennies, LATE_BUY a day.
+    LATE: 3, LATE_BUY: 1, LATE_DAYS: 7,
+    LATE_GAMES: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target']
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else root.OGLinkData = D;

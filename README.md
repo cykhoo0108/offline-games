@@ -448,6 +448,25 @@ that loads `js/link.js` loads it right after; node loads it from `js/link.js`). 
 - Switch off pauses it all: nothing ticks, no buys, no hints in games, and on again skips the off days for the streak.
 - Not yet: the missed daily (DESIGN 3.2) moved to Phase 4.
 
+### Phase 4 (v1.228.0): Pip Town, the Pip avatar, missed dailies
+
+Design and mocks: `offline-apps-design/linked-games/phase4/`. Logic is part 3 of `OGLink`, `js/link-town.js` (every page
+that loads `js/link-week.js` loads it right after; node loads it from `js/link.js`). Tables in `js/link-data.js`
+(`TOWN_KINDS`, `TOWN_STAGES`, `WEAR`, `LATE*`). Art (inline SVG only): `js/town-art.js`.
+
+- **Play days**: a local day with a win or a finished game in a game (`pd`), counted from v1.228.0; old saves start from
+  the stamp day and the daily sticks. Dailies won in all: `dn`.
+- **Pip Town** (`town/`, `js/town-ui.js`, `css/town.css`, light only): one street a Passport page, one lot a game.
+  Build (needs the stamp, 30), Light up (5 play days, 40), Raise the flag (12, 60). Home card: `js/menu/town-card.js`,
+  `css/town-card.css`, shown once you have a stamp.
+- **Pip avatar**: hat, coat, badge (`own`, `wear`; ids `avatar.<slot>.<name>`, the shape the Phase 5 Collection uses).
+  Shop items once each (outside the 3 items a day); earned ones land at the next win, or show Claim when an old save
+  already meets the task. No game reads them: looks never change play (tested).
+- **Missed dailies** (3, 1 a day): Sudoku, the Latin trio and Target Sums. The Passport card (`js/passport-late.js`,
+  `css/passport-late.css`) buys a ticket for a day in the last 7 with no daily win and opens `games/<id>/?late=<day>`;
+  `js/link-late.js` plays that day's daily and the game puts `extra.late` on the win: a late stick, no daily tick or pay.
+- Switch off pauses play days, earned looks, builds and buys; the town, the look and tickets stay.
+
 ## Effects
 
 `js/fx.js` (about 10 KB, no libraries, no images or sounds) draws small celebrations:

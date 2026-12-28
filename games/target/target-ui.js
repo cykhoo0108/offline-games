@@ -206,7 +206,8 @@
     stopClock();
     S.solved = true;
     var prev = bestTime();
-    if (window.Stats) Stats.record('target', { result: 'win', timeMs: S.elapsed, level: 'l' + S.level,
+    var ex = window.OGLinkLate && OGLinkLate.is(late, S.code) ? { late: late.day } : undefined;   // v1.228.0 a missed daily, played late
+    if (window.Stats) Stats.record('target', { result: 'win', timeMs: S.elapsed, level: 'l' + S.level, extra: ex,
       daily: !!S.daily && S.daily === Target.dateKey() });
     hintEl.textContent = 'You made ' + G.target + '!';
     showResult(prev && S.elapsed < prev ? ' (new best!)' : '');
@@ -236,7 +237,7 @@
     var lines = S.gaveUp ? (Target.solve(G.nums, G.target) || []) : B.lines;
     $('ov-title').textContent = S.gaveUp ? 'One answer' : 'Made it!';
     $('ov-text').textContent = S.gaveUp ? 'Your closest was ' + closestText() + '.'
-      : 'You made ' + G.target + ' in ' + (S.daily ? "today's " : S.level === 1 ? 'an ' : 'a ') + levelName() + ' puzzle.';
+      : 'You made ' + G.target + ' in ' + (S.daily && S.daily === Target.dateKey() ? "today's " : S.daily ? 'a past daily ' : S.level === 1 ? 'an ' : 'a ') + levelName() + ' puzzle.';
     var ol = $('ov-lines');
     ol.textContent = '';
     lines.forEach(function (l) { var li = document.createElement('li'); li.textContent = Target.lineText(l); ol.appendChild(li); });
@@ -364,6 +365,8 @@
 
   // ---- start ----
   // ./?p=H-01234 opens that puzzle (works offline: the service worker ignores the query).
+  // v1.228.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
+  var late = window.OGLinkLate ? OGLinkLate.ticket('target') : null;
   S = load();
   var linked = Target.parseCode(new URLSearchParams(location.search).get('p'));
   if (S) {
@@ -373,7 +376,12 @@
     render();
     if (S.gaveUp) hintEl.textContent = 'One answer is below. Try a new puzzle.';
   }
-  if (linked) {
+  if (late) {
+    var lc = Target.parseCode(Target.dailyCode(+levelSel.value, late.date));
+    late.code = lc ? lc.code : '';
+    if (!playCode(late.code, Target.dateKey(late.date)) && !S) newRandom(1);
+    else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+  } else if (linked) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     if (!playCode(linked.code, null) && !S) newRandom(1);
   } else if (!S) {

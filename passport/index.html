@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/rewards.css">
   <link rel="stylesheet" href="../css/passport.css">
   <link rel="stylesheet" href="../css/passport-week.css">
+  <link rel="stylesheet" href="../css/passport-late.css">
 </head>
 <body>
   <!-- v1.223.0 Linked games: the Pip Passport (js/passport-ui.js). Rewards at the top when items wait, the Penny balance,
@@ -39,6 +40,9 @@
     <!-- v1.227.0 Phase 3: the Weekly Tour and the Day streak (js/passport-week.js) -->
     <section class="pp-card pw-tour" id="pw-tour" aria-labelledby="pw-th"></section>
     <section class="pp-card pw-streak" id="pw-streak" aria-labelledby="pw-sh"></section>
+    <!-- v1.228.0 Phase 4: Missed dailies (js/passport-late.js) and the way to Pip Town -->
+    <section class="pp-card pl-late" id="pl-late" aria-labelledby="pl-h"></section>
+    <a class="pp-card pl-town" id="pl-town" href="../town/"><span class="pl-pip" id="pl-pip" aria-hidden="true"></span><span><b>Pip Town</b><span id="pl-town-n">Build a lot for each game you play.</span></span><span class="pl-go" aria-hidden="true">›</span></a>
     <div class="pp-tabs" role="tablist" aria-label="Stamp pages" id="pp-tabs"></div>
     <section class="pp-page" id="pp-page" role="tabpanel" tabindex="0" aria-labelledby="pp-ph">
       <h2 class="pp-ph"><span id="pp-ph">Maths</span><span class="pp-of" id="pp-of"></span></h2>
@@ -79,6 +83,9 @@
         <li>Weekly Tour: 5 tasks a week, the same on every phone. +2 each, +10 for all 5. Swap one task a week for 4.</li>
         <li>Day streak: win or finish any game each day. Every 7th day in a row: +5. A freeze (8) saves one missed day; hold 2.</li>
         <li>Pip hint (2): fills one right digit in Sudoku, CalcuDoku, Futoshiki or Skyscrapers. Not in a daily or a Challenge. A hinted win counts as helped.</li>
+        <li>Missed dailies (3): play a Sudoku, CalcuDoku, Futoshiki, Skyscrapers or Target Sums daily from the last 7 days, 1 a day. A win puts a late stick on that day. It is a plain win: no daily Penny.</li>
+        <li>Pip Town: each game you have a stamp for gets a lot. Build it (30), light it up after 5 days you played it (40), raise its flag after 12 (60).</li>
+        <li>Your Pip: hats, coats and badges. Some are in the Town wardrobe for Pennies; others come from playing other games. Looks never change a game.</li>
         <li>Turn Linked games off and it all pauses. Your streak waits for you.</li>
         <li>No ads, no network: it all stays on this phone.</li>
       </ul>
@@ -89,9 +96,13 @@
   <script src="../js/link-data.js"></script>
   <script src="../js/link.js"></script>
   <script src="../js/link-week.js"></script>
+  <script src="../js/link-town.js"></script>
   <script src="../js/fx.js"></script>
   <script src="../js/link-ui.js"></script>
   <script src="../js/passport-week.js"></script>
+  <script src="../js/town-art.js"></script>
+  <script src="../js/link-late.js"></script>
+  <script src="../js/passport-late.js"></script>
   <script src="../js/passport-ui.js"></script>
   <script src="../js/app.js" data-root="../"></script>
 </body>

@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.228.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'New: Pip Town', t: 'Pip Passport: new Pip Town. Every game you have a stamp for gets a lot. Build it for 30 Pip Pennies, light it up after 5 days you played it, and raise its flag after 12.' },
+      { g: ['app'], h: 'Dress up your Pip', t: 'Pip Town: meet your Pip. Dress it in hats, coats and badges. Buy some with Pennies; win others by playing your games on more days. Looks never change a game.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target'], h: 'Play a missed daily', t: 'Sudoku, CalcuDoku, Futoshiki, Skyscrapers and Target Sums: missed a daily? Play one from the last 7 days for 3 Pennies in the Passport, 1 a day. A win puts a late stick on that day.' },
+      { g: ['app'], h: 'Pip Town on Home', t: 'Home: a Pip Town card shows your Pip and your newest buildings. Linked games off pauses building and new looks; your town and your Pip stay.' }
+    ] },
     { version: 'v1.227.0', date: '2026-12-28', items: [
       { g: ['app'], h: 'New: a Weekly Tour', t: 'Pip Passport: new Weekly Tour. 5 tasks a week, the same on every phone. Each task gives 2 Pip Pennies, all 5 give 10 more. Swap one task a week for 4.' },
       { g: ['app'], h: 'Day streak and freezes', t: 'Pip Passport: a new Day streak. Win or finish any game each day. Every 7th day in a row gives 5 Pennies. A streak freeze for 8 Pennies saves a missed day.' },
@@ -57,10 +63,6 @@
       { g: ['pipfarm'], t: 'Pip Farm: tend a 5 and it becomes a 6 with a gold lock: it stays a 6 for the first 5 rolls of the next harvest.' },
       { g: ['pipfarm'], h: 'Your farm grows with the shop', t: 'Pip Farm: every shop level now adds something to your farm. Baskets, then a crate and a hand cart for Harvest size, a coat and a second scarecrow, a stone wall, a windmill pump and more.' },
       { g: ['pipfarm'], t: 'Pip Farm: a new thing pops in when you buy it. Your farm shows the things for the levels you already have.' }
-    ] },
-    { version: 'v1.220.0', date: '2026-12-26', items: [
-      { g: ['piprails'], h: 'See the whole map first', t: 'Pip Rails: a new See the whole map button when you pick the world. It opens the real map, big, by Day or by Night. Pinch, drag or tap + and - to look closer. Close it with X or Back.' },
-      { g: ['piprails'], h: 'Fairer Night map', t: 'Pip Rails: on the Malaysia Night map, most hibiscus stops sat in the east and most kites in the west. Now each shape is spread out. Banner Realms Night too.' }
     ] },
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
