@@ -1,0 +1,71 @@
+/* Pip Atlas: the play screen (status, card, land buttons, map, ghost, Turn / Flip / Back / Draw, goals), pass, moles. */
+.pa .status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.pa .chip.season { border-color: var(--ink); font-weight: 700; }
+.pa .chip.season i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.pa .time { display: inline-flex; gap: 2px; }
+.pa .time u { width: 7px; height: 12px; border-radius: 2px; background: #e8dfcb; display: inline-block; text-decoration: none; }
+.pa .time u.on { background: var(--ink); }
+.pa .time u.next { background: var(--sun); outline: 1px solid #c99a0e; }
+.pa .status .push { margin-left: auto; }
+
+.pa .turn { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: stretch; margin-bottom: 8px; }
+.pa .card { width: 116px; border-radius: 14px; background: #fffaf0; border: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(47, 51, 80, .25); overflow: hidden; position: relative; }
+.pa .card .top { background: var(--ink); color: #fff; font: 700 .78rem/1.1 var(--mono); padding: 6px 8px; display: flex; justify-content: space-between; gap: 4px; }
+.pa .card .art { display: grid; place-items: center; padding: 6px 4px 4px; background: radial-gradient(circle at 50% 45%, #fff 0, #f6ecd5 80%); }
+.pa .card .lands { display: flex; justify-content: center; gap: 4px; padding: 4px 0 7px; }
+.pa .card .corner { position: absolute; bottom: 6px; right: 6px; }
+.pa .card.mole { border-color: #5b3f84; } .pa .card.mole .top { background: #5b3f84; }
+.pa .card.mole .art { background: radial-gradient(circle at 50% 45%, #fff 0, #ece2f7 80%); }
+.pa .pick { display: flex; flex-direction: column; gap: 6px; justify-content: center; min-width: 0; }
+.pa .pick .lbl { font-size: .82rem; color: var(--soft); }
+.pa-body .land { justify-content: flex-start; min-height: 52px; font-weight: 600; gap: 8px; width: 100%; }
+.pa-body .land.slim { min-height: 48px; padding: 4px 10px; }
+.pa-body .land .lchip { flex: none; }
+.pa-body .land small { font-weight: 400; color: var(--soft); margin-left: auto; font-size: .78rem; }
+
+.pa .mapwrap { position: relative; }
+#mapbox { touch-action: none; -webkit-user-select: none; user-select: none; border-radius: 10px; outline-offset: 3px; cursor: pointer; }
+#mapbox:focus-visible { outline: 3px solid var(--sun); }
+.pa .map { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 0 rgba(47, 51, 80, .12)); }
+.pa .hint { font-size: .82rem; color: var(--soft); text-align: center; margin: 6px 0; min-height: 1.1em; }
+.pa .fits { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #1d6b3c; }
+.pa .nofit { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #a63a2a; }
+
+.pa .goals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+.pa .goal { border: 1.5px dashed var(--line2); border-radius: 10px; padding: 4px 5px; background: var(--paper); font-size: .7rem; line-height: 1.15; color: var(--soft); min-height: 48px; }
+.pa .goal b { display: flex; align-items: center; gap: 4px; color: var(--ink); font-size: .78rem; }
+.pa .goal b em { font-style: normal; font: 700 .72rem var(--mono); background: var(--sand); border-radius: 5px; padding: 1px 4px; }
+.pa .goal.on { border: 2px solid var(--ink); background: #fff8dd; color: var(--ink); }
+.pa .goal.on b em { background: var(--sun); }
+
+.pa .ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+.pa-body .ctrl .btn { flex-direction: column; gap: 0; font-size: .8rem; min-height: 56px; }
+.pa-body .ctrl .btn svg { width: 22px; height: 22px; }
+.pa .mini { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1.5px solid var(--line2); border-radius: 12px; padding: 4px 8px; margin-bottom: 8px; font-size: .9rem; min-height: 44px; }
+.pa .mini .push { margin-left: auto; }
+
+/* Pass the phone */
+.pa .handbox { text-align: center; padding: 22px 14px; margin-top: 20px; }
+.pa .handbox .hicon svg { width: 64px; height: 64px; }
+.pa .handbox p { color: var(--soft); }
+
+/* Moles */
+.pa .alert { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; background: #f6f0fc; border: 2px solid #5b3f84; border-radius: 16px; padding: 10px; margin-bottom: 8px; }
+.pa .alert h2 { color: #5b3f84; margin: 0 0 2px; font-size: 1.2rem; }
+.pa .alert p { margin: 0 0 4px; font-size: .86rem; }
+.pa .alert .card { width: 100px; }
+.pa .arrow { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 700; background: #fff; border: 1.5px solid #c6b2e0; border-radius: 99px; padding: 2px 8px; }
+.pa .penalty { font-size: .84rem; background: var(--paper); border: 1.5px dashed #c6b2e0; border-radius: 10px; padding: 6px 8px; margin-top: 6px; }
+
+@media (max-width: 359px) {
+  .pa .card { width: 96px; }
+  .pa-body .land small { display: none; }
+  .pa .goal { font-size: .64rem; padding: 3px 4px; }
+  .pa .goal span { display: none; }
+  .pa .status { flex-wrap: nowrap; gap: 4px; }
+  .pa .status .chip { font-size: .78rem; padding: 3px 6px; }
+  .pa .time u { width: 5px; }
+  .pa .card .top { font-size: .7rem; padding: 5px 6px; }
+  .pa-body .ctrl .btn { min-height: 52px; }
+  .pa .alert .card { width: 86px; }
+}

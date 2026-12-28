@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.226.0', date: '2026-12-28', items: [
+      { g: ['dice'], h: 'Linked pacts in Pip Climb', t: 'Pip Climb: every class gets a new pact. Each one opens only with a task in another game. The Pacts tab says which.' },
+      { g: ['sudoku', 'dice'], h: 'New Sudoku Challenge mode', t: 'Sudoku: new Challenge button. A shuffled Master or Extreme puzzle, Assist off, 2 mistakes at most, first try. Win it to open Marked Deck in Pip Climb.' },
+      { g: ['bugpath'], h: 'New Pen Pals tree row', t: 'Bug Path: a new Common row, Pen Pals: Tally, Ruler and Spare Key. Each one opens with a task in another game.' },
+      { g: ['piprails'], h: 'Pip Rails quest prizes', t: 'Pip Rails: solo quests now give Pip Pennies, stickers and a Passport frame at 2, 4 and 8 quests in a world.' },
+      { g: ['pipswap', 'pipparade', 'bugpath', 'dice', 'pipfarm'], h: 'Pennies for big wins', t: 'Pip Passport: a Linked unlocks list with each task and a Go button. Bosses, new worlds and classes give Pennies once. Pip Farm can trade pips for 2 Pennies a day.' }
+    ] },
     { version: 'v1.225.1', date: '2026-12-27', items: [
       { g: ['app'], h: 'Back up your saves', t: 'Back up and restore your saves. On iPhone each home screen icon keeps its own saves, so a new Pip Games icon starts empty.' },
       { g: ['app'], t: 'Moving to a new icon or phone? In the old one open the menu, Configuration, Back up saves, then Share the file or Copy the code. In the new one tap Restore saves.' },

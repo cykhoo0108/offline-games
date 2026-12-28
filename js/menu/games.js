@@ -15,6 +15,7 @@
     word: 'letters guess five', hive: 'letters spelling', codewords: 'crossword cipher letters', wordhunt: 'word search letters',
     suitsort: 'solitaire patience cards', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
     eights: 'cards wild', gin: 'rummy cards ' + TWO, pipdefenders: 'card game cards solo strategy heroes deck deckbuilder villain', pipflip: 'cards push your luck bots ' + TWO, piprails: 'trains rail map malaysia flip write ' + TWO,
+    pipatlas: 'map drawing flip write shapes seasons ' + TWO,
     '2048': 'numbers slide merge', snake: 'arcade', fence: 'trap cat', tackwheel: 'arcade timing', carpark: 'sliding puzzle cars traffic', rollbrick: 'block roll puzzle', pipswap: 'match 3 swap buttons sewing levels puzzle',
     pipfarm: 'idle clicker dice farm', piprows: 'dice roll and write cross bots ' + TWO,
     chess: 'chess ' + TWO, xiangqi: 'chess xiangqi ' + TWO, animalchess: 'chess jungle dou shou qi ' + TWO,
@@ -114,6 +115,10 @@
     { id: 'piprails', name: 'Pip Rails', sub: 'Flip a card, draw rail lines across Malaysia. 1 or more phones.', group: 'cards', open: function (get) {
       var s = get('og.piprails.v1'), who = { solo: 'Solo', host: 'Host', hostplay: 'Host + play', player: 'Player' };
       return s && s.v === 1 && !s.over && who[s.role] ? { code: who[s.role], time: 'Round ' + ((s.round || 0) + 1) + '/4' } : null;
+    } },
+    { id: 'pipatlas', name: 'Pip Atlas', sub: 'Flip a card, draw its shape on your map. 4 seasons, 1 or more phones.', group: 'cards', daily: true, open: function (get) {
+      var s = get('og.pipatlas.v1'), who = { solo: 'Solo', pass: 'Pass the phone', host: 'Host', player: 'Player' }, sn = ['Spring', 'Summer', 'Autumn', 'Winter'];
+      return s && s.v === 1 && s.phase !== 'over' && who[s.mode] && sn[s.si] ? { code: who[s.mode], time: sn[s.si] } : null;
     } },
     { id: '2048', name: '2048', sub: 'Slide and merge to 2048.', group: 'quick',
       open: function (get) {

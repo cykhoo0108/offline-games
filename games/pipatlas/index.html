@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme-only="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pip Atlas · Pip Games</title>
+  <meta name="theme-color" content="#e3f1f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#e3f1f6" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/pip-seat.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <link rel="stylesheet" href="css/play.css">
+  <link rel="stylesheet" href="css/end.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
+</head>
+<body class="pa-body">
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1><span class="logo" id="logo" aria-hidden="true"></span>Pip Atlas</h1>
+    <button id="b-menu" class="btn end" type="button" aria-label="Menu" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+
+  <!-- Home -->
+  <main class="pa wrap" id="v-home">
+    <div class="cover" id="cover" aria-hidden="true"></div>
+    <p class="intro">Flip a card, draw its shape on your map, score the goals. Four seasons, 1 or more phones.</p>
+    <div class="stack">
+      <button class="btn wide primary" id="b-cont" type="button" hidden>Continue <span class="sub" id="cont-sub"></span></button>
+      <button class="btn wide" id="b-new" type="button">New game <span class="sub">Solo, pass the phone, or host</span></button>
+      <button class="btn wide" id="daily" type="button">Today&rsquo;s map <span class="sub" id="daily-sub">Solo, the same code for everyone</span></button>
+      <button class="btn wide" id="b-how" type="button">How to play</button>
+    </div>
+    <h2 class="rule-h">Best scores <small>this phone</small></h2>
+    <ul class="rows" id="bests"></ul>
+    <div class="settings"><button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Moving shapes and stars (all games)">Effects</button></div>
+  </main>
+
+  <!-- Setup: 1 Phone (mode, mappers), 2 Map, then 3 Goals -->
+  <section class="pa wrap" id="v-setup" hidden aria-labelledby="setup-h">
+    <p class="steps" aria-hidden="true"><span data-step="1">1 Phone</span><span data-step="2">2 Map</span><span data-step="3">3 Goals</span></p>
+    <div id="st-1">
+      <h2 id="setup-h">Who is mapping?</h2>
+      <p class="intro2">Flip a card, draw its shape, score the goals. Four seasons.</p>
+      <div class="stack" id="modes" role="group" aria-label="This phone is"></div>
+      <div class="panel" id="mappers" hidden>
+        <div class="mrow"><b>Mappers</b><span id="names"></span><button class="btn add" id="b-add" type="button">+ Add</button></div>
+        <p class="note">Tap a name to change it. 2 to 4 mappers.</p>
+      </div>
+      <h2 class="sub-h">Map</h2>
+      <div class="maps" id="maps" role="group" aria-label="Map"></div>
+      <div class="panel seed" id="seed"></div>
+      <button class="btn primary confirm" id="b-deal" type="button">Next: deal the goals</button>
+    </div>
+    <div id="st-3" hidden>
+      <h2>The goals <span id="daily-tag" class="tag" hidden>Daily</span></h2>
+      <p class="intro2" id="goals-intro"></p>
+      <div class="dealt" id="dealt"></div>
+      <p class="targetline" id="target-line"></p>
+      <div class="row actions"><button class="btn" id="b-setup-back" type="button">Back</button><button class="btn primary grow" id="b-start" type="button">Start: Spring</button></div>
+    </div>
+  </section>
+
+  <!-- Play: the card, the land, the map (also the place step with the ghost) -->
+  <main class="pa wrap" id="v-play" hidden>
+    <div class="status" id="p-status"></div>
+    <div id="p-pick">
+      <div class="turn"><div id="p-card"></div><div class="pick" id="p-lands"></div></div>
+    </div>
+    <div class="mini" id="p-mini" hidden></div>
+    <div class="mapwrap" id="mapbox"></div>
+    <p class="hint" id="p-hint" aria-live="polite"></p>
+    <div id="p-ctrl" hidden>
+      <div class="ctrl">
+        <button class="btn" id="b-turn" type="button"></button>
+        <button class="btn" id="b-flip" type="button"></button>
+        <button class="btn" id="b-back" type="button"></button>
+      </div>
+      <button class="btn primary confirm" id="b-draw" type="button">Draw it here</button>
+    </div>
+    <div class="goals" id="p-goals" aria-label="Goal cards"></div>
+    <div class="row under"><button class="btn" id="b-undo" type="button">Undo last draw</button></div>
+  </main>
+
+  <!-- Pass the phone -->
+  <main class="pa wrap" id="v-hand" hidden>
+    <div class="handbox panel">
+      <p class="hicon" id="hand-icon" aria-hidden="true"></p>
+      <h2 id="hand-h"></h2>
+      <p id="hand-p"></p>
+      <button class="btn primary confirm" id="b-hand" type="button"></button>
+    </div>
+    <div class="row under"><button class="btn" id="b-hand-undo" type="button">Undo last draw</button></div>
+  </main>
+
+  <!-- Moles dug in -->
+  <main class="pa wrap" id="v-mole" hidden>
+    <div class="status" id="m-status"></div>
+    <div class="alert" id="m-alert"></div>
+    <div class="mapwrap" id="m-map"></div>
+    <div class="penalty" id="m-pen"></div>
+    <p class="hint" id="m-hint"></p>
+    <button class="btn primary confirm" id="b-mole" type="button">OK &middot; next card</button>
+  </main>
+
+  <!-- Season end -->
+  <main class="pa wrap" id="v-season" hidden>
+    <div class="banner" id="s-banner"></div>
+    <div class="seasons" id="s-boxes"></div>
+    <div class="tabs" id="s-tabs" role="group" aria-label="Whose map" hidden></div>
+    <div class="panel"><table class="tally"><tbody id="s-tally"></tbody></table></div>
+    <div class="mapwrap" id="s-map"></div>
+    <p class="hint">Outlined squares scored. Tap a row to light its squares.</p>
+    <div class="row actions"><button class="btn" id="b-s-undo" type="button">Not over yet</button><button class="btn primary grow" id="b-season" type="button"></button></div>
+  </main>
+
+  <!-- Host: flips the cards for the table -->
+  <main class="pa wrap" id="v-host" hidden>
+    <div class="status" id="h-status"></div>
+    <div class="hostcode panel"><span>Game code <small>players type it in</small></span><code id="h-code"></code><span class="mchip" id="h-mapname"></span></div>
+    <div class="hostcard" id="h-card" aria-live="polite"></div>
+    <div class="goals" id="h-goals" aria-label="Goal cards"></div>
+    <div class="row actions"><button class="btn" id="h-back" type="button">Back one</button><button class="btn primary grow" id="h-next" type="button">Flip next card</button></div>
+  </main>
+
+  <!-- Final score -->
+  <main class="pa wrap" id="v-final" hidden>
+    <div class="final" id="f-top"></div>
+    <div class="seasons" id="f-boxes"></div>
+    <div class="splitmap" id="f-split"></div>
+    <p class="hint" id="f-hint"></p>
+    <div class="row actions"><button class="btn" id="f-home" type="button">Home</button><button class="btn primary grow" id="f-new" type="button">New game</button></div>
+  </main>
+
+  <!-- How to play -->
+  <section class="pa wrap how" id="v-how" hidden aria-labelledby="how-h">
+    <h2 id="how-h">How to play</h2>
+    <p>Four seasons. Each turn one card flips: a shape, its time and the land to draw. Draw the shape on your 11 &times; 11 map, turned or flipped as you like.</p>
+    <table class="rules">
+      <tr><th scope="row">Draw</th><td>Pick the land, then tap the map: the shape moves there. Drag it, Turn it, Flip it. It must sit on empty squares. Then <b>Draw it here</b>.</td></tr>
+      <tr><th scope="row">No room</th><td>When a shape fits nowhere, you draw 1 square of any land instead.</td></tr>
+      <tr><th scope="row">Seasons</th><td>Spring 8 time, Summer 8, Autumn 7, Winter 6. When a season&rsquo;s time runs out, 2 goals score: Spring A + B, Summer B + C, Autumn C + D, Winter D + A.</td></tr>
+      <tr><th scope="row">Coins</th><td>1 star each, every season. Cover an old stone: 1 coin. A card with a coin: 1 coin. Fill all 4 sides of a landmark (a hill, or an isle lake): 1 coin.</td></tr>
+      <tr><th scope="row">Moles</th><td>A mole card digs moles into your map. Pip draws them for you, the same way on every map. Each empty square next to a mole: &minus;1 star every season.</td></tr>
+      <tr><th scope="row">Goals</th><td>4 goal cards, one from each group (woods, water and farm, homes, the map), dealt from the game code. Every phone with the same code gets the same goals and cards.</td></tr>
+      <tr><th scope="row">Solo</th><td>Beat the target score for your goals. Ranks: Trail Finder 40, Map Maker 70, Grand Atlas 100.</td></tr>
+      <tr><th scope="row">Phones</th><td>Pass the phone: 2 to 4 mappers, one map each. Host: one phone flips the cards for the table; each Player types the host&rsquo;s code and picks the same map, then taps through the same cards.</td></tr>
+    </table>
+    <p class="muted">Keys on the map: arrows move the shape, R turns it, F flips it, Enter draws, Esc goes back.</p>
+    <div class="row"><button id="how-back" class="btn primary" type="button">Back</button></div>
+  </section>
+
+  <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-h">
+    <div class="panel">
+      <h2 id="menu-h">Menu</h2>
+      <p class="mcode" id="m-code"></p>
+      <div class="mstack">
+        <button class="btn" type="button" data-fx-toggle aria-pressed="true">Effects</button>
+        <button class="btn" type="button" id="m-how">How to play</button>
+        <button class="btn" type="button" id="m-new">New game</button>
+        <button class="btn primary" type="button" id="m-close">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="ask" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ask-h">
+    <div class="panel">
+      <h2 id="ask-h">Leave this game?</h2>
+      <p>The maps of this game are lost.</p>
+      <div class="row"><button class="btn primary" id="ask-yes" type="button">New game</button><button class="btn" id="ask-no" type="button">Keep playing</button></div>
+    </div>
+  </div>
+  <div id="namebox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="name-h">
+    <div class="panel">
+      <h2 id="name-h">Mapper name</h2>
+      <input id="name-in" type="text" maxlength="12" autocomplete="off" aria-label="Mapper name">
+      <div class="row"><button class="btn" id="name-del" type="button">Remove</button><button class="btn primary" id="name-ok" type="button">OK</button></div>
+    </div>
+  </div>
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  <p id="say" class="sr-only" aria-live="assertive"></p>
+  <script src="../../js/mail.js"></script>
+  <script src="../../js/link-data.js"></script>
+  <script src="../../js/link.js"></script>
+  <script src="../../js/link-week.js"></script>
+  <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
+  <script src="../../js/town-art.js"></script>
+  <script src="../../js/pip-seat.js"></script>
+  <script src="../../js/stats.js"></script>
+  <script src="../../js/link-ui.js"></script>
+  <script src="../../js/link-toast.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="data/targets.js"></script>
+  <script src="logic/core.js"></script>
+  <script src="logic/score.js"></script>
+  <script src="logic/game.js"></script>
+  <script src="ui/art.js"></script>
+  <script src="ui/core.js"></script>
+  <script src="ui/fx.js"></script>
+  <script src="ui/setup.js"></script>
+  <script src="ui/play.js"></script>
+  <script src="ui/screens.js"></script>
+  <script src="ui/host.js"></script>
+  <script src="ui/main.js"></script>
+  <script src="../../js/app.js" data-root="../../"></script>
+</body>
+</html>
