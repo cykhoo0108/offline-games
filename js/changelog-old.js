@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.235.0', date: '2026-12-28', items: [
+      { g: ['piprows'], h: 'New game: Pip Rows', t: 'Pip Rows: a new dice game in Quick play. Roll 6 dice and cross numbers in 4 rows, left to right only. Skip too many and you lose points.' },
+      { g: ['piprows'], h: 'Bots or friends', t: 'Pip Rows: play 1 to 3 Pip bots (Easy, Fair or Sharp), or pass one phone round 2 to 5 people. Tap a row to cross its lit box.' },
+      { g: ['piprows'], h: 'Daily and dice codes', t: 'Pip Rows: a Daily for everyone, and codes like R-40718: same code, same dice. Undo your last mark before you pass. Light and dark.' }
+    ] },
     { version: 'v1.234.0', date: '2026-12-28', items: [
       { g: ['pipswap'], h: 'New: Calm Swap', t: 'Pip Swap: new Calm Swap. Play a level you won again with no move limit. No stars and no loss. Beat a World 2 boss to open it.' },
       { g: ['dice'], h: 'New: the Echo Tower', t: 'Pip Climb: new Echo Tower. 5 fights, the same on every phone all week, with no hero tree. Your best of the week stays. Win a run at Level 2 to open it.' },

@@ -150,3 +150,19 @@ With Linked games on and a Pip hint token held (bought in the Pip Passport, 2 Pe
 the number pad (`js/link-hint.js`). It fills one right digit: the picked cell when it is empty or wrong, else the open cell
 with the most filled peers. It is hidden in a daily, a Challenge, a paused or solved game. A hinted game counts as Assist
 (its own best, Stats "Solved with Assist") and records `extra.hints`.
+
+## Sudoku Learn (v1.244.0)
+
+**Learn** (next to Challenge) opens 27 lessons, one solving trick each, in 6 chapters. All are open; Next up points at
+the first not tried. A lesson: **Show** (3-5 frames), **Try it** (one move on a new board), **Check**, **Practice**
+(3 boards, then A real puzzle: a list code or a live level; W-Wing, empty rectangle, unique rectangle and the ring get
+a 4th board instead). A placing trick is tap cell, tap digit; a clearing trick is tap each cell that loses notes, then
+Check. Hint: area, then trick cells, then plays it. Progress: `og.sudoku.learn` `{ v, l: { id: { t, p } }, at }`.
+
+- Stepper: `sudoku-steps.js` (pure). `Steps.next(g, c)` returns `{ trick, digit, cells, area, place, clear }`.
+  `Steps.grade` must equal `tools/sudoku-lists/grader.js` on the lists (test).
+- Positions: `node tools/sudoku-tutorial/build.js` rewrites `data/lesson-grids.js` (seeded, same output each run).
+- **Next trick** (under the pad): tap 1 names the trick, tap 2 lights it, tap 3 plays it. Fresh candidates from the
+  right digits (never the player's notes), less the notes it cleared before (`tk` in the save). A wrong digit is
+  shown first. Counts as Assist (`extra.tricks`). Not in a daily, Challenge, Cross, paused or solved.
+- Passport: Chalk board paper (10 lessons tried), and Cross opens when every chapter 4 lesson is tried.

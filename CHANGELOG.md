@@ -9,6 +9,20 @@ in the menu footer):
 
 
 
+## v1.244.0
+
+- Sudoku Learn (it_dabeaf1f; design, static and animated mocks in `offline-apps-design/new-ideas/sudoku-tutorial/`).
+- 27 lessons in 6 chapters (Show, Try it, Check, Practice, A real puzzle). A Learn button next to Challenge; progress in
+  `og.sudoku.learn` (marks: tried, star after 3 practice). No Pennies, no Stats.
+- New stepper `games/sudoku/sudoku-steps.js`: the grader's tricks returning the move, plus last cell, pointing/claiming,
+  skyscraper/kite, W-Wing, empty rectangle, unique rectangle (type 1) and the Phistomefel ring. Gives the grader's grade on
+  all 1200 list puzzles (`grader.js` unchanged).
+- Lesson positions made by `tools/sudoku-tutorial/build.js` into `games/sudoku/data/lesson-grids.js`, words in
+  `data/lesson-text.js`; checked by `tests/logic-sudoku-learn.test.js`. UI: `sudoku-learn-board.js`, `-list.js`,
+  `-lesson.js`, `sudoku-learn.css`.
+- Next trick hint (`sudoku-trick-ui.js`): free, counts as Assist (`extra.tricks`). Off in a daily, Challenge and Cross.
+- Passport: Chalk board paper (learn 10 tricks), a new Cross route (every chapter 4 trick tried).
+
 ## v1.243.1
 
 - Pip Climb Warrior vs threats (it_ea29772a): Deep Rage (`w-max`) also gives 1 more Fury for each foe hit of

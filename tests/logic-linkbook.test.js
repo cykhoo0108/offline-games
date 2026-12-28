@@ -67,7 +67,7 @@ test('every Pip Rails keepsake, Maths daily item, festival and festival week is 
 });
 
 test('every Collection link route is in the book; every route kind is known', () => {
-  const OWN = ['cpu', 'q', 'qall', 'solo', 'climb', 'climbAll', 'won', 'set', 'top', 'swapBoss', 'climbLv', 'qworlds', 'bpWorld', 'spider2'];
+  const OWN = ['cpu', 'q', 'qall', 'solo', 'climb', 'climbAll', 'won', 'set', 'top', 'swapBoss', 'climbLv', 'qworlds', 'bpWorld', 'spider2', 'learn', 'learnAll'];   // v1.244.0 Sudoku Learn (og.sudoku.learn)
   const LINK = ['rails', 'cf', 'stamps', 'pages', 'fest'], WORDS = ['own', 'n', 't', 'task', 'go', 'best', 'from'];
   C.ITEMS.forEach((it) => (it.routes || []).forEach((r, i) => {
     const kinds = Object.keys(r).filter((k) => !WORDS.includes(k));

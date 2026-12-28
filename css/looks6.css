@@ -32,3 +32,15 @@ html[data-theme="dark"].lk-paper-graph { --gp: #2f4a66; }
   background-image: linear-gradient(to right, var(--gp) .5px, transparent .5px), linear-gradient(to bottom, var(--gp) .5px, transparent .5px);
   background-size: 25% 25%; background-position: -.5px -.5px;
 }
+
+/* v1.244.0 Sudoku: Chalk board. A dark green board with chalk-white lines and digits, in both themes. :where keeps the
+   cell paint weak, so every highlight (selected, same digit, Assist, Learn marks) still paints over it. */
+html.lk-paper-chalk .board { --ck: #2f4f3e; --ck-ink: #f4f6ef; --ck-pencil: #f3e3a0; --ck-line: rgba(232, 239, 230, .35);
+  border-color: #8a5a2b; background: var(--ck); }
+html[data-theme="dark"].lk-paper-chalk .board { --ck: #22392d; }
+:where(html.lk-paper-chalk .board) .cell { background-color: var(--ck); color: var(--ck-pencil); border-color: var(--ck-line); }
+:where(html.lk-paper-chalk .board) .cell.given { color: var(--ck-ink); }
+:where(html.lk-paper-chalk .board) .cell.br { border-right-color: var(--ck-ink); }
+:where(html.lk-paper-chalk .board) .cell.bb { border-bottom-color: var(--ck-ink); }
+:where(html.lk-paper-chalk .board) .notes { color: var(--ck-pencil); }
+html.lk-paper-chalk .board .notes .l-dig { color: var(--ck-ink); }
