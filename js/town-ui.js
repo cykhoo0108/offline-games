@@ -51,6 +51,7 @@
       });
       sec.appendChild(ul); box.appendChild(sec);
     });
+    if (root.OGTownClimb) root.OGTownClimb.draw(box, st);   // v1.231.0 the Climb Yard (js/town-climb.js), under Adventure Street
   }
   function wornWords(s) {
     var w = L.wearOf(s), names = D.SLOTS.map(function (k) { return w[k] && L.WEAR[w[k]] ? L.WEAR[w[k]].name : ''; }).filter(Boolean);

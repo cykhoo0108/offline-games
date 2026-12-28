@@ -95,6 +95,7 @@
     if (ART[id]) return ART[id]();
     var m = /^fest\.sticker\.([a-z]+)$/.exec(id);
     if (m) return sticker(m[1]);
+    if (root.OGMasteryArt && /^dice\./.test(id)) { var ma = root.OGMasteryArt.of(id); if (ma) return ma; }   // v1.231.0 Pip Climb Mastery
     if (root.OGTownArt && /^avatar\./.test(id)) { var sl = id.split('.')[1], w = { hat: '', coat: '', badge: '' }; w[sl] = id; return root.OGTownArt.pip(w, {}); }
     return svg('<circle cx="32" cy="32" r="20" fill="#ddd"/>');
   }

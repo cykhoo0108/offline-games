@@ -25,7 +25,7 @@ const opened = (st) => L.itemsOf(st).filter((x) => x.open).map((x) => x.id);
 test('data: item ids, games, rows and sets are sound', () => {
   const ids = new Set();
   for (const it of C.ITEMS) {
-    assert.match(it.id, /^[a-z]+\.(pieces|board|stones|map)\.[a-z]+$/, it.id);
+    assert.match(it.id, /^[a-z]+\.(pieces|board|stones|map|flag|trophy|banner|tower)\.[a-z]+$/, it.id);
     assert.ok(!ids.has(it.id), it.id); ids.add(it.id);
     assert.strictEqual(it.id.split('.')[0], it.game, it.id);
     assert.ok(it.game === 'piprails' || L.BY_ID[it.game], it.id);

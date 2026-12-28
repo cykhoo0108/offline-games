@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/classes.css">
   <link rel="stylesheet" href="css/fight.css">
   <link rel="stylesheet" href="css/extras.css">
+  <link rel="stylesheet" href="css/mastery.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -278,6 +279,8 @@
         <button class="btn wide" id="daily" type="button"><span><span class="tag">Daily</span> <span id="daily-day"></span></span> <span class="sub code" id="daily-code"></span></button>
         <!-- v1.154.0 one progress view (it opens the Stats page at Your progress) -->
         <button class="btn wide" id="prog-open" type="button"><span>Your progress</span> <span class="sub" id="prog-sub"></span></button>
+        <!-- v1.231.0 Mastery: Pip Town pieces for L3 and L3+5 wins with each weapon (ui/mastery.js) -->
+        <button class="btn wide" id="mastery-open" type="button" aria-haspopup="dialog"><span>Mastery</span> <span class="sub" id="mastery-sub"></span></button>
         <p class="note old" id="old-note" role="status"></p>
         <form class="codebox" id="codeform"><input id="code-in" aria-label="Run code" placeholder="Run code, like R-48213" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn" type="submit">Play code</button></form>
         <p class="note err" id="code-err" role="alert"></p>
@@ -1032,6 +1035,7 @@
   <script src="../../js/link-town.js"></script>
   <script src="../../js/collect-data.js"></script>
   <script src="../../js/link-collect.js"></script>
+  <script src="../../js/mastery-art.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="../../js/run.js"></script>
@@ -1079,6 +1083,7 @@
   <script src="ui/tree.js"></script>
   <script src="ui/over.js"></script>
   <script src="ui/input.js"></script>
+  <script src="ui/mastery.js"></script>
   <script src="ui/start.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
 </body>
