@@ -11,7 +11,7 @@
     ui.stopHint();
     var boss = ui.S.id !== 'daily' && E.isBoss(ui.S.id);
     $('pm-title').textContent = 'Paused';
-    $('pm-text').textContent = (ui.S.id === 'daily' ? 'The Daily' : boss ? E.label(ui.S.id) + ', World ' + (E.worldOf(ui.S.id) + 1) : 'Level ' + E.label(ui.S.id)) + ': ' + ui.S.moves + (ui.S.moves === 1 ? ' move' : ' moves') + ' left.';
+    $('pm-text').textContent = (ui.S.id === 'daily' ? 'The Daily' : boss ? E.label(ui.S.id) + ', World ' + (E.worldOf(ui.S.id) + 1) : 'Level ' + E.label(ui.S.id)) + ': ' + (ui.S.calm ? 'Calm Swap, ' + ui.S.used + (ui.S.used === 1 ? ' move' : ' moves') + ' used.' : ui.S.moves + (ui.S.moves === 1 ? ' move' : ' moves') + ' left.');
     main.hidden = false; ask.hidden = true;
     pm.classList.add('show'); $('pm-resume').focus({ preventScroll: true });
   }
@@ -26,7 +26,7 @@
   $('pm-resume').addEventListener('click', function () { close(); });
   $('pm-restart').addEventListener('click', askRestart);
   $('pm-no').addEventListener('click', function () { main.hidden = false; ask.hidden = true; $('pm-title').textContent = 'Paused'; $('pm-restart').focus({ preventScroll: true }); });
-  $('pm-yes').addEventListener('click', function () { close(false); ui.again(); ui.say('Restarted. ' + ui.S.moves + ' moves.'); });
+  $('pm-yes').addEventListener('click', function () { close(false); ui.again(); ui.say(ui.S.calm ? 'Restarted. Calm Swap: no move limit.' : 'Restarted. ' + ui.S.moves + ' moves.'); });
   $('pm-leave').addEventListener('click', function () { close(false); ui.toMap(); });
   pm.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!ask.hidden) $('pm-no').click(); else close(); return; }

@@ -74,6 +74,12 @@
       { id: 'chess.mode.shuffled', game: 'chess', name: 'Shuffled start', task: 'Win 5 games vs the computer', routes: [{ own: true, cpu: ['easy', 'medium', 'hard'], n: 5 }], price: 20 },
       { id: 'sudoku.mode.cross', game: 'sudoku', name: 'Cross', task: 'Win 5 Sudoku puzzles at Expert or harder', routes: [{ own: true, top: 5 }, { cf: 'futo.7', best: ['futoshiki', ['s7', 's7-h']], task: 'Futoshiki: win a 7 \u00d7 7', go: 'futoshiki' }], price: 30 },
       { id: 'nonogram.mode.pip', game: 'nonogram', name: 'Pip pack', task: 'Solve 30 Nonogram puzzles', routes: [{ own: true, won: 'nonogram', n: 30 }, { stamps: 10, task: '10 Passport stamps', go: 'passport' }], price: 25 },
+      // ---- v1.234.0 Phase 7.1 (offline-apps-design/linked-games/phase7-1/NOTES.md): gated modes in adventure games.
+      // { swapBoss: w } a boss of Pip Swap world w (1-7) won (og.pipswap.v1 best); { climbLv: n } a Pip Climb win at level n or
+      // higher, any weapon (og.dice.meta.v1 won); { qworlds: w, n } w Pip Rails worlds with n+ quests each.
+      { id: 'pipswap.mode.calm', game: 'pipswap', name: 'Calm Swap', task: 'Beat a World 2 boss', routes: [{ own: true, swapBoss: 2 }], price: 25 },
+      { id: 'dice.mode.echo', game: 'dice', name: 'Echo Tower', task: 'Win 1 run at Level 2 or higher', routes: [{ own: true, climbLv: 2 }], price: 30 },
+      { id: 'piprails.mode.trip', game: 'piprails', name: 'Long Trip', task: '4 quests on each of 2 worlds', routes: [{ own: true, qworlds: 2, n: 4 }], price: 40 },
       // ---- Pip Rails maps (places). Day = the world id, Night = world + 'b'. Malaysia Day is the classic map, free.
       { id: 'piprails.map.my', game: 'piprails', name: 'Malaysia Day', starter: true },
       { id: 'piprails.map.myb', game: 'piprails', name: 'Malaysia Night', task: '2 solo quests on Malaysia', routes: [{ own: true, q: 'my', n: 2 }], price: 15 },
@@ -186,7 +192,7 @@
       'futo.7': 'Futoshiki: a 7 x 7 win'   // v1.233.0 Phase 7
     },
     // v1.233.0 the gated modes, in the Collection's Modes filter (their tiles and sheets say "a mode").
-    GATED: ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip'],
+    GATED: ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip', 'pipswap.mode.calm', 'dice.mode.echo', 'piprails.mode.trip'],   // v1.234.0 + 3
     SUDOKU_TOP: ['expert', 'master', 'extreme'],
     // ---- Festival weeks: one Home group a week, from Monday. Week 0 starts on FW_START (a Monday).
     FW_START: '2026-12-21',

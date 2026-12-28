@@ -4,6 +4,21 @@ A dice roguelite: roll dice, put them on your gear, beat a foe a room, climb 3 f
 
 Folder `games/dice/`, menu group **Adventure**. Back to the [main README](../../README.md).
 
+## Echo Tower (v1.234.0, Linked games Phase 7.1)
+
+A gated mode (`offline-apps-design/linked-games/phase7-1/NOTES.md`), on the cover under Daily (`ui/echo.js`,
+`css/echo.css`; rules `logic/echo.js`, part 18). 5 fights in a line, the same on every phone all week: the seed is the
+FNV hash of the week's Monday (`D.echoWeek`, `D.echoSeed`; code `R1<weapon>N-<seed>`, so a class sees the same foes, dice
+and rewards on every phone). Floor 1: a fight, then the boss; floor 2: an elite, then the boss; floor 3: the boss
+(`D.echoMap`, a straight map). Level 1 rules, **no hero tree, no threats, no pacts, no Pip shop items** (the page never
+applies them), no retries or restarts. It opens with a gift (an elite's pick of 3) and the weapon at its base, and foes
+have a share of their health (`D.ECHO_HP` 1, 0.6, 0.7, 0.6, 0.6 for fights 1-5): with no rooms to grow in, most classes
+never passed the first boss without them. Pays nothing: only the week's best (0-5) and the towers cleared are kept
+(`og.dice.echo.v1`); no Pips, no Stats run, no level opens, no Mastery. Open by a win at Level 2 or higher (any class,
+this save), or claimed or bought (30 Pennies) in the Passport Collection.
+Sim `tools/dice-echo-sim.js` (a casual bot: a quarter of its turns place dice on random cards, 30% of its picks random),
+200 weeks, first weapon of each class: fight 3 cleared 54%, fight 5 6% (target: about half, rarely).
+
 ## How to play and rules
 
 A dice roguelite for one player (v1.17.0; battles, levels and artifacts v1.19.0). Our own rules, names and drawings.

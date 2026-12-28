@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.225.0', date: '2026-12-27', items: [
+      { g: ['piprails'], h: 'Solo progress on every world', t: 'Pip Rails: each world card now shows your Solo progress: quests done out of 8, your best on the Day and Night maps with its rating, and your Solo games there.' },
+      { g: ['piprails'], h: 'A crown for all 8 quests', t: 'Pip Rails: finish all 8 quests on a world and its card gets a gold crown. The Day and Night buttons show your best on that map.' },
+      { g: ['piprails'], t: 'Pip Rails: best scores and games on each map count from this version on. Quests you already did still show.' }
+    ] },
     { version: 'v1.224.0', date: '2026-12-27', items: [
       { g: ['bugpath'], h: 'World progress at a glance', t: 'Bug Path: see how much of each world is done. Each world card now shows Stages, Swarm and Challenges as small bars, with how many of 5 you have.' },
       { g: ['bugpath'], t: 'Bug Path: a world with every star, every stage won in Swarm and every challenge gold gets a gold crown.' },

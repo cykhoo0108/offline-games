@@ -38,19 +38,30 @@
   function facts(store, s, now) {
     var st = json(store, 'og.stats.v1'), q = json(store, 'og.piprails.quests.v1'), so = json(store, 'og.piprails.solo.v1');
     return { s: s || L.read(store), stats: st && st.games && typeof st.games === 'object' ? st.games : {}, quests: q || {}, solo: so && so.maps && typeof so.maps === 'object' ? so.maps : {}, d: L.today(now),
-      climb: climbOf(json(store, 'og.dice.meta.v1')) };
+      climb: climbOf(json(store, 'og.dice.meta.v1'), json(store, 'og.dice.level.v1')), swap: swapOf(json(store, 'og.pipswap.v1')) };
   }
   // v1.231.0 Pip Climb Mastery: what Pip Climb's own record proves (og.dice.meta.v1 won.w, games/dice/meta/player.js M.winAdd and,
   // for old saves, M.winFill). { w: { weapon: the most threat points of an L3 win, or -1 }, arms: the Armsmaster is open }.
   // Only L3 counts ('3'; an old '4' or '5' is L3). A '?' (level not known) and Zen ('z') never count.
-  function climbOf(m) {
+  // lv: og.dice.level.v1 (its won: the best level won, from before won.w kept levels), v1.234.0.
+  function climbOf(m, lv) {
     var won = obj(obj(m && m.won).w), w = {}, CL = C.CLIMB;
     Object.keys(CL.names).forEach(function (id) {
       var x = obj(won[id]), best = -1;
       ['3', '4', '5'].forEach(function (k) { if (x.hasOwnProperty(k)) best = Math.max(best, Math.min(CL.MAX, num(x[k]))); });
       w[id] = best;
     });
-    return { w: w, arms: !!(m && m.armsOpen) };
+    return { w: w, arms: !!(m && m.armsOpen), top: Math.max(climbTop(m), lv && typeof lv.won === 'number' ? lv.won : -1) };
+  }
+  // v1.234.0 Phase 7.1: the Pip Swap level ids with a win (og.pipswap.v1 best: { id: { st } }), for boss routes.
+  function swapOf(o) { var b = obj(o && o.best), w = {}; Object.keys(b).forEach(function (k) { if (b[k] && num(b[k].st) >= 1) w[k] = 1; }); return w; }
+  // The boss ids of Pip Swap world w (1-7): ids 141 + 2(w-1) and the next (games/pipswap/levels.js, 22 a world).
+  function swapBoss(f, w) { var a = 141 + 2 * (w - 1); return f.swap[a] || f.swap[a + 1] ? 1 : 0; }
+  // The top level of a Pip Climb win, any weapon (won.w keys '0'-'5'; 'z' Zen never counts), or -1.
+  function climbTop(m) {
+    var won = obj(obj(m && m.won).w), top = -1;
+    Object.keys(won).forEach(function (id) { Object.keys(obj(won[id])).forEach(function (k) { if (/^[0-5]$/.test(k)) top = Math.max(top, +k); }); });
+    return top;
   }
   function climbMet(f, id, t) { var p = f.climb.w[id]; return p >= 0 && (t !== 2 || p >= C.CLIMB.PTS); }
   function qcount(f, w) { var m = obj(f.quests[w]), n = 0; Object.keys(m).forEach(function (k) { if (m[k]) n++; }); return n; }
@@ -73,6 +84,9 @@
     if (r.top) { var sd = obj(f.stats.sudoku), bs = obj(sd.best), old = C.SUDOKU_TOP.some(function (lv) { return bs[lv] || bs[lv + '-assist']; }) ? 1 : 0;
       return [Math.min(Math.max(num(obj(sd.sums).top), old), r.top), r.top]; }
     if (r.stamps) return [Math.min(Object.keys(f.s.stamps || {}).length, r.stamps), r.stamps];
+    if (r.swapBoss) return [swapBoss(f, r.swapBoss), 1];   // v1.234.0
+    if (r.climbLv) return [f.climb.top >= r.climbLv ? 1 : 0, 1];
+    if (r.qworlds) { var nw = 0; ['my', 'wilds', 'shores', 'realms', 'vale'].forEach(function (w) { if (qcount(f, w) >= r.n) nw++; }); return [Math.min(nw, r.qworlds), r.qworlds]; }
     if (r.climbAll) {
       var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;
       ws.forEach(function (w) { if (climbMet(f, w, r.t)) n++; });

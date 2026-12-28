@@ -17,8 +17,9 @@ function mem(init) {
   return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: (k) => { delete d[k]; }, d };
 }
 const meta = (w, more) => Object.assign({ won: { c: {}, w } }, more || {});
-const pieces = (st) => { const o = {}; L.itemsOf(st, 'dice').forEach((x) => { o[x.id] = x; }); return o; };
-const open = (st) => L.itemsOf(st, 'dice').filter((x) => x.open).map((x) => x.id).sort();
+// v1.234.0: Pip Climb's Echo Tower (dice.mode.echo) is a mode, not a Pip Town piece
+const pieces = (st) => { const o = {}; L.itemsOf(st, 'dice').forEach((x) => { if (x.kind !== 'mode') o[x.id] = x; }); return o; };
+const open = (st) => L.itemsOf(st, 'dice').filter((x) => x.open && x.kind !== 'mode').map((x) => x.id).sort();
 const ALL = Object.keys(C.CLIMB.names);
 
 test('data: 22 weapons over the 6 classes match Pip Climb, 51 pieces, never for sale', () => {
@@ -30,7 +31,7 @@ test('data: 22 weapons over the 6 classes match Pip Climb, 51 pieces, never for 
   ALL.forEach((w) => assert.strictEqual(C.CLIMB.names[w], D.weapon(w).name, w));
   assert.strictEqual(C.CLIMB.MAX, M.MAX_PTS);
   assert.ok(C.CLIMB.PTS >= 1 && C.CLIMB.PTS <= M.MAX_PTS, '5 threat points is in range');
-  const it = C.ITEMS.filter((x) => x.game === 'dice');
+  const it = C.ITEMS.filter((x) => x.game === 'dice' && x.id !== 'dice.mode.echo');
   assert.strictEqual(it.length, 22 * 2 + 6 + 1);
   it.forEach((x) => { assert.ok(!x.price && x.only, x.id + ' not for sale'); assert.ok(x.routes.every((r) => r.own), x.id + ' own route'); assert.doesNotMatch(x.task, /L5/); });
   const cm = C.SETS.filter((s) => s.id === 'climbmaster')[0];

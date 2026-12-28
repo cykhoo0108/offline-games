@@ -35,6 +35,7 @@
 
   // ---- the end ----
   function recordEnd() {
+    if (ui.S.calm) { save(); return; }   // v1.234.0 Calm Swap: no best, no Stats game, no Pennies
     var won = ui.S.over === 'won', daily = ui.S.id === 'daily';
     if (won) {
       var bag = daily ? sv.days : sv.best, k = daily ? ui.S.day : ui.S.id, was = bag[k];
@@ -48,6 +49,7 @@
   }
   function endPanel() {
     if (!ui.S || !ui.S.over || vPlay.hidden) return;
+    if (ui.S.calm && ui.calmPanel) { ui.calmPanel(); return; }   // v1.234.0 ui/calm.js
     var won = ui.S.over === 'won', daily = ui.S.id === 'daily', boss = !daily && E.isBoss(ui.S.id), nx = daily ? 0 : E.after(sv, ui.S.id);
     // v1.198.0: a boss win has its own panel (tiers.css .ov-boss): a plum card, a gold ring, the world's bosses beaten
     ov.classList.toggle('ov-boss', boss && won);
@@ -70,7 +72,7 @@
   }
   $('ov-map').addEventListener('click', function () { ov.classList.remove('show'); IT.settle(); ui.S = null; toMap(); });
   // a fresh try of the level in play (a new board; a boss keeps its one board and drops): Again, and Restart in the Menu
-  function again() { ov.classList.remove('show'); IT.settle(); if (ui.S.id === 'daily') { ui.def = dailyDef(ui.S.day); begin(E.start(ui.def, ui.def.seed + (sv.tries++ >>> 0) + 1)); } else { ui.def = E.level(ui.S.id); begin(E.start(ui.def, newSeed())); } }
+  function again() { ov.classList.remove('show'); IT.settle(); if (ui.S.id === 'daily') { ui.def = dailyDef(ui.S.day); begin(E.start(ui.def, ui.def.seed + (sv.tries++ >>> 0) + 1)); } else { var cm = ui.S.calm; ui.def = E.level(ui.S.id); var st = E.start(ui.def, newSeed()); if (cm) st.calm = 1; begin(st); } }
   $('ov-again').addEventListener('click', again);
   $('ov-next').addEventListener('click', function () { ov.classList.remove('show'); startLevel(+$('ov-next').dataset.lv); });
   ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ov.classList.remove('show'); IT.settle(); ui.S = null; toMap(); } });

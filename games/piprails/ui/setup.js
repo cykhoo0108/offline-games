@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
   var U = root.RailsUI, R = U.R, A = U.A, $ = U.$;
-  var pick = { role: null, first: null, goalsOn: true, goals: [], board: false, map: 'my', side: 'A', stairs: 'fixed' };
+  var pick = { role: null, first: null, goalsOn: true, goals: [], board: false, map: 'my', side: 'A', stairs: 'fixed', trip: false };   // trip: v1.234.0 Long Trip (ui/trip.js)
+  U.setupPick = function () { return pick; };
   // The map chooser: Malaysia (the classic Paris map) first, then the 4 worlds, each with its one new rule.
   U.MAPINFO = {
     my: ['Classic', 'The Paris rules on a 10 x 10 map.'],
@@ -65,7 +66,7 @@
     R.use(was);
     return (sideCache[world] = h);
   }
-  function paintSide(world) { $('side-pick').innerHTML = sideHTML(world); press('#side-pick [data-side]', 'data-side', pick.side); U.paintSideBest(pick.role === 'solo', world); }
+  function paintSide(world) { $('side-pick').innerHTML = sideHTML(world); press('#side-pick [data-side]', 'data-side', pick.trip ? '' : pick.side); U.paintSideBest(pick.role === 'solo', world); if (U.paintTrip) U.paintTrip(pick.role, world); }
   U.setupSide = function () { return pick.side; };   // the Day / Night pick (the map preview opens on it)
   // the 3 steps: 'role', 'map', 'pen'
   U.setupStep = function (st) {
@@ -76,7 +77,7 @@
     paint();
     window.scrollTo(0, 0);
   };
-  function chooseRole(id) { pick.role = id; U.set.role = id; U.saveSet(); U.setupStep('map'); }
+  function chooseRole(id) { if (id !== 'solo') pick.trip = false; pick.role = id; U.set.role = id; U.saveSet(); U.setupStep('map'); }
   // v1.229.0: a locked map (Solo, Host + Play) is not chosen; a Ready one is claimed first (ui/locks.js).
   function locked(id) { var x = U.lockOf ? U.lockOf(pick.role, id, pick.side) : null; return !!x && !U.claimMap(x); }
   function chooseMap(id) { if (locked(id)) { paint(); return; } pick.map = id; U.useMap(R.mapOf(id, pick.side)); U.set.map = id; U.set.side = pick.side; U.saveSet(); goalChips(); U.setupStep('pen'); }
@@ -108,7 +109,7 @@
       carRole = U.carousel($('car-role'), { slides: slidesOfRoles(), start: U.ROLE_ORDER.indexOf(pick.role), say: $('car-say'),
         onChange: function (id) { $('b-role').textContent = 'Choose: ' + U.ROLE_INFO[id][0]; }, onPick: chooseRole });
       carMap = U.carousel($('car-map'), { slides: slidesOfMaps(), start: R.MAP_IDS.indexOf(pick.map), say: $('car-say'),
-        onChange: function (id) { $('b-map').textContent = 'Choose ' + pick.side + ' \u00b7 ' + U.SIDE_INFO[pick.side][0]; $('stairs-pick').hidden = id !== 'vale'; paintSide(id); if (U.paintLocks) U.paintLocks(pick.role, id, pick.side); }, onPick: chooseMap });
+        onChange: function (id) { $('b-map').textContent = pick.trip ? 'Choose trip' : 'Choose ' + pick.side + ' \u00b7 ' + U.SIDE_INFO[pick.side][0]; $('stairs-pick').hidden = id !== 'vale'; paintSide(id); if (U.paintLocks) U.paintLocks(pick.role, id, pick.side); }, onPick: chooseMap });
     }
     U.carMapId = function () { return carMap.id(); };
     carRole.go(Math.max(0, U.ROLE_ORDER.indexOf(pick.role)), false);
@@ -145,9 +146,10 @@
     U.paintProgress(r === 'solo');
     press('[data-stairs]', 'data-stairs', pick.stairs);
     $('map-same').textContent = r === 'player' ? 'Use the same world and map (Day or Night) as the host.' : r === 'host' || r === 'hostplay' ? 'Everyone picks the world and map you pick: tell the table.' : 'Each world has its own rule, and 2 maps: Day and Night.';
-    press('#side-pick [data-side]', 'data-side', pick.side);
-    if (carMap && pick.step === 'map') $('b-map').textContent = 'Choose ' + pick.side + ' \u00b7 ' + U.SIDE_INFO[pick.side][0];
-    if (r) $('picked').innerHTML = '<button type="button" class="pk" data-goto="role">' + U.ROLE_INFO[r][0] + '</button> &middot; <button type="button" class="pk" data-goto="map">' + U.esc(R.MAPS[pick.map].name) + ' ' + pick.side + ' &middot; ' + U.SIDE_INFO[pick.side][0] + '</button>' +
+    press('#side-pick [data-side]', 'data-side', pick.trip ? '' : pick.side);
+    if (U.paintTrip) U.paintTrip(r, carMap && pick.step === 'map' ? carMap.id() : pick.map);
+    if (carMap && pick.step === 'map') $('b-map').textContent = pick.trip && r === 'solo' ? 'Choose trip' : 'Choose ' + pick.side + ' \u00b7 ' + U.SIDE_INFO[pick.side][0];
+    if (r) $('picked').innerHTML = '<button type="button" class="pk" data-goto="role">' + U.ROLE_INFO[r][0] + '</button> &middot; <button type="button" class="pk" data-goto="map">' + U.esc(R.MAPS[pick.map].name) + ' ' + (pick.trip && r === 'solo' ? '&middot; Long Trip, Day then Night' : pick.side + ' &middot; ' + U.SIDE_INFO[pick.side][0]) + '</button>' +
       (pick.map === 'vale' ? ' <small>' + (pick.stairs === 'random' ? 'Random stairs' + (r === 'player' ? ': each round, tap the stairs the host shows' : '') : 'Stairs: Sun, Moon, Star') + '</small>' : '');
     press('#pens [data-pen]', 'data-pen', pick.first);
     press('[data-goals]', 'data-goals', pick.goalsOn ? 'on' : 'off');
@@ -172,13 +174,15 @@
     var r = pick.role, goals = [];
     if (U.lockOf && U.lockOf(r, pick.map, pick.side)) { U.setupStep('map'); return; }   // v1.229.0: never start on a locked map
     if (pick.goalsOn) goals = r === 'player' ? pick.goals.slice() : R.dealGoals();
-    var mapId = R.mapOf(pick.map, pick.side);
+    var trip = pick.trip && r === 'solo' && (!U.tripCan || U.tripCan(pick.map));   // v1.234.0 Long Trip: leg 1 is the Day map
+    var mapId = R.mapOf(pick.map, trip ? 'A' : pick.side);
     U.useMap(mapId);
     U.set.map = pick.map; U.set.side = pick.side; U.set.stairs = pick.stairs; U.saveSet();
     var vale = R.DATA.rule === 'stairs', st = vale ? pick.stairs : undefined;
     var H = r === 'player' ? null : R.newHost(null, st);
     var G = { v: 1, map: mapId, role: r, first: pick.first, goalsOn: pick.goalsOn, goals: goals, board: pick.board && (r === 'host' || r === 'hostplay'),
       sheet: r === 'host' ? null : R.newSheet(pick.first, goals, { stairs: st, open: H ? H.open : null }), host: H, start: Date.now(), recorded: false, scores: [] };
+    if (trip) G.trip = { w: pick.map, leg: 1, s: [] };
     U.G = G; U.save();
     U.show(U.playView());
     U.refresh();
@@ -189,7 +193,8 @@
     if (!t || !$('v-setup') || $('v-setup').hidden || !$('v-setup').contains(t)) return;
     if (t.hasAttribute('data-role') || t.hasAttribute('data-map')) return;   // the banners: the carousels pick them
     else if (t.hasAttribute('data-stairs')) pick.stairs = t.getAttribute('data-stairs');
-    else if (t.hasAttribute('data-side')) pick.side = t.getAttribute('data-side');
+    else if (t.hasAttribute('data-side')) { pick.side = t.getAttribute('data-side'); pick.trip = false; }
+    else if (t.hasAttribute('data-trip')) { if (U.tripTap && !U.tripTap(carMap ? carMap.id() : pick.map)) return; pick.trip = !pick.trip; if (pick.trip) pick.side = 'A'; }
     else if (t.hasAttribute('data-pen')) pick.first = t.getAttribute('data-pen');
     else if (t.hasAttribute('data-goals')) pick.goalsOn = t.getAttribute('data-goals') === 'on';
     else if (t.hasAttribute('data-board')) pick.board = t.getAttribute('data-board') === 'on';

@@ -357,6 +357,7 @@
     var h = D.foeHp(s.floor, id, elite, s.level);
     if (elite && s.mapV !== 3 && s.floor !== D.DEEP && D.ELITE_HP4 !== 1) h = Math.ceil(h * D.ELITE_HP4);   // v1.173.0 map 4: the risk lane pays
     var a = X(s, 'hp') + (FOES[id].boss ? X(s, 'boss') : 0) + (G(s, 'load') ? D.GIFT_LOAD_HP : 0);   // v1.63.0 Laden Pack
+    if (s.echo && D.ECHO_HP) h = Math.max(1, Math.round(h * D.ECHO_HP[Math.min(D.ECHO_HP.length - 1, D.echoWon(s))]));   // v1.234.0 Echo Tower (logic/echo.js)
     return a ? Math.ceil(h * (1 + a) - 1e-9) : h;
   };
   D.newRun = function (code, now) {
@@ -393,7 +394,7 @@
     D.questCheck(run);   // v1.39.0: the kit's quest item starts its quest
     return run;
   };
-  D.mapOf = function (s) { return s.floor === D.DEEP ? D.deepMap(s.seed) : D.floorMap(s.seed, s.floor, s.level, s.roadFloor === s.floor, s.mapV === 3 ? 3 : D.MAP_V); };   // v1.173.0: a map-3 run keeps its map
+  D.mapOf = function (s) { return s.echo ? D.echoMap(s.seed, s.floor) : s.floor === D.DEEP ? D.deepMap(s.seed) : D.floorMap(s.seed, s.floor, s.level, s.roadFloor === s.floor, s.mapV === 3 ? 3 : D.MAP_V); };   // v1.173.0: a map-3 run keeps its map
   // ---- secret floor 4 (foe dice round 2) ----
   // Opens after the floor 3 boss at level 3 (v1.89.0; was 5) with any threat (1+ threat point): 'A dark stair' (phase 'stair'). The run is
   // won already. A straight line: Gold Camp (camp gold spends, as many as you can pay) -> Camp -> the Drain Maw.

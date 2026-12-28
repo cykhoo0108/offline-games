@@ -11,7 +11,7 @@
   if (!L || !L.itemsOf || !A || !L.COLLECT || !L.COLLECT.CLIMB) { btn.hidden = true; return; }
   var CL = L.COLLECT.CLIMB, toast = priv.toast;
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function pieces() { var o = {}; try { L.itemsOf(localStorage, 'dice').forEach(function (x) { o[x.id] = x; }); } catch (e) { /* never breaks the game */ } return o; }
+  function pieces() { var o = {}; try { L.itemsOf(localStorage, 'dice').forEach(function (x) { if (x.kind !== 'mode') o[x.id] = x; }); } catch (e) { /* never breaks the game */ } return o; }   // v1.234.0: the Echo Tower is a mode, not a piece
   function met(p) { return Object.keys(p).filter(function (k) { return p[k].open; }); }
   function sub() {
     var p = pieces(), n = met(p).length, all = Object.keys(p).length, ready = Object.keys(p).some(function (k) { return p[k].ready; });
