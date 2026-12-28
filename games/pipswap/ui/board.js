@@ -196,7 +196,7 @@
       var low = E.bobs(ui.S).filter(function (i) { return E.bobN(ui.S.p[i]) <= 3; });
       if (low.length) words.push('A bobbin has ' + Math.min.apply(null, low.map(function (i) { return E.bobN(ui.S.p[i]); })) + ' left!');
       ui.S.goals.forEach(function (q) { var l = E.goalLeft(ui.S, q); if (q.t !== 'score') words.push(l ? leftWords(q, l) + ' left.' : goalWords(q) + ': done.'); });
-      words.push(ui.S.moves + (ui.S.moves === 1 ? ' move' : ' moves') + ' left.');
+      words.push(ui.S.calm ? ui.S.used + (ui.S.used === 1 ? ' move' : ' moves') + ' used.' : ui.S.moves + (ui.S.moves === 1 ? ' move' : ' moves') + ' left.');
     }
     if (shuffled) words.push('No swaps were left: the board shuffled.');
     return words.join(' ');

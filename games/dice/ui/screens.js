@@ -281,7 +281,8 @@
     $('shop-sub').textContent = !mopen ? 'win a run to open' : Mt.kitN(mst) ? kitWords(mst) : 'one-run items \u00b7 ' + mst.pips + ' Pips';
     var c = $('continue');
     c.hidden = !live();
-    if (live()) $('continue-sub').textContent = ui.S.code + ' \u00b7 floor ' + ui.S.floor;
+    if (live()) $('continue-sub').textContent = ui.S.echo ? 'Echo Tower \u00b7 fight ' + Math.min(5, D.echoWon(ui.S) + 1) + ' of 5' : ui.S.code + ' \u00b7 floor ' + ui.S.floor;
+    if (priv.echoCover) priv.echoCover();   // v1.234.0 ui/echo.js
     $('new').classList.toggle('primary', !live());
     $('old-note').textContent = ui.oldNote;
     var mine = R.results('dice', today).filter(function (r) { return r.who === 'You'; });

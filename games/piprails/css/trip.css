@@ -1,0 +1,20 @@
+/* Pip Rails Long Trip (v1.234.0, ui/trip.js): the button under Day / Night (Solo), its line, the leg panel at the end. Light only. */
+.trippick { margin: 8px 0 2px; }
+.trippick .tripb { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; background: #fff3d6; border-color: #c08a1e; color: #5a3d00; }
+.trippick .tripb[aria-pressed="true"] { background: #c08a1e; color: #fff; }
+.trippick .tripb svg { width: 24px; height: 24px; flex: none; }
+.trippick .tripb small { font-weight: 500; opacity: .85; }
+.trippick .tripb.lk { background: transparent; border-style: dashed; border-color: #9a8a6a; color: #6a5a40; }
+.trippick .tripb.lk svg { width: 18px; height: 18px; }
+.trip-line { margin: 4px 2px 0; font-size: .8rem; color: #6a5a40; text-align: center; }
+.trip-line.hit { font-weight: 700; color: #5a3d00; }
+.endtrip { margin: 10px 0; padding: 10px; border: 1.5px solid #c08a1e; border-radius: 12px; background: #fffaf0; }
+.endtrip h3 { margin: 0 0 6px; text-align: center; font-size: 1rem; }
+.endtrip .legs { display: flex; gap: 6px; margin: 6px 0; }
+.endtrip .lg { flex: 1; border-radius: 10px; padding: 8px; text-align: center; font-size: .78rem; }
+.endtrip .lg b { display: block; font-size: 1.3rem; }
+.endtrip .lg.d { background: #fbf3d9; border: 1.5px solid #d7b45a; color: #3a2a00; }
+.endtrip .lg.n { background: #2f3f6a; color: #e8ecf7; border: 1.5px solid #2f3f6a; }
+.endtrip .lg.n.todo { background: #eef0f6; color: #2f3f6a; border-style: dashed; }
+.endtrip .tot { text-align: center; font-weight: 700; font-size: 1.1rem; margin: 6px 0; }
+.endtrip .muted { text-align: center; margin: 0; }

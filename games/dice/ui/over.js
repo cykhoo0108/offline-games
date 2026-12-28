@@ -18,6 +18,7 @@
   // ---- run over ----
   function finish() {
     var s = ui.S;
+    if (s.echo && priv.echoFinish) priv.echoFinish(s);   // v1.234.0 the Echo Tower pays nothing: its week's best only (ui/echo.js)
     if (!s.recorded) {
       s.recorded = true;
       var o = s.over, today = D.dailyCode(), zen = s.level === D.ZEN;
@@ -99,6 +100,7 @@
       '<li><span>Restarts (turn or battle)</span><span' + (s.restarts ? '' : ' class="muted"') + '>' + (s.restarts || 0) + '</span></li>';
     renderVersus();
     $('sharebox').textContent = D.shareText(s);
+    if (s.echo && priv.echoOver) priv.echoOver(s); else if (priv.echoClear) priv.echoClear();   // v1.234.0
   }
   function renderVersus() {
     var rows = R.sortRows(R.results('dice', ui.S.code));

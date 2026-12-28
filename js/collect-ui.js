@@ -161,7 +161,7 @@
     } else {
       lock = !x.open && !x.ready;
       var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
-      var climb = x.game === 'dice';   // v1.231.0 a Pip Climb Mastery piece: its name says what it is; it stands in Pip Town
+      var climb = x.game === 'dice' && x.kind !== 'mode';   // v1.234.0 (the Echo Tower is a mode); v1.231.0 a Pip Climb Mastery piece: its name says what it is; it stands in Pip Town
       h = '<span class="cl-big">' + (x.secret && root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : A.of(id)) + '</span><h2 id="cl-sh">' + esc(x.secret ? 'Secret weapon' : x.name) + (climb || x.kind === 'map' || x.kind === 'mode' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
         '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'mode' ? ' &middot; a mode, new rules' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
         '<span class="cl-st' + (x.ready ? ' ready' : x.open ? ' own' : '') + '">' + (x.ready ? 'Ready' : x.starter ? 'Starter' : x.open ? 'Owned' : 'Locked') + '</span>';

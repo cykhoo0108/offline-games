@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.234.0', date: '2026-12-28', items: [
+      { g: ['pipswap'], h: 'New: Calm Swap', t: 'Pip Swap: new Calm Swap. Play a level you won again with no move limit. No stars and no loss. Beat a World 2 boss to open it.' },
+      { g: ['dice'], h: 'New: the Echo Tower', t: 'Pip Climb: new Echo Tower. 5 fights, the same on every phone all week, with no hero tree. Your best of the week stays. Win a run at Level 2 to open it.' },
+      { g: ['piprails'], h: 'New: Long Trip', t: 'Pip Rails: new Long Trip in Solo. Play a world\u2019s Day map, then its Night map with the same pencil, for one score. Get 4 quests on 2 worlds to open it.' },
+      { g: ['app'], h: '3 more gated modes', t: 'Pip Passport: the Collection lists the 3 new modes under Gated modes. Your old wins and quests count.' }
+    ] },
     { version: 'v1.233.0', date: '2026-12-28', items: [
       { g: ['chess'], h: 'Win to open Shuffled start', t: 'Chess: Shuffled start is now a mode you open. Win 5 games vs the computer, or claim it in the Pip Passport Collection.' },
       { g: ['sudoku', 'futoshiki'], h: 'New: Sudoku Cross', t: 'Sudoku: new Cross mode. Both long diagonals hold 1 to 9 too. Win 5 Expert or harder puzzles to open it, or win a 7 x 7 Futoshiki.' },
@@ -60,11 +66,6 @@
       { g: ['app'], h: 'Back up your saves', t: 'Back up and restore your saves. On iPhone each home screen icon keeps its own saves, so a new Pip Games icon starts empty.' },
       { g: ['app'], t: 'Moving to a new icon or phone? In the old one open the menu, Configuration, Back up saves, then Share the file or Copy the code. In the new one tap Restore saves.' },
       { g: ['app'], t: 'Restore saves checks the backup and shows what is in it. Replace all keeps a copy of your old saves, so Undo restore puts them back. Nothing is sent anywhere.' }
-    ] },
-    { version: 'v1.225.0', date: '2026-12-27', items: [
-      { g: ['piprails'], h: 'Solo progress on every world', t: 'Pip Rails: each world card now shows your Solo progress: quests done out of 8, your best on the Day and Night maps with its rating, and your Solo games there.' },
-      { g: ['piprails'], h: 'A crown for all 8 quests', t: 'Pip Rails: finish all 8 quests on a world and its card gets a gold crown. The Day and Night buttons show your best on that map.' },
-      { g: ['piprails'], t: 'Pip Rails: best scores and games on each map count from this version on. Quests you already did still show.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

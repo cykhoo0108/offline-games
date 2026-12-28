@@ -916,7 +916,7 @@ const TREES = {
   fullx: M.NODES.filter((x) => x.tree !== 'pact').map((x) => x.id)
 };
 
-module.exports = { bot, sim, simSum, simAdd, simDone, best, value, playTurn, pickRoom, pickOffer, pickNotch, pickGift, pickEvent, drive, TREES };
+module.exports = { bot, sim, simSum, simAdd, simDone, best, value, playTurn, pickRoom, pickOffer, pickNotch, pickGift, pickEvent, drive, dropPick, TREES };
 if (require.main === module) {
   // v1.38.1: level and weapon take lists (0,3,5 and S,AS,MO): one table row each, run on --jobs worker threads
   // (default 6; tools/dice-par.js, same numbers as one thread). One level and one weapon print the JSON as before.

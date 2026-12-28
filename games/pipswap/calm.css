@@ -1,0 +1,9 @@
+/* Pip Swap Calm Swap (v1.234.0, ui/calm.js): the level card's Calm button, its lock line, the play look. Light only. */
+.lcard .row .btn.calm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #ece4fa; border-color: #6a4fb0; color: #3d2a78; }
+.lcard .row .btn.calm svg { width: 18px; height: 18px; flex: none; }
+.lcard .row .btn.calm.lk { background: transparent; border-style: dashed; border-color: #9a8a6a; color: #6a5a40; }
+.calm-lk { margin: 6px 2px 0; font-size: .8rem; color: #6a5a40; text-align: center; }
+.calm-lk.hit { font-weight: 700; color: #3d2a78; }
+.calmplay .moves, .calmplay.bossplay .moves { background: #ece4fa; border-color: #6a4fb0; color: #3d2a78; }
+.calmplay .moves b, .calmplay .moves span, .calmplay.bossplay .moves b, .calmplay.bossplay .moves span { color: #3d2a78; }
+.calmplay #items { display: none; }

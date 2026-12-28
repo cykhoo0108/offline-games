@@ -11,7 +11,7 @@
   var store = null, cur = '';
 
   // { id: state } for every Mastery piece.
-  function pieces(st) { var o = {}; L.itemsOf(st, 'dice').forEach(function (x) { o[x.id] = x; }); return o; }
+  function pieces(st) { var o = {}; L.itemsOf(st, 'dice').forEach(function (x) { if (x.kind !== 'mode') o[x.id] = x; }); return o; }   // v1.234.0: the Echo Tower is a mode, not a piece
   function wname(w, p) { return p['dice.flag.' + w].secret ? 'Secret weapon' : CL.names[w]; }
   function count(p) { var n = 0, all = 0; Object.keys(p).forEach(function (k) { all++; if (p[k].open) n++; }); return [n, all]; }
   function plotWords(c, p) {

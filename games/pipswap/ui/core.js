@@ -113,9 +113,10 @@
   // ---- starting ----
   function newSeed() { sv.tries = (sv.tries + 1) >>> 0; if (fixedSeed != null) return (fixedSeed + sv.tries - 1) >>> 0; return ((Date.now() ^ Math.imul(sv.tries, 0x9e3779b1)) >>> 0); }
   function dailyDef(key) { return dailyCache[key] || (dailyCache[key] = E.daily(key)); }
-  function startLevel(n) {
-    if (sv.cur && sv.cur.id === n) { resume(sv.cur); return; }
-    ui.def = E.level(n); begin(E.start(ui.def, newSeed()));
+  // cm: a Calm Swap game (v1.234.0, ui/calm.js): no move limit, no stars, nothing saved but the game in play.
+  function startLevel(n, cm) {
+    if (sv.cur && sv.cur.id === n && !!sv.cur.calm === !!cm) { resume(sv.cur); return; }
+    ui.def = E.level(n); var st = E.start(ui.def, newSeed()); if (cm) st.calm = 1; begin(st);
   }
   function startDaily() {
     var k = E.dayKey();
@@ -132,11 +133,12 @@
     show('play'); window.scrollTo(0, 0);
     var boss = ui.S.id !== 'daily' && E.isBoss(ui.S.id);
     $('lvl').textContent = ui.S.id === 'daily' ? ui.S.day + ' \u00b7 ' + ui.def.goals.length + (ui.def.goals.length > 1 ? ' goals' : ' goal') : (boss ? '\u2605 World ' + (E.worldOf(ui.S.id) + 1) + ' ' + E.label(ui.S.id) : 'Level ' + E.label(ui.S.id) + (innerWidth >= 360 ? ' \u00b7 ' + E.WORLDS[E.worldOf(ui.S.id)].name : '')) + ' \u00b7 ' + ui.def.name;
-    vPlay.classList.toggle('bossplay', boss);   // v1.198.0: a boss has its own look (tiers.css)
+    vPlay.classList.toggle('bossplay', boss);
+    vPlay.classList.toggle('calmplay', !!ui.S.calm);   // v1.234.0 Calm Swap (css: calm.css)   // v1.198.0: a boss has its own look (tiers.css)
     $('daily-tag').hidden = ui.S.id !== 'daily';
     IT.reset(); if (!resumed) IT.started();
     buildGoals(); IT.build(); buildGrid(); layout(); hud(); starsHud(ui.S.moves);
-    var intro = resumed ? 'Welcome back. ' + ui.S.moves + ' moves left.' : (newIdea() || '') + (boss ? ' Same board every try.' : '') + ' ' + goalLine() + ' ' + ui.S.moves + ' moves. ' + starTxt(ui.S.ml) + '.';
+    var intro = ui.S.calm ? (resumed ? 'Welcome back to Calm Swap. ' : 'Calm Swap: no move limit, no stars. ') + goalLine() : resumed ? 'Welcome back. ' + ui.S.moves + ' moves left.' : (newIdea() || '') + (boss ? ' Same board every try.' : '') + ' ' + goalLine() + ' ' + ui.S.moves + ' moves. ' + starTxt(ui.S.ml) + '.';
     say(intro.trim());
     save(); armHint();
     ui.focusI = firstOpen(); setFocus(ui.focusI, false);
@@ -171,8 +173,9 @@
     });
   }
   function hud() {
-    $('moves').textContent = ui.S.moves;
-    $('moves').parentNode.classList.toggle('low', ui.S.moves <= 3 && !ui.S.over);
+    $('moves').textContent = ui.S.calm ? ui.S.used : ui.S.moves;
+    $('moves').nextElementSibling.textContent = ui.S.calm ? 'used' : 'moves';
+    $('moves').parentNode.classList.toggle('low', ui.S.moves <= 3 && !ui.S.over && !ui.S.calm);
     ui.S.goals.forEach(function (q, j) {
       var d = $('goal' + j), left = q.t === 'score' ? Math.max(0, q.n - ui.shownScore) : Math.max(0, q.n - ui.shownGot[j]);
       d.querySelector('b').textContent = q.t === 'score' ? (left ? fmt(q.n) : '\u2713') : left ? left : '\u2713';
@@ -186,6 +189,7 @@
   // v1.184.0: moves an item added do not count (E.starLeft), so the stars never jump up when one is used.
   function capOf(m) { var l = E.starLeft(ui.S, m); return ui.S.over === 'won' ? ui.S.stars : l >= ui.S.ml[1] ? 3 : l >= ui.S.ml[0] ? 2 : 1; }
   function starsHud(m) {
+    if (ui.S.calm) { $('mst').innerHTML = ''; $('stline').textContent = 'Calm: no stars'; $('moves').parentNode.setAttribute('aria-label', 'Calm Swap: ' + ui.S.used + ' moves used, no limit.'); return; }
     var cap = capOf(m), el = $('mst'), add = ui.S.bought || 0;   // with an item used, the marks in real moves are the marks + added
     el.innerHTML = '\u2605\u2605\u2605'.slice(0, cap) + '<span class="off">' + '\u2605\u2605\u2605'.slice(cap) + '</span>';
     $('moves').parentNode.setAttribute('aria-label', m + ' moves left. ' + (cap === 3 ? '3 stars if you finish with ' + (ui.S.ml[1] + add) + ' left' : cap === 2 ? '2 stars if you finish with ' + (ui.S.ml[0] + add) + ' left' : '1 star'));

@@ -23,7 +23,7 @@ function mem(init) {
   return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: (k) => { delete d[k]; }, d };
 }
 const AT = new Date(2026, 11, 28, 10);
-const ids = C.GATED;
+const ids = C.GATED.slice(0, 3);   // the Phase 7 three (v1.234.0 Phase 7.1 adds 3 more: tests/logic-link71.test.js)
 
 test('data: 3 gated modes, each with an own route in its own game, a price, art; never a Try kind', () => {
   assert.deepStrictEqual(ids, ['chess.mode.shuffled', 'sudoku.mode.cross', 'nonogram.mode.pip']);

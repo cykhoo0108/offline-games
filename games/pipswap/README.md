@@ -34,6 +34,17 @@ Light mode only, like Pip Climb and Bug Path (`<html data-theme-only="light">`):
 | `pipswap.css` | Layout for 390 x 844, 320 x 568 and 844 x 390 |
 | `tools/pipswap-sim.js` | (not shipped) the human-like bot plays every level; `--write` sets moves and star marks by tier (`--json` / `--apply` to run worlds side by side) |
 | `tools/pipswap-boss.js` | (not shipped) the boss solver: a beam search finds a winning line on the fixed board and drops (`tests/data/pipswap-boss-lines.json`); `--tune --write` sets a boss's moves for the human-like bot at about 22% |
+| `ui/calm.js`, `calm.css` | v1.234.0 Calm Swap (below) |
+| `tools/pipswap-calm-sim.js` | (not shipped) the casual bot plays every level in Calm: each must finish under the cap |
+
+## Calm Swap (v1.234.0, Linked games Phase 7.1)
+
+A gated mode (`offline-apps-design/linked-games/phase7-1/NOTES.md`): a **Calm** button on the card of a level you have
+won (bosses too) plays it again with no move limit (`S.calm`): moves never go down (the box counts moves used), bobbins
+do not tick, mildew does not grow, no sewing finish, no stars, no loss, no items. A win saves nothing: no best, no Stats
+game, no Pennies, nothing opens ("Calm done in N moves"; Again stays Calm). Open by beating a World 2 boss (this save,
+Linked games off too), or claimed or bought (25 Pennies) in the Passport Collection (`js/mode-gate.js`). Locked: the
+button shows a lock and its task, and starts nothing. Sim (3 seeds a level): the casual bot finishes all 154 levels and bosses in Calm, 461 of 462 runs under 300 moves (one Level 51 run took 314).
 
 ## Worlds
 

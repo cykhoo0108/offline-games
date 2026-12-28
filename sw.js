@@ -4,7 +4,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.233.0';
+const CACHE_VERSION = 'v1.234.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -35,6 +35,7 @@ const PRECACHE = [
   './js/collect-art6.js',
   './js/looks-auto.js',
   './js/collect-art7.js',
+  './js/collect-art71.js',
   './js/mode-gate.js',
   './js/mastery-art.js',
   './js/collect-ui.js',
@@ -105,11 +106,12 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pipswap.webp',
+  './img/posters/dice-v1.234.0.webp',
+  './img/posters/piprails.webp',
   './img/posters/sudoku-v1.233.0.webp',
   './img/posters/futoshiki.webp',
   './img/posters/nonogram.webp',
-  './img/posters/golf.webp',
-  './img/posters/spider.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -178,8 +180,10 @@ const PRECACHE = [
   './games/pipswap/ui/map-art.js',
   './games/pipswap/ui/map-live.js',
   './games/pipswap/progress.css',
+  './games/pipswap/calm.css',
   './games/pipswap/ui/progress.js',
   './games/pipswap/ui/menu.js',
+  './games/pipswap/ui/calm.js',
   './games/chess/',
   './games/chess/index.html',
   './games/chess/chess.css',
@@ -253,6 +257,7 @@ const PRECACHE = [
   './games/piprails/css/history.css',
   './games/piprails/css/progress.css',
   './games/piprails/css/locks.css',
+  './games/piprails/css/trip.css',
   './games/piprails/ui/locks.js',
   './games/piprails/data/maps/my.js',
   './games/piprails/data/maps/wilds.js',
@@ -287,6 +292,7 @@ const PRECACHE = [
   './games/piprails/ui/sheet.js',
   './games/piprails/ui/quests.js',
   './games/piprails/ui/link.js',
+  './games/piprails/ui/trip.js',
   './games/piprails/ui/progress.js',
   './games/piprails/ui/library.js',
   './games/piprails/ui/main.js',
@@ -314,6 +320,7 @@ const PRECACHE = [
   './games/dice/css/fight.css',
   './games/dice/css/extras.css',
   './games/dice/css/mastery.css',
+  './games/dice/css/echo.css',
   './games/dice/logic/core.js',
   './games/dice/logic/cards.js',
   './games/dice/logic/card-text.js',
@@ -331,6 +338,7 @@ const PRECACHE = [
   './games/dice/logic/turn.js',
   './games/dice/logic/rewards.js',
   './games/dice/logic/save.js',
+  './games/dice/logic/echo.js',
   './games/dice/meta/trees.js',
   './games/dice/meta/weapon-trees.js',
   './games/dice/meta/pacts.js',
@@ -354,6 +362,7 @@ const PRECACHE = [
   './games/dice/ui/over.js',
   './games/dice/ui/input.js',
   './games/dice/ui/mastery.js',
+  './games/dice/ui/echo.js',
   './games/dice/ui/start.js',
   './games/dice/dice-fx.js',
   './games/dice/fight-bg.js',

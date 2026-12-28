@@ -144,11 +144,12 @@
     el.innerHTML = '<h3>' + (boss ? '\u2605 ' + E.label(n) : 'Level ' + E.label(n)) + ' \u00b7 ' + lv.name + '</h3>' + (boss ? '<p>' + lv.tip.replace(/^Boss: /, '') + '</p><p class="same">Same board every try.</p>' : '<p class="tier">' + E.tierOf(n)[0].toUpperCase() + E.tierOf(n).slice(1) + (E.pos(n).p === 10 ? ': win it to open World ' + (E.worldOf(n) + 2) : '') + '</p>') + '<p>Goal: ' + goalsOf(lv) + '. ' + lv.m + ' moves.</p>' +
       '<p class="lst">' + starTxt(lv.s) + '</p>' +
       (b ? '<p class="muted">Best: ' + b.st + (b.st === 1 ? ' star' : ' stars') + ' \u00b7 ' + fmt(b.sc) + ' points</p>' : '') + IT.bagLine(n) +
-      '<div class="row"><button class="btn" type="button" id="lc-x">Close</button><button class="btn primary" type="button" id="lc-go">Play</button></div>';
+      '<div class="row"><button class="btn" type="button" id="lc-x">Close</button>' + (b && ui.calmBtn ? ui.calmBtn() : '') + '<button class="btn primary" type="button" id="lc-go">Play</button></div>' + (b && ui.calmLine ? ui.calmLine() : '');
     el.hidden = false; vMap.classList.add('cardon');
     Array.prototype.forEach.call($('worlds').querySelectorAll('.node'), function (x) { x.classList.toggle('sel', +x.dataset.lv === n); });
     $('lc-go').onclick = function () { startLevel(n); };
     $('lc-x').onclick = function () { closeCard(true); };
+    if (b && ui.calmWire) ui.calmWire(n);   // v1.234.0 Calm Swap (ui/calm.js)
     if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
   }
   function closeCard(focus) {

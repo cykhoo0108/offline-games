@@ -328,7 +328,8 @@
     if (!canSwap(S, a, b)) { steps.push({ type: 'back', a: a, b: b }); return { ok: false, steps: steps }; }
     var x = S.p[a], y = S.p[b];
     S.p[a] = y; S.p[b] = x;
-    S.moves--; S.used++;
+    if (!S.calm) S.moves--;
+    S.used++;   // v1.234.0 Calm Swap (S.calm): no move limit, the moves stay
     steps.push({ type: 'swap', a: a, b: b, board: snap(S) });
     var step = 1, fire = null;
     S.moldCut0 = S.moldCut;
@@ -407,14 +408,15 @@
   function after(S, steps) {
     if (met(S)) { finish(S, steps); return; }
     // bobbins: each move takes 1 off; one at 0 loses the level
-    var bb = bobs(S), zero = [];
+    var bb = S.calm ? [] : bobs(S), zero = [];   // Calm Swap: bobbins do not tick
     if (bb.length) {
       bb.forEach(function (i) { var n = Math.max(0, bobN(S.p[i]) - 1); S.p[i] = (S.p[i] & 511) + (n << 9); if (!n) zero.push(i); });
       steps.push(withBoard(S, { type: 'tick', cells: bb, zero: zero }));
       if (zero.length) { S.over = 'lost'; S.why = 'bobbin'; S.stars = 0; steps.push({ type: 'end', over: 'lost', why: 'bobbin' }); return; }
     }
-    if (S.moves <= 0) { S.over = 'lost'; S.stars = 0; steps.push({ type: 'end', over: 'lost' }); return; }
-    if (S.moldCut === S.moldCut0) { var gr = grow(S); if (gr) { steps.push(withBoard(S, gr)); hook('afterGrow', S, steps); } }
+    if (S.moves <= 0 && !S.calm) { S.over = 'lost'; S.stars = 0; steps.push({ type: 'end', over: 'lost' }); return; }
+    // Calm Swap: mildew does not grow either
+    if (S.moldCut === S.moldCut0 && !S.calm) { var gr = grow(S); if (gr) { steps.push(withBoard(S, gr)); hook('afterGrow', S, steps); } }
     if (!legalMoves(S).length) { shuffle(S); steps.push(withBoard(S, { type: 'shuffle' })); }
   }
   // Mildew: after a move that took none, one patch grows onto a plain button next to it.
@@ -433,6 +435,8 @@
   // Sewing finish: each move left becomes a Zip on a random button and fires.
   function finish(S, steps) {
     var n = 0;
+    // Calm Swap: no moves left to sew, no stars
+    if (S.calm) { S.left = 0; S.over = 'won'; S.stars = 0; steps.push({ type: 'end', over: 'won', stars: 0, score: S.score, calm: 1 }); return; }
     S.left = S.moves;
     while (S.moves > 0 && n < 60 && !S.noFinish) {
       var pool = [];
@@ -546,7 +550,8 @@
     var d = o.cap ? Object.assign({}, def, { m: o.cap }) : def;
     var S = start(d, seed), needed = 0, stuck = 0, H = o.human ? { rs: (seed ^ 0x5bd1e995) >>> 0, P: o.human === 'casual' ? CASUAL : HUMAN } : null;
     if (o.cap) S.noFinish = 1;   // the sim only asks how many moves it took
-    while (!S.over) {
+    if (o.calm) S.calm = 1;   // v1.234.0 Calm Swap: no limit (the sim stops at o.calm moves)
+    while (!S.over && !(o.calm && S.used >= o.calm)) {
       var m = botPick(S, null, H);
       if (!m) { if (++stuck > 5) break; shuffle(S); continue; }
       var before = S.used;

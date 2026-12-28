@@ -25,6 +25,24 @@
     if (nb) m.best = total;
     return nb;
   };
+  // v1.234.0 Long Trip (a gated Solo mode, ui/trip.js): a world's Day map, then its Night map, one score. Saved as
+  // og.piprails.trip.v1 = { v: 1, worlds: { world: { n, best } } }; this makes one safe, and adds a trip (true: a new best).
+  R.tripRec = function (r) {
+    var out = { v: 1, worlds: {} };
+    if (!r || typeof r !== 'object' || !r.worlds || typeof r.worlds !== 'object') return out;
+    for (var w in r.worlds) {
+      var m = r.worlds[w];
+      if (!R.MAPS[w] || /b$/.test(w) || !m || !(m.n >= 1)) continue;
+      out.worlds[w] = { n: Math.floor(m.n), best: typeof m.best === 'number' && isFinite(m.best) ? m.best : 0 };
+    }
+    return out;
+  };
+  R.tripAdd = function (rec, w, total) {
+    var m = rec.worlds[w] = rec.worlds[w] || { n: 0, best: 0 }, nb = !(m.n > 0) || total > m.best;
+    m.n++;
+    if (nb) m.best = total;
+    return nb;
+  };
   // The band of a score on map id (the map's own bands, not the map in play): { i: 0-5, name }.
   R.bandOf = function (n, id) {
     var top = (R.MAPS[id] && R.MAPS[id].bands) || [100, 120, 140, 160, 180], i = 0;

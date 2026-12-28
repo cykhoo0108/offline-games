@@ -45,7 +45,7 @@
       h += '<path class="' + cls + '" d="M' + a[0] + ' ' + a[1] + (m.deep ? ' V' + (a[1] + dy) + ' H' + (a[0] + 22) + ' V' + (a[1] + 2 * dy) + ' H' + b[0] + ' V' + b[1] : ' L' + b[0] + ' ' + b[1]) + '"/>';
     });
     var dl = '';
-    if (m.deep) m.pos.forEach(function (p, n) { var t = m.types[n]; dl += '<text class="dlab" x="' + (p[0] + 32) + '" y="' + (p[1] - 2) + '">' + (t === 'gold' ? 'Gold Camp' : t === 'rest' ? 'Camp' : esc(foeName(m.foes[n]))) + '</text><text class="dsub" x="' + (p[0] + 32) + '" y="' + (p[1] + 14) + '">' + (t === 'gold' ? 'gold only' : t === 'rest' ? 'sleep or 1 upgrade' : 'the secret boss') + '</text>'; });   // drawn after the rooms (below)
+    if (m.deep || m.echo) m.pos.forEach(function (p, n) { var t = m.types[n]; dl += '<text class="dlab" x="' + (p[0] + 32) + '" y="' + (p[1] - 2) + '">' + (t === 'gold' ? 'Gold Camp' : t === 'rest' ? 'Camp' : esc(foeName(m.foes[n]))) + '</text><text class="dsub" x="' + (p[0] + 32) + '" y="' + (p[1] + 14) + '">' + (t === 'gold' ? 'gold only' : t === 'rest' ? 'sleep or 1 upgrade' : m.echo ? (t === 'boss' ? 'the floor boss' : t === 'elite' ? 'an elite' : 'a fight') : 'the secret boss') + '</text>'; });   // drawn after the rooms (below)
     m.pos.forEach(function (p, n) {
       var t = m.types[n], boss = n === m.boss, w = boss ? 48 : 40, cls = 'node';
       if (n === s.at) cls += ' here'; else if (path.indexOf(n) >= 0) cls += ' done';
@@ -66,15 +66,17 @@
         (fog ? '<text class="fogq" x="' + p[0] + '" y="' + (p[1] + 7) + '" aria-hidden="true">?</text>' : '<g class="g" transform="translate(' + (p[0] - 12) + ' ' + (p[1] - 12) + ')"><use href="#i-' + TYPE_IC[t] + '" width="24" height="24"/></g>') +
         (m.keys[n] && path.indexOf(n) < 0 && !fog ? '<g class="kmark" transform="translate(' + (p[0] + w / 2 - 8) + ' ' + (p[1] - w / 2 - 8) + ')"><circle cx="8" cy="8" r="9"/><use href="#i-key" x="1" y="1" width="14" height="14"/></g>' : '') + '</g>';
     });
-    if (!m.deep) h += '<text x="' + m.pos[0][0] + '" y="' + (m.pos[0][1] + 31) + '">' + (s.at === 0 ? '' : 'Start') + '</text>';   // v1.47.0: under the start room (issue #12 offsets)
+    if (!m.deep && !m.echo) h += '<text x="' + m.pos[0][0] + '" y="' + (m.pos[0][1] + 31) + '">' + (s.at === 0 ? '' : 'Start') + '</text>';   // v1.47.0: under the start room (issue #12 offsets)
     // v1.86.0 XP (no boss door): the line over the boss says how far the next weapon step is.
     var xn = D.xpNext(s);
     if (m.deep) h = '<text class="dtitle" x="8" y="22">Floor 4 \u00b7 Secret</text><text class="dsub" x="8" y="40">A dark stair. One way down.</text>' + h;
+    else if (m.echo) h = '<text class="dtitle etitle" x="150" y="22" text-anchor="middle">Echo Tower \u00b7 Floor ' + s.floor + '</text><text class="dsub etitle" x="150" y="40" text-anchor="middle">Fight ' + Math.min(5, D.echoWon(s) + 1) + ' of 5. No hero tree.</text>' + h;
     else h += '<text class="gate open" id="gate" x="150" y="68">' + (s.at === m.boss || !xn ? 'Boss' : esc(xn.to) + ' at ' + xn.left + ' more XP') + '</text>';
     h += dl;
     if (s.at >= 0) { var y = m.pos[s.at]; h += '<text class="you" x="' + y[0] + '" y="' + (y[1] + (s.at === 0 ? 31 : 33)) + '">You</text>'; }
     $('fmap').innerHTML = h;
     $('fmap').classList.toggle('deep', !!m.deep);   // floor 4: dark ink paper
+    $('fmap').classList.toggle('echo', !!m.echo);   // v1.234.0 the Echo Tower (css/echo.css)
     mapArt($('fmap'), s.floor, m, s.seed + ':' + s.floor);
     $('fmap').setAttribute('aria-label', m.deep ? 'Floor 4, secret: Gold Camp, Camp, ' + foeName(m.foes[2]) : 'Floor ' + s.floor + ' map');
     $('map-msg').textContent = s.at < 0 ? (s.floor === 1 ? 'Floor 1. Your first room is a fight.' : 'Floor ' + s.floor + '. Your Herbs grew back: ' + D.herbLeft(s) + ' uses.') : 'Pick the next room. Paths only go up.';

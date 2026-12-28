@@ -6,6 +6,16 @@ the name, the map of Peninsular Malaysia, the shapes and all the art are our own
 
 Design and research: `offline-apps-design/next-station/DESIGN-malaysia.md`.
 
+## Long Trip (v1.234.0, Linked games Phase 7.1)
+
+A gated Solo mode (`offline-apps-design/linked-games/phase7-1/NOTES.md`, `ui/trip.js`, `css/trip.css`): at New game step
+2, a **Long Trip** button under Day / Night plays the world's Day map (leg 1), then its Night map (leg 2) with the same
+pencil, for one score. Each leg is also a Solo game (quests, best, games). The end of leg 1 shows **Leg 2: Night**; the
+end of leg 2 the trip score and the world's trip best (`og.piprails.trip.v1`, `R.tripRec` / `R.tripAdd` in
+`logic/progress.js`). Needs the world's Day and Night maps open. Open by 4 quests on each of 2 worlds (this save,
+Linked games off too), or claimed or bought (40 Pennies) in the Passport Collection. Solo only: Host only, Host + Play
+and Player never change (Host only still opens every map).
+
 ## Five maps (v1.206.0)
 
 New game has 3 steps: **This phone is** (a swipe carousel of 4 banners: Player, Host + Play, Solo, Host only; arrows, dots, arrow keys; the last pick is remembered), then the **world** (a carousel with a mini map, its name and rule), then the pencil. The world list: Malaysia (the classic Paris map, unchanged) first, then 4 worlds of our own,
