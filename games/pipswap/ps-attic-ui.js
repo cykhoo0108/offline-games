@@ -62,7 +62,7 @@
     over(g, S, b, ox, oy, s);
   };
   TU.cell = function (S, i, bits) {
-    if (S.trunk && S.trunk[i]) bits.push('a ' + KIND(S.trunk[i] - 1) + ' trunk: match ' + A.KINDS[S.trunk[i] - 1].name.split(' ')[0].toLowerCase() + ' next to it to open it');
+    if (S.trunk && S.trunk[i]) { var nm = KIND(S.trunk[i] - 1).split(' '); bits.push('a ' + nm[0] + ' trunk with a ' + nm[1] + ' latch: match ' + nm[0] + ' next to it to open it'); }
     cell(S, i, bits);
   };
   TU.icon = function (x, t, s) { if (t === 'trunk') { trunkIcon(x, s / 2, s / 2, s); return true; } return icon(x, t, s); };
