@@ -213,13 +213,14 @@
       var prev = bestTime();
       // v1.227.0 a win with Pip hints is helped: its own best (level 's5-h', the Stats 'Pip hint' column) and extra.hints.
       var ex = S.phints ? { mistakes: S.mistakes, hints: S.phints } : { mistakes: S.mistakes };
+      if (window.OGLinkLate && OGLinkLate.is(late, S.code)) ex.late = late.day;   // v1.228.0 a missed daily, played late
       if (window.Stats) Stats.record(cfg.id, { result: 'win', timeMs: S.elapsed, level: 's' + S.size + (S.phints ? '-h' : ''), extra: ex,
         daily: !!S.daily && S.daily === Logic.dateKey() });
       showResult(prev && S.elapsed < prev && !S.phints ? ' (new best!)' : '');
       return true;
     }
     function showResult(note) {
-      $('ov-text').textContent = 'You solved ' + (S.daily ? "today's " : 'a ') + label(S.size) + ' ' + cfg.name + '.';
+      $('ov-text').textContent = 'You solved ' + (S.daily && S.daily === Logic.dateKey() ? "today's " : S.daily ? 'a past daily ' : 'a ') + label(S.size) + ' ' + cfg.name + '.';
       $('ov-time').textContent = fmt(S.elapsed);
       $('ov-mistakes').textContent = String(S.mistakes);
       $('ov-code').textContent = S.code;
@@ -458,6 +459,8 @@
 
     // ---- start ----
     // ./?p=C5-01234 opens that puzzle (works offline: the service worker ignores the query).
+    // v1.228.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked size.
+    var late = window.OGLinkLate ? OGLinkLate.ticket(cfg.id) : null;
     S = load();
     var linked = Logic.parseCode(new URLSearchParams(location.search).get('p'));
     if (S) {
@@ -467,7 +470,12 @@
       if (S.paused) save();
       render();
     }
-    if (linked) {
+    if (late) {
+      var lc = Logic.parseCode(Logic.dailyCode(+levelSel.value, late.date));
+      late.code = lc ? lc.code : '';
+      if (!playCode(late.code, Logic.dateKey(late.date)) && !S) newRandom(Logic.SIZES[0]);
+      else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+    } else if (linked) {
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
       if (!playCode(linked.code, null) && !S) newRandom(Logic.SIZES[0]);
     } else if (!S) {

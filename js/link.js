@@ -34,9 +34,11 @@
   function fresh() {
     return { v: 1, on: 1, coins: 0, life: 0, day: '', hi: '', t: tally(), stamps: {}, dsticks: {}, pages: {}, wait: {}, iseq: 0, hid: null, seq: 0, seen: 0, log: [],
       open: {}, looks: {}, marks: {}, rails: {}, prog: { carpark: [] },   // v1.226.0 Phase 2
-      tour: null, streak: { n: 0, best: 0, last: '', frz: 0, off: '', days: [], ice: [] }, hint: 0 };   // v1.227.0 Phase 3 (js/link-week.js)
+      tour: null, streak: { n: 0, best: 0, last: '', frz: 0, off: '', days: [], ice: [] }, hint: 0,   // v1.227.0 Phase 3 (js/link-week.js)
+      pd: {}, pdd: {}, dn: 0, town: {}, own: {}, wear: { hat: '', coat: '', badge: '' }, late: { open: {}, done: {} } };   // v1.228.0 Phase 4 (js/link-town.js)
   }
-  // v1.227.0: later parts of OGLink (js/link-week.js) hook into clean and note here: { clean(o, s), note(s, statsId, r, d, out, res) }.
+  // v1.227.0: later parts of OGLink (js/link-week.js, v1.228.0 js/link-town.js) hook into clean, note and mark here:
+  // { clean(o, s), note(s, statsId, r, d, out, res), mark(s, d, out) }.
   var EXT = [];
   // The save, cleaned: unknown ids drop, bad numbers read as 0. Another v or junk starts fresh.
   function clean(o) {
@@ -146,7 +148,7 @@
     }
     if (c) { log(s, { d: d, g: g.id, k: 'coin', n: c, w: why }); out.coins += c; }
     EXT.forEach(function (x) { if (x.note) x.note(s, statsId, r, d, out, res); });
-    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length)) { write(store, s); return null; }
+    if (!out.coins && !out.snap && !out.spool && !out.daily && !out.open.length && !(out.tour && out.tour.length) && !(out.wear && out.wear.length) && !out.late) { write(store, s); return null; }
     return write(store, s) ? out : null;
   }
 
@@ -182,6 +184,7 @@
       if (!m || !D.MARKS[m[1]] || s.marks[full]) return null;
       s.marks[full] = d; prize({ coins: D.MARKS[m[1]] }, key.split('.')[0].slice(0, 8));
     }
+    EXT.forEach(function (x) { if (x.mark) x.mark(s, d, out); });   // v1.228.0: a keepsake can bring a Pip look
     return write(store, s) ? out : null;
   }
   // Is an open key set ('dice.pact.p-temper', 'bugpath.box.tally')? Off keeps what is open.
@@ -238,7 +241,7 @@
     for (var j = s.log.length - 1; j >= 0; j--) {
       var e = s.log[j];
       if (e.s <= s.seen) break;
-      if (e.k === 'coin' || e.k === 'stamp' || e.k === 'page' || e.k === 'open' || e.k === 'look' || e.k === 'mark') out.push({ kind: e.k, g: e.g, n: e.n, s: e.s, why: e.w ? e.w.join(',') : '' });
+      if (e.k === 'coin' || e.k === 'stamp' || e.k === 'page' || e.k === 'open' || e.k === 'look' || e.k === 'mark' || e.k === 'wear') out.push({ kind: e.k, g: e.g, n: e.n, s: e.s, why: e.w ? e.w.join(',') : '' });
     }
     return out;
   }
@@ -270,6 +273,6 @@
     buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf, mark: mark, isOpen: isOpen, openKeys: openKeys, opensOf: opensOf, OPEN: OPEN, LOOK: LOOK };
   // Shared with later parts only (not enumerable, so Object.keys(OGLink) does not change).
   Object.defineProperty(OGLink, '_p', { value: { EXT: EXT, num: num, obj: obj, roll: roll, pay: pay, log: log, BY_STATS: BY_STATS } });
-  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); }   // node: part 2 too
+  if (typeof module !== 'undefined' && module.exports) { module.exports = OGLink; require('./link-week.js'); require('./link-town.js'); }   // node: parts 2 and 3 too
   else root.OGLink = OGLink;
 })(typeof window !== 'undefined' ? window : globalThis);

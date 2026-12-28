@@ -1,0 +1,16 @@
+/* The Pip Town card on Home (v1.228.0, js/menu/town-card.js). The card follows the app theme; its art sits in a light
+   sky window in both themes (Pip Town is light only). 390 and 320 wide. */
+.twc { display: flex; align-items: stretch; margin: 0 0 18px; border: 2px solid var(--fg); border-radius: 8px; background: var(--card); color: var(--fg); text-decoration: none; box-shadow: 4px 4px 0 var(--fg); overflow: hidden; }
+.twc[hidden] { display: none; }
+.twc:focus-visible { outline: 3px solid var(--pencil); outline-offset: 3px; }
+.twc-sky { flex: none; display: flex; align-items: flex-end; gap: 0; width: 58%; padding: 8px 4px 0 6px; background: linear-gradient(#dcebf2, #eef5e6 72%, #cfe2b2 72%); border-right: 2px solid var(--fg); }
+.twc-pip { flex: none; width: 50px; height: 56px; margin-bottom: 4px; }
+.twc-pip svg, .twc-b svg { width: 100%; height: 100%; display: block; }
+.twc-row { flex: 1; min-width: 0; display: flex; align-items: flex-end; overflow: hidden; }
+.twc-b { flex: none; width: 38px; height: 53px; margin-left: -3px; }
+.twc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 10px; }
+.twc-t h2 { margin: 0; font-family: var(--serif); font-size: 1.1rem; }
+.twc-t b { font-size: .9rem; }
+.twc-t span { color: var(--muted); font-size: .8rem; line-height: 1.25; }
+.twc-go { margin-top: 4px; font-weight: 700; font-size: .9rem; }
+@media (max-width: 359px) { .twc-sky { width: 54%; } .twc-pip { width: 42px; height: 47px; } .twc-b { width: 32px; height: 45px; } }

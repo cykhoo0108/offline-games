@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme-only="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pip Town · Pip Games</title>
+  <meta name="theme-color" content="#dcebf2">
+  <script src="../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/rewards.css">
+  <link rel="stylesheet" href="../css/town.css">
+</head>
+<body class="tw-body">
+  <!-- v1.228.0 Linked games Phase 4: Pip Town (js/town-ui.js) and your Pip's wardrobe. Light only (an art-led page).
+       One street a Passport page, one lot a game: Build with its stamp, Light up after 5 play days, Raise the flag after 12. -->
+  <header class="bar">
+    <a class="btn back" href="../" aria-label="Back to Home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Home</a>
+    <h1>Pip Town</h1>
+    <a class="tw-coins" href="../passport/" aria-label="Pip Pennies: open the Passport"><span class="ln-coin" id="tw-coin" aria-hidden="true"></span><b id="tw-n">0</b></a>
+  </header>
+  <main class="tw" id="tw">
+    <section class="tw-hero" aria-labelledby="tw-me-h">
+      <div class="tw-skyw" id="tw-sky" aria-hidden="true"></div>
+      <div class="tw-me" id="tw-me"></div>
+      <div class="tw-hi">
+        <h2 id="tw-me-h">Your Pip</h2>
+        <p class="tw-count" id="tw-count"></p>
+        <button type="button" class="btn primary" id="tw-dress" aria-haspopup="dialog" aria-controls="tw-ward">Wardrobe</button>
+      </div>
+    </section>
+    <p class="tw-off" id="tw-off" hidden>Linked games is off. Your town and your Pip stay; building pauses. <a href="../#config">Turn it on</a>.</p>
+    <p class="tw-help">Win a game for its stamp, then build its lot. Play it on more days to light it up and raise its flag.</p>
+    <div id="tw-streets"></div>
+    <p class="tw-say vh" id="tw-say" role="status" aria-live="polite"></p>
+  </main>
+  <dialog class="tw-sheet" id="tw-lot" aria-labelledby="tw-lot-h">
+    <div class="tw-sh-top"><h2 id="tw-lot-h"></h2><button type="button" class="hq-x tw-x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tw-big" id="tw-lot-art"></div>
+    <p class="tw-st" id="tw-lot-st"></p>
+    <div class="tw-days" id="tw-lot-days"></div>
+    <div class="tw-acts"><button type="button" class="btn primary" id="tw-lot-go"></button><a class="btn" id="tw-lot-play" href="#">Play</a></div>
+    <p class="tw-msg" id="tw-lot-say" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog class="tw-sheet" id="tw-ward" aria-labelledby="tw-ward-h">
+    <div class="tw-sh-top"><h2 id="tw-ward-h">Wardrobe</h2><button type="button" class="hq-x tw-x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tw-try" id="tw-try"></div>
+    <div class="tw-tabs" role="tablist" aria-label="Wardrobe" id="tw-tabs"></div>
+    <ul class="tw-items" id="tw-items" role="tabpanel" aria-labelledby="tw-tab-hat"></ul>
+    <p class="tw-msg" id="tw-ward-say" role="status" aria-live="polite"></p>
+    <p class="tw-note">Looks are only looks. They never change a game.</p>
+  </dialog>
+  <script src="../js/mail.js"></script>
+  <script src="../js/link-data.js"></script>
+  <script src="../js/link.js"></script>
+  <script src="../js/link-week.js"></script>
+  <script src="../js/link-town.js"></script>
+  <script src="../js/fx.js"></script>
+  <script src="../js/link-ui.js"></script>
+  <script src="../js/town-art.js"></script>
+  <script src="../js/town-ui.js"></script>
+  <script src="../js/app.js" data-root="../"></script>
+</body>
+</html>

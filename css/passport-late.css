@@ -1,0 +1,25 @@
+/* The Passport's Missed dailies card and Pip Town row (v1.228.0, js/passport-late.js). Follows the app theme.
+   After css/passport-week.css (its .pw-head and .pw-left). 390 and 320 wide: the dots sit under the game name. */
+.pl-late[hidden] { display: none; }
+.pl-rows { list-style: none; margin: 6px 0 0; padding: 0; }
+.pl-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.pl-row + .pl-row { border-top: 1px solid var(--line); }
+.pl-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pl-n b { font-size: .95rem; }
+.pl-dots { display: flex; gap: 3px; }
+.pl-d { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 16px; font-style: normal; font-size: .62rem; color: var(--muted); }
+.pl-d b { display: block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--line); box-sizing: border-box; }
+.pl-d.won b { background: #2f5d9a; border-color: #2f5d9a; }
+.pl-d.late b { border: 3px solid #d9a63a; background: var(--card); }
+.pl-d.open b { border: 1.5px dashed #d9a63a; background: color-mix(in srgb, #f6e6b0 60%, var(--card)); }
+.pl-d.now b { border-color: var(--fg); }
+.pl-b { flex: none; min-width: 92px; min-height: 44px; justify-content: center; text-align: center; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.pl-all { color: var(--ok); font-weight: 700; font-size: .9rem; }
+.pl-town { display: flex; align-items: center; gap: 12px; color: var(--fg); text-decoration: none; }
+.pl-town:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.pl-pip { flex: none; width: 46px; height: 52px; border-radius: 8px; background: linear-gradient(#dcebf2, #eef5e6); }
+.pl-pip svg { width: 100%; height: 100%; display: block; }
+.pl-town > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.pl-town > span:nth-child(2) span { color: var(--muted); font-size: .88rem; }
+.pl-go { font-size: 1.6rem; font-weight: 700; }
+@media (max-width: 359px) { .pl-d { width: 14px; } .pl-d b { width: 12px; height: 12px; } .pl-b { min-width: 80px; padding-left: 8px; padding-right: 8px; } }

@@ -9,6 +9,14 @@ in the menu footer):
 
 
 
+## v1.228.0
+
+- Linked games Phase 4 (it_c404e3d1; notes, static and animated mocks in `offline-apps-design/linked-games/phase4/`).
+- Pip Town (`town/`, light only): a lot for every game, Build 30 with its stamp, Light up 40 after 5 play days, Flag 60 after 12. Home card.
+- The Pip avatar: 6 hats, 5 coats, 5 badges. 4 in the shop, 12 earned in other games (play days, dailies, stamps, a full page, the Banner Realms keepsake). Looks only.
+- Missed dailies: 3 Pennies, 1 a day, a day in the last 7, in Sudoku, CalcuDoku, Futoshiki, Skyscrapers and Target Sums. A late stick, no daily tick.
+- New `js/link-town.js`, `js/town-art.js`, `js/town-ui.js`, `js/menu/town-card.js`, `js/passport-late.js`, `js/link-late.js`; tests `logic-link4`, `e2e-link4`.
+
 ## v1.227.0
 
 - Linked games Phase 3 (it_dbec24a6; notes, static and animated mocks in `offline-apps-design/linked-games/phase3/`).

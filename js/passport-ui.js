@@ -115,6 +115,7 @@
       box.appendChild(b);
     });
   }
+  function wearName(g) { var hit = ''; Object.keys(L.WEAR || {}).forEach(function (id) { if (id.split('.')[2] === g) hit = L.WEAR[id].name; }); return hit; }
   function logList(s) {
     var ul = $('pp-log'), rows = s.log.slice(-30).reverse();
     ul.textContent = '';
@@ -137,6 +138,10 @@
       else if (e.k === 'freeze') txt = 'Bought a streak freeze ' + e.n;
       else if (e.k === 'hint') txt = 'Bought a Pip hint ' + e.n;
       else if (e.k === 'usehint') txt = 'Pip hint used \u00b7 ' + name;
+      else if (e.k === 'build') txt = 'Pip Town \u00b7 ' + name + ' ' + e.n;   // v1.228.0 Phase 4
+      else if (e.k === 'wear' || e.k === 'wbuy') txt = (e.k === 'wear' ? 'New look \u00b7 ' : 'Bought a look \u00b7 ') + wearName(e.g) + (e.n ? ' ' + e.n : '');
+      else if (e.k === 'lbuy') txt = 'Missed daily ticket \u00b7 ' + name + ' ' + e.n;
+      else if (e.k === 'late') txt = 'Missed daily won \u00b7 ' + name;
       else return;
       li.innerHTML = '<time>' + dayName(e.d) + ' ' + e.d.slice(5) + '</time> ' + U.esc(txt);
       ul.appendChild(li);
@@ -152,6 +157,7 @@
     $('pp-todaybar').style.width = Math.round(100 * t.coins / t.cap) + '%';
     tabs(s); page(s); maths(s); links(s); shop(s);
     if (root.OGPassportWeek) root.OGPassportWeek.draw(s, API);   // v1.227.0 Tour, streak, Pip hint tile
+    if (root.OGPassportLate) root.OGPassportLate.draw(s, API);   // v1.228.0 Missed dailies
     logList(s);
     $('pp-foot').innerHTML = 'Linked games is ' + (s.on ? 'on' : 'off') + '. <a href="../#config">Change in Configuration</a>.';
   }

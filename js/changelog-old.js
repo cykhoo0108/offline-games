@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.220.0', date: '2026-12-26', items: [
+      { g: ['piprails'], h: 'See the whole map first', t: 'Pip Rails: a new See the whole map button when you pick the world. It opens the real map, big, by Day or by Night. Pinch, drag or tap + and - to look closer. Close it with X or Back.' },
+      { g: ['piprails'], h: 'Fairer Night map', t: 'Pip Rails: on the Malaysia Night map, most hibiscus stops sat in the east and most kites in the west. Now each shape is spread out. Banner Realms Night too.' }
+    ] },
     { version: 'v1.219.0', date: '2026-12-26', items: [
       { g: ['pipswap'], h: 'Restart, Leave and clear stars', t: 'Pip Swap: a new Menu button above the board. Restart the level for a fresh try, or leave to the world map. A boss restarts on its same board.' },
       { g: ['pipswap'], t: 'Pip Swap: on the world map, a won level has a green tick and a star tag under it. Gold stars are the ones you have; empty ones are still to get.' },

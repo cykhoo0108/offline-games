@@ -172,11 +172,13 @@ ${g.settings ? g.settings + '\n' : ''}    </div>
   <script src="../../js/link-data.js"></script>
   <script src="../../js/link.js"></script>
   <script src="../../js/link-week.js"></script>
+  <script src="../../js/link-town.js"></script>
   <script src="../../js/stats.js"></script>
   <script src="../../js/fx.js"></script>
   <script src="../../js/latin.js"></script>
   <script src="${g.id}.js"></script>
   <script src="../../js/link-hint.js"></script>
+  <script src="../../js/link-late.js"></script>
   <script src="../../js/latin-ui.js"></script>
   <script src="${g.id}-ui.js"></script>
   <script src="../../js/app.js" data-root="../../"></script>
