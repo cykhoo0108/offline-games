@@ -50,9 +50,9 @@ function saveOf(won) {   // stages 1..won all won with 20 lives
         await p.goto(GAME); await p.waitForSelector('#home-body .wcar', { state: 'attached' }); await sleep(300);
         return { c, p };
       };
-      const toWorlds = async (p) => { const b = p.locator('.wmap:not([hidden]) .wback'); if (await b.count()) await b.first().click(); await sleep(400); await p.evaluate(() => { const c = document.querySelector('.wcar .world.pantry'); if (c) c.scrollIntoView({ inline: 'center', block: 'nearest' }); }); await sleep(300); };
+      const toWorlds = async (p) => { const b = p.locator('.wmap:not([hidden]) .wback'); if (await b.count()) await b.first().click(); await sleep(400); await p.evaluate(() => { const c = document.querySelector('.wcar .ptw'); if (c) c.scrollIntoView({ inline: 'center', block: 'nearest' }); }); await sleep(300); };
       const card = (p) => p.evaluate(() => {
-        const cs = [...document.querySelectorAll('.wcar .world')], c = document.querySelector('.wcar .world.pantry');
+        const cs = [...document.querySelectorAll('.wcar > section')], c = document.querySelector('.wcar .ptw');
         return c ? { last: cs[cs.length - 1] === c, after: cs[cs.length - 2] && cs[cs.length - 2].dataset.w, locked: c.classList.contains('locked'), lock: !!c.querySelector('.lockb'),
           line: (c.querySelector('.ptline') || {}).textContent || '', label: c.getAttribute('aria-label'), best: (c.querySelector('.ptbest') || {}).textContent || '',
           dot: !!document.querySelector('.wdots i[data-w="7"]'), wide: document.documentElement.scrollWidth <= innerWidth } : null;
@@ -67,7 +67,7 @@ function saveOf(won) {   // stages 1..won all won with 20 lives
       check(C && C.line === 'Win all 5 stages of The Roof to open it. 2 of 5.', `${tag}: lock line (${C && C.line})`);
       check(C && C.wide, `${tag}: locked: no sideways scroll`);
       await shot(p, 'after-locked-' + W);
-      await p.click('.wcar .world.pantry'); await sleep(300);
+      await p.click('.wcar .ptw'); await sleep(300);
       const L = await p.evaluate(() => ({ mode: BugPath.ui.mode, s: BugPath.ui.s && BugPath.ui.s.map, toast: document.getElementById('home-toast').textContent }));
       check(L.mode === 'pick' && L.s !== 31, `${tag}: a locked tap starts nothing (${L.mode})`);
       check(/Win all 5 stages of The Roof/.test(L.toast), `${tag}: a locked tap says the task (${L.toast})`);
@@ -81,7 +81,7 @@ function saveOf(won) {   // stages 1..won all won with 20 lives
       check(C && !C.locked && !C.lock && /Best/.test(C.best), `${tag}: open card with Linked games off, a Best line (${C && C.best})`);
       check(C && C.wide, `${tag}: open card: no sideways scroll`);
       await shot(p, 'after-card-' + W);
-      await p.click('.wcar .world.pantry'); await sleep(300);
+      await p.click('.wcar .ptw'); await sleep(300);
       const K = await p.evaluate(() => ({ mode: BugPath.ui.mode, marks: !!document.querySelector('.mkg'), wide: document.documentElement.scrollWidth <= innerWidth }));
       check(K.mode === 'kit' && !K.marks, `${tag}: a tap opens the loadout, no Swarm marks (${K.mode})`);
       await p.click('#go'); await sleep(300);

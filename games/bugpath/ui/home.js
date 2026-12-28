@@ -330,7 +330,7 @@
   function dotsNow() {
     var car = $('wcar'); if (!car) return;
     var mid = car.scrollLeft + car.clientWidth / 2, best = 0, bd = 1e9;
-    car.querySelectorAll('.world').forEach(function (c) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = +c.dataset.w; } });
+    car.querySelectorAll('.world, .ptw').forEach(function (c) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = +c.dataset.w; } });
     document.querySelectorAll('#home .wdots i').forEach(function (i) { i.classList.toggle('on', +i.dataset.w === best); });
   }
   // the world cards' art: each card's room scene (house.js room()), built when Worlds shows, once a size

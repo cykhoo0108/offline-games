@@ -58,7 +58,7 @@ Waves held per run (a run's own seed = its own waves):
 |---|---|---|---|---|---|---|---|---|
 | empty | 14 | 9 | 15 | 8 | 24 | 13.2 | 9.2 | 0 |
 | full (rows 1-3, Common 1-4) | 24 | 17 | 29 | 14 | 29 | 24.1 | 16.5 | 0 |
-| max (every row) | MAXROW |
+| max (every row: the full tree) | 29 | 27 | 29 | 14 | 34 | 28.5 | 19.2 | 0 |
 
 The targets were an empty tree at about wave 10-15 and a full tree at about 20-30. Every run ends. As a check that the
 casual bot plays worse than the smart one, at 40 runs with the full tree: Pantry (stage 14) smart 40% / casual 20%,
