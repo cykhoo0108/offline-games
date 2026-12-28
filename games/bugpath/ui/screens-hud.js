@@ -37,7 +37,7 @@
       return;
     }
     startBtn.removeAttribute('aria-label');
-    startL.textContent = UI.s && UI.s.over ? (UI.s.endless ? 'Run over' : UI.s.ch ? (UI.s.won ? 'Challenge held' : 'Challenge lost') : UI.s.won ? 'Stage held' : 'Stage lost') : UI.s && UI.s.running ? 'Wave ' + UI.s.wave + (UI.s.endless ? '' : ' of ' + UI.s.waves) :   // v1.151.0 (it said 'coming' while the wave was on)
+    startL.textContent = UI.s && UI.s.over ? (UI.s.endless ? 'Run over' : UI.s.ch ? (UI.s.won ? 'Challenge held' : 'Challenge lost') : UI.s.won ? 'Stage held' : 'Stage lost') : UI.s && UI.s.running ? (UI.s.endless ? 'Wave ' + UI.s.wave : 'Wave ' + UI.s.wave + ' of ' + UI.s.waves) :   // v1.151.0 (it said 'coming' while the wave was on)
       (UI.compact || NC() > 7 ? 'Wave ' : 'Start wave ') + (UI.s ? Math.min(UI.s.wave + 1, UI.s.waves) : 1);
   }
   UI.earlyNow = earlyNow; UI.startView = startView;
