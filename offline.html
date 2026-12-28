@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Needs the internet once · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -29,11 +30,6 @@
     <p>Open it once while you are online. After that it works offline, like your other games.</p>
     <div class="cfg-row"><a class="btn primary" id="off1-try" href="./">Try again</a><a class="btn" href="./">Menu</a></div>
   </main>
-  <script>
-    (function () {
-      var g = new URLSearchParams(location.search).get('game');
-      if (g && /^[a-z0-9-]+$/.test(g)) document.getElementById('off1-try').href = 'games/' + g + '/';
-    })();
-  </script>
+  <script defer src="js/offline-page.js"></script>
 </body>
 </html>

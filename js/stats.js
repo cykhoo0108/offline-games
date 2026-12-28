@@ -140,19 +140,31 @@
     writeAll(data);
     out.stats = summary(id, now);
     // v1.223.0 Linked games: the Passport hears every game here (js/link.js); a page shows what came on 'oglink'.
-    try {
-      var L = root.OGLink, paid = L && ls() ? L.note(ls(), id, r, now) : null;
-      if (paid) { out.link = paid; if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('oglink', { detail: paid })); }
-    } catch (e) { /* the Passport never breaks a game */ }
+    // v1.251.3 game first: on a game page the Passport files load after the game (tools/defer-meta.js). A record made before they
+    // have run is paid once they have (DOMContentLoaded); the page hears 'oglink' then.
+    function pay() {
+      try {
+        var L = root.OGLink, paid = L && ls() ? L.note(ls(), id, r, now) : null;
+        if (paid) { out.link = paid; if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('oglink', { detail: paid })); }
+      } catch (e) { /* the Passport never breaks a game */ }
+    }
+    if (metaWait()) root.document.addEventListener('DOMContentLoaded', pay); else pay();
     // v1.230.0 every finished game: 'ogrecord' (js/look-row.js ends a Try it once today here)
     try { if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('ogrecord', { detail: { id: id, result: result } })); } catch (e) { /* never breaks a game */ }
     return out;
+  }
+
+  // True while the page's Passport files (js/link.js, loaded after the game: tools/defer-meta.js) have not run yet.
+  function metaWait() {
+    var d = root.document;
+    return !root.OGLink && !!d && d.readyState !== 'complete' && !!d.querySelector && !!d.querySelector('script[src$="js/link.js"]');
   }
 
   // v1.226.0 Linked games Phase 2: a game's one-line hook for a milestone (Stats.link('pipswap', 'boss.w2')), the Pip Farm
   // Trade row ('pipfarm', 'trade') and a Pip Rails solo quest ('piprails', 'q.shores.q3'). js/link.js pays it once; the
   // page hears 'oglink' like a record. Returns what it paid or null. Never breaks a game.
   function link(game, key, now) {
+    if (metaWait()) { root.document.addEventListener('DOMContentLoaded', function () { link(game, key, now); }); return null; }
     try {
       var L = root.OGLink, paid = L && ls() ? L.mark(ls(), game, key, now) : null;
       if (paid && root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('oglink', { detail: paid }));

@@ -34,7 +34,7 @@ test('map art draws nothing for an unknown stage or without rough.js', () => {
 
 test('map art is loaded after rough.js, precached, and floors 1/2/3 use stages 1/2/3b', () => {
   const html = fs.readFileSync(path.join(ROOT, 'games', 'dice', 'index.html'), 'utf8');
-  const r = html.indexOf('js/vendor/rough.min.js'), a = html.indexOf('<script src="map-art.js">'), u = html.indexOf('<script src="ui/base.js">');
+  const r = html.indexOf('js/vendor/rough.min.js'), a = html.indexOf('src="map-art.js">'), u = html.indexOf('src="ui/base.js">');
   assert.ok(r >= 0 && a > r && u > a, 'rough.min.js, then map-art.js, then the screens (ui/)');
   assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./games/dice/map-art.js'"));
   const ui = path.join(ROOT, 'games', 'dice', 'ui');

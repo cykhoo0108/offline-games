@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>What’s new · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -45,12 +46,12 @@
   <main class="wn" id="wn">
     <p>The latest versions of Pip Games, newest first.</p>
   </main>
-  <script src="../js/changelog.js"></script>
-  <script src="../js/menu/core.js"></script>
-  <script src="../js/menu/icons.js"></script>
-  <script src="../js/menu/games.js"></script>
-  <script src="../js/menu/gamelog.js"></script>
-  <script src="whatsnew.js"></script>
-  <script src="../js/app.js" data-root="../"></script>
+  <script defer src="../js/changelog.js"></script>
+  <script defer src="../js/menu/core.js"></script>
+  <script defer src="../js/menu/icons.js"></script>
+  <script defer src="../js/menu/games.js"></script>
+  <script defer src="../js/menu/gamelog.js"></script>
+  <script defer src="whatsnew.js"></script>
+  <script defer src="../js/app.js" data-root="../"></script>
 </body>
 </html>

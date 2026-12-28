@@ -12,7 +12,6 @@ const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'tests', 'out-pipparade');
 const SHOTS = process.argv[3] || '';
 const SUB = '/' + path.basename(ROOT) + '/';
-const BOT = fs.readFileSync(path.join(ROOT, 'tools', 'pipparade-bot.js'), 'utf8');
 const WIN_SEED = 1, LOSE_SEED = 41; // 1.1 Coat Hooks with Night Light: the bot wins seed 1 and loses seed 41 (tools/pipparade-sim.js play; v1.187.0 retune)
 
 let failures = 0, passes = 0;
@@ -46,7 +45,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     for (let i = 0; i < 20; i++) { const r = await page.goto(GAME).catch(() => null); if (r && r.ok()) break; await new Promise((res) => setTimeout(res, 250)); }
     await page.evaluate((t) => { localStorage.removeItem('og.pipparade.v1'); localStorage.removeItem('og.stats.v1'); localStorage.setItem('og.theme.v1', t); }, theme || 'light');
     await page.reload();
-    await page.addScriptTag({ content: BOT });
+    await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' });
   }
   // v1.175.0 worlds: Home opens on the world cards; the party, skills, gear, charm and Start sit in a world's view.
   async function openW(page, w) { if (await page.isVisible('#wpick')) await page.click(`#worlds [data-w="${w || 0}"]`); }
@@ -163,7 +162,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     await page.click('[data-hero="peg"]');
     // an old v1 save (no heroes, no party) still loads; 9 stars open every hero
     await page.evaluate(() => localStorage.setItem('og.pipparade.v1', JSON.stringify({ v: 1, run: null, stars: { 0: 3, 1: 3, 2: 3 }, charm: 'light' })));
-    await page.reload(); await page.addScriptTag({ content: BOT }); await openW(page, 0);
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' }); await openW(page, 0);
     check(!(await page.isDisabled('[data-hero="tuff"]')) && !(await page.isDisabled('[data-hero="nip"]')) && !(await page.isDisabled('[data-hero="zap"]')), 'proto: 9 stars open Zap, Nip and Tuff (old save migrated)');
     const sv0 = await page.evaluate(() => window.PQUI.save());
     check(sv0.heroes && sv0.heroes.tuff && sv0.heroes.tuff.xp === 0 && sv0.party.length === 3, 'proto: the save gets heroes and party');
@@ -171,12 +170,12 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     check(/Stars were reset after the new worlds update\. Your heroes, levels and gear are kept\./.test(await page.textContent('#pq-toast')), 'v1.175.1: the reset note shows');
     check(await page.locator('#stages .snode:not([disabled])').count() === 1, 'v1.175.1: in a world only x.1 is open again');
     check(await page.locator('#worlds .world.locked').count() === 1 && await page.locator('#worlds [data-w="4"].locked').count() === 1, 'v1.175.1: worlds 1-4 open on the world pick, the Attic shut');
-    await page.reload(); await page.addScriptTag({ content: BOT }); await openW(page, 0);
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' }); await openW(page, 0);
     check(!/Stars were reset/.test(await page.textContent('#pq-toast')) && (await page.evaluate(() => window.PQUI.save().wv)) === 3, 'v1.175.1: the note shows once');
     for (const id of ['pip', 'peg']) await page.click(`[data-hero="${id}"]`);
     for (const id of ['tuff', 'zap']) await page.click(`[data-hero="${id}"]`);
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('og.pipparade.v1')); v.heroes.zap.xp = 70; v.heroes.tuff.xp = 30; v.stars = { 0: 3, 1: 3 }; localStorage.setItem('og.pipparade.v1', JSON.stringify(v)); });
-    await page.reload(); await page.addScriptTag({ content: BOT }); await openW(page, 0);
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' }); await openW(page, 0);
     check(/Lv 2/.test(await page.textContent('[data-hero="zap"]')), 'proto: XP 70 = Zap level 2 on the home');
     await page.click('[data-st="2"]');
     check(await page.locator('#skills .skr').count() === 3 && await page.locator('#skills [data-sk]').count() === 9, 'proto: a skill row for each picked hero, 3 skills each');
@@ -257,7 +256,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     page.on('dialog', (d) => d.accept());
     await fresh(page, theme);
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('og.pipparade.v1')); v.stars = { 0: 3, 1: 3, 2: 3 }; v.heroes.tuff.xp = 30; v.heroes.pip.xp = 30; v.party = ['tuff', 'pip', 'brew']; v.skills = { tuff: 1, pip: 1 }; localStorage.setItem('og.pipparade.v1', JSON.stringify(v)); });
-    await page.reload(); await page.addScriptTag({ content: BOT });
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' });
     await shot(page, `land-worlds-${theme}-${LW}`);
     check(!(await overflow(page)) && await page.locator('#worlds .world').count() === 5, `${tag}: the world cards fit, no sideways scroll`);
     await openW(page, 0);
@@ -434,7 +433,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     page.on('dialog', (d) => d.accept());
     await fresh(page, theme);
     await page.evaluate(CAPSAVE);
-    await page.reload(); await page.addScriptTag({ content: BOT }); await openW(page, 0);
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' }); await openW(page, 0);
     const inView = (sel) => page.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; }, sel);
     // home: an old save has no Captain; Brew (Lv 2) cannot wear the crown
     check(await page.locator('#caps [data-cap]').count() === 3 && await page.locator('#caps [aria-pressed="true"]').count() === 0, `${tag}: 3 Captain chips, none crowned (old save)`);
@@ -489,7 +488,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     await fresh(page, 'light');
     await page.evaluate(CAPSAVE);
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('og.pipparade.v1')); v.heroes.brew.xp = 160; localStorage.setItem('og.pipparade.v1', JSON.stringify(v)); });
-    await page.reload(); await page.addScriptTag({ content: BOT });
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' });
     for (const id of ['tuff', 'pip', 'nip', 'peg', 'zap', 'brew']) {
       const party = [id].concat(['pip', 'peg', 'zap'].filter((x) => x !== id)).slice(0, 3);
       await page.evaluate(([p, c]) => { window.PQUI.manual(); window.PQUI.start(2, 'light', 7, p, {}, c); window.PQUI.advance(2);
@@ -582,7 +581,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     await fresh(page, theme);
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('og.pipparade.v1')); v.stars = { 0: 3, 1: 2, 2: 3, 3: 1, 4: 3, 5: 2 }; v.heroes.pip.xp = 160; v.captain = 'pip';
       v.gear.day = ''; v.gear.won = []; localStorage.setItem('og.pipparade.v1', JSON.stringify(v)); });
-    await page.reload(); await page.addScriptTag({ content: BOT });
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' });
     const m = await page.evaluate(() => {
       const H = innerHeight, vis = (q) => { const e = document.querySelector(q); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; };
       let bot = 0; document.querySelectorAll('#wpick > *').forEach((e) => { if (e.offsetParent) bot = Math.max(bot, e.getBoundingClientRect().bottom); });
@@ -621,7 +620,7 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     const { context, page } = await open(VW, { viewport: { width: VW, height: VH } });
     await fresh(page, theme);
     await page.evaluate((v) => localStorage.setItem('og.pipparade.v1', JSON.stringify(v)), WSAVE);
-    await page.reload(); await page.addScriptTag({ content: BOT });
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipparade-bot.js' });
     check(await page.locator('#worlds .world.locked').count() === 3 && /Next: <b>2\.5/.test(await page.innerHTML('#worlds [data-w="1"]')), `${tag}: worlds 1-2 open, the Kitchen card says Next: 2.5`);
     check(!(await overflow(page)), `${tag}: the world cards have no sideways scroll`);
     await page.click('#worlds [data-w="1"]');

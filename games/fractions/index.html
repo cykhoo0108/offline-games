@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fraction Pieces · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -147,21 +148,21 @@
   </div>
   <p id="pause-live" class="sr-only" aria-live="polite"></p>
   <p id="status" class="toast" role="status" aria-live="polite"></p>
-  <script src="../../js/mail.js"></script>
-  <script src="../../js/link-data.js"></script>
-  <script src="../../js/link.js"></script>
-  <script src="../../js/link-week.js"></script>
-  <script src="../../js/link-town.js"></script>
-  <script src="../../js/collect-data.js"></script>
-  <script src="../../js/link-collect.js"></script>
-  <script src="../../js/link-fest.js"></script>
-  <script src="../../js/stats.js"></script>
-  <script src="../../js/link-ui.js"></script>
-  <script src="../../js/link-toast.js"></script>
-  <script src="../../js/fx.js"></script>
-  <script src="fractions.js"></script>
-  <script src="fractions-ui.js"></script>
-  <script src="../../js/more.js"></script>
-  <script src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="fractions.js"></script>
+  <script defer src="fractions-ui.js"></script>
+  <script defer src="../../js/more.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
 </body>
 </html>

@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.245.0', date: '2026-12-28', items: [
+      { g: ['piphatchery'], h: 'New game: Pip Hatchery', t: 'Pip Hatchery: a new dice game in Quick play. Draft 2 dice a round, hatch round beasts from eggs and build a park for them. Three seasons.' },
+      { g: ['piphatchery'], h: 'Jobs, pens and paths', t: 'Pip Hatchery: each die you take also does a job: Hatch, Forage, Stash, Craft or Echo. Place pens and huts on your map, then lay paths from the Gate.' },
+      { g: ['piphatchery'], h: 'Park day tours', t: 'Pip Hatchery: at the end of each season, trace a tour from the Gate. New buildings cheer. Too much danger and a beast gets out.' },
+      { g: ['piphatchery'], h: 'Solo, friends or a table', t: 'Pip Hatchery: beat Pip alone, pass one phone round 2 to 4 keepers, or let one Host phone show the dice while everyone plays on their own phone.' },
+      { g: ['piphatchery'], h: 'Five swipe panels', t: 'Pip Hatchery: swipe or tap Dice, Park, Lab, Crew and Score. The first solo game is a starter park. Today\u2019s park is the same for everyone.' }
+    ] },
     { version: 'v1.244.0', date: '2026-12-28', items: [
       { g: ['sudoku'], h: 'New: Learn 27 tricks', t: 'Sudoku: tap Learn to learn 27 solving tricks, one at a time. See each one, try it on a real board, then practise it.' },
       { g: ['sudoku'], h: 'Next trick hint', t: 'Sudoku: the Next trick button names the trick that moves your puzzle on. Tap again to light its cells, again to play it. Free, counts as Assist.' },

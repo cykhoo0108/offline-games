@@ -522,25 +522,32 @@
   // ---- start ----
   // ./?p=S2-01234 opens that puzzle (works offline: the service worker ignores the query).
   // v1.230.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
-  var late = window.OGLinkLate ? OGLinkLate.ticket('letters') : null;
-  S = load();
-  var linked = Letters.parseCode(new URLSearchParams(location.search).get('p'));
-  if (S) {
-    build();
-    sel = S.solved ? LTR[0] : nextEmpty(LTR[LTR.length - 1]);
-    levelSel.value = String(S.level);
-    if (S.paused) save();
-    render();
+  var late = null;
+  function start() {
+    late = window.OGLinkLate ? OGLinkLate.ticket('letters') : null;
+    S = load();
+    var linked = Letters.parseCode(new URLSearchParams(location.search).get('p'));
+    if (S) {
+      build();
+      sel = S.solved ? LTR[0] : nextEmpty(LTR[LTR.length - 1]);
+      levelSel.value = String(S.level);
+      if (S.paused) save();
+      render();
+    }
+    if (late) {
+      var lc = Letters.parseCode(Letters.dailyCode(+levelSel.value, late.date));
+      late.code = lc ? lc.code : '';
+      if (!playCode(late.code, Letters.dateKey(late.date)) && !S) newRandom(1);
+      else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+    } else if (linked) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      if (!playCode(linked.code, null) && !S) newRandom(1);
+    } else if (!S) {
+      newRandom(1);
+    }
   }
-  if (late) {
-    var lc = Letters.parseCode(Letters.dailyCode(+levelSel.value, late.date));
-    late.code = lc ? lc.code : '';
-    if (!playCode(late.code, Letters.dateKey(late.date)) && !S) newRandom(1);
-    else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
-  } else if (linked) {
-    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
-    if (!playCode(linked.code, null) && !S) newRandom(1);
-  } else if (!S) {
-    newRandom(1);
-  }
+  // v1.251.3 game first (tools/defer-meta.js): a missed daily (?late=) needs the Passport files (they load after the game), so it starts
+  // once they have run (DOMContentLoaded). Any other visit starts now.
+  if (!window.OGLinkLate && /[?&]late=/.test(location.search)) document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

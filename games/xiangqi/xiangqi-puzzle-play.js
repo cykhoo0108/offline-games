@@ -289,8 +289,9 @@
     else if (h && h[1] === 'g' && U.inGroup(h[2]).length) U.showTiles(h[2]);
     else U.showList();
   }
-  // After js/app.js has run (it loads last), so the header's Back is ready for the first screen.
-  setTimeout(route, 0);
+  // After js/app.js has run (it loads after this file), so the header's Back is ready for the first screen. v1.251.3: on
+  // DOMContentLoaded, not a 0 ms timer, which could fire before app.js had run (deferred tags, tools/defer-meta.js).
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', route); else setTimeout(route, 0);
   window.addEventListener('hashchange', route);
   // For the browser test.
   window.XQPuzzleUI = { get s() { return s; }, get pz() { return pz; }, get busy() { return busy; } };

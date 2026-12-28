@@ -84,7 +84,7 @@
   IT.takeMail();
   // after js/app.js (loaded next) has set up OGBack, so a game that comes back gets its Back
   var go = function () { if (!ui.S) { if (sv.cur) resume(sv.cur); else { show('map'); showWorlds(); } } };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);   // v1.251.3 deferred tags: 'interactive' here
   window.__pipswap = { state: function () { return ui.S; }, busy: function () { return ui.busy; }, hint: function () { return ui.hintPair; }, cell: function () { return { cell: ui.cell, ox: ui.ox, oy: ui.oy }; }, save: function () { return sv; } };
   // shared with the other parts
   ui.poke = poke; ui.armHint = armHint; ui.stopHint = stopHint; ui.sayHint = sayHint; ui.recordEnd = recordEnd;

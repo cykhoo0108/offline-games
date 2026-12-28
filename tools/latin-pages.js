@@ -66,6 +66,7 @@ function page(g) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${g.name} · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -189,5 +190,7 @@ ${g.settings ? g.settings + '\n' : ''}    </div>
 `;
 }
 
-for (const g of GAMES) fs.writeFileSync(path.join(ROOT, 'games', g.id, 'index.html'), page(g));
+// v1.251.3 the meta scripts deferred as tools/defer-meta.js plans them (game first).
+const { plan } = require('./defer-meta.js');
+for (const g of GAMES) fs.writeFileSync(path.join(ROOT, 'games', g.id, 'index.html'), plan(page(g), g.id));
 console.log('wrote', GAMES.map((g) => g.id).join(', '));

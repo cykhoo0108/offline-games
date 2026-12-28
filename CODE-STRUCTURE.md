@@ -82,7 +82,8 @@ gitignored) are not checked.
 
 ## 5. Adding a file
 
-1. Add its tag to the page, in load order (a later file may use earlier ones while it loads, never later ones).
+1. Add its tag to the page, in load order (a later file may use earlier ones while it loads, never later ones), then run
+   `node tools/defer-meta.js`: it makes every tag in `<body>` `defer` and moves the shared meta files after the game (see 8).
 2. Add it to `PRECACHE` in `sw.js` (one `'./path',` line, anywhere; a game's files next to that game's) and bump
    `CACHE_VERSION` (see README, Ship an update). The test fails if a page loads a file that is not precached, or if
    a precached file does not exist **(test)**. Each game's browser test also checks offline play; Pip Climb's checks
@@ -131,3 +132,19 @@ How Pip Climb was split, and what is left (Phase 2), is in `offline-apps-design/
   and the row that gets More `data-more-row`, and load `../../js/more.js` before `app.js`. The sheet's order is fixed.
 - **Text**: never under 12 px. Use `var(--fs-min)`, `--fs-sm` or `--fs-play` (14 px, text you must read to play)
   **(test: `tests/logic-fontfloor.test.js`)**. SVG text in user units: `/* fs-ok: why */` on the line.
+
+## 8. Pages: CSP and script tags (v1.251.3)
+
+- **Every page** has the same `<meta http-equiv="Content-Security-Policy">` right after `<meta charset>`: scripts, pictures,
+  fonts and fetches from the app only, no inline script, no `on...=` handler, no `javascript:` link, no `eval`
+  **(test: `tests/logic-pages.test.js`)**. `style-src` keeps `'unsafe-inline'`: pages and screens use `style="..."` widely.
+  A small inline job goes in a `.js` file next to the page (`stats/redirect.js`, `js/offline-page.js`).
+- **Every `<script>` in `<body>` is `defer`**, written by `tools/defer-meta.js` **(test)**. A meta CSP tag stops Chrome's
+  preload scanner, so plain tags would load one at a time (Pip Climb's first visit took twice as long). Deferred tags load
+  in parallel and run in order, after the page is parsed, before `DOMContentLoaded`. `theme.js` in `<head>` stays plain.
+  While they run, `document.readyState` is `'interactive'`: to wait for later files, test `!== 'complete'` and listen for
+  `DOMContentLoaded`, never a 0 ms timer.
+- **Game first**: on a game page and Home the Linked games files (Passport, Collection, toasts, looks art, mail) run last.
+  A game that reads one of them while it starts is in `NEEDS` in `tools/defer-meta.js`, so those stay in place.
+  `Stats.record` before the Passport has run pays it at `DOMContentLoaded`. `tests/e2e-pages.js` opens every page at 390 and
+  320 (no error, no CSP violation, no outside request, the Passport ran); `tools/page-perf.js` measures load on a slow phone.
