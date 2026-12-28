@@ -26,6 +26,11 @@ Castling follows the Chess960 rule: the king ends on g / c and the rook on f / d
 crosses or lands on must be empty but for those two, and the king may not be in check on any square it
 crosses. The number shows under the board and is saved.
 
+**Gated (v1.233.0, Linked games Phase 7):** Shuffled start opens after 5 wins vs the computer (any level; Stats sums, so old
+wins count), or by a claim or Pennies in the Passport Collection (`chess.mode.shuffled`, `js/mode-gate.js`). Locked, its
+button shows a lock and the New game box says the task and n of 5; a saved shuffle pick falls back to Normal. A shuffled
+game already saved plays on.
+
 **Two players:** Undo takes back one move each tap. Offer draw asks the other player. View: fixed (White at
 the bottom), **Rotate each turn**, or **Face-to-face** (on by default, `js/facetoface.js`): Black's pieces,
 tray and turn line are drawn upside down, and toasts, the end box and the Checkmate banner show twice.

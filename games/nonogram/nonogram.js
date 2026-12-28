@@ -289,16 +289,17 @@
 
   // ---- codes ----
   function pad(x, w) { x = String(x); while (x.length < w) x = '0' + x; return x; }
-  function formatCode(kind, size, num) { return kind + size + '-' + pad(num, kind === 'N' ? 4 : 5); }
+  function formatCode(kind, size, num) { return kind + size + '-' + pad(num, kind === 'N' || kind === 'P' ? 4 : 5); }
   function isHard(code) { return /^L/.test(String(code)); }
   function listOf(size) { return (Nonogram.PICTURES || []).filter(function (p) { return p.size === size; }); }
   function parseCode(text) {
-    var m = /^\s*([NRL])\s*(5|10|15|20|25)\s*[-\s#]?\s*(\d{1,5})\s*$/i.exec(String(text == null ? '' : text));
+    var m = /^\s*([NRLP])\s*(5|10|15|20|25)\s*[-\s#]?\s*(\d{1,5})\s*$/i.exec(String(text == null ? '' : text));
     if (!m) return null;
     var kind = m[1].toUpperCase(), size = +m[2], num = parseInt(m[3], 10);
-    if (kind !== 'N' && num >= MAX_SEED) return null;
+    if (kind !== 'N' && kind !== 'P' && num >= MAX_SEED) return null;
     if (kind === 'L' && HARD_SIZES.indexOf(size) < 0) return null;
     if (kind === 'N' && (num < 1 || num > listOf(size).length)) return null;
+    if (kind === 'P' && (num < 1 || num > packOf(size).length)) return null;
     return { kind: kind, size: size, num: num, code: formatCode(kind, size, num) };
   }
   // { code, size, kind, grid, clues, title, colors (per cell, '' when empty) }
@@ -306,8 +307,8 @@
     var c = parseCode(code);
     if (!c) return null;
     var grid, title = '', colors = null, pic = null;
-    if (c.kind === 'N') {
-      pic = listOf(c.size)[c.num - 1];
+    if (c.kind === 'N' || c.kind === 'P') {
+      pic = (c.kind === 'P' ? packOf(c.size) : listOf(c.size))[c.num - 1];
       grid = pic.grid; title = pic.title; colors = pic.colors;
     } else if (c.kind === 'L') {
       grid = hardGrid(c.size, c.num).grid;
@@ -344,22 +345,31 @@
     k: '#2b2b29', s: '#7d7d76', l: '#c9c9c2', w: '#ffffff', r: '#c8322b', p: '#e88aa0', o: '#e2802a', y: '#e9c23a',
     n: '#8a5a33', t: '#d9a878', g: '#4f9a3c', d: '#2f6b2a', c: '#6db8e0', b: '#2f63b3', v: '#7b4fa6', m: '#5a2a1a'
   };
+  function toPic(size, p) {
+    var rows = p[1], grid = [], colors = [];
+    if (rows.length !== size) throw new Error('picture ' + p[0] + ': ' + rows.length + ' rows');
+    rows.forEach(function (line) {
+      if (line.length !== size) throw new Error('picture ' + p[0] + ': row "' + line + '"');
+      for (var i = 0; i < size; i++) {
+        var ch = line[i];
+        grid.push(ch === '.' ? 0 : 1);
+        colors.push(ch === '.' ? '' : PALETTE[ch] || PALETTE.k);
+      }
+    });
+    return { size: size, title: p[0], rows: rows, grid: grid, colors: colors };
+  }
   function addPictures(size, list) {
     if (!Nonogram.PICTURES) Nonogram.PICTURES = [];
-    list.forEach(function (p) {
-      var rows = p[1], grid = [], colors = [];
-      if (rows.length !== size) throw new Error('picture ' + p[0] + ': ' + rows.length + ' rows');
-      rows.forEach(function (line) {
-        if (line.length !== size) throw new Error('picture ' + p[0] + ': row "' + line + '"');
-        for (var i = 0; i < size; i++) {
-          var ch = line[i];
-          grid.push(ch === '.' ? 0 : 1);
-          colors.push(ch === '.' ? '' : PALETTE[ch] || PALETTE.k);
-        }
-      });
-      Nonogram.PICTURES.push({ size: size, title: p[0], rows: rows, grid: grid, colors: colors });
-    });
+    list.forEach(function (p) { Nonogram.PICTURES.push(toPic(size, p)); });
   }
+  // v1.233.0 Linked games Phase 7: the Pip pack (pip-pack.js), a gated mode. Its own list and P codes (P10-0001), so N
+  // codes, the daily and the gallery count never change. APPEND ONLY as the pictures are.
+  function addPack(size, list) {
+    if (!Nonogram.PACK) Nonogram.PACK = [];
+    list.forEach(function (p) { Nonogram.PACK.push(toPic(size, p)); });
+  }
+  function packOf(size) { return (Nonogram.PACK || []).filter(function (p) { return size == null || p.size === size; }); }
+  function isPack(code) { return /^P/.test(String(code)); }
 
   // How to play: a tiny 5 x 5 heart.
   var EXAMPLE = ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'];
@@ -372,7 +382,8 @@
     lineSolvable: lineSolvable, widest: widest, blob: blob, randomGrid: randomGrid, difficulty: difficulty,
     roughBlob: roughBlob, hardGrid: hardGrid, isHard: isHard,
     formatCode: formatCode, parseCode: parseCode, fromCode: fromCode, randomCode: randomCode, hardCode: hardCode, listOf: listOf,
-    dateKey: dateKey, dailyCode: dailyCode, dailyHardCode: dailyHardCode, addPictures: addPictures, WORK: WORK
+    dateKey: dateKey, dailyCode: dailyCode, dailyHardCode: dailyHardCode, addPictures: addPictures, WORK: WORK,
+    PACK: null, addPack: addPack, packOf: packOf, isPack: isPack
   };
   if (typeof module === 'object' && module.exports) module.exports = Nonogram;
   else root.Nonogram = Nonogram;

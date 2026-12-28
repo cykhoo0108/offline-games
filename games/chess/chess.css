@@ -140,3 +140,10 @@
 
 /* The New game box opens on a first visit: keep Exit above its shade so it still works. */
 .bar { position: relative; z-index: 11; background: var(--bg); }
+/* v1.233.0 Linked games Phase 7: Shuffled start locked (light and dark: theme colours only) */
+.seg .btn.lk { border-style: dashed; color: var(--muted); }
+.seg .btn.lk::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2'/%3E%3Cpath d='M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2'/%3E%3Cpath d='M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.su-lock { margin: 6px 2px 0; font-size: .85rem; color: var(--muted); }
+.su-lock.say { color: var(--fg); font-weight: 600; }

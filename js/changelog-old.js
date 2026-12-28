@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.224.0', date: '2026-12-27', items: [
+      { g: ['bugpath'], h: 'World progress at a glance', t: 'Bug Path: see how much of each world is done. Each world card now shows Stages, Swarm and Challenges as small bars, with how many of 5 you have.' },
+      { g: ['bugpath'], t: 'Bug Path: a world with every star, every stage won in Swarm and every challenge gold gets a gold crown.' },
+      { g: ['bugpath'], t: 'Bug Path: on a world map, each stage you have won has a green tick and its stars under it. Gold stars are won, outlines are still to get.' }
+    ] },
     { version: 'v1.223.0', date: '2026-12-27', items: [
       { g: ['app'], h: 'New: Pip Passport', t: 'Linked games: your wins now count across the app. Every first win in a game puts its stamp in your new Pip Passport and gives Pip Pennies.' },
       { g: ['pipswap'], h: 'Maths dailies send Snaps', t: 'Linked games: win any Maths daily and get a Snap for Pip Swap. Win 3 different Maths dailies in a day for a Spool.' },

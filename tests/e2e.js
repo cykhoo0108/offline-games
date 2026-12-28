@@ -281,7 +281,7 @@ function startServer() {
 
   // ---- sudoku: list levels (Hard K, Expert X, Master S, Extreme Z) ----
   const opts = await page.$$eval('#difficulty option', (os) => os.map((o) => o.value + ':' + o.textContent));
-  check(opts.join(',') === 'easy:Easy,medium:Medium,khard:Hard,expert:Expert,master:Master,extreme:Extreme,hard:Classic hard',
+  check(opts.join(',') === 'easy:Easy,medium:Medium,khard:Hard,expert:Expert,master:Master,extreme:Extreme,cross:Cross (locked),hard:Classic hard',
     'level picker lists all levels in order: ' + opts.join(','));
   for (const [diff, L] of [['khard', 'K'], ['expert', 'X'], ['master', 'S'], ['extreme', 'Z']]) {
     await page.selectOption('#difficulty', diff);

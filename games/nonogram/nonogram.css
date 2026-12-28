@@ -142,3 +142,10 @@
 .ng-thumb svg { background: var(--print); }
 .ng-thumb > span { display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 1rem; }
 .ng-thumb small { font-size: .75rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* v1.233.0 Linked games Phase 7: the Pip pack, locked (theme colours: light and dark) */
+.ng-pack-lock { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
+.ng-pack-lock p { margin: 0; }
+.ng-pack-lock small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.ng-pack-art { width: 48px; height: 48px; flex: none; filter: grayscale(1) contrast(.6) brightness(1.15); opacity: .6; }
+.ng-pack-art svg { width: 100%; height: 100%; display: block; }

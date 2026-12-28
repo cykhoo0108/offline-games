@@ -51,7 +51,7 @@
   // ---- Tiles
   function tile(x, opt) {
     opt = opt || {};
-    var mode = x.kind === 'mode', lock = !x.open && !x.ready && !mode, cls = 'cl-tile' + (lock ? ' lock' : '') + (mode ? ' mode' : '') + (x.ready ? ' ready' : '') + (x.own && !x.starter ? ' own' : '') + (opt.on ? ' on' : '') + (opt.pin ? ' pinned' : '');
+    var mode = !!x.early, lock = !x.open && !x.ready && !mode, cls = 'cl-tile' + (lock ? ' lock' : '') + (mode ? ' mode' : '') + (x.ready ? ' ready' : '') + (x.own && !x.starter ? ' own' : '') + (opt.on ? ' on' : '') + (opt.pin ? ' pinned' : '');
     var sub = opt.sub ? '<small>' + esc(opt.sub) + '</small>' : mode ? '<span class="cl-early">Early</span><small>' + esc(opt.task) + '</small>' : x.ready ? '<span class="cl-claim">Claim</span>' : x.starter ? '<small>Starter</small>' : x.open ? '<small>' + (x.own ? 'Owned' : 'Open') + '</small>' :
       '<small>' + esc(opt.task || x.task) + '</small>' + (x.need ? bar(x.have, x.need) : '');
     var lab = x.name + ', ' + (opt.kind || gname(x.game) + ' ' + (C.KINDS[x.kind] || '').toLowerCase()) + ', ' + (mode ? (x.own ? 'owned, used on ' + x.used : 'early, ' + opt.task) : x.ready ? 'ready to claim' : x.starter ? 'starter' : x.open ? 'owned' : 'locked, ' + (opt.task || x.task) + ', ' + x.have + ' of ' + x.need);
@@ -78,16 +78,20 @@
       '<p class="cl-empty">Linked games is off: festival weeks, link tasks and the shop wait. Looks your games open still open.</p>';
     $('cl-filt').innerHTML = FILTERS.map(function (x) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (x[0] === filt) + '">' + x[1] + '</button>'; }).join('');
     function gameBlock(g) {
-      var xs = all.filter(function (x) { return x.game === g; });
+      var xs = all.filter(function (x) { return x.game === g && x.kind !== 'mode'; });   // v1.233.0 modes sit under Modes
       return block(gname(g), xs.map(function (x) { return tile(x, { pin: pin === x.id }); }), xs.filter(function (x) { return x.open; }).length, xs.length);
     }
     if (filt === 'all' || filt === 'looks') GAMES.forEach(function (g) { out += gameBlock(g); });
     if (filt === 'all' || filt === 'places') out += gameBlock('piprails');
     if (filt === 'all' || filt === 'climb') out += climbBlocks(all, pin);
     // v1.230.0 Phase 5.1: early modes, one tile a game (bought in the game; Owned once used)
+    if (filt === 'all' || filt === 'modes') {   // v1.233.0 Phase 7: gated modes, opened in their own game
+      var gm = all.filter(function (x) { return x.kind === 'mode'; });
+      out += block('Gated modes', gm.map(function (x) { return tile(x, { kind: gname(x.game) + ' mode', pin: pin === x.id }); }), gm.filter(function (x) { return x.open; }).length, gm.length);
+    }
     if ((filt === 'all' || filt === 'modes') && L.modesOf) {
       var ms = L.modesOf(st);
-      out += block('Modes', ms.map(function (x) {
+      out += block('Early modes', ms.map(function (x) {
         return tile(x, { kind: gname(x.game) + ' mode', task: x.price + ' Pennies a ' + x.per, sub: x.own ? 'Owned \u00b7 used on ' + x.used + ' ' + x.per + (x.used === 1 ? '' : 's') : '' });
       }), ms.filter(function (x) { return x.own; }).length, ms.length);
     }
@@ -146,7 +150,7 @@
       if (w.ready) btns += '<button class="btn primary" type="button" data-act="wclaim">Claim</button>';
       else if (!w.own && w.price) btns += '<button class="btn primary" type="button" data-act="wbuy"' + (s.on && s.coins >= w.price ? '' : ' disabled') + '>Buy for ' + w.price + '</button>';
       btns += '<a class="btn" href="' + ROOT + 'town/">Pip Town</a>';
-    } else if (x.kind === 'mode') {   // v1.230.0 an early mode: what it is, when its game offers it, Go
+    } else if (x.early) {   // v1.230.0 an early mode: what it is, when its game offers it, Go
       lock = false;
       h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(x.name) + '</h2><p class="cl-meta">' + gname(x.game) + ' &middot; a mode, harder and sooner</p>' +
         '<span class="cl-st' + (x.own ? ' own' : '') + '">' + (x.own ? 'Owned' : 'Early') + '</span>' +
@@ -158,8 +162,8 @@
       lock = !x.open && !x.ready;
       var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
       var climb = x.game === 'dice';   // v1.231.0 a Pip Climb Mastery piece: its name says what it is; it stands in Pip Town
-      h = '<span class="cl-big">' + (x.secret && root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : A.of(id)) + '</span><h2 id="cl-sh">' + esc(x.secret ? 'Secret weapon' : x.name) + (climb || x.kind === 'map' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
-        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
+      h = '<span class="cl-big">' + (x.secret && root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : A.of(id)) + '</span><h2 id="cl-sh">' + esc(x.secret ? 'Secret weapon' : x.name) + (climb || x.kind === 'map' || x.kind === 'mode' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
+        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'mode' ? ' &middot; a mode, new rules' : x.kind === 'sticker' ? '' : ' &middot; a look, light and dark') + '</p>' +
         '<span class="cl-st' + (x.ready ? ' ready' : x.open ? ' own' : '') + '">' + (x.ready ? 'Ready' : x.starter ? 'Starter' : x.open ? 'Owned' : 'Locked') + '</span>';
       var rows = x.routes.map(function (r, i) {
         if (x.secret) return '<li><span>A secret: open it in Pip Climb first.</span></li>';
@@ -181,7 +185,7 @@
       if (frame && x.open) { var worn = (s.frame || 'none') === id.split('.')[2]; btns += '<button class="btn' + (worn ? '' : ' primary') + '" type="button" data-act="wear" aria-pressed="' + worn + '">' + (worn ? 'Worn' : 'Wear it') + '</button>'; }
       else if (go === 'passport') { /* the Passport is this page */ }
       else if (climb && x.open) btns += '<a class="btn" href="' + ROOT + 'town/">See it in Pip Town</a>';
-      else if (go) btns += '<a class="btn" href="' + ROOT + 'games/' + go + '/">' + (x.open && x.kind !== 'map' ? 'Use it in ' : 'Go: ') + esc(gname(go)) + '</a>';
+      else if (go) btns += '<a class="btn" href="' + ROOT + 'games/' + go + '/">' + (x.open && x.kind === 'mode' ? 'Play it in ' : x.open && x.kind !== 'map' ? 'Use it in ' : 'Go: ') + esc(gname(go)) + '</a>';
     }
     h += '<div class="cl-btns">' + btns + '<button class="btn" type="button" data-act="x">Close</button></div><p class="cl-say" id="cl-say" role="status"></p>';
     el.querySelector('.in').innerHTML = h;

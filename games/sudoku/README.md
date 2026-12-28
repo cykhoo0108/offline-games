@@ -125,6 +125,17 @@ NODE_PATH=/path/to/node_modules node tests/e2e-sudoku.js /tmp/sudoku-shots
 node --test tests/logic.test.js     # shared: menu, stats, Exit, and the rules of the older games
 ```
 
+## Cross (v1.233.0, Linked games Phase 7)
+
+**Cross** (last but one in the level list): rows, columns, boxes and both long diagonals each hold 1-9; the diagonals are
+tinted (light and dark). Its own pure file `sudoku-cross.js` (`SudokuCross`: solver with the diagonals, generator,
+`C-12345` seed codes, units for the done sweep and Assist), so `generate()`, `solve()`, the lists and every old code stay
+the same. About 28 givens, one answer. No daily, no Challenge. Stats level `cross`. A gated mode: 5 wins at Expert, Master
+or Extreme open it (a win there records `extra.top`; an old Expert+ best counts 1), or a Futoshiki 7 x 7 win (link), or
+30 Pennies, in the Passport Collection (`sudoku.mode.cross`, `js/mode-gate.js`). Locked: the pick reads "Cross (locked)"
+and a `C-` code says the task instead of starting. Do not change `solveX`, `generate` or the seed mix in
+`sudoku-cross.js`: shared C codes would change (`tests/logic-link7.test.js` pins two).
+
 ## Challenge (v1.226.0)
 
 The Challenge button deals a Master or Extreme list puzzle run through `transform` with a fresh random seed

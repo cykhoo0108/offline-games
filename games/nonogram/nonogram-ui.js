@@ -307,12 +307,12 @@
     stopClock();
     S.solved = true;
     var prev = bestTime(), fresh = 0;
-    if (P.kind === 'N') {
+    if (P.kind === 'N' || P.kind === 'P') {   // v1.233.0 Pip pack pictures are kept too
       var got = collected();
       if (got.indexOf(P.code) < 0) { got.push(P.code); writeJSON(PICS_KEY, got); fresh = 1; }
     }
     if (window.Stats) Stats.record('nonogram', { result: 'win', timeMs: S.elapsed, level: statLevel(),
-      extra: lateEx({ pictures: fresh, checks: S.checks, random: P.kind !== 'N', hard: P.hard ? 1 : 0 }), daily: !!S.daily && S.daily === NG.dateKey() });
+      extra: lateEx({ pictures: fresh, checks: S.checks, random: !P.title, hard: P.hard ? 1 : 0 }), daily: !!S.daily && S.daily === NG.dateKey() });
     paintColours(false);
     renderGallery();
     if (FX) { FX.confetti(); FX.vibrate(30); }
@@ -320,7 +320,7 @@
     setTimeout(function () { if (S.solved) showResult(note); }, FX && FX.reduced() ? 400 : 1300);
     return true;
   }
-  function pictureName() { return P.kind === 'N' ? P.title : (P.hard ? 'Hard pattern ' : 'Pattern ') + P.code; }
+  function pictureName() { return P.title ? P.title : (P.hard ? 'Hard pattern ' : 'Pattern ') + P.code; }
   function colourOf(i) {
     if (!P.grid[i]) return '';
     if (P.colors) return P.colors[i];
@@ -335,7 +335,7 @@
   }
   function showResult(note) {
     $('ov-title').textContent = 'Solved!';
-    $('ov-text').textContent = P.kind === 'N' ? 'It\u2019s ' + article(P.title) + '.' : 'You solved a ' + (P.hard ? 'Hard ' : '') + label(S.size) + ' pattern.';
+    $('ov-text').textContent = P.title ? 'It\u2019s ' + article(P.title) + '.' : 'You solved a ' + (P.hard ? 'Hard ' : '') + label(S.size) + ' pattern.';
     $('ov-time').textContent = fmt(S.elapsed);
     $('ov-checks').textContent = String(S.checks);
     $('ov-code').textContent = S.code;
@@ -524,9 +524,13 @@
     if (!inProgress() || window.confirm('Start a new ' + label(size) + ' puzzle? Your current game will be lost.')) { newGame(nextCode(+size)); return true; }
     return false;
   }
+  // v1.233.0 Linked games Phase 7: the Pip pack (pip-pack.js, P codes) is a gated mode: 30 puzzles solved open it
+  // (js/mode-gate.js), or a link or Pennies in the Passport. A shared P code on a phone that has not opened it: a line.
+  function packGate() { return window.OGModeGate ? OGModeGate.state('nonogram.mode.pip') : { open: true, line: '' }; }
   function playCode(code, daily) {
     var c = NG.parseCode(code);
     if (!c) return false;
+    if (c.kind === 'P' && !(S && S.code === c.code) && !packGate().open) { toast('The Pip pack is locked on this phone. ' + packGate().line); return false; }
     if (S && S.code === c.code) {
       hideOverlay();
       if (daily && !S.daily) { S.daily = daily; save(); render(); }
@@ -569,8 +573,26 @@
     }
     return out + '</svg>';
   }
+  // v1.233.0 the Pip pack block, first in the gallery: locked (its task and n of m) or its 10 pictures.
+  function packBlock(got) {
+    var pk = NG.packOf ? NG.packOf() : [], gt = packGate(), n = 0, items = '';
+    if (!pk.length) return '';
+    var codes = pk.map(function (p) { var k = NG.packOf(p.size).indexOf(p) + 1; return NG.formatCode('P', p.size, k); });
+    codes.forEach(function (c) { if (got.indexOf(c) >= 0) n++; });
+    if (!gt.open) {
+      return '<h3>Pip pack <span class="muted">locked</span></h3><div class="ng-pack-lock" id="ng-pack"><span class="ng-pack-art" aria-hidden="true">' +
+        (window.OGCollectArt ? OGCollectArt.of('nonogram.mode.pip') : '') + '</span><p><b>10 pictures of Pip heroes</b><small>' + gt.line +
+        '</small><small>Or a link or Pip Pennies in your Passport Collection.</small></p></div>';
+    }
+    pk.forEach(function (p, k) {
+      var code = codes[k], on = got.indexOf(code) >= 0;
+      items += '<button type="button" class="ng-thumb' + (on ? ' got' : '') + '" data-code="' + code + '" aria-label="' + (on ? p.title + ', ' + code : 'Pip pack, not solved yet, ' + code) + '">' +
+        (on ? thumb(p) : '<span aria-hidden="true">P' + (k + 1) + '</span>') + '<small>' + (on ? p.title : label(p.size)) + '</small></button>';
+    });
+    return '<h3>Pip pack <span class="muted">' + n + ' of ' + pk.length + '</span></h3><div class="ng-thumbs" id="ng-pack">' + items + '</div>';
+  }
   function renderGallery() {
-    var got = collected(), body = $('gallery-body'), total = 0, have = 0, html = '';
+    var got = collected(), body = $('gallery-body'), total = 0, have = 0, html = packBlock(got);
     NG.SIZES.forEach(function (sz) {
       var list = NG.listOf(sz), items = '';
       list.forEach(function (p, k) {

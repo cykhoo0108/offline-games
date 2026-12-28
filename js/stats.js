@@ -207,7 +207,7 @@
     best: 'time',
     levels: [{ id: 'easy', label: 'Easy' }, { id: 'medium', label: 'Medium' }, { id: 'khard', label: 'Hard' },
       { id: 'expert', label: 'Expert' }, { id: 'master', label: 'Master' }, { id: 'extreme', label: 'Extreme' },
-      { id: 'hard', label: 'Classic hard' }],
+      { id: 'hard', label: 'Classic hard' }, { id: 'cross', label: 'Cross' }],   // v1.233.0 Cross (Linked games Phase 7)
     // v1.20.0: games won with Assist on keep their own best times, as level '<id>-assist'
     // (Sudoku.bestKey). Older bests stay plain: no record said whether Assist was used.
     split: { suffix: '-assist', label: 'Assist', main: 'Normal' },
