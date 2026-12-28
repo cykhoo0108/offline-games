@@ -59,6 +59,14 @@
       scores: ['<b>Stairs</b>: +' + M.stairPts + ' to a line for each stair on it.', line, 'Flyovers, junctions and goals score as usual.'],
       example: 'Round 2: the Moon stairs are open. Green crosses the lake on one: +' + M.stairPts + '. The Sun and Star stairs are shut this round.'
     };
+    if (M.rule === 'wind') return {
+      how: ['2 rows are wind lanes: a kite at each end.', 'Draw track along a lane.', '+' + M.lanePts + ' for each square of it.'],
+      works: ['Two rows of the coast are wind lanes. A sky band runs along each, with a kite at each end.',
+        'A stretch that runs along a lane, from one stop to another on that row, rides the wind. A stretch that only crosses a lane does not.',
+        'Long stretches through gaps on a lane ride more squares. Any line may use a lane, and so may all 4.', 'Everything else is the classic rules.'],
+      scores: ['<b>Wind lanes</b>: +' + M.lanePts + ' to a line for each square of its track along a lane.', line, 'Flyovers, junctions and goals score as usual.'],
+      example: 'Blue is on a wind lane. The card is ' + U.esc(M.shapeNames.w) + ': blue runs along the lane through a gap to the next ' + U.esc(M.shapeNames.w) + ' stop, 3 squares: +' + 3 * M.lanePts + '. Green only crosses the lane: no wind.'
+    };
     return { how: [], works: [], scores: [], example: '' };
   };
   U.ruleName = function (id) { return U.MAPINFO[id][0]; };

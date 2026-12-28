@@ -44,6 +44,10 @@
       h += row(ic(seg(U.STAIRC.sa, 0.3) + seg('#fff', 0.18, '0.05 0.1')) + ic(seg(U.STAIRC.sb, 0.3) + seg('#fff', 0.18, '0.05 0.1')) + ic(seg(U.STAIRC.sc, 0.3) + seg('#fff', 0.18, '0.05 0.1')), 'Moving stairs',
         '3 sets cross the lake: Sun, Moon, Star. Each round one set is open: Sun, then Moon, then Star, then Sun (or random, if the host picked it; the host shows it and you tap the same). A stair pays +' + D.stairPts + ' to its line.');
     }
+    if (D.rule === 'wind') {
+      h += row(ic('<rect x="-0.6" y="-0.18" width="1.2" height="0.36" rx="0.18" fill="#cfe9f7"/>' + A.windKite(-0.42, -0.02, 0.5, '#f29a86') + A.windKite(0.42, -0.02, 0.5, '#5b84c4')), 'Wind lane',
+        'a sky band across the map, a kite at each end. Track that runs along it scores +' + D.lanePts + ' a square for its line. Crossing it scores nothing.');
+    }
     return h;
   }
   U.keyHTML = function () {

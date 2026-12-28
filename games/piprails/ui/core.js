@@ -67,7 +67,7 @@
     var D = R.DATA, sn = D.shapeNames, w = {
       map: D.name, hub: D.names.K, wild: D.wildName, 'switch': D.switchName,
       shapes: sn.d + ', ' + sn.k + ', ' + sn.w + ' or ' + sn.b, rule: D.ruleText || '',
-      bonus: D.rule === 'gyms' ? ', + the arena run' : D.rule === 'bridges' ? ', + 5 a bridge' : D.rule === 'stairs' ? ', + 4 a stair' : ''
+      bonus: D.rule === 'gyms' ? ', + the arena run' : D.rule === 'bridges' ? ', + 5 a bridge' : D.rule === 'stairs' ? ', + 4 a stair' : D.rule === 'wind' ? ', + ' + D.lanePts + ' a wind lane square' : ''
     };
     if (typeof document === 'undefined') return;
     U.wordsDone = true;
