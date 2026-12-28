@@ -36,7 +36,7 @@
     lint: 'New: lint. Match next to it to take a layer. Nothing falls through it.', knot: 'New: knots. A tied button cannot be swapped, but it still matches. Its first match cuts the knot.',
     collect: 'Clear the buttons the goal shows.', score: 'Swap two buttons side by side to make 3 in a line.',
     mold: 'New: mildew. Match next to it or blast it. After a move that clears none, it grows.', bobbin: 'New: bobbins. Clear each before its count hits 0.',
-    make: 'New: orders. Make the specials the goal shows.' };
+    make: 'New: orders. Make the specials the goal shows.', trunk: 'New: trunks. Match a trunk\u2019s colour next to it to open it. A blast opens it too.' };
 
   var sv = load();
   ui.S = null; ui.def = null; ui.view = null; ui.sel = -1; ui.focusI = 0; ui.busy = false; ui.hintPair = null; ui.hintTimer = 0;
