@@ -1,0 +1,78 @@
+/* Chinese Chess puzzles: the page, the list and the tiles. Light and dark follow the app theme (css/common.css). */
+.xqp-page { --gold: #a8740f; --deco: #c9b9a0; --deco-2: #d9c7c0; position: relative; overflow-x: clip; height: auto; min-height: 100%; padding-bottom: calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+:root[data-theme="dark"] .xqp-page { --gold: #e2b65a; --deco: #3a352c; --deco-2: #3d2e2c; }
+.xqp-page .bar .end { display: inline-flex; align-items: center; gap: 4px; font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.xqp-page .bar h1 { font-size: 1.3rem; white-space: nowrap; }
+@media (max-width: 359px) { .xqp-page .bar h1 { font-size: 1.08rem; } .xqp-page .bar { padding-left: 6px; padding-right: 6px; gap: 4px; } }
+.xqp-page[data-screen="play"] .bar h1 { font-size: 1.15rem; }
+
+/* Stars: gold on, line colour off (and a shape, not colour alone: off stars are hollow). */
+.stars { display: inline-flex; gap: 1px; color: var(--gold); vertical-align: middle; }
+.stars svg { width: 16px; height: 16px; display: block; }
+.stars .off { color: var(--line); }
+.stars.one svg { width: 18px; height: 18px; }
+.stars.big { gap: 8px; }
+.stars.big svg { width: 40px; height: 40px; }
+
+.xqp-list { max-width: 560px; margin: 0 auto; padding: 10px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 359px) { .xqp-list { padding: 8px 8px 20px; } }
+.xqp-list[hidden] { display: none; }
+.today { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.today .k { margin: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--spot); font-weight: 700; }
+.today h2 { margin: 2px 0; font-family: var(--serif); font-size: 1.25rem; }
+.today p { margin: 0; font-size: .85rem; color: var(--muted); }
+.today .streak { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: .85rem; }
+.today .streak .fl { color: var(--spot); display: inline-flex; }
+.today .btn { margin-top: 8px; }
+.today .mini { width: 108px; }
+@media (max-width: 359px) { .today .mini { width: 84px; } }
+.xqp-mini { display: block; width: 100%; height: auto; }
+.xqp-mini .mb { fill: var(--card); stroke: var(--line); stroke-width: .6; }
+.xqp-mini .ml { fill: none; stroke: var(--fg); stroke-width: .5; }
+.xqp-mini .ml.fr { stroke-width: 1.2; }
+.xqp-mini .md { fill: var(--card); stroke-width: 1; }
+.xqp-mini .md.r { stroke: var(--spot); }
+.xqp-mini .md.b { stroke: var(--fg); }
+.xqp-mini .mt { font: 700 4.6px "Kaiti TC", "STKaiti", "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC", "Microsoft YaHei", serif; }
+.xqp-mini .mt.r { fill: var(--spot); }
+.xqp-mini .mt.b { fill: var(--fg); }
+.sec { margin: 6px 2px 0; font-family: var(--serif); font-size: 1.05rem; }
+#groups { display: flex; flex-direction: column; gap: 10px; }
+
+.tier { appearance: none; font: inherit; text-align: left; width: 100%; cursor: pointer;
+  display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; min-height: 64px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); }
+.tier:hover { border-color: var(--fg); }
+.tier .gl { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-weight: 700; font-size: 18px; border: 2px solid currentColor; letter-spacing: -.04em;
+  box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px currentColor; color: var(--spot); background: var(--card); white-space: nowrap; }
+.tier .gl.s { font-size: 13px; }
+.tier .gl.b { color: var(--fg); }
+.tier .gl .ic { width: 20px; height: 20px; }
+.tier .nm { font-weight: 650; display: block; }
+.tier .sub { display: block; font-size: .8rem; color: var(--muted); }
+.tier .rt { text-align: right; font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tier .rt .stars svg { width: 13px; height: 13px; }
+.bar-p { display: block; height: 4px; background: var(--card-2, var(--bg)); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.bar-p i { display: block; height: 100%; background: var(--ok); }
+@media (max-width: 359px) { .tier { gap: 8px; padding: 9px; grid-template-columns: 34px 1fr auto; } .tier .gl { width: 34px; height: 34px; font-size: 16px; } }
+.foot { font-size: .8rem; color: var(--muted); margin: 4px 2px 0; }
+.foot a { color: inherit; }
+
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+@media (max-width: 359px) { .tiles { grid-template-columns: repeat(4, 1fr); gap: 6px; } }
+.tile { appearance: none; font: inherit; color: var(--fg); cursor: pointer; aspect-ratio: 1; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 650; font-size: 1.05rem; }
+.tile .stars svg { width: 12px; height: 12px; }
+.tile.next { outline: 3px solid var(--pencil); outline-offset: -1px; }
+.tile.zero { color: var(--muted); font-weight: 500; }
+
+/* Background decorations: a plum branch top left, cloud scrolls bottom right (light and dark, never on the board). */
+.xqp-deco { position: absolute; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+.xqp-page::before, .xqp-page::after { content: ""; position: absolute; z-index: -1; pointer-events: none; background: no-repeat center / contain; opacity: .9; }
+.xqp-page::before { top: 52px; left: -12px; width: 110px; height: 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Cpath d='M0 30C25 26 42 36 60 30S92 12 116 16M44 33c4 10 2 20-6 28M78 22c6-8 16-10 24-8' fill='none' stroke='%23c9b9a0' stroke-width='2.2' stroke-linecap='round'/%3E%3Cg fill='%23d9c7c0'%3E%3Ccircle cx='60' cy='30' r='4.5'/%3E%3Ccircle cx='92' cy='17' r='3.6'/%3E%3Ccircle cx='38' cy='60' r='4.5'/%3E%3Ccircle cx='102' cy='14' r='3.6'/%3E%3Ccircle cx='22' cy='28' r='4.5'/%3E%3C/g%3E%3C/svg%3E"); }
+.xqp-page::after { bottom: -6px; right: -10px; width: 150px; height: 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 80'%3E%3Cpath d='M10 70c0-12 14-16 22-9 2-14 22-18 30-6 6-10 24-8 24 6 10-4 20 2 18 12M60 40c4-8 16-8 18 0 0 6-8 8-10 3M96 50c3-6 12-6 14 0' fill='none' stroke='%23c9b9a0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .xqp-page::before, :root[data-theme="dark"] .xqp-page::after { opacity: .3; }

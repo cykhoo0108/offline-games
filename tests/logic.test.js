@@ -403,7 +403,8 @@ test('stats: every game in the menu is registered and calls Stats.record', () =>
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   // A game folder can register more than one Stats entry (Hidden Sums keeps
   // Division and Multiplication apart): each entry's href is in that folder.
-  const folder = (def) => (/^games\/([^/?#]+)\/(?:\?[^#]*)?$/.exec(def.href) || [])[1];
+  // v1.246.0: or a page of its own in that folder (Chinese Chess puzzles, games/xiangqi/puzzles.html).
+  const folder = (def) => (/^games\/([^/?#]+)\/(?:[a-z-]+\.html)?(?:\?[^#]*)?$/.exec(def.href) || [])[1];
   for (const id of ids) {
     const defs = Stats.games().filter((g) => folder(g) === id);
     assert.ok(defs.length, `game "${id}" in the menu has no Stats.register(...) in js/stats.js`);

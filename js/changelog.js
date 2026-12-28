@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.246.0', date: '2026-12-28', items: [
+      { g: ['xiangqi'], h: 'New: Chinese Chess puzzles', t: 'Chinese Chess: pick Puzzles in the New game box. 186 puzzles: Mate in 1, 2, 3, 4-5, and Defend, where you stop their mate.' },
+      { g: ['xiangqi'], h: 'Today\u2019s puzzle', t: 'Chinese Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
+      { g: ['xiangqi'], h: 'See why a move fails', t: 'Chinese Chess: a wrong move gets the computer\u2019s answer, then the board slides back. Hints, Retry and up to 3 stars a puzzle.' },
+      { g: ['xiangqi'], h: 'Puzzles stamp the Passport', t: 'Chinese Chess: a solved puzzle counts as a day of Chinese Chess. New Weekly Tour task: Solve 3 Chinese Chess puzzles.' }
+    ] },
     { version: 'v1.245.0', date: '2026-12-28', items: [
       { g: ['piphatchery'], h: 'New game: Pip Hatchery', t: 'Pip Hatchery: a new dice game in Quick play. Draft 2 dice a round, hatch round beasts from eggs and build a park for them. Three seasons.' },
       { g: ['piphatchery'], h: 'Jobs, pens and paths', t: 'Pip Hatchery: each die you take also does a job: Hatch, Forage, Stash, Craft or Echo. Place pens and huts on your map, then lay paths from the Gate.' },
@@ -54,12 +60,6 @@
       { g: ['spider'], h: 'New: Red & Black', t: 'Spider: new Red & Black mode. A run moves and goes home when its colours take turns, red on black. Win 3 games at 2 or 4 suits to open it.' },
       { g: ['app'], h: 'Open them sooner', t: 'Pip Passport: the Collection lists Kite Coast, the Attic Trunk, Pantry Raid and Red & Black. Pennies open them sooner. Your old wins and quests count.' }
     ] },
-    { version: 'v1.237.0', date: '2026-12-28', items: [
-      { g: ['porch'], h: 'New: Pip Porch', t: 'Pip Porch: a new game of talk cards. Read a card out, answer it, listen. Three levels: First Look, Open Up and Look Back, plus Wild cards. No scores.' },
-      { g: ['porch'], h: 'Pass the phone, face to face, or solo', t: 'Pip Porch: pass the phone for 2 to 8, lay it flat for 2, or keep a Solo journal with one card a day. Your notes stay on this phone.' },
-      { g: ['porch'], h: 'Family or Adults, skip any card', t: 'Pip Porch: pick the Family or Adults deck. Soft mode hides the deep cards. Skip any card, no reason needed.' },
-      { g: ['porch'], h: 'A stamp, no Pennies', t: 'Pip Porch: your first talk, or 3 journal days, gives its Passport stamp and the Porch Lamp card back. No Pennies here.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

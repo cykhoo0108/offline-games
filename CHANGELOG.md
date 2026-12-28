@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.246.0
+
+- Chinese Chess puzzles (it_efce271e; design, mocks and shots in `offline-apps-design/new-ideas/xiangqi-puzzles/`).
+- New page `games/xiangqi/puzzles.html`, opened from the New game box's third mode, Puzzles: a daily puzzle with a streak,
+  Mate in 1 / 2 / 3 / 4-5 and Defend, tiles, hints, Retry, Show answer, stars, wrong moves answered by the computer.
+- 186 puzzles, every one proved by our own solver (`xiangqi-mate.js`): 160 from our computer's own games
+  (`tools/xiangqi-mine.js`), 26 from wukong-xiangqi positions (MIT, credits). Build: `tools/xiangqi-puzzles.js`.
+- Stats `xiangqi-puzzle` (a solved puzzle stamps Chinese Chess and counts as a play day), Weekly Tour task t5.
+  Tests `logic-xiangqi-puzzles` (re-proves every puzzle), `e2e-xiangqi-puzzles`.
+
 ## v1.244.0
 
 - Sudoku Learn (it_dabeaf1f; design, static and animated mocks in `offline-apps-design/new-ideas/sudoku-tutorial/`).

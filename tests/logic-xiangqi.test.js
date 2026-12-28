@@ -132,7 +132,8 @@ test('xiangqi: draw offers (score), save and load by move list, the menu row', (
   const Menu = require('../js/menu.js');
   const entry = Menu.GAMES.find((x) => x.id === 'xiangqi');
   assert.equal(entry.group, 'two');
-  assert.equal(entry.sub, 'Play a friend or the computer.');
+  assert.equal(entry.sub, 'Play a friend, the computer or puzzles.');
+  assert.deepEqual(entry.stats, ['xiangqi', 'xiangqi-puzzle']);
   const get = (v) => () => v;
   assert.equal(entry.open(get(null)), null);
   assert.deepEqual(entry.open(get({ moves: [[64, 67]], result: null })), { code: '', time: 'Move 1' }, 'old saves: two players');

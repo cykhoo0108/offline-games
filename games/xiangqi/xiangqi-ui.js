@@ -496,6 +496,7 @@
       bt.setAttribute('aria-pressed', String(pick[bt.dataset.k]) === bt.dataset.v ? 'true' : 'false');
     });
     $('su-cpu').hidden = pick.mode !== 'cpu';
+    $('su-pz').hidden = pick.mode !== 'puzzles';   // v1.246.0 Puzzles: a page of its own (puzzles.html)
   }
   setupEl.addEventListener('click', function (e) {
     var bt = e.target.closest('.seg .btn');
@@ -504,6 +505,7 @@
     drawSetup();
   });
   $('su-go').addEventListener('click', function () {
+    if (pick.mode === 'puzzles') { save(); location.href = 'puzzles.html'; return; }
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
     set.mode = pick.mode; set.level = pick.level; set.you = pick.you;
     saveSet();

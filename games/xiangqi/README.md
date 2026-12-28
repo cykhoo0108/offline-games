@@ -1,6 +1,6 @@
 # Chinese Chess
 
-象棋. Play a friend on one phone or the computer (Easy, Medium, Hard); full move rules, undo, rotate or face-to-face view.
+象棋. Play a friend on one phone or the computer (Easy, Medium, Hard), or solve mate puzzles; full move rules, undo, rotate or face-to-face view.
 
 Folder `games/xiangqi/`, menu group **Two players**. Back to the [main README](../../README.md).
 
@@ -114,6 +114,38 @@ Stats: games played, Red wins, Black wins, draws, the longest game, and
 wins against the computer at each level. A move is one player's move (one piece moved). A game left with **New**
 is not counted.
 
+**Puzzles** (v1.246.0, `puzzles.html`; design, mocks and shots in `offline-apps-design/new-ideas/xiangqi-puzzles/`):
+the New game box's third mode, **Puzzles**, opens the puzzle page. You are always Red, at the bottom (a Black-to-move
+position is turned round at build time). Types: Mate in 1, Mate in 2, Mate in 3, Mate in 4-5 and Defend (Black
+threatens mate in 1, or in 2 for Hard; find the one safe move); an Old books row shows only when old-book puzzles ship
+(none yet: the scans we found could not be read reliably). The list has today's puzzle (same on every phone, from the
+date: Monday and Tuesday Easy, Wednesday to Friday Medium, the weekend Hard, never a Mate in 1) with a day streak,
+then a row a type with solved count and stars; a type opens a grid of tiles (5 across, 4 under 360 px), all open.
+Play: a goal line, Moves left, **Hint** (1: rings the piece, 2: also the point; each costs a star), **Retry** (back to
+the start; stars already lost stay lost), **Show answer** after 3 wrong moves (plays the line; solved with 0 stars),
+**Next** after solving. A good move: their stored reply plays 400 ms later. Any move that mates at once is always
+good. A wrong move is played, the computer answers it (the worker, Medium, 300 ms) so you see why ("Their general
+gets away", "Now they mate you", "Their X takes your Y"), then both slide back after 1.2 s. Stars: 3 clean, 2 with one
+wrong move or one hint, 1 otherwise, 0 with Show answer; the best is kept in `og.xiangqi.puzzles`
+(`{ v, best: { id: stars }, streak, bestStreak, last }`). Stats id `xiangqi-puzzle` (listed with Chinese Chess in
+`js/menu/games.js` and `js/link-data.js`): a solved puzzle is a win there, so it stamps the Two players page and counts
+as a day of Chinese Chess (Knight helm); never as a win vs the computer (Short Temper, the vs Hard big win). Weekly Tour
+task `t5`: Solve 3 Chinese Chess puzzles. The phone never searches: every answer was worked out at build time.
+
+How the puzzles are made (`tools/`, node, not shipped): `xiangqi-mine.js` has our computer play itself (seeded, depth 2-3
+with noise) and keeps positions with a forced mate in 1-5 or a mate-in-1 threat; `xiangqi-puzzles.js` proves each with
+the solver `xiangqi-mate.js` (exhaustive, no null move, no time limit, no draw by repeat; a side with no move loses)
+and keeps it only if: mate in exactly n, one key move (or one piece to two points), Red not more than a chariot ahead,
+the key move does not just take a free chariot, at most 2 from one game, at most 3 stalemate wins, no one mating piece
+for more than half a type. Defend: Red is not in check, has no mate of its own in 2, Black has a mate in 1, and only 1-2
+moves (of one piece) stop it. A second source fills gaps: board positions (FEN only) from the MIT-licensed
+wukong-xiangqi puzzle set (see credits.html), each proved again; a mate in 1 there with the other side to move also
+makes a Defend. Stored per puzzle: the FEN, n, the tier, and `ok`, the tree of accepted moves (every move that still
+mates in the moves left) with their reply that holds out longest (ties: the first in move order); Mate in 4-5 keeps
+every key move but only the main line below it (`part`). `tests/logic-xiangqi-puzzles.test.js` proves every puzzle
+again (about a minute). Rebuild: `node tools/xiangqi-mine.js --games 330 --seed 1 --out <scratch>/xq-gen.jsonl`, then
+`node tools/xiangqi-puzzles.js --gen <scratch>/xq-gen.jsonl --wk <wukong json>` (about 13 minutes).
+
 Characters use system fonts only: Kaiti / Songti / PingFang on iOS and macOS,
 Noto CJK on Android, JhengHei / YaHei on Windows. All 14 piece characters
 are in those fonts; a desktop with no CJK font shows boxes.
@@ -122,7 +154,10 @@ are in those fonts; a desktop with no CJK font shows boxes.
 
 ```
 games/xiangqi/          index.html, xiangqi.css, xiangqi.js (rules + computer, no DOM), xiangqi-ui.js (board, view, save),
-                        xiangqi-worker.js (the computer in a Web Worker)
+                        xiangqi-worker.js (the computer in a Web Worker; a puzzle sends its own start FEN)
+                        Puzzles: puzzles.html, xiangqi-mate.js (solver, tools + tests only), xiangqi-puzzle.js (puzzle rules),
+                        data/puzzles.js (data), xiangqi-puzzle-board.js (board view), xiangqi-puzzle-ui.js (list, tiles),
+                        xiangqi-puzzle-play.js (play screen), xiangqi-puzzle.css, xiangqi-puzzle-play.css
 ```
 
 ## Tests
@@ -133,6 +168,8 @@ Run from the repo root.
 # Chinese chess: moves, illegal move refused, undo, rotate, face-to-face, save + paused, stats, offline:
 NODE_PATH=/path/to/node_modules node tests/e2e-xiangqi.js /tmp/xiangqi-shots
 node --test tests/logic.test.js     # shared: menu, stats, Exit, and the rules of the older games
+node --test tests/logic-xiangqi-puzzles.test.js   # every puzzle proved again, puzzle rules, daily, save
+NODE_PATH=/path/to/node_modules node tests/e2e-xiangqi-puzzles.js /tmp/xqp-shots   # list, play, wrong move, hint, stars, offline
 node --test tests/logic-xiangqi.test.js   # perft (start + 7 published positions, depth 4), the computer, menu row
 # Face-to-face in all three games: ON by default, P2 side turned, messages twice, OFF = v1.21.0 look, remembered:
 NODE_PATH=/path/to/node_modules node tests/e2e-facetoface.js /tmp/ftf-shots [checkout of the release before]

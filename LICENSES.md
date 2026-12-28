@@ -1,6 +1,6 @@
 # Third-party data
 
-The app ships one third-party library, Rough.js (MIT, below), since v1.14.0. Its third-party data are word lists from the public-domain 12dicts package and, since v1.13.0, Codewords clues and Middle Letter word counts derived from Princeton WordNet 3.0 (licence below).
+The app ships one third-party library, Rough.js (MIT, below), since v1.14.0. Its third-party data are word lists from the public-domain 12dicts package and, since v1.13.0, Codewords clues and Middle Letter word counts derived from Princeton WordNet 3.0 (licence below). Since v1.246.0 some Chinese Chess puzzle positions come from wukong-xiangqi (MIT, below).
 
 ## Word lists (`games/word/words.js`)
 
@@ -133,3 +133,37 @@ SOFTWARE.
 The ship drawings are this project's own. Their style (wobbly ink outlines, 45° hatching,
 curves for corners) follows the rules in Griffin2/claudedraw's `SKILL.md` (MIT,
 <https://github.com/Griffin2/claudedraw>); none of its code or images are used.
+
+## wukong-xiangqi puzzle positions (`games/xiangqi/data/puzzles.js`, v1.246.0)
+
+Some Chinese Chess puzzles (`src: 'wk'`) start from board positions (FEN) in
+`puzzle_generator/puzzles_verified_sorted.json` of wukong-xiangqi by Maksym Korzh
+(<https://github.com/maksimKorzh/wukong-xiangqi>). Only the positions are taken: titles, player names and code are not.
+Each position was turned so Red moves at the bottom, and every mate was proved again by our own solver
+(`games/xiangqi/xiangqi-mate.js`, `tools/xiangqi-puzzles.js`, `tests/logic-xiangqi-puzzles.test.js`).
+
+Licence: **MIT**.
+
+```
+MIT License
+
+Copyright (c) 2021 Maksym Korzh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

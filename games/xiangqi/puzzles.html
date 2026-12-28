@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chinese Chess puzzles · Pip Games</title>
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="xiangqi.css">
+  <link rel="stylesheet" href="xiangqi-modern.css">
+  <link rel="stylesheet" href="xiangqi-looks.css">
+  <link rel="stylesheet" href="xiangqi-puzzle.css">
+  <link rel="stylesheet" href="xiangqi-puzzle-play.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
+</head>
+<body class="xqp-page">
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1 id="title">Puzzles</h1>
+    <span class="end" id="bar-end"></span>
+  </header>
+
+  <!-- 1. The list: today's puzzle, then one row a type. -->
+  <main class="xqp-list" id="scr-list">
+    <div class="today" id="today"></div>
+    <h2 class="sec">All puzzles</h2>
+    <div id="groups"></div>
+    <p class="foot">All open, no locks. Next goes in order.</p>
+    <p class="foot"><a href="./">Play a game of Chinese Chess</a></p>
+  </main>
+
+  <!-- 2. One type: a tile a puzzle. -->
+  <main class="xqp-list" id="scr-tiles" hidden>
+    <p class="foot" id="tiles-sub"></p>
+    <div class="tiles" id="tiles"></div>
+    <p class="foot">Best stars are kept. Blue ring: your next puzzle.</p>
+  </main>
+
+  <!-- 3. Play one puzzle. -->
+  <main class="xq xqp-play" id="scr-play" hidden>
+    <div class="book" id="book" hidden></div>
+    <p class="goal" id="goal"><span class="dot" aria-hidden="true"></span><span id="goal-t"></span></p>
+    <div class="board-wrap" id="wrap">
+      <div class="board no-zoom" id="board" role="group" aria-label="Board. Tap a piece, then a marked point."></div>
+    </div>
+    <div class="line2"><span class="mvleft" id="left"></span><span class="say" id="say-v"></span></div>
+    <p class="strip" id="strip" hidden></p>
+    <div class="won" id="won" hidden></div>
+    <div class="tools" id="tools">
+      <button class="btn" type="button" id="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg> Hint</button>
+      <button class="btn" type="button" id="retry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg> Retry</button>
+      <button class="btn" type="button" id="show" hidden>Show answer</button>
+      <button class="btn" type="button" id="next" disabled>Next <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stamp" id="stamp" hidden></div>
+    <p class="foot xqp-src" id="src"></p>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+  </main>
+
+  <script src="../../js/mail.js"></script>
+  <script src="../../js/link-data.js"></script>
+  <script src="../../js/link.js"></script>
+  <script src="../../js/link-week.js"></script>
+  <script src="../../js/link-town.js"></script>
+  <script src="../../js/collect-data.js"></script>
+  <script src="../../js/link-collect.js"></script>
+  <script src="../../js/link-fest.js"></script>
+  <script src="../../js/town-art.js"></script>
+  <script src="../../js/stats.js"></script>
+  <script src="../../js/link-ui.js"></script>
+  <script src="../../js/link-toast.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="xiangqi.js"></script>
+  <script src="xiangqi-art.js"></script>
+  <script src="xiangqi-puzzle.js"></script>
+  <script src="data/puzzles.js"></script>
+  <script src="xiangqi-puzzle-board.js"></script>
+  <script src="xiangqi-puzzle-ui.js"></script>
+  <script src="xiangqi-puzzle-play.js"></script>
+  <script src="../../js/app.js" data-root="../../"></script>
+</body>
+</html>

@@ -614,6 +614,8 @@
     generalsFace: generalsFace, threats: threats, checkers: checkers, screenOf: screenOf, move: move, undo: undo, resign: resign, agreeDraw: agreeDraw, replay: replay,
     LEVELS: LEVELS, perft: perft, think: think, score: score
   };
+  // The fast board, for later parts (xiangqi-mate.js, the puzzle solver). Not enumerable, so Object.keys is unchanged.
+  Object.defineProperty(Xiangqi, '_p', { value: { position: position, make: make, unmake: unmake, gen: gen, checked: checked, legalList: legalList, code: code } });
   if (typeof module !== 'undefined' && module.exports) module.exports = Xiangqi;
   else root.Xiangqi = Xiangqi;
 })(typeof self !== 'undefined' ? self : typeof window !== 'undefined' ? window : globalThis);
