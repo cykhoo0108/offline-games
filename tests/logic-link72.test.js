@@ -1,4 +1,4 @@
-// Linked games Phase 7.2 (v1.236.0, js/collect-data.js, js/link-collect.js, js/collect-art72.js;
+// Linked games Phase 7.2 (v1.237.0, js/collect-data.js, js/link-collect.js, js/collect-art72.js;
 // offline-apps-design/linked-games/phase7-2/NOTES.md): Pip Rails Kite Coast Day + Night, Pip Swap World 8 The Attic
 // Trunk, Bug Path Pantry Raid (places) and Spider Red & Black (a mode, id spider.mode.two). Own routes from each game's
 // own save (old progress counts, Linked games off still opens), Pennies, never a Try; art for each tile; files precached.

@@ -65,7 +65,7 @@
   }
   function climbMet(f, id, t) { var p = f.climb.w[id]; return p >= 0 && (t !== 2 || p >= C.CLIMB.PTS); }
   function qcount(f, w) { var m = obj(f.quests[w]), n = 0; Object.keys(m).forEach(function (k) { if (m[k]) n++; }); return n; }
-  var RW = ['my', 'wilds', 'shores', 'realms', 'vale', 'kite'];   // the Pip Rails worlds (v1.236.0 + Kite Coast)
+  var RW = ['my', 'wilds', 'shores', 'realms', 'vale', 'kite'];   // the Pip Rails worlds (v1.237.0 + Kite Coast)
   function qall(f) { var n = 0; RW.forEach(function (w) { n += qcount(f, w); }); return n; }
   // One route: [have, need].
   function route(f, it, r) {
@@ -88,7 +88,7 @@
     if (r.swapBoss) return [swapBoss(f, r.swapBoss), 1];   // v1.234.0
     if (r.climbLv) return [f.climb.top >= r.climbLv ? 1 : 0, 1];
     if (r.qworlds) { var nw = 0; RW.forEach(function (w) { if (qcount(f, w) >= r.n) nw++; }); return [Math.min(nw, r.qworlds), r.qworlds]; }
-    if (r.bpWorld) { var bb = obj(f.bp.best), k5 = 0; for (var i = 1; i <= 5; i++) if (obj(bb[5 * (r.bpWorld - 1) + i]).won) k5++; return [k5, 5]; }   // v1.236.0 stages 5(w-1)+1..5w
+    if (r.bpWorld) { var bb = obj(f.bp.best), k5 = 0; for (var i = 1; i <= 5; i++) if (obj(bb[5 * (r.bpWorld - 1) + i]).won) k5++; return [k5, 5]; }   // v1.237.0 stages 5(w-1)+1..5w
     if (r.spider2) { var sp = obj(f.stats.spider), sb = obj(sp.best), o2 = sb.s2 || sb.s4 ? 1 : 0; return [Math.min(Math.max(num(obj(sp.sums).w2), o2), r.spider2), r.spider2]; }
     if (r.climbAll) {
       var ws = r.climbAll === '*' ? Object.keys(C.CLIMB.names) : C.CLIMB.cls[r.climbAll].weapons, n = 0;

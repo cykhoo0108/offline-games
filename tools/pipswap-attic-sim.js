@@ -1,4 +1,4 @@
-// Pip Swap World 8 The Attic Trunk sim (not shipped; v1.236.0, offline-apps-design/linked-games/phase7-2/attic/NOTES.md).
+// Pip Swap World 8 The Attic Trunk sim (not shipped; v1.237.0, offline-apps-design/linked-games/phase7-2/attic/NOTES.md).
 // The casual bot (PipSwap.CASUAL, a first-time player: sees 35% of swaps, slips 25%, misjudges) and the human-like bot
 // (PipSwap.HUMAN, the one tools/pipswap-sim.js sets moves with) play each level of Worlds 6, 7 and 8 with its own moves.
 // Prints a table a level (moves, casual win %, human win %, star marks) and a band a tier: World 8's casual win % a

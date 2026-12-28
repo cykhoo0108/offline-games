@@ -11,7 +11,7 @@ const LINES = require('./data/pipswap-boss-lines.json');
 const at = (r, c) => r * 8 + c;
 const won = (ids) => { const b = {}; ids.forEach((n) => { b[n] = { st: 1, sc: 1 }; }); return { best: b, open: {} }; };
 
-test('tiers: 8 worlds of 22 in play order (v1.236.0 World 8); tips on the easy levels; hard ones have 2-3 goals; bosses last', () => {
+test('tiers: 8 worlds of 22 in play order (v1.237.0 World 8); tips on the easy levels; hard ones have 2-3 goals; bosses last', () => {
   assert.equal(E.LEVELS.length, 176);
   E.WORLDS.forEach((W, w) => {
     assert.equal(W.ids.length, 22);

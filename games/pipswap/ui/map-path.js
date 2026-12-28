@@ -85,7 +85,7 @@
       curve(o, function (t) { return [cx + A * Math.cos(3.5 * Math.PI * t), TOP + H * t]; }, 360);
       return o;
     },
-    // 7 The Attic Trunk (v1.236.0): a stair of floorboards, down and across, two steps a flight, a round turn at each
+    // 7 The Attic Trunk (v1.237.0): a stair of floorboards, down and across, two steps a flight, a round turn at each
     function (W) {
       var o = [], L = EDGE, R = W - EDGE, y = TOP, run = (R - L) / 2, drop = 104, r = 30;
       seg(o, [L, y], [L, y]);

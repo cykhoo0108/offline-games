@@ -350,7 +350,7 @@
       goals: [{ t: 'combo', n: 2 }, { t: 'dye' }], m: 23, s: [5, 10], hs: 1 },
     { n: 154, name: 'The Last Pot', tip: 'Boss: two lids. A combo lifts the felt lid; all the felt lifts the dye lid.', boss: 2, fixed: 15401, lid: [{ at: [0, 0, 1, 7], key: [0, 1] }, { at: [5, 0, 7, 7], key: [1, 0] }], rows: ['..####..', '#ffffff#', '########', 'l##zs##l', 'l######l', '#yyyyyy#', '.yyyyyy.', '..####..'],
       goals: [{ t: 'combo', n: 1 }, { t: 'felt' }, { t: 'dye' }], m: 40, s: [10, 18], hs: 1 },
-    // World 8, The Attic Trunk (v1.236.0, Linked games Phase 7.2; offline-apps-design/linked-games/phase7-2/attic/): a gated
+    // World 8, The Attic Trunk (v1.237.0, Linked games Phase 7.2; offline-apps-design/linked-games/phase7-2/attic/): a gated
     // world, open once a World 7 boss is beaten (or Attic Trunk is claimed or bought in the Passport). Trunks '0'-'5'
     // (ps-attic.js): a match of the trunk's colour next to it, or a blast on it, opens it. Easy: one new thing each
     { n: 155, name: 'The trunk', tip: 'New: trunks. A trunk opens when you match its colour next to it. A blast opens it too.', rows: ['########', '########', '########', '###00###', '########', '########', '########', '########'],

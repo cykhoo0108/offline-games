@@ -1,4 +1,4 @@
-// Pip Swap World 8 The Attic Trunk (v1.236.0, Linked games Phase 7.2; offline-apps-design/linked-games/phase7-2/attic/):
+// Pip Swap World 8 The Attic Trunk (v1.237.0, Linked games Phase 7.2; offline-apps-design/linked-games/phase7-2/attic/):
 // trunks (ps-attic.js) open to a match of their own colour next to them or a blast, never to another colour; they count
 // for the trunk goal, never for lint; the bot's look-ahead leaves the game alone; a lid holds them. World 8 opens by a
 // World 7 boss (its gate), not by level 10; its ids do not move any old id. Run: node --test tests/logic-pipswap-attic.test.js

@@ -89,7 +89,7 @@
       Q('mr', 'stairs', 2, 2, 'Stair climber', 'Ride 2 stairs in one game.'),
       Q('hd', 'noWildTotal', 125, 3, 'No shortcuts', 'Score 125 or more and never use a Secret Passage.')
     ],
-    // v1.236.0 (Phase 7.2): casual bot rates, Day / Night, in offline-apps-design/linked-games/phase7-2/kite/NOTES.md
+    // v1.237.0 (Phase 7.2): casual bot rates, Day / Night, in offline-apps-design/linked-games/phase7-2/kite/NOTES.md
     kite: [
       Q('s1', 'total', 140, 1, 'Good start', 'Score 140 or more in one game.'),
       Q('wd', 'lanes', 6, 1, 'Catch the wind', 'Draw 6 squares of track along the wind lanes in one game.'),

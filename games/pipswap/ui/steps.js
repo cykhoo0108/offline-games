@@ -141,7 +141,7 @@
       });
       s.felt.forEach(function (i) { fx('puff', 0.12 + delay(i), i, { life: 0.45 }); });
       s.lint.forEach(function (i) { fx('fluff', 0.1 + delay(i), i, { life: 0.4 }); });
-      (s.trunk || []).forEach(function (i, j) { fx('trunk', 0.08 + delay(i), i, { life: 0.5, k: s.trunkK[j] }); fx('gleam', 0.2 + delay(i), i, { life: 0.4 }); });   // v1.236.0 a trunk opens (ps-attic-ui.js)
+      (s.trunk || []).forEach(function (i, j) { fx('trunk', 0.08 + delay(i), i, { life: 0.5, k: s.trunkK[j] }); fx('gleam', 0.2 + delay(i), i, { life: 0.4 }); });   // v1.237.0 a trunk opens (ps-attic-ui.js)
       ui.swapFelt = 0.15;
       s.fired.forEach(function (f) {
         if (f.sp === 1 || f.sp === 2) fx('zip', 0, f.i, { v: f.sp === 2, life: 0.6 });

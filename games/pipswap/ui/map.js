@@ -48,7 +48,7 @@
     var car = $('wcar'); car.innerHTML = '';
     E.WORLDS.forEach(function (w, wi) {
       var open = E.worldOpen(sv, wi), c = document.createElement('section');
-      var prev = E.WORLDS[wi - 1], lockTxt = prev ? lockWords(wi) : '', got = prev ? E.worldWon(sv, wi - 1, prev.ids.slice(0, 10)) : 0, gated = !!w.gate;   // v1.236.0 a gated world (ui/attic.js): its line says it all
+      var prev = E.WORLDS[wi - 1], lockTxt = prev ? lockWords(wi) : '', got = prev ? E.worldWon(sv, wi - 1, prev.ids.slice(0, 10)) : 0, gated = !!w.gate;   // v1.237.0 a gated world (ui/attic.js): its line says it all
       c.className = 'wcard' + (open ? '' : ' locked'); c.dataset.w = wi; c.tabIndex = 0; c.setAttribute('role', 'button');
       var tw = E.tierWon(sv, wi);   // progress at a glance (ui/progress.js): a row a tier, the bosses, a crown at 100%
       if (open && tw.all) c.classList.add('done');

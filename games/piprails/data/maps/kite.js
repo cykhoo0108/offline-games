@@ -1,4 +1,4 @@
-// Pip Rails: Kite Coast, a map of our own (8 x 12, upright; v1.236.0, Linked games Phase 7.2). Tables only. Every name and drawing is ours.
+// Pip Rails: Kite Coast, a map of our own (8 x 12, upright; v1.237.0, Linked games Phase 7.2). Tables only. Every name and drawing is ours.
 // Wind lanes: 2 rows of the coast are wind lanes, a kite at each end. Track along a wind lane scores +2 a square.
 // Districts: one letter a point; '.' sea; 'K' the hub's 2 x 2 block. Shapes: d k w b, M landmark, '#' hub, '-' gap.
 // Drafted by offline-apps-design/linked-games/phase7-2/kite/gen.js (seed 7, draft 14): the casual bot mean sits in the
