@@ -71,7 +71,9 @@
         '<span class="rt"><span class="cnt">' + b.done + ' / ' + b.of + '</span>' + U.stars(avg, '', b.stars + ' stars') + '<span class="sn">' + b.stars + '</span></span></button>';
     }).join('');
     U.screen('list');
-    if (window.OGBack) OGBack.clear();   // the list is the home: the header button is Exit
+    // v1.246.1 (user report: no way back to Versus): the list's header button is Back, to the Chinese Chess page with
+    // the New game box open (?new), so Two players or vs computer is one tap away.
+    if (window.OGBack) OGBack.set(U.toGame);
   };
   $('groups').addEventListener('click', function (e) {
     var b = e.target.closest('.tier');
@@ -96,6 +98,7 @@
     U.screen('tiles');
     if (window.OGBack) OGBack.set(function () { U.showList(); });
   };
+  U.toGame = function () { location.href = './?new'; };
   U.backFromPlay = function (pz, daily) { if (daily) U.showList(); else U.showTiles(pz.g); };
   $('tiles').addEventListener('click', function (e) {
     var b = e.target.closest('.tile');

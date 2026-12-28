@@ -18,6 +18,9 @@ const OUT = arg('out', path.join(__dirname, '../games/xiangqi/data/puzzles.js'))
 // How many of each group, and the most from the wukong set (the rest are ours).
 const WANT = { m1: 36, m2: 50, m3: 40, m45: 20, def: 40 };
 const WK_SHARE = 0.5;
+// Mate in 1 mix (X.matePattern): at most M1_CAP of one pattern (piece, move shape, check kind) and M1_PIECE of one
+// mating piece, so the set is not mostly chariot slides. tests/logic-xiangqi-puzzles.test.js checks the same caps.
+const M1_CAP = 4, M1_PIECE = 9;
 const VAL = { r: 900, c: 450, n: 400, a: 200, b: 200, p: 100, k: 0 };
 
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
@@ -64,7 +67,8 @@ function mate0(c) {
   if (n === 2) tier = check ? 'e' : 'm';
   else if (n === 3) tier = check && victim !== 'r' && !sac(board, k0, st) ? 'm' : 'h';
   else if (n >= 4) tier = 'h';
-  return [{ g, n, tier, fen, ok: tree, quiet: !check, stale, by: atEnd, nodes: s.nodes }];
+  const pat = n === 1 ? X.matePattern(fen, keys[0]) : '';
+  return [{ g, n, tier, fen, ok: tree, quiet: !check, stale, by: atEnd, pat, key: keys[0], nodes: s.nodes }];
 }
 // A search that hits its node cap: drop the candidate.
 function capped(fn, c) {
@@ -111,6 +115,10 @@ function defend0(c) {
   return [{ g: 'def', n: 1, k, tier, fen, ok: tree }];
 }
 
+// tools/xiangqi-m1-mix.js reuses the checks above.
+module.exports = { mate, norm, M1_CAP, M1_PIECE };
+if (require.main !== module) return;
+
 // ---- read the sources ----
 const cands = [];
 const seen = new Set();
@@ -155,6 +163,8 @@ for (const pass of ['gen', 'wk']) {
     if (pz.stale) staleN++;
     // Mix of mating pieces: no more than half of a group mated by one kind of piece.
     if (pz.by && got[pz.g].filter((p) => p.by === pz.by).length >= Math.ceil(WANT[pz.g] / 2)) continue;
+    if (pz.pat && (got.m1.filter((p) => p.pat === pz.pat).length >= M1_CAP ||
+      got.m1.filter((p) => p.pat[0] === pz.pat[0]).length >= M1_PIECE || got.m1.some((p) => p.key === pz.key && p.pat === pz.pat))) continue;
     pz.src = c.src;
     got[pz.g].push(pz);
     perGame[c.game] = (perGame[c.game] || 0) + 1;

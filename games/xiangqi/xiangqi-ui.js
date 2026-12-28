@@ -599,6 +599,11 @@
   if (st.result && !rec) finish();
   else if (!had) openSetup();
   else startThink();
+  // ?new: back from the puzzle page (v1.246.1): the New game box opens on the last Versus mode.
+  if (/[?&]new\b/.test(location.search)) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    if (!setupEl.classList.contains('show')) openSetup();
+  }
   // For the browser test.
   window.XiangqiUI = { get st() { return st; }, get meta() { return meta; }, get thinking() { return think.on; }, get paused() { return paused; } };
 })();

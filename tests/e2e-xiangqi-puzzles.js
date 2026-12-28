@@ -22,7 +22,7 @@ function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) 
   fs.mkdirSync(OUT, { recursive: true });
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [], outside = [];
@@ -61,6 +61,23 @@ function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) 
     await shot('list-' + w + '-light');
   }
   await page.setViewportSize({ width: 390, height: 844 });
+
+  // ---- v1.246.1 Back on the list: to the Chinese Chess page, New game box open on Versus ----
+  check((await page.textContent('header .back')).includes('Back'), 'list: header button is Back');
+  await Promise.all([page.waitForURL(/games\/xiangqi\/$/), page.click('header .back')]);
+  await page.waitForSelector('#setup.show');
+  check(await page.getAttribute('#setup [data-v="two"]', 'aria-pressed') === 'true' || await page.getAttribute('#setup [data-v="cpu"]', 'aria-pressed') === 'true',
+    'Back: the New game box is open on Two players or vs computer');
+  check(!/new/.test(page.url()), 'Back: ?new is dropped from the address');
+  await shot('back-setup-390-light');
+  await page.click('#setup [data-v="puzzles"]');
+  await Promise.all([page.waitForURL(/puzzles\.html/), page.click('#su-go')]);
+  await page.waitForSelector('#groups .tier');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#setup.show');
+  check(/games\/xiangqi\/$/.test(page.url()), 'list: Esc goes back to Chinese Chess too');
+  await Promise.all([page.waitForURL(/puzzles\.html/), page.click('#setup [data-v="puzzles"]').then(() => page.click('#su-go'))]);
+  await page.waitForSelector('#groups .tier');
 
   // ---- tiles ----
   await page.click('#groups .tier[data-g="m2"]');
@@ -170,6 +187,8 @@ function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) 
   for (const w of [390, 320]) {
     await page.setViewportSize({ width: w, height: w === 390 ? 844 : 568 });
     await open(); await page.waitForSelector('#groups .tier'); await shot('list-' + w + '-dark');
+    await Promise.all([page.waitForURL(/games\/xiangqi\/$/), page.click('header .back')]);
+    await page.waitForSelector('#setup.show'); await shot('back-setup-' + w + '-dark');
     await open('#p=m3-1'); await page.waitForSelector('#scr-play:not([hidden])'); await shot('start-' + w + '-dark');
   }
   await page.evaluate(() => localStorage.setItem('og.theme.v1', 'light'));

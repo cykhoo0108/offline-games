@@ -5,6 +5,19 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.239.0', date: '2026-12-28', items: [
+      { g: ['app'], h: 'Four festivals a year', t: 'Pip Passport: four festivals a year. Kite Week (1-7 Mar), Rain Week (1-7 Jun), Lantern Week (1-7 Sep) and Snow Week (15-21 Dec). Each has its own task and a banner on Home.' },
+      { g: ['klondike', 'spider', 'golf', 'eights', 'gin', 'pipflip', 'tiptoe', 'xiangqi', 'gomoku'], np: 1, h: 'Festival looks', t: 'Card games: a Kite card back. Minesweeper: Raindrops. Chinese Chess: a Lantern River board. Gomoku: Snowball stones. Each comes with a festival sticker and a Pip piece.' },
+      { g: ['app'], h: 'Missed one? Shop or next year', t: 'Pip Passport: a festival look you missed waits in the shop at double price. Or play its task when it comes back next year.' },
+      { g: ['app'], h: 'Festival Book', t: 'Pip Passport: own one piece from each of the 4 festivals for the Festival Book and the title Festival Friend. The 8 week stickers set is now Week Keeper.' }
+    ] },
+    { version: 'v1.238.0', date: '2026-12-28', items: [
+      { g: ['piprails'], h: 'New world: Kite Coast', t: 'Pip Rails: a 6th world, Kite Coast, with Day and Night maps. Two rows carry the wind, a kite at each end. Track along a wind lane scores +2 a square. Open it with 16 solo quests.' },
+      { g: ['pipswap'], h: 'World 8: The Attic Trunk', t: 'Pip Swap: a new World 8, The Attic Trunk, with 20 levels and 2 bosses. Trunks open when you match their colour next to them, or with a blast. Beat a World 7 boss to open it.' },
+      { g: ['bugpath'], h: 'New: Pantry Raid', t: 'Bug Path: Pantry Raid, a pantry map whose waves never end. Your tree counts and your best wave is kept. No Crumbs or stars. Win all 5 stages of The Roof to open it.' },
+      { g: ['spider'], h: 'New: Red & Black', t: 'Spider: new Red & Black mode. A run moves and goes home when its colours take turns, red on black. Win 3 games at 2 or 4 suits to open it.' },
+      { g: ['app'], h: 'Open them sooner', t: 'Pip Passport: the Collection lists Kite Coast, the Attic Trunk, Pantry Raid and Red & Black. Pennies open them sooner. Your old wins and quests count.' }
+    ] },
     { version: 'v1.237.0', date: '2026-12-28', items: [
       { g: ['porch'], h: 'New: Pip Porch', t: 'Pip Porch: a new game of talk cards. Read a card out, answer it, listen. Three levels: First Look, Open Up and Look Back, plus Wild cards. No scores.' },
       { g: ['porch'], h: 'Pass the phone, face to face, or solo', t: 'Pip Porch: pass the phone for 2 to 8, lay it flat for 2, or keep a Solo journal with one card a day. Your notes stay on this phone.' },

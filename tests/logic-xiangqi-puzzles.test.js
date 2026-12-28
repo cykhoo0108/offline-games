@@ -58,6 +58,30 @@ test('xiangqi puzzles: every mate is a forced mate in exactly n, with the stored
   });
 });
 
+// Same caps as tools/xiangqi-puzzles.js (M1_CAP, M1_PIECE): Mate in 1 must not be mostly one kind of mate.
+test('xiangqi puzzles: mate in 1 mixes mating pieces and patterns, no near-copies', () => {
+  const m1 = LIST.filter((p) => p.g === 'm1'), pat = {}, piece = {}, seen = new Set();
+  m1.forEach((p) => {
+    const key = Object.keys(p.ok)[0], k = X.matePattern(p.fen, key);
+    pat[k] = (pat[k] || 0) + 1; piece[k[0]] = (piece[k[0]] || 0) + 1;
+    assert.ok(!seen.has(k + key), p.id + ': same pattern and key move as another (' + k + ' ' + key + ')');
+    seen.add(k + key);
+  });
+  assert.ok(m1.length >= 30, 'at least 30 mate in 1');
+  Object.keys(pat).forEach((k) => assert.ok(pat[k] <= 4, k + ': ' + pat[k] + ' puzzles, at most 4'));
+  Object.keys(piece).forEach((k) => assert.ok(piece[k] <= Math.ceil(m1.length / 4), k + ' mates ' + piece[k] + ' of ' + m1.length));
+  'RNCP'.split('').forEach((k) => assert.ok((piece[k] || 0) >= 4, k + ' mates at least 4'));
+  assert.ok(Object.keys(pat).filter((k) => /disc|double/.test(k)).length >= 2, 'combos: discovered or double checks');
+  assert.ok(Object.keys(pat).length >= 8, 'at least 8 patterns');
+  // The first 8 tiles show at least 3 mating pieces.
+  assert.ok(new Set(m1.slice(0, 8).map((p) => X.matePattern(p.fen, Object.keys(p.ok)[0])[0])).size >= 3, 'first tiles mixed');
+});
+test('xiangqi puzzles: matePattern names the mate', () => {
+  assert.equal(X.matePattern('2C2k3/3Ran3/3ab4/4c4/4R4/8p/9/1r2B4/4Nr3/3AKA3 w', 'd8d9'), 'R-file-double');
+  assert.equal(X.matePattern('2C2k3/4R4/2N6/P8/9/9/9/9/4A4/1r1AK1c2 w', 'c7d9'), 'N-jump-disc');
+  assert.equal(X.matePattern('r1bak1nR1/4a4/2n6/p1C1p4/6b1r/9/P1P3P2/N3C4/9/1RBAKAB1c w', 'h9g9'), 'R-rank');
+});
+
 test('xiangqi puzzles: defend: they threaten mate, only the stored moves stop it, each reply is legal', () => {
   LIST.filter((p) => p.g === 'def').forEach((p) => {
     const g = X.parse(p.fen), k = p.k || 1;

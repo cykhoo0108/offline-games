@@ -9,6 +9,24 @@ in the menu footer):
 
 
 
+## v1.247.0
+
+- Explore games (it_016154f2; design, static and animated mocks and build shots in `offline-apps-design/new-ideas/explore/`).
+- New home view `#explore`: an Explore games button next to All games and a menu row. 8 profiles, each a fixed, ranked list
+  of 15 games with a why line (`js/menu/explore-data.js`, data only). Shows the first 4 not in My games
+  (`js/menu/explore.js`, pure), with Add and Play (`js/menu/explore-ui.js`, `css/explore.css`). Last profile in `og.explore.v1`.
+- Tests `logic-explore` (15 real ids a list, no dupes, Home filter, top-4 order, precache), `e2e-explore` (390/320,
+  light/dark: open, pick, filter, add refresh, few/all notes, remembered, menu, 0 outside requests).
+
+## v1.246.1
+
+- Chinese Chess puzzles fix (it_2e2c0bd5, user report). Mate in 1 was mostly chariot slides (18 of 36). Now each mate
+  kind (`X.matePattern`: piece, move shape, discovered or double check) has at most 4 puzzles and each mating piece at
+  most 9; near-copies (same kind and key move) are gone. 25 kept (ids kept), 11 new from our own games, each proved
+  (`tools/xiangqi-mine.js --m1`, `tools/xiangqi-m1-mix.js`). Chariot 9, horse 9, cannon 9, soldier 9. Daily unchanged.
+- The puzzle list's header button is Back (Esc and the phone's back too): to the Chinese Chess page with the New
+  game box open (`?new`). Tests: the mix test in `logic-xiangqi-puzzles`, Back in `e2e-xiangqi-puzzles`.
+
 ## v1.246.0
 
 - Chinese Chess puzzles (it_efce271e; design, mocks and shots in `offline-apps-design/new-ideas/xiangqi-puzzles/`).

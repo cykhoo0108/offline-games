@@ -416,14 +416,18 @@
   // Stats (#stats, or #stats-<Stats id> that also opens that game's sheet at its stats; js/menu/stats.js).
   function isCats() { return (root.location && root.location.hash) === '#categories'; }
   function isStats() { return /^#stats(-|$)/.test((root.location && root.location.hash) || ''); }
+  // v1.247.0 Explore games (#explore, js/menu/explore-ui.js).
+  function isExplore() { return (root.location && root.location.hash) === '#explore'; }
   function showView(doc) {
-    var cats = isCats(), stats = !cats && isStats(), vm = doc.getElementById('view-mine'), vc = doc.getElementById('view-cats'), vs = doc.getElementById('view-stats');
+    var cats = isCats(), stats = !cats && isStats(), ex = !cats && !stats && isExplore(), home = !cats && !stats && !ex,
+      vm = doc.getElementById('view-mine'), vc = doc.getElementById('view-cats'), vs = doc.getElementById('view-stats'), ve = doc.getElementById('view-explore');
     if (!vm || !vc) return;
-    if (cats || stats) editing = false;
-    vm.hidden = cats || stats;
+    if (!home) editing = false;
+    vm.hidden = !home;
     vc.hidden = !cats;
     if (vs) vs.hidden = !stats;
-    [['tab-mine', !cats && !stats], ['tab-cats', cats], ['m-stats', stats], ['home-btn', !cats && !stats]].forEach(function (t) {
+    if (ve) ve.hidden = !ex;
+    [['tab-mine', home], ['tab-cats', cats], ['m-stats', stats], ['m-explore', ex], ['home-btn', home]].forEach(function (t) {
       var a = doc.getElementById(t[0]);
       if (!a) return;
       if (t[1]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -439,21 +443,22 @@
     drawMine(doc);
     drawContinue(doc);
     if (stats && priv.showStats) priv.showStats();
+    if (ex && priv.showExplore) priv.showExplore(doc);
   }
   function wireViews(doc) {
-    // hash: '' (My games), '#categories' or '#stats'.
+    // hash: '' (My games), '#categories', '#stats' or '#explore'.
     function go(hash) {
       return function (e) {
         if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        if (hash !== (isCats() ? '#categories' : isStats() ? root.location.hash : '')) {
+        if (hash !== (isCats() ? '#categories' : isStats() ? root.location.hash : isExplore() ? '#explore' : '')) {
           try { root.history.pushState(null, '', hash || root.location.pathname + root.location.search); } catch (err) { root.location.hash = hash.slice(1); }
           showView(doc);
           root.scrollTo(0, 0);
         }
       };
     }
-    [['tab-mine', ''], ['tab-cats', '#categories'], ['add-more', '#categories'], ['m-stats', '#stats'], ['home-btn', '']].forEach(function (t) {
+    [['tab-mine', ''], ['tab-cats', '#categories'], ['add-more', '#categories'], ['m-stats', '#stats'], ['m-explore', '#explore'], ['explore-go', '#explore'], ['home-btn', '']].forEach(function (t) {
       var a = doc.getElementById(t[0]);
       if (a) a.addEventListener('click', go(t[1]));
     });

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/fest-card.css">
   <link rel="stylesheet" href="css/fest-season.css">
   <link rel="stylesheet" href="css/backup.css">
+  <link rel="stylesheet" href="css/explore.css">
 </head>
 <body>
   <!-- v1.202.0 one slim row: Search and the menu; v1.211.0 Home (My games) at the left. The name is on About (the footer) and in the hidden h1. -->
@@ -40,6 +41,7 @@
     <nav aria-label="Go to">
       <a class="m-row" id="tab-mine" href="./" aria-current="page">My games</a>
       <a class="m-row" id="tab-cats" href="#categories">Categories <span class="tab-new" id="cats-new" hidden></span></a>
+      <a class="m-row" id="m-explore" href="#explore">Explore games <span class="tab-new">New</span></a>
       <a class="m-row" id="m-news" href="whatsnew/">What’s new</a>
       <a class="m-row" id="m-stats" href="#stats">Stats</a>
       <a class="m-row" id="m-pass" href="passport/" hidden>Passport <span class="ln-badge ln-rb" id="m-pass-n" aria-hidden="true" hidden></span></a>
@@ -132,13 +134,15 @@
       <h2 class="t-head m-head"><span id="mine-h">My games</span><button type="button" class="t-btn" id="mine-edit" aria-pressed="false" aria-controls="mine-list">Edit</button></h2>
       <ul id="mine-list" class="cards"></ul>
       <p class="m-empty" id="mine-empty" hidden>No games here yet. Add some from Categories.</p>
-      <a class="btn add-more" id="add-more" href="#categories">All games<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <!-- v1.247.0 Explore games (#explore, js/menu/explore-ui.js) next to All games -->
+      <div class="mine-go"><a class="btn add-more" id="add-more" href="#categories">All games<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn add-more" id="explore-go" href="#explore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore games</a></div>
     </section>
     </div>
     <div id="view-cats" hidden>
       <h2 class="vh">Categories</h2>
       <div id="groups"></div>
     </div>
+    <div id="view-explore" hidden></div>
     <div id="view-stats" hidden>
       <h2 class="t-head"><span>Stats</span></h2>
       <ul class="st-list" id="st-list" aria-label="Your stats, one row a game"></ul>
@@ -177,6 +181,9 @@
   <script src="js/menu/sheet.js"></script>
   <script src="js/stats-view.js"></script>
   <script src="js/menu/stats.js"></script>
+  <script src="js/menu/explore-data.js"></script>
+  <script src="js/menu/explore.js"></script>
+  <script src="js/menu/explore-ui.js"></script>
   <script src="js/menu/draw.js"></script>
   <script src="js/menu/topbar.js"></script>
   <script src="js/whatsnew-card.js"></script>

@@ -135,7 +135,7 @@
   // A tap on the backdrop (the dialog box itself, outside its panel) closes it.
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeMenu(); });
   // My games and Categories are routed by draw.js (their own click handlers); then the sheet closes.
-  ['tab-mine', 'tab-cats', 'm-news', 'm-stats'].forEach(function (id) { $(id).addEventListener('click', function () { closeMenu(); }); });
+  ['tab-mine', 'tab-cats', 'm-explore', 'm-news', 'm-stats'].forEach(function (id) { $(id).addEventListener('click', function () { closeMenu(); }); });
   $('m-about').addEventListener('click', function (e) {
     e.preventDefault();
     keep = true;
