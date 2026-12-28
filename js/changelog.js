@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.243.1', date: '2026-12-28', items: [
+      { g: ['dice'], h: 'Warrior rage vs threats', t: 'Pip Climb: Warrior\u2019s Deep Rage box now also helps with threats on. A foe hit of 5 or more past your block gives 1 more Fury.' }
+    ] },
     { version: 'v1.243.0', date: '2026-12-28', items: [
       { g: ['app'], h: 'New: the Link Book', t: 'Pip Passport: a new Links tab. Each game has a page: what other games give it, and what it gives them.' },
       { g: ['app'], h: 'Find the ??? links', t: 'Pip Passport: a link you have not found shows ??? and what it gives. Find it in play and it turns over with a tick.' },
@@ -55,13 +58,7 @@
       { g: ['piprows'], h: 'New game: Pip Rows', t: 'Pip Rows: a new dice game in Quick play. Roll 6 dice and cross numbers in 4 rows, left to right only. Skip too many and you lose points.' },
       { g: ['piprows'], h: 'Bots or friends', t: 'Pip Rows: play 1 to 3 Pip bots (Easy, Fair or Sharp), or pass one phone round 2 to 5 people. Tap a row to cross its lit box.' },
       { g: ['piprows'], h: 'Daily and dice codes', t: 'Pip Rows: a Daily for everyone, and codes like R-40718: same code, same dice. Undo your last mark before you pass. Light and dark.' }
-    ] },
-    { version: 'v1.234.0', date: '2026-12-28', items: [
-      { g: ['pipswap'], h: 'New: Calm Swap', t: 'Pip Swap: new Calm Swap. Play a level you won again with no move limit. No stars and no loss. Beat a World 2 boss to open it.' },
-      { g: ['dice'], h: 'New: the Echo Tower', t: 'Pip Climb: new Echo Tower. 5 fights, the same on every phone all week, with no hero tree. Your best of the week stays. Win a run at Level 2 to open it.' },
-      { g: ['piprails'], h: 'New: Long Trip', t: 'Pip Rails: new Long Trip in Solo. Play a world\u2019s Day map, then its Night map with the same pencil, for one score. Get 4 quests on 2 worlds to open it.' },
-      { g: ['app'], h: '3 more gated modes', t: 'Pip Passport: the Collection lists the 3 new modes under Gated modes. Your old wins and quests count.' }
-    ] },
+    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

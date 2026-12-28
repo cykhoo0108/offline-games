@@ -97,7 +97,7 @@
     // respec frees it); tier 3: the branch's last box. Today's ids kept (saves); a split's new part has a new id.
     // Warrior
     { id: 'w-start', tree: 'warrior', br: 'A', tier: 1, row: 0, name: 'Hot Blood', cost: R[0], req: [], fx: { skillStart: 1 }, text: 'Start each fight with Fury 1 (new runs: codes with a weapon letter).' },
-    { id: 'w-max', tree: 'warrior', br: 'A', tier: 1, row: 1, name: 'Deep Rage', cost: R[1], req: ['w-start'], fx: { skillMax: 1 }, text: 'Fury goes up to 4, not 3.' },
+    { id: 'w-max', tree: 'warrior', br: 'A', tier: 1, row: 1, name: 'Deep Rage', cost: R[1], req: ['w-start'], fx: { skillMax: 1, furyThr: 1 }, text: 'Fury goes up to 4, not 3. With threats on, a foe hit that deals 5 or more past your block gives 1 more Fury.' },   // v1.243.1 furyThr: full L3 + all threats Sword 4 -> 12.5 (no threats: no change)
     { id: 'w-art', tree: 'warrior', br: 'A', tier: 1, row: 1, name: 'Drum Call', cost: R[1], req: ['w-start'], fx: { art: 1 }, text: 'Battle Drum shows up more often (an extra pick).' },
     { id: 'w-rg', tree: 'warrior', br: 'A', tier: 2, row: 2, pick: 'w-a', name: 'Rage Guard', cost: R[2], req: ['w-max'], fx: { furyBlk: 1 }, text: 'When you spend Fury, block 1 for each stack.' },   // v1.65.0: 1 (was 2)
     { id: 'w-sf', tree: 'warrior', br: 'A', tier: 2, row: 2, pick: 'w-a', name: 'Short Fuse', cost: R[2], req: ['w-max'], fx: { skillStart: 1 }, text: 'Each fight starts with Fury 1 more.' },

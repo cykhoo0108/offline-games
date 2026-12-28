@@ -33,7 +33,7 @@ test('v1.85.0 trees: the full tree (first side of each pick) gives the v1.84.0 n
     druid: { hp: 2, camp: 2, bud: 2, boost2: 1, art: 1, gdice: 1, rest1: 1, twig: 1, seed2: 1, winHeal: 1 },
     magician: { hp: 2, gold: 10, rr: 1, kFirst: 1, kPair: 2, art: 1, kRun: 1, kSecond: 1, kHigh: 1, winHeal: 1 }
   };
-  const NEW = { warrior: { furyKeep: 1 }, archer: { camp: 1 }, mage: { camp: 1 }, guardian: { camp: 1 }, druid: {}, magician: { camp: 1 } };   // Simmer: 2 boxes (a quarter, then half)
+  const NEW = { warrior: { furyKeep: 1, furyThr: 1 }, archer: { camp: 1 }, mage: { camp: 1 }, guardian: { camp: 1 }, druid: {}, magician: { camp: 1 } };   // Simmer: 2 boxes (a quarter, then half)
   const own = legalFull();
   D.CLASSES.forEach((k) => {
     const want = Object.assign({}, common);
@@ -191,4 +191,24 @@ test('v1.85.0 Pip income: the level and threat numbers', () => {
   assert.deepStrictEqual(M.MULT10, [5, 7, 9, 15], 'v1.89.0: levels 0-3, level 3 pays as level 5 did');
   const all = Object.fromEntries(M.THREATS.map((x) => [x.id, x.ranks]));
   assert.equal(M.pips(Object.assign({}, s, { level: 3, thrPick: all })), Math.floor(42 * M.MULT10[3] * (100 + M.THREAT_PCT * M.MAX_PTS) / 1000));
+});
+
+test('v1.243.1 Deep Rage on a threat run: a foe hit of D.FURY_BIG_AT or more past your block gives 1 more Fury', () => {
+  const all = Object.fromEntries(M.THREATS.map((x) => [x.id, x.ranks]));
+  // One foe move with every hit made big (f.add); Fury from 0. Returns the Fury after it and the move's hit count.
+  const go = (own, thr, block) => {
+    const s = fight('R3SN-48213', (r) => M.apply(r, own, thr));
+    const f = s.fight;
+    f.fury = 0; f.pBlock = block; f.add = 9; f.evade = false; f.dodge = false; f.stun = false; f.mute = 0;
+    const mv = D.intent(f);
+    assert.equal(mv.k, 'hit');
+    assert.ok(mv.n >= D.FURY_BIG_AT, 'a big hit');
+    D.endTurn(s);
+    return { fury: f.fury, x: mv.x };
+  };
+  const a = go(['w-start', 'w-max'], null, 0), b = go(['w-start', 'w-max'], all, 0);
+  assert.equal(a.fury, Math.min(4, a.x), 'no threats: 1 a hit');
+  assert.equal(b.fury, Math.min(4, 2 * b.x), 'threats: 2 a big hit');
+  assert.equal(go(['w-start'], all, 0).fury, Math.min(3, b.x), 'no Deep Rage: 1 a hit');
+  assert.equal(go(['w-start', 'w-max'], all, 99).fury, Math.min(4, b.x), 'all blocked: 1 a hit');
 });
