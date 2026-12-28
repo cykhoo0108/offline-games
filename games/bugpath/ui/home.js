@@ -336,7 +336,7 @@
   // the world cards' art: each card's room scene (house.js room()), built when Worlds shows, once a size
   function paintCards() {
     if (!window.BugPathBG || !BugPathBG.kit) return;
-    document.querySelectorAll('#home .wcar .wart:not(.ptart)').forEach(function (a) {   // (v1.235.0 Pantry Raid draws its own)
+    document.querySelectorAll('#home .wcar .wart').forEach(function (a) {
       var W = a.clientWidth, Hh = a.clientHeight, key = W + 'x' + Hh; if (!W || !Hh || a.dataset.k === key) return;
       a.dataset.k = key; a.innerHTML = House.room(+a.dataset.art, W, Hh, null, null);
     });

@@ -52,12 +52,12 @@
     var tags = '<div class="tags"><span>endless</span><span>tree on</span><span>best wave</span></div>';
     if (!g.open) {
       return '<section class="ptw wc-pt pantry locked" data-w="7" style="--i:' + k + '" tabindex="0" role="button" aria-label="Pantry Raid, locked. ' + esc(g.line) + '">' +
-        '<span class="wart ptart" aria-hidden="true">' + art() + '</span><span class="lockb" aria-hidden="true">' + LOCK + '</span>' +
+        '<span class="ptart" aria-hidden="true">' + art() + '</span><span class="lockb" aria-hidden="true">' + LOCK + '</span>' +
         '<div class="wb">' + head + '<div class="lockl wst off"><b>' + esc(g.ready ? 'Ready in your Passport Collection' : 'Roof stages won') + '</b><span class="nn">' + g.have + '/' + g.need + '</span><span class="pbar"><i data-to="' + (g.need ? g.have / g.need : 0) + '"></i></span></div>' +
         '<p class="ptline">' + esc(g.line) + '</p>' + tags + '</div></section>';
     }
     return '<section class="ptw wc-pt pantry" data-w="7" style="--i:' + k + '" tabindex="0" role="button" aria-label="Pantry Raid. Best: wave ' + r.best + ', ' + r.runs + (r.runs === 1 ? ' run' : ' runs') + '. Play.">' +
-      '<span class="wart ptart" aria-hidden="true">' + art() + '</span><div class="wb">' + head +
+      '<span class="ptart" aria-hidden="true">' + art() + '</span><div class="wb">' + head +
       '<div class="wst ptbest"><span>Best</span> <b>' + (r.best ? 'wave ' + r.best : '\u2014') + '</b> <small>' + r.runs + (r.runs === 1 ? ' run' : ' runs') + '</small></div>' +
       tags + '<p class="cnext">Your tree counts. No Crumbs, no stars: just how far.</p></div></section>';
   };
