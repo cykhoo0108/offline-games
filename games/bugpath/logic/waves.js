@@ -68,6 +68,7 @@
   function queueOf(s, w) {
     var m = MAPS[s.map], at = 0, groups = wavesOf(s)[w - 1] || [], scale = (s.ch && m.chHp || m.hp) * (1 + HP_STEP * (w - 1)), np = s.roads || s.paths.length, n = 0, Q = [];
     var MS = s.mk ? s.mkS : null, acc = 0, last = null;
+    if (s.endless) scale = Math.round(scale * priv.pantryHp(w) * 10000) / 10000;   // v1.235.0 Pantry Raid: health grows faster from its wave 10 on
     if (MS && (s.mk & 1)) scale = Math.round(scale * (1 + MS.hp) * 10000) / 10000;   // Thick Hide (bosses too)
     var pick = s.routes ? turns(s.routes, s.swap ? w - 1 : null) : null;
     // v1.130.0 boss escorts (boss-combos 2a, pick A): a boss goes out first, at the start of the group listed just before
@@ -112,7 +113,8 @@
     }
     Q.sort(function (a, b) { return a.at - b.at; });
     Q.forEach(function (q) { delete q.road; });
-    if (s.tiers && w >= s.tiers.from) tierUp(s, Q, w, s.tiers.per20);
+    var tz = s.endless ? priv.pantryTiers(w) : s.tiers;   // v1.235.0 Pantry Raid: more Elites and Leaders as the waves go on
+    if (tz && w >= tz.from) tierUp(s, Q, w, tz.per20);
     if (MS && (s.mk & 4) && w >= 6) tierUp(s, Q, w, [MS.e, MS.l], 1);   // Elite Call: more, at plain gold, from wave 6 (its sheet line; the stage's own tiers may start later)
     hideUp(s, Q, w);
     themeUp(s, Q, w);

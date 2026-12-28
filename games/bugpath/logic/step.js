@@ -582,7 +582,8 @@
   function waveGold(s, w) { return waveBonus(w) + ((s.mods && s.mods.waveGold) || 0); }
   // The boss of a wave (1-based), or null.
   // Bug Path review fix 10: a run's wave list (a Challenge on a stage with chWaves keeps its own list and health).
-  function wavesOf(s) { var m = MAPS[s.map]; return (s.ch && m.chWaves) || m.waves; }
+  function wavesOf(s) { if (s.endW) return priv.endGrow(s);   // v1.235.0 Pantry Raid: the run's own endless list (logic/pantry.js)
+    var m = MAPS[s.map]; return (s.ch && m.chWaves) || m.waves; }
   function bossOf(mapId, w) {   // mapId: a stage, or a run (its own list)
     var g = ((typeof mapId === 'object' ? wavesOf(mapId) : MAPS[mapId].waves)[w - 1] || []).filter(function (x) { return BUGS[x[0]].boss; })[0];
     return g ? g[0] : null;

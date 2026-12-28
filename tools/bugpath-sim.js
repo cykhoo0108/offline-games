@@ -8,6 +8,8 @@
 // EARLY=1 (review fix 12): the smart bot calls each wave early, as soon as its last bug is out (off by default: the bands).
 // Each bot follows a build list; tiles are picked from the 3 best by path cover (seeded random).
 // tests/logic-bugpath.test.js requires run() for its bot checks.
+// CASUAL=1 (v1.235.0 Pantry Raid, tools/bugpath-pantry-sim.js): a casual human-like player: a square from the 6 best
+// (not 3), builds and upgrades only every 3 s (not 1 s), forgets 1 upgrade in 5. Off by default (the bands).
 const BP = require('../games/bugpath/bugpath.js');
 
 function rngOf(seed) { let x = seed * 2654435761 >>> 0 || 1; return () => ((x = (x ^= x << 13, x ^= x >>> 17, x ^= x << 5) >>> 0) / 4294967296); }
@@ -47,7 +49,7 @@ function bestTile(s, k, rnd) {
     list.push([k === 'trap' || k === 'sugar' ? roadCover(s, c, r) : cover(s, k, c, r), c, r]);
   }
   list.sort((a, b) => b[0] - a[0]);
-  return list[Math.floor(rnd() * Math.min(3, list.length))];
+  return list[Math.floor(rnd() * Math.min(CASUAL() ? 6 : 3, list.length))];
 }
 
 const SMART = ['pin', 'pin', 'ink', 'up pin', 'glue', 'up pin', 'ink', 'lamp', 'stamp', 'up ink', 'up ink', 'up stamp', 'up glue',
@@ -91,6 +93,7 @@ const MIX_AUTO = { 1: 'ink', 2: 'water', 3: 'ink', 4: 'water', 5: 'oil', 6: 'wat
 if (process.env.HPX) process.env.HPX.split(',').forEach((x) => { const [m, k] = x.split(':'); BP.MAPS[m].hp *= +k; });
 if (process.env.MKK) process.env.MKK.split(',').forEach((x) => { const [w, k] = x.split(':'); BP.MARK_K[w] = +k; });
 const EARLY = process.env.EARLY === '1';
+const CASUAL = () => process.env.CASUAL === '1';
 function act(s, plan, rnd) {
   for (let guard = 0; guard < 5 && plan.length; guard++) {
     const it = plan[0];
@@ -143,7 +146,7 @@ function run(bot, seed, map, tree) {
   // World 3 (v1.99.0): the bot takes Pin, Ink, Glue, Lamp, Stamp and the Pepper Shaker (6 of the 8 towers).
   // v1.126.0 worlds 3-5: Sharp Eye (Pin row 3 a, Quick Pins see) over Sky Pin; the Roof keeps Sky Pin (rain shows Wet hidden bugs).
   const tr = treeOf(tree); if (tr['pin:2'] && W >= 3 && W <= 5) tr['pin:2'] = 'a';
-  const rnd = rngOf(seed), s = BP.newGame(map || 1, { tree: tr, kit: process.env.KIT ? process.env.KIT.split(',') : KITS[W] ? BP.REQUIRED[W].concat(KITS[W]) : undefined, mk: +(process.env.MK || 0) }), plan = BOTS[bot](rnd);
+  const rnd = rngOf(seed), s = BP.newGame(map || 1, { tree: tr, kit: process.env.KIT ? process.env.KIT.split(',') : KITS[W] ? BP.REQUIRED[W].concat(KITS[W]) : undefined, mk: +(process.env.MK || 0), seed: seed }), plan = BOTS[bot](rnd);
   // World 4 (v1.100.0): the dark: the bot builds 2 more Lamps early (and the Pepper Shaker as in the Kitchen).
   if (bot === 'smart' && W === 4) plan.splice(2, 0, 'lamp'), plan.splice(8, 0, 'lamp', 'up lamp');
   // v1.131.1 GLAMP=1: the Garage bot builds one Lamp more at plan step GLAMP_AT (12), for the Elder Dust. Off by default:
@@ -196,14 +199,15 @@ function run(bot, seed, map, tree) {
     plan.forEach((x) => { const k = x.replace('up ', ''); if (!fo.includes(k)) return out.push(x); if (x.startsWith('up ')) return; out.push(x, 'up ' + k, 'up ' + k); });
     plan.length = 0; plan.push(...out);
   }
-  const dt = 0.05; let tick = 0;
+  if (CASUAL()) for (let i = plan.length - 1; i >= 0; i--) if (plan[i].startsWith('up ') && rnd() < 0.2) plan.splice(i, 1);
+  const dt = 0.05, every = CASUAL() ? 60 : 20; let tick = 0;
   while (!s.over) {
     // v1.128.0 TB=sugar: between waves keep 1 Sugar Cube up (40 gold to spare)
     if (s.keepSugar && !s.towers.some((t) => t.k === 'sugar') && s.gold >= BP.costOf(s, 'sugar') + 40) { const tl = bestTile(s, 'sugar', rnd); if (tl) BP.build(s, 'sugar', tl[1], tl[2]); }
     act(s, plan, rnd);
     if (!s.running) BP.startWave(s);
     while (s.running && !s.over && s.time <= 5000) {
-      BP.step(s, dt); if (++tick % 20 === 0) act(s, plan, rnd);
+      BP.step(s, dt); if (++tick % every === 0) act(s, plan, rnd);
       if (EARLY && BP.canCall(s)) { act(s, plan, rnd); BP.callEarly(s); }   // review fix 12, EARLY=1: call each wave as soon as its last bug is out
     }
     if (s.time > 5000) break;

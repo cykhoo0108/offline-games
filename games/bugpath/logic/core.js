@@ -22,7 +22,7 @@
   priv.treeSpent = treeSpent; priv.upAt = upAt; priv.waveBonus = waveBonus; priv.worldOf = worldOf;
   priv.worldOpen = worldOpen; priv.worldStarCrLeft = worldStarCrLeft; priv.worldStars = worldStars;
   // Node (tests, tools/bugpath-sim.js): the data files first; in the page index.html loads them before this file.
-  if (typeof module !== 'undefined' && module.exports && !(root.BugPathData && root.BugPathData.TREE)) { require('../data/towers.js'); require('../data/effects.js'); require('../data/bugs.js'); require('../data/worlds.js'); require('../data/themes.js'); require('../data/tree.js'); }
+  if (typeof module !== 'undefined' && module.exports && !(root.BugPathData && root.BugPathData.TREE)) { require('../data/towers.js'); require('../data/effects.js'); require('../data/bugs.js'); require('../data/worlds.js'); require('../data/pantry.js'); require('../data/themes.js'); require('../data/tree.js'); }
   var DATA = root.BugPathData = root.BugPathData || {};
   var FORKS = DATA.FORKS, FORK_TODAY = DATA.FORK_TODAY, TOWERS = DATA.TOWERS, ORDER = DATA.ORDER, NEEDLE_HIT = DATA.NEEDLE_HIT, NEEDLE_RATE = DATA.NEEDLE_RATE, NEEDLE_AIR = DATA.NEEDLE_AIR, BUGS = DATA.BUGS, WORLDS = DATA.WORLDS, STARS_TO_OPEN = DATA.STARS_TO_OPEN, TOWER_WORLD = DATA.TOWER_WORLD, REQUIRED = DATA.REQUIRED, KIT = DATA.KIT, MAPS = DATA.MAPS, MAP_IDS = DATA.MAP_IDS, BRANCHES = DATA.BRANCHES, TREE = DATA.TREE, LAMP_BIG = DATA.LAMP_BIG, STATUS = DATA.STATUS, AIMED = DATA.AIMED, COMBO = DATA.COMBO, BIG_X = DATA.BIG_X, AURAS = DATA.AURAS, WATER_T = DATA.WATER_T, WATER_BONUS = DATA.WATER_BONUS, GLUE_MARK = DATA.GLUE_MARK, BASES = DATA.BASES, BASE_ORDER = DATA.BASE_ORDER, ROW_COST = DATA.ROW_COST, RESPEC = DATA.RESPEC;
 
@@ -53,7 +53,8 @@
   var PIN_AIR = 0.67;   // v1.155.0 a Pin (not Big Needle) on a flyer
   var WIN_X = 1.3, WIN_T = { lamp: 1, mirror: 1 };   // v1.126.0 window light (env-effects): a Lamp or Mirror there +30% range
   var HIDE_FROM = { 3: [5, 10], 4: [1, 6], 5: [5, 10], 6: [4, 8] }, HIDE_BOSS = { smother: 1 };
-  function worldOf(m) { for (var i = 0; i < WORLDS.length; i++) if (WORLDS[i].stages.indexOf(m) >= 0) return WORLDS[i]; return WORLDS[0]; }
+  function worldOf(m) { var M = DATA.MAPS[m]; if (M && M.world) return WORLDS[M.world - 1];   // v1.235.0 Pantry Raid (map 31): the Kitchen's look and rules, in no world's stages
+    for (var i = 0; i < WORLDS.length; i++) if (WORLDS[i].stages.indexOf(m) >= 0) return WORLDS[i]; return WORLDS[0]; }
   var HP_STEP = 0.05; // bug health grows 5% a wave (bosses too)
 
   function waveBonus(w) { return 25 + 5 * w; } // w = 1-based wave just cleared
