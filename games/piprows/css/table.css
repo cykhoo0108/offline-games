@@ -51,7 +51,7 @@
 .hist { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
 .hist::-webkit-scrollbar { display: none; }
 .hist .cap { margin: 0; align-self: center; flex: none; }
-.hist .r { flex: none; min-width: 46px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 2px 6px; font-size: .72rem; color: var(--muted); line-height: 1.15; }
+.hist .r { flex: none; min-width: 46px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 2px 6px; font-size: var(--fs-min); color: var(--muted); line-height: 1.15; }
 .hist .r b { display: block; font-family: var(--serif); font-size: 1.1rem; color: var(--fg); }
 .hist .r.now { border: 2px solid var(--pencil); }
 

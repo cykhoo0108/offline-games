@@ -30,6 +30,7 @@ function check(ok, msg) {
   process.on('exit', () => server.kill());
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   const page = await context.newPage();
   const errors = [];

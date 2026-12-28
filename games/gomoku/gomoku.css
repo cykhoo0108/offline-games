@@ -1,9 +1,9 @@
 /* Gomoku: a ruled paper board like Chinese Chess, black and white stones on the points. */
 .gm {
   /* 15 x 15 points. The largest square that fits the width and the height left over (v1.218.1):
-     --keep is the bar, status, buttons and View row (231px; Face-to-face's top line adds 42px).
+     --keep is the bar, status, buttons and View row (185px, v1.251.0: the View row moved to More; Face-to-face's top line adds 42px).
      A phone keeps the 300px floor, so its board is as before; a tablet fills the screen. */
-  --keep: 231px;
+  --keep: 185px;
   --side: 8px;
   --room: calc(100vh - var(--keep) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   --room: calc(100dvh - var(--keep) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -19,7 +19,7 @@
   align-items: center;
   gap: 6px;
 }
-.gm.ftf { --keep: 273px; }
+.gm.ftf { --keep: 227px; }
 @media (min-width: 600px) { .gm { --side: 24px; } }
 .status, .tools, .view, .game-info, .howto, .hint { width: min(var(--board), 560px); }
 .status, .tools, .view { padding: 0 4px; }
@@ -142,9 +142,9 @@
 .th-key .sw.guard { border-width: 2px; border-style: dashed; }
 .th-key .sw.can { border-color: var(--pencil); border-width: 2.5px; }
 .th-key .sw.free::after { content: "!"; position: absolute; right: -9px; top: -9px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--spot); color: var(--spot-fg); font: 800 9px/12px var(--font); text-align: center; }
+  background: var(--spot); color: var(--spot-fg); font: 800 var(--fs-min)/12px var(--font); text-align: center; }
 .th-key .sw.can::after { content: "+"; position: absolute; right: -9px; bottom: -9px; width: 12px; height: 12px; border-radius: 2px;
-  background: var(--pencil); color: #fff; font: 800 10px/12px var(--font); text-align: center; }
+  background: var(--pencil); color: #fff; font: 800 var(--fs-min)/12px var(--font); text-align: center; }
 .th-note { margin: 12px 0 0 !important; font-size: .85rem; }
 /* Hints switch (New game and the ! sheet): a track and knob plus the word On or Off. */
 .tgl {

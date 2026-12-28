@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sudoku · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -54,16 +55,16 @@
       </div>
     </div>
     <p class="cross-line" id="cross-line" hidden>Cross: both long diagonals hold 1 to 9 too.</p>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Undo (U or Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
       <button id="erase" class="btn" type="button" title="Erase (Backspace)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12z"/><path d="m18 9-6 6M12 9l6 6"/></svg> Erase</button>
       <button id="notes" class="btn" type="button" aria-pressed="false" title="Notes (N)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg> Notes</button>
-      <button id="new" class="btn" type="button">New</button>
+      <button id="new" data-more="new" class="btn" type="button">New</button>
     </div>
     <div class="tools tools-3">
-      <button id="daily" class="btn" type="button" title="Today's puzzle, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
-      <button id="enter" class="btn" type="button" title="Play a puzzle code">Enter puzzle #</button>
-      <button id="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's puzzle, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
+      <button id="enter" data-more="code" class="btn" type="button" title="Play a puzzle code">Enter puzzle #</button>
+      <button id="share" data-more="share" class="btn" type="button" title="Share this puzzle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> Share</button>
     </div>
     <div id="pad" class="pad no-zoom" aria-label="Number pad"></div>
     <div class="hint-pair">
@@ -72,10 +73,10 @@
     </div>
     <p id="tr-line" class="tr-line" aria-live="polite" hidden></p>
     <div class="settings">
-      <button id="learn-btn" class="btn" type="button" title="Learn the solving tricks, one at a time">Learn</button>
-      <button id="challenge" class="btn" type="button" title="A shuffled Master or Extreme puzzle: Assist off, 2 mistakes at most, first try">Challenge</button>
-      <button id="assist" class="btn" type="button" aria-pressed="false" title="Shade full rows, columns and boxes, and where the chosen digit cannot go">Assist</button>
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button id="learn-btn" data-more="learn" class="btn" type="button" title="Learn the solving tricks, one at a time">Learn</button>
+      <button id="challenge" data-more="opt" class="btn" type="button" title="A shuffled Master or Extreme puzzle: Assist off, 2 mistakes at most, first try">Challenge</button>
+      <button id="assist" data-more="opt" class="btn" type="button" aria-pressed="false" title="Shade full rows, columns and boxes, and where the chosen digit cannot go">Assist</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
     <div class="looks lk-page" data-look-game="sudoku" data-look-key="og.sudoku.looks.v1" data-look-rec="sudoku"></div>
     <p class="hint">Keys: arrows move, 1–9 enter, Backspace erases, N notes, U undo, P pause, Esc resume. Timer pauses when you leave.</p>
@@ -139,40 +140,41 @@
   </div>
   <p id="pause-live" class="sr-only" aria-live="polite"></p>
   <p id="status" class="toast" role="status" aria-live="polite"></p>
-  <script src="lists/hard.js"></script>
-  <script src="lists/expert.js"></script>
-  <script src="lists/master.js"></script>
-  <script src="lists/extreme.js"></script>
-  <script src="../../js/mail.js"></script>
-  <script src="../../js/link-data.js"></script>
-  <script src="../../js/link.js"></script>
-  <script src="../../js/link-week.js"></script>
-  <script src="../../js/link-town.js"></script>
-  <script src="../../js/collect-data.js"></script>
-  <script src="../../js/link-collect.js"></script>
-  <script src="../../js/link-fest.js"></script>
-  <script src="../../js/mode-gate.js"></script>
-  <script src="../../js/stats.js"></script>
-  <script src="../../js/link-ui.js"></script>
-  <script src="../../js/link-toast.js"></script>
-  <script src="../../js/fx.js"></script>
-  <script src="sudoku.js"></script>
-  <script src="sudoku-cross.js"></script>
-  <script src="../../js/link-hint.js"></script>
-  <script src="../../js/link-late.js"></script>
-  <script src="sudoku-ui.js"></script>
-  <script src="sudoku-steps.js"></script>
-  <script src="data/lesson-text.js"></script>
-  <script src="data/lesson-grids.js"></script>
-  <script src="sudoku-learn.js"></script>
-  <script src="sudoku-learn-board.js"></script>
-  <script src="sudoku-learn-list.js"></script>
-  <script src="sudoku-trick-ui.js"></script>
-  <script src="sudoku-learn-lesson.js"></script>
-  <script src="../../js/collect-art.js"></script>
-  <script src="../../js/collect-art6.js"></script>
-  <script src="../../js/look-row.js"></script>
-  <script src="../../js/looks-auto.js"></script>
-  <script src="../../js/app.js" data-root="../../"></script>
+  <script defer src="lists/hard.js"></script>
+  <script defer src="lists/expert.js"></script>
+  <script defer src="lists/master.js"></script>
+  <script defer src="lists/extreme.js"></script>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="sudoku.js"></script>
+  <script defer src="sudoku-cross.js"></script>
+  <script defer src="sudoku-ui.js"></script>
+  <script defer src="sudoku-steps.js"></script>
+  <script defer src="data/lesson-text.js"></script>
+  <script defer src="data/lesson-grids.js"></script>
+  <script defer src="sudoku-learn.js"></script>
+  <script defer src="sudoku-learn-board.js"></script>
+  <script defer src="sudoku-learn-list.js"></script>
+  <script defer src="sudoku-trick-ui.js"></script>
+  <script defer src="sudoku-learn-lesson.js"></script>
+  <script defer src="../../js/more.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/mode-gate.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
+  <script defer src="../../js/link-hint.js"></script>
+  <script defer src="../../js/link-late.js"></script>
+  <script defer src="../../js/collect-art.js"></script>
+  <script defer src="../../js/collect-art6.js"></script>
+  <script defer src="../../js/look-row.js"></script>
+  <script defer src="../../js/looks-auto.js"></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+/* v1.250.0 Home: Configuration > Offline (js/offline-ui.js) */
+#cfg-off .tag { margin-left: 4px; font-size: var(--fs-min); }
+.off-help { margin: 0 0 8px; font-size: .85rem; line-height: 1.35; }
+.off-bar { display: block; width: 100%; height: 10px; margin: 10px 0 0; accent-color: var(--accent); }
+.off-bar[hidden] { display: none; }
+.off-say { margin: 6px 0 0; font-size: .85rem; line-height: 1.35; color: var(--muted); }
+.off-say:empty { margin: 0; }

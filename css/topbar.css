@@ -16,7 +16,7 @@
 .hb-b[aria-expanded="true"] { background: var(--card); box-shadow: inset 0 0 0 1px var(--fg); }
 .hb-new {
   position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
-  border-radius: 99px; background: var(--pencil); color: var(--bg); font: 700 .68rem/18px var(--font); text-align: center;
+  border-radius: 99px; background: var(--pencil); color: var(--bg); font: 700 var(--fs-min)/18px var(--font); text-align: center;
 }
 .hb-new[hidden] { display: none; }
 /* The bar is the top now: less room above the first section. */
@@ -47,6 +47,8 @@ button.m-row { appearance: none; border: 0; width: 100%; background: none; font:
 
 /* v1.204.0 Configuration: the same panel, a little wider; Effects (+ Vibrate) and Auto / Light / Dark. */
 .cfg-sheet { width: min(320px, calc(100vw - 16px)); padding: 6px 14px 16px; }
+/* v1.250.0 the sheet scrolls on a short phone (it grew an Offline row) */
+.cfg-sheet { max-height: calc(100vh - 60px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .cfg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cfg-top h2 { margin: 0; font-family: var(--serif); font-size: 1.15rem; }
 .cfg-l { margin: 10px 0 6px; color: var(--muted); font-size: .85rem; }

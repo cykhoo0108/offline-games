@@ -170,7 +170,8 @@ const PROG = { sh: { E: 26, W: 31, L: 40, G: 4 }, cr: 2, heroes: { cinder: 2, ri
     check(/The team fell/.test(card) && /No reward/.test(card), 'loss: the card says no reward');
     const tip = await page.evaluate(() => { const e = document.getElementById('ps-tip'); return e ? { id: e.getAttribute('data-tip'), t: e.textContent } : null; });
     check(tip && tip.id === 'combo' && /Tip: Make 3\+ sets in one drag/.test(tip.t), 'loss: one tip on the card (few combos: make 3+ sets in one drag)');
-    check(/Tip:/.test(await page.textContent('#live')), 'loss: the live line reads the tip');
+    // say() empties #live, then fills it 30 ms later (so a screen reader reads it again): wait for it.
+    check(await page.waitForFunction(() => /Tip:/.test(document.getElementById('live').textContent), null, { timeout: 2000 }).then(() => true, () => false), 'loss: the live line reads the tip');
     const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
     check(s.prog.sh.W === 31 && !s.prog.today.includes('s2') && s.run === null, 'loss: no shards, today\u2019s first win still there');
     await shot(page, 'loss-390');

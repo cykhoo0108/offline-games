@@ -25,12 +25,12 @@ button.prow { appearance: none; cursor: pointer; min-height: 44px; }
 .prow.seven { border: 2px solid var(--pf-gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-gold2) 35%, transparent); padding: 4px 7px 6px; }
 .who { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: .82rem; }
 .who b { font-family: var(--serif); font-size: .98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
-.who .bot { font-size: .68rem; border: 1px solid var(--line); border-radius: 8px; padding: 0 5px; color: var(--muted); }
+.who .bot { font-size: var(--fs-min); border: 1px solid var(--line); border-radius: 8px; padding: 0 5px; color: var(--muted); }
 .who .rs { color: var(--muted); font-variant-numeric: tabular-nums; }
 .who .tot { margin-left: auto; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .badge { width: 14px; height: 14px; display: inline-block; flex: none; background: var(--pc); }
 .s0 { border-radius: 50%; } .s1 { border-radius: 2px; } .s2 { clip-path: polygon(50% 0, 100% 100%, 0 100%); } .s3 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.tag { font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 9px; border: 1.5px solid currentColor; white-space: nowrap; }
+.tag { font-size: var(--fs-min); font-weight: 700; padding: 1px 6px; border-radius: 9px; border: 1.5px solid currentColor; white-space: nowrap; }
 .tag.stay { color: var(--ok); } .tag.bust { color: var(--danger); } .tag.go { color: var(--pencil); } .tag.seven { color: var(--pf-modfg); }
 .cards { display: flex; gap: 3px; margin-top: 3px; min-height: calc(var(--cw) * 1.36); align-items: flex-end; flex-wrap: wrap; row-gap: 4px; }
 .cards .sep { width: 4px; }
@@ -74,7 +74,7 @@ button.prow { appearance: none; cursor: pointer; min-height: 44px; }
 .deck .pc:nth-child(1) { position: absolute; top: -3px; left: -3px; }
 .deck .pc:nth-child(2) { position: absolute; top: -1.5px; left: -1.5px; }
 .deck.low .pc:nth-child(1) { visibility: hidden; }
-.deck small { display: block; text-align: center; font-size: .7rem; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+.deck small { display: block; text-align: center; font-size: var(--fs-min); color: var(--muted); margin-top: 2px; white-space: nowrap; }
 .btn.act { flex: 1; min-height: 52px; border-radius: 26px; font-size: 1.1rem; font-weight: 700; border: 2px solid var(--fg); }
 .btn.act[hidden] { display: none; }
 .btn.act.main { background: var(--pencil); border-color: var(--pencil); color: var(--accent-fg); }

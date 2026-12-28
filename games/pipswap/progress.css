@@ -16,7 +16,7 @@
 .seg.t-m i.on { background: var(--t-m); box-shadow: none; }
 .seg.t-h i.on { background: var(--t-h); box-shadow: none; }
 .wfoot { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-.bchip { display: inline-flex; align-items: center; gap: 3px; font: 700 .74rem/1 var(--font); padding: 4px 7px; border-radius: 10px; border: 1.5px solid #b9b0c2; color: #5d5568; background: #f4f0f7; white-space: nowrap; }
+.bchip { display: inline-flex; align-items: center; gap: 3px; font: 700 var(--fs-min)/1 var(--font); padding: 4px 7px; border-radius: 10px; border: 1.5px solid #b9b0c2; color: #5d5568; background: #f4f0f7; white-space: nowrap; }
 .bchip svg { width: 12px; height: 12px; flex: none; }
 .bchip.won { background: var(--plum); border-color: var(--plum); color: var(--gold2); }
 .wfoot .wsr { margin-left: auto; }

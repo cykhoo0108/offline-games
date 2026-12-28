@@ -395,5 +395,5 @@
     if (s.paused) showPanel('paused', 'Resting', 'Your farm rests. Nothing grows while it rests.', 'Resume');
     else { catchUp(true); start(); }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', boot); else boot();   // v1.251.3 deferred tags: 'interactive' here, the later files not run yet
 })();

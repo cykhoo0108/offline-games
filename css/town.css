@@ -40,7 +40,7 @@
 .tw-lot .tw-art { display: block; width: 84px; max-width: 100%; aspect-ratio: 80 / 112; }
 .tw-art svg, .tw-big svg { width: 100%; height: 100%; display: block; }
 .tw-lot b { font-size: .78rem; line-height: 1.15; overflow-wrap: anywhere; }
-.tw-ln { font-size: .72rem; color: #5a5242; font-variant-numeric: tabular-nums; }
+.tw-ln { font-size: var(--fs-min); color: #5a5242; font-variant-numeric: tabular-nums; }
 .tw-lot.tw-l0 b { font-weight: 600; color: #6a6252; }
 .tw-lot.tw-can .tw-ln { color: #fff; background: #2e7d4f; border-radius: 99px; padding: 0 7px; font-weight: 700; }
 .tw-lot.tw-l3 .tw-ln { color: #7a5a1c; font-weight: 700; }

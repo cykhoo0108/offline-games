@@ -5,7 +5,7 @@
 .pa .banner .leaf { position: absolute; top: 8px; }
 .pa .banner .leaf.l { left: 8px; } .pa .banner .leaf.r { right: 8px; transform: scaleX(-1); }
 .pa .seasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 8px 0; }
-.pa .sbox { border: 1.5px solid var(--line2); border-radius: 10px; background: var(--paper); text-align: center; padding: 4px 2px; font-size: .74rem; color: var(--soft); }
+.pa .sbox { border: 1.5px solid var(--line2); border-radius: 10px; background: var(--paper); text-align: center; padding: 4px 2px; font-size: var(--fs-min); color: var(--soft); }
 .pa .sbox b { display: block; font: 700 1.2rem var(--mono); color: var(--ink); }
 .pa .sbox.now { border: 2px solid var(--ink); background: #fff8dd; }
 .pa .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }

@@ -34,7 +34,7 @@
 .twc-opt.off b { color: var(--muted); }
 .twc-ot b { display: block; font-size: .95rem; }
 .twc-ot small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.25; }
-.twc-ok { display: flex; flex-direction: column; align-items: center; font-size: .7rem; font-weight: 700; }
+.twc-ok { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-min); font-weight: 700; }
 .twc-ok .ic { width: 18px; height: 18px; }
 .twc-mini { display: block; width: 96px; height: 46px; overflow: hidden; border: 1.5px solid #3a3326; border-radius: 6px; }
 .twc-mini .twc-sky { width: 200px; height: 96px; border: 0; transform: scale(.48); transform-origin: 0 0; }

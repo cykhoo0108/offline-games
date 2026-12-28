@@ -79,7 +79,7 @@
 .pc.red { color: var(--spot); }
 .pc .rk {
   position: absolute; left: 1px; top: 0; font-family: var(--serif); font-weight: 700; line-height: 1.05;
-  font-size: max(10px, calc(var(--cw) * .4)); font-variant-numeric: lining-nums; letter-spacing: -.06em;
+  font-size: max(var(--fs-min), calc(var(--cw) * .4)); font-variant-numeric: lining-nums; letter-spacing: -.06em;
 }
 .pc .su { position: absolute; right: 1px; top: 2px; width: max(8px, calc(var(--cw) * .3)); height: max(8px, calc(var(--cw) * .3)); fill: currentColor; }
 .pc .big { position: absolute; left: 50%; bottom: 10%; width: 60%; height: 45%; transform: translateX(-50%); fill: currentColor; }

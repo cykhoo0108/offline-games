@@ -2,7 +2,7 @@
 .echo-box { border: 1.5px solid #8f7fc0; border-radius: 12px; background: #f3effa; padding: 10px; text-align: left; }
 .echo-box.lk { border-style: dashed; background: transparent; color: #5a5040; }
 .echo-box h3 { margin: 0; font: 700 1rem var(--serif); display: flex; align-items: center; gap: 6px; }
-.echo-box h3 small { margin-left: auto; font: 600 .74rem var(--font); color: #5a4a8a; }
+.echo-box h3 small { margin-left: auto; font: 600 var(--fs-min) var(--font); color: #5a4a8a; }
 .echo-box.lk h3 small { color: #6a5a40; }
 .echo-art, .echo-lk { width: 28px; height: 28px; display: inline-block; flex: none; }
 .echo-art svg { width: 100%; height: 100%; display: block; }
@@ -10,19 +10,19 @@
 .echo-rule { font-size: .8rem; color: #4a4060; margin: 4px 0 8px; }
 .echo-box.lk .echo-rule { color: #5a5040; margin: 4px 0 2px; }
 .echo-ladder { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.echo-ladder li { flex: 1; min-width: 0; text-align: center; padding: 5px 1px; border-radius: 8px; background: #fff; border: 1.5px solid #c9bfe3; font-size: .68rem; line-height: 1.15; color: #2b2b29; }
+.echo-ladder li { flex: 1; min-width: 0; text-align: center; padding: 5px 1px; border-radius: 8px; background: #fff; border: 1.5px solid #c9bfe3; font-size: var(--fs-min); line-height: 1.15; color: #2b2b29; }
 .echo-ladder li b { display: block; font-size: .95rem; }
 .echo-ladder li.boss { border-color: #b3201e; }
 .echo-ladder li.won { background: #6a4fb0; color: #fff; border-color: #6a4fb0; }
 .echo-go { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
 .echo-go small { flex: 1; font-size: .78rem; color: #4a4060; }
 .echo-go .btn { flex: 1.3; min-height: 44px; }
-.echo-go .btn .sub { display: block; font-size: .7rem; font-weight: 500; opacity: .85; }
+.echo-go .btn .sub { display: block; font-size: var(--fs-min); font-weight: 500; opacity: .85; }
 /* the tower's map: a title over the rooms, each room's name beside it */
 .fmap.echo text.etitle { font-weight: 700; font-size: 16px; fill: #3d2a78; }
-.fmap.echo text.dsub.etitle { font-size: 11px; font-weight: 400; }
+.fmap.echo text.dsub.etitle { font-size: var(--fs-min); font-weight: 400; }
 .fmap.echo text.dlab, .fmap.echo text.dsub:not(.etitle) { text-anchor: start; paint-order: stroke; stroke: #fbf7ef; stroke-width: 3px; }
 .fmap.echo text.dlab { font-weight: 700; }
-.fmap.echo text.dsub:not(.etitle) { font-size: 11px; font-style: italic; }
+.fmap.echo text.dsub:not(.etitle) { font-size: var(--fs-min); font-style: italic; }
 /* the tower's end: no code table, share, paste or Same code again */
 #over.echoov .rule-h, #over.echoov .versus, #over.echoov #sharebox, #over.echoov .row2:not(:last-child), #over.echoov .pastebox, #over.echoov > .note, #over.echoov #again { display: none; }

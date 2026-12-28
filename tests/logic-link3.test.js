@@ -243,7 +243,7 @@ test('every page that loads js/link.js loads js/link-week.js right after it', ()
     const h = fs.readFileSync(p, 'utf8');
     if (!/js\/link\.js"/.test(h)) continue;
     n++;
-    assert.match(h, /js\/link\.js"><\/script>\s*<script src="[./]*js\/link-week\.js"><\/script>/, path.relative(root, p));
+    assert.match(h, /js\/link\.js"><\/script>\s*<script (?:defer )?src="[./]*js\/link-week\.js"><\/script>/, path.relative(root, p));
   }
   assert.ok(n > 40, n + ' pages');
 });

@@ -189,6 +189,11 @@ semver, `v<MAJOR>.<MINOR>.<BUG_FIX>`:
 const CACHE_VERSION = 'v1.1.1';   // was 'v1.1.0': a small fix
 ```
 
+Then, last of all (after posters too), run `node tools/sw-files.js`: it writes `sw-files.json`, the hash and
+size of every precached file. Since v1.250.0 an update downloads only the files whose hash changed, and the first
+visit caches only the shell and My games (other games when first opened). See `CODE-STRUCTURE.md` section 7.
+`tests/logic-sw.test.js` fails until the tool has run.
+
 **Releasing** (since v1.13.0): add a section for it in `CHANGELOG.md` (for
 developers) **and** an entry at the top of `js/changelog.js`
 (`{ version, date, items }`: 1-5 short lines for players, no file names, commit
@@ -199,7 +204,8 @@ could only tag `'app'`, for you to check. `tests/logic-gamelog.test.js` fails on
 unknown id, or a line that names a game it is not tagged with.
 Since v1.202.0 a game's line can carry `h: '<3-6 words>'`, the hook on its Recently updated poster
 (`{ g: ['pipswap'], h: 'New: 14 boss puzzles', t: '...' }`; the strip's 7 must have one), and `np: 1` on a line
-that changed no play ("loads in smaller parts", "checks only"): such a line stays on What's new but does not
+that changed no play ("loads in smaller parts", "checks only", or a fix that only puts back what worked:
+"fits again", tap sizes, tests): such a line stays on What's new but does not
 put the game on the strip. **Then run `node tools/posters.js <poster library>`** (the library is
 `offline-apps-design/posters/`, outside this repo: one webp per game, `<id>-<version>.webp` for a feature
 poster, `recipes.js` and `make.js` to make them). It copies only the strip's 7 posters into `img/posters/`,

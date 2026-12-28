@@ -510,19 +510,26 @@
 
   // ---- start ----
   // v1.230.0 a missed daily from the Passport (?late=): that day's daily at the picked level.
-  var late = window.OGLinkLate ? OGLinkLate.ticket('codewords') : null;
-  S = load();
-  var linked = Codewords.parseCode(new URLSearchParams(location.search).get('p'));
-  if (S) { build(); cur = S.solved ? -1 : firstOpen(); if (S.paused) save(); render(); clock.start(); }
-  if (late) {
-    var lc = Codewords.parseCode(Codewords.dailyCode(codeLevel(+levelSel.value), late.date));
-    late.code = lc ? lc.code : '';
-    if (!playCode(late.code, Codewords.dateKey(late.date)) && !S) newGame(Codewords.randomCode(8));
-    else setTimeout(function () { K.toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
-  } else if (linked) {
-    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
-    if (!playCode(linked.code, null) && !S) newGame(Codewords.randomCode(8));
-  } else if (!S) {
-    newGame(Codewords.randomCode(8));   // a new player starts on Easy (with clues)
+  var late = null;
+  function start() {
+    late = window.OGLinkLate ? OGLinkLate.ticket('codewords') : null;
+    S = load();
+    var linked = Codewords.parseCode(new URLSearchParams(location.search).get('p'));
+    if (S) { build(); cur = S.solved ? -1 : firstOpen(); if (S.paused) save(); render(); clock.start(); }
+    if (late) {
+      var lc = Codewords.parseCode(Codewords.dailyCode(codeLevel(+levelSel.value), late.date));
+      late.code = lc ? lc.code : '';
+      if (!playCode(late.code, Codewords.dateKey(late.date)) && !S) newGame(Codewords.randomCode(8));
+      else setTimeout(function () { K.toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.'); }, 700);
+    } else if (linked) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      if (!playCode(linked.code, null) && !S) newGame(Codewords.randomCode(8));
+    } else if (!S) {
+      newGame(Codewords.randomCode(8));   // a new player starts on Easy (with clues)
+    }
   }
+  // v1.251.3 game first (tools/defer-meta.js): a missed daily (?late=) needs the Passport files (they load after the game), so it starts
+  // once they have run (DOMContentLoaded). Any other visit starts now.
+  if (!window.OGLinkLate && /[?&]late=/.test(location.search)) document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

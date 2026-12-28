@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Car Park · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -42,15 +43,15 @@
         <button id="resume" class="btn primary" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Resume</button>
       </div>
     </div>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Take back your last move (U)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
       <button id="reset" class="btn" type="button" title="Put every car back (R)">Reset</button>
       <button id="hint" class="btn" type="button" title="Shows the next move on a shortest way out (H)">Hint</button>
     </div>
     <div class="tools">
       <button id="prev" class="btn" type="button" aria-label="Last level">&lsaquo;</button>
-      <button id="levels" class="btn" type="button" title="Pick a level">Levels</button>
-      <button id="daily" class="btn" type="button" title="Today's lot: the same for everyone">Daily</button>
+      <button id="levels" data-more="opt" class="btn" type="button" title="Pick a level">Levels</button>
+      <button id="daily" data-more="daily" class="btn" type="button" title="Today's lot: the same for everyone">Daily</button>
       <button id="next" class="btn" type="button" aria-label="Next level">&rsaquo;</button>
     </div>
     <details class="howto" id="howto">
@@ -64,7 +65,7 @@
       </div>
     </details>
     <div class="settings">
-      <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small effects on a win, a hit and a new best (all games)">Effects</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small effects on a win, a hit and a new best (all games)">Effects</button>
     </div>
   </main>
   <div id="picker" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pk-title">
@@ -88,22 +89,23 @@
       </div>
     </div>
   </div>
-  <script src="../../js/mail.js"></script>
-  <script src="../../js/link-data.js"></script>
-  <script src="../../js/link.js"></script>
-  <script src="../../js/link-week.js"></script>
-  <script src="../../js/link-town.js"></script>
-  <script src="../../js/collect-data.js"></script>
-  <script src="../../js/link-collect.js"></script>
-  <script src="../../js/link-fest.js"></script>
-  <script src="../../js/stats.js"></script>
-  <script src="../../js/link-ui.js"></script>
-  <script src="../../js/link-toast.js"></script>
-  <script src="../../js/fx.js"></script>
-  <script src="../../js/run.js"></script>
-  <script src="levels.js"></script>
-  <script src="carpark.js"></script>
-  <script src="carpark-ui.js"></script>
-  <script src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/run.js"></script>
+  <script defer src="levels.js"></script>
+  <script defer src="carpark.js"></script>
+  <script defer src="carpark-ui.js"></script>
+  <script defer src="../../js/more.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
 </body>
 </html>

@@ -41,6 +41,7 @@ async function serve(dir) {
   const old = OLD ? await serve(OLD) : null;
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const ctxOpts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: 'light', serviceWorkers: 'block' };
   const context = await browser.newContext(ctxOpts);
   const page = await context.newPage();

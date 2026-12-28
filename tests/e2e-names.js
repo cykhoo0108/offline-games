@@ -59,6 +59,7 @@ function check(ok, msg) {
   }, FIX);
   await page.reload();
   await page.waitForSelector('#continue-list .c-row');
+  if (await page.isVisible('#continue-list .c-mb')) await page.click('#continue-list .c-mb');   // v1.204.0: 2 rows + "N more"; open them all
 
   // ---- menu: new names on the cards and in Continue ----
   const cards = await page.$$eval('a.card', (as) => as.map((a) => ({ href: a.getAttribute('href'), text: a.textContent })));

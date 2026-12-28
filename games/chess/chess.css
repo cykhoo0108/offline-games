@@ -1,9 +1,9 @@
 /* Chess: a paper board with pencil-blue dark squares, our own ink pieces. */
 .ch {
   /* The largest square that fits the width and the height left over (v1.218.1): --keep is the bar,
-     both trays, status, buttons and View row (291px; Face-to-face's top line adds 42px). A phone keeps
+     both trays, status, buttons and View row (245px, v1.251.0: the View row moved to More; Face-to-face's top line adds 42px). A phone keeps
      the 296px floor, so its board is as before; a tablet fills the screen. */
-  --keep: 291px;
+  --keep: 245px;
   --side: 8px;
   --room: calc(100vh - var(--keep) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   --room: calc(100dvh - var(--keep) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -17,7 +17,7 @@
   align-items: center;
   gap: 6px;
 }
-.ch.ftf { --keep: 333px; }
+.ch.ftf { --keep: 287px; }
 @media (min-width: 600px) { .ch { --side: 24px; } }
 .status, .tools, .view, .tray, .moves, .game-info, .howto, .hint { width: min(var(--board), 560px); }
 .status, .tools, .view { padding: 0 4px; }
@@ -55,7 +55,7 @@
 .sq.dk { background: var(--dk); }
 .sq.last { box-shadow: inset 0 0 0 100px var(--last); }
 .sq:focus-visible { outline: 3px solid var(--pencil); outline-offset: -3px; z-index: 2; }
-.sq .coord { position: absolute; font-size: max(9px, calc(var(--board) * .02)); line-height: 1; color: var(--muted); pointer-events: none; font-weight: 600; }
+.sq .coord { position: absolute; font-size: max(var(--fs-min), calc(var(--board) * .02)); line-height: 1; color: var(--muted); pointer-events: none; font-weight: 600; }
 .sq .cf { right: 2px; bottom: 2px; }
 .sq .cr { left: 2px; top: 2px; }
 

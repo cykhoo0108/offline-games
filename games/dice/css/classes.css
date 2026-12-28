@@ -1,7 +1,7 @@
 /* Pip Climb styles, part 3 of 5: Prism Quiver, Mage, Guardian, bosses-3 chips, the hero tree, the buy sheet, dice you cannot use. */
 /* Prism Quiver (v1.25.0): a rainbow ring on an aimed die; lifted, 3 small numbers above it. High contrast: a dashed ink ring and a ± mark. */
 .die.prism { border-color: transparent; background: linear-gradient(var(--card), var(--card)) padding-box, conic-gradient(#d1352b, #e08a00, #2f8f2f, #1f6fc0, #7a3fb0, #d1352b) border-box; border-width: 3px; }
-.die.prism::before { content: "\00b1"; position: absolute; left: -6px; top: -9px; padding: 0 3px; font: 700 .65rem/1.3 var(--font); color: var(--fg); background: var(--card); border: 1px solid var(--fg); border-radius: 3px; }
+.die.prism::before { content: "\00b1"; position: absolute; left: -6px; top: -9px; padding: 0 3px; font: 700 var(--fs-min)/1.3 var(--font); color: var(--fg); background: var(--card); border: 1px solid var(--fg); border-radius: 3px; }
 .prism-wrap { position: relative; display: inline-flex; flex: none; }
 .prism-pick { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(calc(-50% + var(--px, 0px))); display: flex; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--fg); border-radius: 6px; box-shadow: 0 2px 0 var(--fg); z-index: 3; }
 .pv-b { min-width: 36px; min-height: 36px; font: 700 1rem/1 var(--font); color: var(--fg); background: var(--card); border: 1px solid var(--fg); border-radius: 4px; cursor: pointer; }
@@ -24,7 +24,7 @@
 .slot.mana .mana-n { display: flex; align-items: baseline; gap: 1px; font-family: var(--mono); }
 .slot.mana .mana-n svg { width: 12px; height: 12px; fill: currentColor; align-self: center; }
 .slot.mana .mana-n b { font-size: 1.15rem; }
-.slot.mana .mana-n small { font-size: .7rem; }
+.slot.mana .mana-n small { font-size: var(--fs-min); }
 .eq.well.target .slot.mana { border-width: 3px; border-color: var(--pencil); background: color-mix(in srgb, var(--pencil) 12%, var(--card)); }
 .st-chip.mute { color: var(--fg); border-style: dashed; }
 @media (prefers-contrast: more) {
@@ -59,25 +59,25 @@
   border-radius: var(--radius); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; font: inherit; touch-action: manipulation; }
 /* 6 tabs with Pacts (v1.33.0): a bit smaller than the mock so Common and Guardian never cut at 320 px. */
 .trtabs button { font: 600 min(.76rem, 2.9vw)/1.15 var(--font); padding: 3px 0 2px; letter-spacing: -.01em; }
-.trsub button { font: 600 .72rem/1.12 var(--font); overflow-wrap: anywhere; }
+.trsub button { font: 600 var(--fs-min)/1.12 var(--font); overflow-wrap: anywhere; }
 .trtabs button[aria-selected="true"] { border: 3px solid var(--spot); color: var(--spot); padding: 1px 0 0; }
 .trsub button[aria-selected="true"] { border: 2px solid var(--pencil); color: var(--pencil); padding: 2px 1px 1px; }
-.tab-n { font: 400 .68rem/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tab-n { font: 400 var(--fs-min)/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 button[aria-selected="true"] .tab-n { color: inherit; }
 .tab-n svg { width: 10px; height: 10px; vertical-align: -1px; }
 .tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: var(--spot); vertical-align: 1px; }
-.tlegend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 8px; padding: 0; list-style: none; font-size: .74rem; color: var(--muted); }
+.tlegend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 8px; padding: 0; list-style: none; font-size: var(--fs-min); color: var(--muted); }
 .tlegend li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .tlegend .tnd { width: 14px; height: 14px; border-width: 1px; font-size: 0; }
 .tlegend .tnd.can { border-width: 2px; }
-.tlegend .tnd.taken::after { font-size: 9px; }
-.tlegend .tor { font-size: .62rem; padding: 0 4px; position: static; transform: none; }
+.tlegend .tnd.taken::after { font-size: var(--fs-min); }
+.tlegend .tor { font-size: var(--fs-min); padding: 0 4px; position: static; transform: none; }
 .tdot { width: 7px; height: 7px; border-radius: 50%; background: var(--spot); display: inline-block; }
 .tmap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .tmap.one { grid-template-columns: 1fr; }
 .trbr { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 4px 4px; min-width: 0; background: color-mix(in srgb, var(--card) 45%, var(--bg)); }
 .trbr-h { margin: 0 2px 4px; font: 700 .95rem var(--serif); display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
-.trbr-h small { font: 400 .68rem var(--mono); color: var(--muted); }
+.trbr-h small { font: 400 var(--fs-min) var(--mono); color: var(--muted); }
 .tfield { position: relative; }
 .tfield svg.tedges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tedges line { stroke: var(--line); stroke-width: 2; }
@@ -88,7 +88,7 @@ button[aria-selected="true"] .tab-n { color: inherit; }
   display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border-radius: var(--radius); touch-action: manipulation; }
 .tfield.narrow .tnm { width: min-content; }   /* 3 lanes: one word a line, so labels never touch */
 .tnode:focus-visible { outline-offset: 0; }
-.tnm { font: 600 .7rem/1.15 var(--font); text-align: center; width: max-content; max-width: 72px; overflow-wrap: normal;
+.tnm { font: 600 var(--fs-min)/1.15 var(--font); text-align: center; width: max-content; max-width: 72px; overflow-wrap: normal;
   background: color-mix(in srgb, var(--card) 45%, var(--bg)); padding: 0 2px; border-radius: 2px; }
 .tnd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--card); border: 1px solid var(--line);
   font: 700 .78rem/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; position: relative; }
@@ -114,7 +114,7 @@ button[aria-selected="true"] .tab-n { color: inherit; }
 .tnode.sig .tnd { outline: 2px solid currentColor; outline-offset: 2px; }
 .tnode.sig .tnd svg { width: 16px; height: 16px; }
 /* v1.88.2 the pact switch: a held pact that is off (dashed ring, 'Off', faded name) */
-.tnode.poff .tnd { background: var(--card); border: 2px dashed var(--muted); color: var(--muted); font-size: .7rem; font-weight: 700; }
+.tnode.poff .tnd { background: var(--card); border: 2px dashed var(--muted); color: var(--muted); font-size: var(--fs-min); font-weight: 700; }
 .tnode.poff .tnd::before { content: none; }
 .tnode.poff .tnm { color: var(--muted); }
 /* v1.169.1 the switch reads as a control (user report: "it looks like a text"): a framed On | Off switch, the part in
@@ -141,7 +141,7 @@ button[aria-selected="true"] .tab-n { color: inherit; }
 .trlink-note { margin: 0 6px 2px; font-size: .78rem; line-height: 1.3; color: var(--muted); }
 .trlink .tnode.locked .tnd svg { width: 14px; height: 14px; }
 .tsh-go { display: inline-block; margin-top: 6px; padding: 6px 12px; min-height: 36px; text-decoration: none; }
-.tor { position: absolute; transform: translate(-50%, -50%); font: 700 .62rem/1 var(--mono); color: var(--muted); background: var(--bg); border: 1px solid var(--line);
+.tor { position: absolute; transform: translate(-50%, -50%); font: 700 var(--fs-min)/1 var(--mono); color: var(--muted); background: var(--bg); border: 1px solid var(--line);
   border-radius: 8px; padding: 2px 4px; pointer-events: none; }
 .tlocknote { padding: 24px 8px; text-align: center; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font-size: .9rem; }
 .tlocknote svg { width: 18px; height: 18px; }
@@ -155,7 +155,7 @@ button[aria-selected="true"] .tab-n { color: inherit; }
 .tsh-grip { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
 .tsh-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .tsh-where { margin: 0; font-size: .78rem; color: var(--muted); }
-.tsh-state { font: 700 .72rem var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 2px; border: 1px solid currentColor; white-space: nowrap; }
+.tsh-state { font: 700 var(--fs-min) var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 2px; border: 1px solid currentColor; white-space: nowrap; }
 .tsh-state.owned, .tsh-state.can { color: var(--pencil); }
 .tsh-state.locked, .tsh-state.taken { color: var(--muted); }
 .tsheet h3 { margin: 4px 0 4px; font: 700 1.3rem/1.2 var(--serif); }
@@ -222,7 +222,7 @@ button[aria-selected="true"] .tab-n { color: inherit; }
 .foe h2 { flex-wrap: wrap; row-gap: 2px; }
 .foe-marks { flex: 1 1 auto; min-width: 0; display: inline-flex; flex-wrap: wrap; gap: 3px; align-self: center; }
 .foe-marks:empty { display: none; }
-.fmark { font: 700 .68rem/1.25 var(--font); color: var(--fg); background: none; border: 1px dotted currentColor; border-radius: 2px; padding: 0 3px; min-height: 18px; cursor: pointer; }
+.fmark { font: 700 var(--fs-min)/1.25 var(--font); color: var(--fg); background: none; border: 1px dotted currentColor; border-radius: 2px; padding: 0 3px; min-height: 18px; cursor: pointer; }
 .fmark.guard { display: inline-flex; align-items: center; gap: 1px; border-style: solid; }
 .fmark.guard svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
 .fmark.trait.boss { color: var(--spot); border-style: solid; }

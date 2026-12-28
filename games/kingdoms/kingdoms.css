@@ -100,7 +100,7 @@
 .tech { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 6px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .tech b { font-family: var(--serif); font-size: .95rem; line-height: 1.15; hyphens: manual; }
-.tech .tg { font-size: .74rem; line-height: 1.25; color: var(--muted); }
+.tech .tg { font-size: var(--fs-min); line-height: 1.25; color: var(--muted); }
 .tech .tc { margin-top: auto; display: inline-flex; align-items: center; gap: 3px; font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tech .tc .ic { width: 13px; height: 13px; }
 .tech.t2 { margin-left: 6px; }
@@ -203,12 +203,12 @@ body.covered { overflow: hidden; }
 .g-foe { fill: var(--spot); }
 .g-mine { fill: var(--pencil); stroke: var(--fg); }
 .g-tag { fill: var(--card); stroke: var(--spot); stroke-width: 1.5; }
-.g-t { fill: var(--spot); font: 700 10px var(--font); text-anchor: middle; }
+.g-t { fill: var(--spot); font: 700 10px var(--font); text-anchor: middle; } /* fs-ok: SVG text, scales with the drawing */
 .g-pip { fill: none; stroke: var(--fg); stroke-width: 1; }
 .g-pip.on { fill: var(--fg); }
 .utable { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
 .utable th, .utable td { padding: 4px 3px; border-bottom: 1px solid var(--line); text-align: center; }
-.utable thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+.utable thead th { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
 .utable tbody th { text-align: left; font-family: var(--serif); }
 .settings { display: flex; gap: 6px; }
 
@@ -219,7 +219,7 @@ body.covered { overflow: hidden; }
   .actbar .btn .ic { width: 1em; height: 1em; }
   .train { grid-template-columns: repeat(2, 1fr); }
   .tech b { font-size: .86rem; }
-  .tech .tg { font-size: .72rem; }
+  .tech .tg { font-size: var(--fs-min); }
   .cv-body h2 { font-size: 1.7rem; }
   .cv-menu { left: 8px; }
   .h-turn { font-size: .82rem; }

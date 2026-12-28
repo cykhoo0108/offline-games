@@ -6,6 +6,35 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.251.4', date: '2026-12-29', items: [
+      { g: ['fractions'], np: 1, h: 'Steadier pad test', t: 'Fraction Pieces: the short-phone test now opens a puzzle that uses the number pad, so it checks the pad every time. No change to play.' }
+    ] },
+    { version: 'v1.251.3', date: '2026-12-29', items: [
+      { g: ['app'], np: 1, h: 'Games open sooner', t: 'Games open sooner on a slow phone: each game loads its own files first, then the Passport, stamps and Collection.' },
+      { g: ['app'], np: 1, h: 'Safer pages', t: 'Safer pages: every page now blocks any script or picture from outside the app, so a pasted backup code cannot run code.' }
+    ] },
+    { version: 'v1.251.2', date: '2026-12-29', items: [
+      { g: ['codewords', 'nonogram', 'calcudoku', 'futoshiki', 'skyscrapers'], np: 1, h: 'Full-size keys again', t: 'Codewords, Nonogram, Calcudoku, Futoshiki and Skyscrapers: on a short phone the letter keys and the buttons under the board are full 44 px size again, and still fit with no scroll.' },
+      { g: ['pipparade'], np: 1, h: 'Full-size Back', t: 'Pip Parade: the Back button on a hero, foe or gear card is full 44 px size.' },
+      { g: ['app'], np: 1, h: 'Newest games up front', t: 'Recently updated on Home shows real new things again, like new puzzles and new cards, not small fixes.' }
+    ] },
+    { version: 'v1.251.1', date: '2026-12-29', items: [
+      { g: ['pipatlas', 'piphatchery', 'piprows', 'porch'], np: 1, h: 'No zoom by mistake', t: 'Pip Atlas, Pip Hatchery, Pip Rows and Pip Porch: a pinch or a double tap on the board no longer zooms the page.' },
+      { g: ['app'], np: 1, h: 'Full-size top buttons', t: 'On a short phone, Exit and Back at the top keep their full 44 px size again, in every game.' },
+      { g: ['pipparade'], np: 1, h: 'Pip Parade fits again', t: 'Pip Parade: with the bigger small text, the Tool and Trinket names, TRICK and the Home buttons fit on screen again.' },
+      { g: ['bugpath'], np: 1, h: 'Tower card fits', t: 'Bug Path: on a 320 px phone the tower card fits beside the tower again, off the next-wave list.' }
+    ] },
+    { version: 'v1.251.0', date: '2026-12-29', items: [
+      { g: ['sudoku', 'codewords'], h: 'Fits a small phone', t: 'Sudoku, Codewords and 20 more grid and keypad games: on a small phone the board and its keys now fit on one screen. No more scrolling every move.' },
+      { g: ['app'], h: 'One More button', t: 'Under the board: at most 4 buttons. Daily, Enter #, Share, Effects and the rest are in one More sheet, in the same order in every game.' },
+      { g: ['app'], h: 'Bigger small text', t: 'No text in the app is under 12 px now. Labels, counts and tags are easier to read.' },
+      { g: ['app'], h: 'Keys stay in reach', t: 'Sum and maths games: on a short phone the number pad stays at the bottom while a tall sum scrolls under it.' }
+    ] },
+    { version: 'v1.250.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'Much smaller updates', t: 'Updates now download only the files that changed, not the whole app again. A small fix costs a few KB instead of about 4 MB.' },
+      { g: ['app'], h: 'Faster first visit', t: 'The first visit saves Home and your My games for offline play. Every other game is saved the first time you open it.' },
+      { g: ['app'], h: 'All games offline', t: 'Configuration: Make all games work offline saves every game now, with a progress bar and the download size.' }
+    ] },
     { version: 'v1.249.0', date: '2026-12-29', items: [
       { g: ['porch'], h: 'Group play: one reads, all answer', t: 'Pip Porch: new Play style. In Group, one reads a card and everyone answers in turn round the table, then the phone moves on. Pairs is the old way.' },
       { g: ['porch'], h: 'Pick your categories', t: 'Pip Porch: every card has a category, like Childhood, Dreams or Culture & Travel. Turn off the ones you do not want. Your pick is kept.' },
@@ -27,37 +56,6 @@
     { version: 'v1.246.1', date: '2026-12-29', items: [
       { g: ['xiangqi'], h: 'More kinds of Mate in 1', t: 'Chinese Chess puzzles: Mate in 1 now mixes chariot, horse, cannon and soldier mates, with fewer near-copies. 11 new puzzles.' },
       { g: ['xiangqi'], h: 'Back from puzzles', t: 'Chinese Chess puzzles: the list now has Back at the top. It takes you to the New game box, ready for Two players or vs computer.' }
-    ] },
-    { version: 'v1.246.0', date: '2026-12-28', items: [
-      { g: ['xiangqi'], h: 'New: Chinese Chess puzzles', t: 'Chinese Chess: pick Puzzles in the New game box. 186 puzzles: Mate in 1, 2, 3, 4-5, and Defend, where you stop their mate.' },
-      { g: ['xiangqi'], h: 'Today\u2019s puzzle', t: 'Chinese Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
-      { g: ['xiangqi'], h: 'See why a move fails', t: 'Chinese Chess: a wrong move gets the computer\u2019s answer, then the board slides back. Hints, Retry and up to 3 stars a puzzle.' },
-      { g: ['xiangqi'], h: 'Puzzles stamp the Passport', t: 'Chinese Chess: a solved puzzle counts as a day of Chinese Chess. New Weekly Tour task: Solve 3 Chinese Chess puzzles.' }
-    ] },
-    { version: 'v1.245.0', date: '2026-12-28', items: [
-      { g: ['piphatchery'], h: 'New game: Pip Hatchery', t: 'Pip Hatchery: a new dice game in Quick play. Draft 2 dice a round, hatch round beasts from eggs and build a park for them. Three seasons.' },
-      { g: ['piphatchery'], h: 'Jobs, pens and paths', t: 'Pip Hatchery: each die you take also does a job: Hatch, Forage, Stash, Craft or Echo. Place pens and huts on your map, then lay paths from the Gate.' },
-      { g: ['piphatchery'], h: 'Park day tours', t: 'Pip Hatchery: at the end of each season, trace a tour from the Gate. New buildings cheer. Too much danger and a beast gets out.' },
-      { g: ['piphatchery'], h: 'Solo, friends or a table', t: 'Pip Hatchery: beat Pip alone, pass one phone round 2 to 4 keepers, or let one Host phone show the dice while everyone plays on their own phone.' },
-      { g: ['piphatchery'], h: 'Five swipe panels', t: 'Pip Hatchery: swipe or tap Dice, Park, Lab, Crew and Score. The first solo game is a starter park. Today\u2019s park is the same for everyone.' }
-    ] },
-    { version: 'v1.244.0', date: '2026-12-28', items: [
-      { g: ['sudoku'], h: 'New: Learn 27 tricks', t: 'Sudoku: tap Learn to learn 27 solving tricks, one at a time. See each one, try it on a real board, then practise it.' },
-      { g: ['sudoku'], h: 'Next trick hint', t: 'Sudoku: the Next trick button names the trick that moves your puzzle on. Tap again to light its cells, again to play it. Free, counts as Assist.' },
-      { g: ['sudoku'], h: 'Chalk board paper', t: 'Sudoku: learn 10 tricks for the Chalk board paper. Learn every trick in chapter 4 to open Cross.' }
-    ] },
-    { version: 'v1.243.1', date: '2026-12-28', items: [
-      { g: ['dice'], h: 'Warrior rage vs threats', t: 'Pip Climb: Warrior\u2019s Deep Rage box now also helps with threats on. A foe hit of 5 or more past your block gives 1 more Fury.' }
-    ] },
-    { version: 'v1.243.0', date: '2026-12-28', items: [
-      { g: ['app'], h: 'New: the Link Book', t: 'Pip Passport: a new Links tab. Each game has a page: what other games give it, and what it gives them.' },
-      { g: ['app'], h: 'Find the ??? links', t: 'Pip Passport: a link you have not found shows ??? and what it gives. Find it in play and it turns over with a tick.' },
-      { g: ['app'], h: 'Show all links', t: 'Configuration: Show all links shows every link, found or not. It is off at first.' }
-    ] },
-    { version: 'v1.242.0', date: '2026-12-28', items: [
-      { g: ['piprows'], h: 'Play at a table', t: 'Pip Rows: everyone plays on their own phone. One phone is the Host and shows the dice. Pick Player, type its code, the table size and your seat.' },
-      { g: ['piprows'], h: 'Same code, same dice', t: 'Pip Rows: tap Show the roll when the host rolls. Every phone gets the same dice, no internet. Step 2 opens only on your own roll.' },
-      { g: ['piprows'], h: 'Host + Play, lock chips', t: 'Pip Rows: Host + Play shows the dice and your sheet on one phone. Someone locks a row? They say it, and you tap that row\u2019s chip.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

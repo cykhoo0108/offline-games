@@ -17,7 +17,12 @@
   var X = window.SudokuCross || null;
   function parse(code) { return (X && X.parseCode(code)) || Sudoku.parseCode(code); }
   function build(code) { return X && X.parseCode(code) ? X.fromCode(code) : Sudoku.fromCode(code); }
-  function crossGate() { return window.OGModeGate && X ? OGModeGate.state(X.ID) : { open: !!X, line: '' }; }
+  // v1.251.3 the gate is a late meta file (tools/defer-meta.js): until it has run, Cross waits a moment (pending).
+  function crossGate() {
+    if (window.OGModeGate && X) return OGModeGate.state(X.ID);
+    if (X && document.querySelector('script[src$="js/mode-gate.js"]')) return { open: false, pending: true, line: 'One moment, then try again.' };
+    return { open: !!X, line: '' };
+  }
   function isCross() { return !!S && S.difficulty === 'cross' && !!X; }
   function crossLocked() {
     var gt = crossGate(), msg = 'Cross is locked on this phone. ' + gt.line;
@@ -396,7 +401,8 @@
   // ---- render ----
   function crossUI() {   // v1.233.0 the Cross pick's name (locked or not), the rule line, the board's tint class
     var o = diffSel.querySelector('option[value="cross"]');
-    if (o) o.textContent = crossGate().open ? 'Cross' : 'Cross (locked)';
+    var gt = crossGate();
+    if (o) o.textContent = gt.open || gt.pending ? 'Cross' : 'Cross (locked)';
     $('cross-line').hidden = !isCross();
     boardEl.classList.toggle('cross', isCross());
   }
@@ -699,33 +705,46 @@
     checkWin(); save(); render();
     return cells[i];
   }
-  var hintUI = window.OGLinkHint ? OGLinkHint.mount({ game: 'sudoku', fill: pipHint, say: function (t) { toast(t, 4000); },
-    can: function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused; } }) : null;
+  var hintUI = null;
+  function mountHint() {
+    hintUI = window.OGLinkHint ? OGLinkHint.mount({ game: 'sudoku', fill: pipHint, say: function (t) { toast(t, 4000); },
+      can: function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused; } }) : null;
+  }
+  // v1.251.3 game first: the Passport files load after the game (tools/defer-meta.js). They have run by DOMContentLoaded.
+  if (window.OGLinkHint) mountHint();
+  else document.addEventListener('DOMContentLoaded', function () { mountHint(); crossUI(); if (hintUI) hintUI.refresh(); });
 
   // ---- start ----
   // A link like ./?p=M-48213 opens that puzzle. The service worker ignores the
   // query string, so this works offline too.
   // v1.228.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
-  var late = window.OGLinkLate ? OGLinkLate.ticket('sudoku') : null;
-  S = load();
-  var linked = parse(new URLSearchParams(location.search).get('p'));
-  if (S) {
-    if (assist && !S.solved && !S.challenge) S.assist = true;
-    diffSel.value = S.difficulty;
-    sel = firstEmpty();
-    if (S.paused) save();  // load() opens a game in progress paused; keep that
-    render();
+  var late = null;
+  function start() {
+    late = window.OGLinkLate ? OGLinkLate.ticket('sudoku') : null;
+    S = load();
+    var linked = parse(new URLSearchParams(location.search).get('p'));
+    if (S) {
+      if (assist && !S.solved && !S.challenge) S.assist = true;
+      diffSel.value = S.difficulty;
+      sel = firstEmpty();
+      if (S.paused) save();  // load() opens a game in progress paused; keep that
+      render();
+    }
+    if (late) {
+      var lc = Sudoku.parseCode(Sudoku.dailyCode(diffSel.value === 'cross' ? 'medium' : diffSel.value, late.date));
+      late.code = lc ? lc.code : '';
+      if (!playCode(late.code, Sudoku.dateKey(late.date)) && !S) newRandom('easy');
+      else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.', 6000); }, 700);   // after Generating
+    } else if (linked) {
+      // Drop ?p= so a reload does not ask again.
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      if (!playCode(linked.code, null) && !S) newRandom('easy');
+    } else if (!S) {
+      newRandom('easy');
+    }
   }
-  if (late) {
-    var lc = Sudoku.parseCode(Sudoku.dailyCode(diffSel.value === 'cross' ? 'medium' : diffSel.value, late.date));
-    late.code = lc ? lc.code : '';
-    if (!playCode(late.code, Sudoku.dateKey(late.date)) && !S) newRandom('easy');
-    else setTimeout(function () { toast('Missed daily: ' + late.name + '. A win puts a late stick in your Passport.', 6000); }, 700);   // after Generating
-  } else if (linked) {
-    // Drop ?p= so a reload does not ask again.
-    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
-    if (!playCode(linked.code, null) && !S) newRandom('easy');
-  } else if (!S) {
-    newRandom('easy');
-  }
+  // v1.251.3 game first (tools/defer-meta.js): a missed daily (?late=) and a puzzle link (?p=, maybe a gated Cross code)
+  // need the deferred Passport files, so they start once those have run (DOMContentLoaded). Any other visit starts now.
+  if (!window.OGLinkLate && /[?&](late|p)=/.test(location.search)) document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

@@ -9,6 +9,63 @@ in the menu footer):
 
 
 
+## v1.251.1
+
+- Tests (it_a1602d7a; critic 2026-12-29, CTO point 3): every e2e suite green on main again, a smoke e2e for every
+  page, and a release gate. `tests/TESTING.md` rewritten.
+- New `tests/e2e-smoke.js`: every page (Home, Passport, Stats, Town, What's new, Credits and each game in the app's own
+  list, `MenuParts.GAMES`) at 390 x 664 and 320 x 568, light, and dark unless the page is light only. Fails on a
+  console error, an uncaught error, a failed or 400+ request, or a request off 127.0.0.1. 224 loads, about 35 s.
+- New `tools/release-check.js`: the logic suite, then the smoke e2e; exit 0 only when both pass.
+- App fixes: `.no-zoom` on the boards of Pip Atlas, Pip Hatchery, Pip Rows and Pip Porch (issue #2); the shared top
+  bar keeps 44 px buttons on short phones (v1.251.0 had 40); Pip Atlas and Pip Hatchery header buttons were 48 px
+  (Exit sat lower than in every other game); Pip Climb's class won mark clears the name at 12 px; Bug Path's 320 tower
+  card hides its aim heading (the row keeps its aria-label) to fit its 186 x 188 budget; Pip Parade: slot names,
+  TRICK and the Home buttons fit with 12 px text.
+- Stale tests updated: Stats checks open `stats/#stats-<id>` (v1.211.0); Continue shows 2 rows + "N more" (v1.204.0);
+  Pip Town lots and light-only pages are read from the app, not listed; Kite Coast is the 5th locked world; races
+  fixed in e2e-link (Passport scripts), e2e-pipswirl (live line), e2e-bugpath-taps (first-open caching since
+  v1.250.0); the Pip Parade clash check clips boxes to their scroll area.
+
+## v1.251.0
+
+- Small screens (it_ae54d292; critic 2026-12-29, UX points 1, 2 and 4). Design and mock:
+  `offline-apps-design/new-ideas/small-screen/`.
+- Fit: on 320 x 568 and 390 x 664 the board and the keys for every move fit with no scroll in every grid and keypad
+  game (Sudoku, CalcuDoku, Futoshiki, Skyscrapers, Codewords, Nonogram, Word, Word Hunt, Middle Letter, Letter Sums,
+  Hidden Sums, Target Sums, Angle Hunt, Bar Models, Fraction Pieces, Shape Area, Dot Lanes, Five Moves). Under
+  700 px tall the top bar is tighter; Codewords hides the number key strip and the letter guide and sizes the grid by
+  the height; Hidden Sums, Letter Sums and the 4 maths games keep their pad in a bottom `.key-dock` (sticky) while a
+  tall sum scrolls. Codewords' number key is 9 a row at 320 (keys 30 px+, were 23 px).
+- More sheet (`js/more.js`, styles in `css/common.css`): at most 4 buttons under a board, More last. A page marks a
+  button `data-more="<slot>"` and the row `data-more-row`; the button is moved into one shared bottom sheet, in the
+  same order everywhere (New, Restart, Daily, Enter #, Random, Share, the game's options, Learn, Effects). 30 games.
+  Esc, the dim area or Close shut it; a toggle keeps it open; focus stays inside and goes back to More.
+  Chess, Chinese Chess and Gomoku give the View row's height back to the board (`--keep`).
+- Text floor: tokens `--fs-min` (12 px), `--fs-sm`, `--fs-play` (14 px) in `css/common.css`; 438 sizes under 12 px
+  became `var(--fs-min)` (Passport's weekly trail "+10" was 9 px). `tests/logic-fontfloor.test.js` fails on a new
+  one; SVG text in user units opts out with `/* fs-ok: why */` (15 lines).
+- Pip Rails: "New game" no longer wraps at 320.
+- Tests: `tests/e2e-smallscreen.js` (keys on screen at both sizes, More sheet light and dark, 371 checks);
+  `tests/e2e-more.js` lets older suites click a moved button by id (it opens and closes the sheet).
+
+## v1.250.0
+
+- Service worker: delta updates and lazy games (it_7adb488c; critic 2026-12-29, CTO points 1 and 2).
+- `tools/sw-files.js` (run at release) writes `sw-files.json`: hash (16 hex of SHA-256), size, games and gzip size of
+  each precached file. `sw-plan.js` is the worker's pure plan (node tested, `tests/logic-sw.test.js`).
+- Install copies each file whose hash did not change from the old cache (it hashes the cached bytes) and downloads
+  only the rest; the old cache stays until the new one is complete. A stale manifest is never trusted.
+- `./x/` and `./x/index.html` are one entry and one download (59 doubles gone); the fetch handler maps `/x/` to
+  `/x/index.html`. Runtime caching keeps a known file only when its bytes match the manifest.
+- First install = shell (110 files) + My games; other games are cached when first opened (`CACHE_GAMES` from
+  `js/app.js`); a game page goes in after its files. Offline, a game never opened goes to `offline.html`.
+- Configuration > Offline: "Make all games work offline" (`js/offline-ui.js`, `css/offline.css`), with a progress bar
+  and the gzip size of the rest; later updates keep every game. The Configuration sheet scrolls on short phones.
+- Measured (`tests/e2e-sw-delta.js`, local server with ETag): a one-file update was 776 downloads, 3858 KB gzip;
+  now 4 downloads (sw.js, sw-plan.js, sw-files.json, the file), 31 KB gzip. First install was 3858 KB gzip; now
+  1099 KB gzip (shell 469 KB + default My games 596 KB, Pip Climb most of it).
+
 ## v1.249.0
 
 - Pip Porch v2 (it_0e2e8f07; design note, static and animated mocks in `offline-apps-design/new-ideas/porch/v2/`).

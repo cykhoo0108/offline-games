@@ -30,7 +30,7 @@
 .dl-board .lane { fill: none; stroke-width: .34; stroke-linecap: round; stroke-linejoin: round; }
 .dl-board .lane.on { stroke-width: .42; }
 .dl-board .dot { stroke: var(--card); stroke-width: .05; }
-.dl-board .num { font-family: var(--font); font-weight: 700; font-size: .4px; text-anchor: middle; dominant-baseline: central; fill: #fff; pointer-events: none; }
+.dl-board .num { font-family: var(--font); font-weight: 700; font-size: .4px; text-anchor: middle; dominant-baseline: central; fill: #fff; pointer-events: none; } /* fs-ok: SVG text, user units */
 .dl-board .num.dk { fill: #111; }
 .dl-board .ring { fill: none; stroke: var(--fg); stroke-width: .06; }
 .dl-board .cur { fill: none; stroke: var(--fg); stroke-width: .07; stroke-dasharray: .14 .1; }

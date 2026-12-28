@@ -7,7 +7,7 @@
 .pl-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .pl-n b { font-size: .95rem; }
 .pl-dots { display: flex; gap: 3px; }
-.pl-d { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 16px; font-style: normal; font-size: .62rem; color: var(--muted); }
+.pl-d { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 16px; font-style: normal; font-size: var(--fs-min); color: var(--muted); }
 .pl-d b { display: block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--line); box-sizing: border-box; }
 .pl-d.won b { background: #2f5d9a; border-color: #2f5d9a; }
 .pl-d.late b { border: 3px solid #d9a63a; background: var(--card); }

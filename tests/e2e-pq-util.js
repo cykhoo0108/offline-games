@@ -9,7 +9,12 @@ const clash = (page, sel, cut = true) => page.evaluate(([sel, cut]) => {
       const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return;
       if (cut && e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible') bad.push('cut: ' + e.textContent.trim().slice(0, 24));
       e.childNodes.forEach((n) => { if (n.nodeType !== 3 || !n.textContent.trim()) return; const rg = document.createRange(); rg.selectNodeContents(n);
-        [...rg.getClientRects()].forEach((r) => { if (r.width > 0 && r.height > 0) boxes.push({ e, r, t: e.textContent.trim().slice(0, 24) }); }); });
+        // a box scrolled out of a scroll area (.kshelf at 320, since v1.251.0's 12 px text) is not on screen: clip it to that area
+        let sc = e; while (sc && sc !== root && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+        const clip = sc && sc !== root ? sc.getBoundingClientRect() : null;
+        [...rg.getClientRects()].forEach((r0) => { let r = r0;
+          if (clip) { const top = Math.max(r0.top, clip.top), bottom = Math.min(r0.bottom, clip.bottom); if (bottom - top <= 0) return; r = { left: r0.left, right: r0.right, top, bottom, width: r0.width, height: bottom - top }; }
+          if (r.width > 0 && r.height > 0) boxes.push({ e, r, t: e.textContent.trim().slice(0, 24) }); }); });
     }));
     boxes.forEach((a, i) => {
       if (a.r.left < -0.5 || a.r.right > innerWidth + 0.5) bad.push('off screen: ' + a.t);

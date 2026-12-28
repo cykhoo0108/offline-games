@@ -23,7 +23,7 @@
 .sq.blk { background: var(--blk); cursor: default; }
 .sq .no {
   position: absolute; left: 2px; top: 1px; font-family: var(--font); font-weight: 500;
-  font-size: max(11px, calc(var(--cell) * .28)); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums;
+  font-size: max(var(--fs-min), calc(var(--cell) * .28)); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums;
 }
 /* With a letter, it sits a little low so a two-digit number keeps clear of it. */
 .sq .ch { padding-top: calc(var(--cell) * .16); }
@@ -48,7 +48,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 0; min-height: 44px; min-width: 0;
   border: 1px solid var(--line); border-radius: 2px; background: var(--card); color: var(--muted); font: inherit; cursor: pointer;
 }
-.kn .n { font-size: .7rem; font-variant-numeric: tabular-nums; }
+.kn .n { font-size: var(--fs-min); font-variant-numeric: tabular-nums; }
 .kn .l { font-family: var(--font); font-weight: 600; font-size: 1.05rem; color: var(--pencil); min-height: 1.15em; line-height: 1.15; }
 .kn .l:empty::before { content: "\2013"; color: var(--line); }
 .kn.given .l { color: var(--fg); font-family: var(--serif); font-weight: 700; }
@@ -68,7 +68,7 @@
 .abc .btn.used { background: var(--card-2); color: var(--muted); }
 .abc .btn.bad { color: var(--spot); border-color: var(--spot); }
 .abc .btn.bad .by { color: var(--spot); }
-.abc .btn .by { position: absolute; right: 2px; bottom: 1px; font-family: var(--font); font-size: .62rem; font-weight: 600; color: var(--pencil); }
+.abc .btn .by { position: absolute; right: 2px; bottom: 1px; font-family: var(--font); font-size: var(--fs-min); font-weight: 600; color: var(--pencil); }
 .abc .btn.wide { max-width: 66px; flex: 1.5 1 0; font-family: var(--font); font-size: .85rem; font-weight: 600; }
 
 /* Word helper: common words that fit the selected word. Plain text, not buttons:
@@ -106,6 +106,22 @@
 .cw .clue-mode { width: var(--wide); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .cw .clue-mode .clue-lbl { font-weight: 600; margin-right: 2px; }
 .cw .clue-mode .btn { min-height: 44px; }
+
+/* v1.251.0 Narrow phones: the number key is 9 a row (3 rows), so each key is 30 px or more wide (was 23 px). */
+@media (max-width: 360px) { .keyrow { grid-template-columns: repeat(9, 1fr) !important; } }   /* over the inline count set by codewords-ui.js */
+
+/* v1.251.0 Short phones (320 x 568, 390 x 664): grid, clue line and letter keys fit with no scroll.
+   The number key strip hides (tap a square to pick its number); the letter guide hides; a smaller grid. */
+@media (max-height: 700px) {
+  .cw { gap: 4px; padding-top: 6px; }   /* v1.251.2 tighter, so the letter keys keep 44 px */
+  .cw .keyrow, .cw .guide { display: none; }
+  .cw:has(.clue:not([hidden])) .line:not(.on):not(.bad) { display: none; }
+  .board { --side: min(calc(100vw - 20px), 440px, calc(100dvh - 356px)); --cell: max(24px, calc((var(--side) - 6px) / var(--n))); }
+  .cw .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-play); }
+  .cw .clue, .cw .helper { min-height: 0; padding-top: 3px; padding-bottom: 3px; font-size: var(--fs-play); }
+  .abc { gap: 3px; }
+  .cw .abc .btn, .cw .abc .btn.wide { min-height: 44px; }   /* v1.251.2 the 44 px tap floor stays; the gaps above tighten */
+}
 
 @media (max-width: 360px) {
   .abc .r { gap: 2px; }

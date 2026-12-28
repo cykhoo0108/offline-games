@@ -8,10 +8,13 @@
 .pr-body .bar { background: transparent; }
 .pr-body .bar h1 { color: var(--ink); }
 .pr.wrap { max-width: 560px; margin: 0 auto; padding: 8px 10px 24px; }
+/* v1.251.0 Short phones: 3 px back for the 12 px text floor, so Flip stays on screen at 320 x 568. */
+@media (max-height: 700px) { .pr.wrap { padding-top: 5px; } }
 .pr .intro { font-family: var(--serif); font-style: italic; text-align: center; color: var(--soft); margin: 6px 4px 12px; }
 .pr .stack { display: flex; flex-direction: column; gap: 8px; }
-.pr .wide { width: 100%; justify-content: space-between; }
-.pr .wide .sub { font-size: .8rem; opacity: .8; }
+.pr .wide { width: 100%; justify-content: space-between; white-space: nowrap; }
+/* v1.251.0 The label never wraps (New game at 320); only the grey line under it may. */
+.pr .wide .sub { font-size: .8rem; opacity: .8; white-space: normal; text-align: right; min-width: 0; }
 .pr .rule-h { font-family: var(--serif); font-size: 1.05rem; margin: 16px 0 6px; border-bottom: 1px solid var(--line2); padding-bottom: 3px; }
 .pr .rule-h small { font-family: var(--font); font-weight: 400; font-size: .75rem; color: var(--soft); }
 .pr .rows { list-style: none; margin: 0; padding: 0; }

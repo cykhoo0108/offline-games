@@ -139,7 +139,7 @@
 }
 .holes[hidden] { display: none; }
 .holes li { border: 1px solid var(--line); border-radius: 3px; padding: 2px 0; }
-.holes li small { display: block; color: var(--muted); font-size: .7rem; }
+.holes li small { display: block; color: var(--muted); font-size: var(--fs-min); }
 .holes li.now { border-color: var(--fg); font-weight: 700; }
 
 .code-input {

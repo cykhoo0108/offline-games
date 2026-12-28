@@ -6,6 +6,8 @@
 // change, else the default <id>.webp. Those files, and only those, go to img/posters/; js/menu/posters.js says
 // which game has which file (a game with no poster gets its big icon); sw.js precaches exactly them.
 // Fails over 100 KB. tests/logic-posters.test.js checks the result.
+// v1.251.2 A fix that only puts back what worked (fits again, tests, tap sizes) takes np: 1 too, so it does not
+// push real new content (a new mode, new cards) off the strip. The tool warns on a strip hook with 'again' in it.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -53,10 +55,12 @@ function main() {
   const args = process.argv.slice(2), dry = args.includes('--dry');
   const lib = args.find((a) => !a.startsWith('--'));
   if (!lib || !fs.existsSync(lib)) { console.error('usage: node tools/posters.js <poster library dir> [--dry]'); process.exit(2); }
-  const picks = pick(lib, strip());
+  const list = strip();
+  const picks = pick(lib, list);
   const files = picks.filter((p) => p.file).map((p) => p.file);
   const size = files.reduce((n, f) => n + fs.statSync(path.join(lib, f)).size, 0);
   picks.forEach((p) => console.log(p.id.padEnd(12), p.v.padEnd(10), p.file || '(no poster: icon)'));
+  list.filter((x) => /\bagain\b/i.test(x.h || '')).forEach((x) => console.warn('warn: ' + x.id + ' ' + x.v + " '" + x.h + "' reads like a fix: mark its line np: 1?"));
   console.log('total', Math.round(size / 1024) + ' KB');
   if (size > MAX) { console.error('over 100 KB: make the big ones smaller (make.js --q 0.6)'); process.exit(1); }
   if (dry) return;

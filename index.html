@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pip Games</title>
   <meta name="description" content="Ad-free games that work offline.">
@@ -26,6 +27,7 @@
   <link rel="stylesheet" href="css/fest-season.css">
   <link rel="stylesheet" href="css/backup.css">
   <link rel="stylesheet" href="css/explore.css">
+  <link rel="stylesheet" href="css/offline.css">
 </head>
 <body>
   <!-- v1.202.0 one slim row: Search and the menu; v1.211.0 Home (My games) at the left. The name is on About (the footer) and in the hidden h1. -->
@@ -73,6 +75,12 @@
     <p class="bk-help" id="bk-help">Moving to a new icon or phone? Back up here, then restore in the new one.</p>
     <div class="cfg-row"><button type="button" class="btn" id="bk-out" aria-describedby="bk-help">Back up saves</button><button type="button" class="btn" id="bk-in" aria-describedby="bk-help">Restore saves</button></div>
     <div class="cfg-row bk-undo" id="bk-undo-row" hidden><button type="button" class="btn" id="bk-undo" hidden>Undo restore</button><span class="bk-say" id="bk-undo-say" role="status" aria-live="polite"></span></div>
+    <!-- v1.250.0 Offline (js/offline-ui.js): games are cached when first opened; this button caches them all -->
+    <p class="cfg-l" id="cfg-off">Offline <span class="tag">New</span></p>
+    <p class="off-help" id="off-help">Games work offline once you have opened them.</p>
+    <div class="cfg-row"><button type="button" class="btn" id="off-all" aria-describedby="off-help">Make all games work offline</button></div>
+    <progress class="off-bar" id="off-bar" max="1" value="0" hidden aria-label="Saving games for offline"></progress>
+    <p class="off-say" id="off-say" role="status" aria-live="polite"></p>
   </dialog>
   <dialog class="m-sheet cfg-sheet bk-sheet" id="bk-sheet" aria-labelledby="bk-h">
     <div class="cfg-top"><h2 id="bk-h">Back up saves</h2><button type="button" class="hq-x" id="bk-close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -160,49 +168,50 @@
       <span id="update-status" role="status" aria-live="polite"></span>
     </footer>
   </main>
-  <script src="js/title.js"></script>
-  <script src="js/mail.js"></script>
-  <script src="js/link-data.js"></script>
-  <script src="js/link.js"></script>
-  <script src="js/link-week.js"></script>
-  <script src="js/link-town.js"></script>
-  <script src="js/collect-data.js"></script>
-  <script src="js/link-collect.js"></script>
-  <script src="js/link-fest.js"></script>
-  <script src="js/stats.js"></script>
-  <script src="js/menu/core.js"></script>
-  <script src="js/menu/icons.js"></script>
-  <script src="js/menu/games.js"></script>
-  <script src="js/menu/lists.js"></script>
-  <script src="js/changelog.js"></script>
-  <script src="js/menu/gamelog.js"></script>
-  <script src="js/menu/posters.js"></script>
-  <script src="js/menu/updates.js"></script>
-  <script src="js/menu/sheet.js"></script>
-  <script src="js/stats-view.js"></script>
-  <script src="js/menu/stats.js"></script>
-  <script src="js/menu/explore-data.js"></script>
-  <script src="js/menu/explore.js"></script>
-  <script src="js/menu/explore-ui.js"></script>
-  <script src="js/menu/draw.js"></script>
-  <script src="js/menu/topbar.js"></script>
-  <script src="js/whatsnew-card.js"></script>
-  <script src="js/link-ui.js"></script>
-  <script src="js/link-book.js"></script>
-  <script src="js/menu/rewards.js"></script>
-  <script src="js/town-art.js"></script>
-  <script src="js/mastery-art.js"></script>
-  <script src="js/town-scenes.js"></script>
-  <script src="js/town-scene-climb.js"></script>
-  <script src="js/menu/town-card.js"></script>
-  <script src="js/collect-art.js"></script>
-  <script src="js/collect-art6.js"></script>
-  <script src="js/collect-art8.js"></script>
-  <script src="js/menu/fest-card.js"></script>
-  <script src="js/menu/fest-season.js"></script>
-  <script src="js/backup.js"></script>
-  <script src="js/backup-ui.js"></script>
-  <script src="js/fx.js"></script>
-  <script src="js/app.js" data-root="./"></script>
+  <script defer src="js/title.js"></script>
+  <script defer src="js/stats.js"></script>
+  <script defer src="js/menu/core.js"></script>
+  <script defer src="js/menu/icons.js"></script>
+  <script defer src="js/menu/games.js"></script>
+  <script defer src="js/menu/lists.js"></script>
+  <script defer src="js/changelog.js"></script>
+  <script defer src="js/menu/gamelog.js"></script>
+  <script defer src="js/menu/posters.js"></script>
+  <script defer src="js/menu/updates.js"></script>
+  <script defer src="js/menu/sheet.js"></script>
+  <script defer src="js/stats-view.js"></script>
+  <script defer src="js/menu/stats.js"></script>
+  <script defer src="js/menu/explore-data.js"></script>
+  <script defer src="js/menu/explore.js"></script>
+  <script defer src="js/menu/explore-ui.js"></script>
+  <script defer src="js/menu/draw.js"></script>
+  <script defer src="js/menu/topbar.js"></script>
+  <script defer src="js/whatsnew-card.js"></script>
+  <script defer src="js/offline-ui.js"></script>
+  <script defer src="js/app.js" data-root="./"></script>
+  <script defer src="js/mail.js"></script>
+  <script defer src="js/link-data.js"></script>
+  <script defer src="js/link.js"></script>
+  <script defer src="js/link-week.js"></script>
+  <script defer src="js/link-town.js"></script>
+  <script defer src="js/collect-data.js"></script>
+  <script defer src="js/link-collect.js"></script>
+  <script defer src="js/link-fest.js"></script>
+  <script defer src="js/link-ui.js"></script>
+  <script defer src="js/link-book.js"></script>
+  <script defer src="js/menu/rewards.js"></script>
+  <script defer src="js/town-art.js"></script>
+  <script defer src="js/mastery-art.js"></script>
+  <script defer src="js/town-scenes.js"></script>
+  <script defer src="js/town-scene-climb.js"></script>
+  <script defer src="js/menu/town-card.js"></script>
+  <script defer src="js/collect-art.js"></script>
+  <script defer src="js/collect-art6.js"></script>
+  <script defer src="js/collect-art8.js"></script>
+  <script defer src="js/menu/fest-card.js"></script>
+  <script defer src="js/menu/fest-season.js"></script>
+  <script defer src="js/backup.js"></script>
+  <script defer src="js/backup-ui.js"></script>
+  <script defer src="js/fx.js"></script>
 </body>
 </html>

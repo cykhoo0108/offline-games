@@ -229,7 +229,7 @@ test('every page that loads js/link-week.js loads js/link-town.js right after it
     const h = fs.readFileSync(p, 'utf8');
     if (!/js\/link-week\.js"/.test(h)) continue;
     n++;
-    assert.match(h, /js\/link-week\.js"><\/script>\s*<script src="[./]*js\/link-town\.js"><\/script>/, path.relative(root, p));
+    assert.match(h, /js\/link-week\.js"><\/script>\s*<script (?:defer )?src="[./]*js\/link-town\.js"><\/script>/, path.relative(root, p));
   }
   assert.ok(n > 40, n + ' pages');
   for (const g of D.LATE_GAMES) assert.match(fs.readFileSync(path.join(root, 'games', g, 'index.html'), 'utf8'), /js\/link-late\.js"/, g);

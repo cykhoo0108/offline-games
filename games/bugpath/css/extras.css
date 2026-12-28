@@ -32,7 +32,7 @@
 .chg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cht { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; text-align: center; }
 .cht b { font-size: .78rem; line-height: 1.1; }
-.cht small { font-size: .72rem; color: var(--muted); line-height: 1.1; }
+.cht small { font-size: var(--fs-min); color: var(--muted); line-height: 1.1; }
 .chbs { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
 .chr { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 #chs-r span { padding: 3px 8px; border-radius: 12px; background: #ecece6; font-size: .78rem; }
@@ -66,7 +66,7 @@
 .chbig.silver { border-color: #6f7680; background: #e3e6ea; color: #4d545c; }
 .chbig.gold { border-color: #9a7208; background: #f6e3a6; color: #7a5806; }
 .chbig.new { animation: ws-pop .3s ease-out .5s both; }
-.chbig .newt { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font: 700 .7rem/1 var(--font); letter-spacing: .06em; color: #fff; background: #7a4a00; border-radius: 999px; padding: 3px 6px; }
+.chbig .newt { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font: 700 var(--fs-min)/1 var(--font); letter-spacing: .06em; color: #fff; background: #7a4a00; border-radius: 999px; padding: 3px 6px; }
 .chnew { margin: 6px 0 0; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .chbig.new { animation: none; } }
 /* v1.143.0 tower bans (design bug-path-2/bans): a banned tile (stripes, dashed edge, grey icon, struck name, a lock) and the reason box */
@@ -74,7 +74,7 @@
 .kitb.ban .tic { filter: grayscale(1); opacity: .45; }
 .kitb.ban .kn { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .kitb.ban .bnl { position: absolute; top: 4px; right: 5px; width: 15px; height: 15px; color: #55554f; }
-.bnt { font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #55554f; }
+.bnt { font-size: var(--fs-min); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #55554f; }
 .bnn { margin: 4px 0 5px; padding: 6px 9px; border: 1.5px solid #8a8a84; border-radius: 10px; background: #f4f3ee; text-align: left; }
 .maps .bnn p { margin: 0; max-width: none; font-family: var(--font); font-style: normal; color: var(--fg); }
 .maps .bnh { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-weight: 700; font-size: .85rem; line-height: 1.2; }
@@ -94,7 +94,7 @@
 .pnew[hidden] { display: none; }
 .pnew h3 { margin: 0; font: 700 .95rem/1.1 var(--serif); }
 .pnr { margin: 0; display: flex; align-items: center; gap: 8px; font-size: .82rem; line-height: 1.25; }
-.pnew .pnx { margin: 0; font-size: .74rem; color: #55554f; }
+.pnew .pnx { margin: 0; font-size: var(--fs-min); color: #55554f; }
 .lcard .ptl { margin: 6px 0; font-weight: 700; font-size: .9rem; }
 
 /* Bug Path review bug 10: the app's "New version ready" bar (js/app.js) waits until the wave ends */
@@ -110,7 +110,7 @@ body:not(.on-home) .update-banner { bottom: calc(68px + env(safe-area-inset-bott
 .lsb .lsk { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 6px; }
 /* Bug Path review fix 13: Fill gaps under the threat chips */
 .kafill { width: 100%; margin-top: 6px; min-height: 44px; flex-direction: column; gap: 0; line-height: 1.15; font-weight: 700; }
-.kafill small { font-weight: 400; font-size: .74rem; color: var(--muted); }
+.kafill small { font-weight: 400; font-size: var(--fs-min); color: var(--muted); }
 /* Bug Path review fix 7: low lives show by more than colour: a red frame and a "!" */
 .score.low { box-shadow: inset 0 0 0 2px var(--spot); }
 .score.low small::after { content: ' !'; }
@@ -176,7 +176,7 @@ body.on-home #bpbg { display: none; }
 .mhead .mt .wn { font-size: 1.4rem; }
 .mhead .wst { text-align: right; font-weight: 700; white-space: nowrap; }
 .mhead .wst .sv { color: var(--gold); }
-.mhead .wcl { display: block; font-size: .74rem; color: #7a4a00; font-weight: 400; }
+.mhead .wcl { display: block; font-size: var(--fs-min); color: #7a4a00; font-weight: 400; }
 .wmap .mrow { display: flex; justify-content: flex-end; margin-top: -4px; }
 .wmap .mrow .wmk { margin: 0; }
 .wmap .scene { position: relative; border: 2px solid var(--fg); border-radius: 14px; overflow: hidden; }
@@ -190,7 +190,7 @@ body.on-home #bpbg { display: none; }
 @keyframes bpGlow { 50% { box-shadow: 0 0 0 11px rgba(242, 194, 48, .28); } }
 .home .wmap .stg.boss { transform: translate(-50%, -32px); width: 76px; }
 .wmap .stg.boss .n { width: 64px; height: 64px; border: 4px double #1b1b1b; background: #fff6d6; }
-.wmap .stg .bt { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font: 700 .7rem/1 var(--font); letter-spacing: .05em; color: #fff; background: #1b1b1b; border-radius: 8px; padding: 3px 6px; }
+.wmap .stg .bt { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font: 700 var(--fs-min)/1 var(--font); letter-spacing: .05em; color: #fff; background: #1b1b1b; border-radius: 8px; padding: 3px 6px; }
 .wmap .stg.here .n { box-shadow: 0 0 0 4px #f2c230; }
 .wmap .stg[disabled] { opacity: 1; }
 .wmap .stg[disabled] .n { background: #ecebe6; color: #6d6d68; border-style: dashed; }

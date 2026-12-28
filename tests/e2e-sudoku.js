@@ -36,6 +36,7 @@ function watchFx() {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [];
   async function newPage() {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: 'light' });

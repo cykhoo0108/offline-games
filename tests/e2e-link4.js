@@ -1,5 +1,5 @@
 // Browser test for Linked games Phase 4 (v1.228.0). At 390 and 320, light: the Home Pip Town card (after a stamp), the
-// Pip Town page (8 streets, 51 lots, light only) with Build, Light up and Raise the flag for Pennies; the wardrobe (buy
+// Pip Town page (8 streets, one lot a game, light only) with Build, Light up and Raise the flag for Pennies; the wardrobe (buy
 // a Beanie, claim an earned Knight helm, wear it); the Passport's Missed dailies: buy a ticket, Sudoku opens that day's
 // daily, the win puts a late stick (no daily tick) with the toast; the switch off hides the card and the missed list.
 // No sideways scroll, 0 outside requests, no page errors.
@@ -14,6 +14,8 @@ const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'tests', 'out-link4');
 const SHOTS = process.argv[3] || '';
 const SUB = '/' + path.basename(ROOT) + '/';
+// One lot a Linked game: the count grows with each new game, so it is read from the rules (was 51).
+const LOTS = (() => { const L = require('../js/link.js'); return L.townOf(L.read({ getItem: () => null, setItem() {} })).all; })();
 
 let failures = 0, passes = 0;
 function check(ok, msg) {
@@ -66,7 +68,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const s = OGLink.read(localStorage); s.coins = 200; localStorage.setItem('og.link.v1', JSON.stringify(s)); });
       await go(BASE);
       check(await page.isVisible('#twc'), tag + ': Pip Town card shows');
-      check((await page.textContent('#twc-n')).includes('0 of 51 built'), tag + ': 0 of 51 built');
+      check((await page.textContent('#twc-n')).includes('0 of ' + LOTS + ' built'), tag + ': 0 of ' + LOTS + ' built');
       check((await page.textContent('#twc-r')).includes('2 lots ready'), tag + ': 2 ready: ' + await page.textContent('#twc-r'));
       check(await wide(), tag + ': Home no sideways scroll');
       await shot(page, 'after-home-card-' + W, '#twc');
@@ -74,7 +76,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       // 3. Pip Town: 8 streets, 51 lots; build Sudoku (30)
       await page.click('#twc');
       await page.waitForSelector('#tw-streets .tw-street');
-      check(await page.locator('.tw-street').count() === 8 && await page.locator('.tw-lot').count() === 51, tag + ': 8 streets, 51 lots');
+      check(await page.locator('.tw-street').count() === 8 && await page.locator('.tw-lot').count() === LOTS, tag + ': 8 streets, ' + LOTS + ' lots');
       check(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light', tag + ': Town is light');
       check(await page.locator('.tw-lot.tw-can').count() === 2, tag + ': 2 lots can build');
       await page.click('.tw-lot[data-game="sudoku"]');
@@ -122,7 +124,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       // 5. Passport: Missed dailies; buy Sudoku's newest missed day; the game opens that day's daily; a win puts a late stick
       await go(BASE + 'passport/');
       check(await page.isVisible('#pl-late') && await page.locator('#pl-rows .pl-row').count() === 8, tag + ': Missed dailies: 8 games (v1.230.0 +Nonogram, Codewords, Letter Sums)');
-      check((await page.textContent('#pl-town')).includes('1 of 51 built'), tag + ': Pip Town row');
+      check((await page.textContent('#pl-town')).includes('1 of ' + LOTS + ' built'), tag + ': Pip Town row');
       check(await wide(), tag + ': Passport no sideways scroll');
       await shot(page, 'after-missed-' + W, '#pl-late');
       const pick = await page.evaluate(() => OGLink.lateOf(OGLink.read(localStorage)).games[0].pick);

@@ -30,6 +30,7 @@ const firstTwist = (lv, none) => {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch();
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: `http://127.0.0.1:${PORT}` });
   const page = await context.newPage();
@@ -201,7 +202,7 @@ const firstTwist = (lv, none) => {
   await page.screenshot({ path: path.join(OUT, 'letters-l4.png'), fullPage: true });
 
   // ---- stats page ----
-  await page.goto(BASE + 'stats/');
+  await page.goto(BASE + 'stats/#stats-letters');   // v1.211.0: stats live in the game's (i) sheet
   await page.waitForSelector('#stats-letters');
   const fv = (f) => page.textContent(`#stats-letters [data-field="${f}"] dd`);
   check((await fv('won')) === '2' && (await fv('sum-hints')) === '2' && (await page.textContent('#stats-letters')).includes('Level 2'), 'Stats page: Letter Sums solved, hints used, best per level');

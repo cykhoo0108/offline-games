@@ -448,7 +448,7 @@ test('menu: every game has a known group, groups in order, one data list', () =>
     // Exit: the first thing in the header, the same markup everywhere (js/app.js wires it).
     assert.match(html, /<header class="bar">\s*<a class="btn back exit" href="\.\.\/\.\.\/" aria-label="Exit to menu" data-exit><svg [^]*?<\/svg> Exit<\/a>/,
       `${g.id}: header starts with the Exit link`);
-    assert.ok(/<script src="\.\.\/\.\.\/js\/app\.js" data-root="\.\.\/\.\.\/"><\/script>/.test(html), `${g.id}: loads js/app.js (Exit saves the game)`);
+    assert.ok(/<script (?:defer )?src="\.\.\/\.\.\/js\/app\.js" data-root="\.\.\/\.\.\/"><\/script>/.test(html), `${g.id}: loads js/app.js (Exit saves the game)`);
   }
   assert.ok(['core', 'icons', 'games', 'lists', 'draw'].every((p) => fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./js/menu/" + p + ".js'")), 'js/menu/ is precached');
 });

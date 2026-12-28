@@ -2,17 +2,17 @@
 .hc { position: relative; display: inline-flex; flex: none; }
 .hc .cardart { display: block; width: auto; height: 30px; border-radius: 5px; }
 .hc.now .cardart { outline: 3px solid var(--sun); outline-offset: 1px; }
-.hc i { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); font-style: normal; font-size: .68rem; color: var(--soft); line-height: 1; }
+.hc i { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); font-style: normal; font-size: var(--fs-min); color: var(--soft); line-height: 1; }
 .hcs { display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
 .none { font-size: .8rem; color: var(--soft); }
 
 /* the row on the play screen: a button that opens the whole history */
 .histrow { appearance: none; font: inherit; color: var(--ink); width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 0 8px; height: 40px; overflow: hidden;   /* a fixed height: cards coming in never move the map */
   background: var(--paper); border: 1px solid var(--line2); border-radius: 12px; cursor: pointer; touch-action: manipulation; text-align: left; }
-.histrow .hl { font-size: .74rem; color: var(--soft); white-space: nowrap; }
+.histrow .hl { font-size: var(--fs-min); color: var(--soft); white-space: nowrap; }
 .histrow .hcs { flex: 1; overflow: hidden; padding: 3px 2px; }
 .histrow .hc .cardart { height: 26px; }
-.histrow .all { font-size: .74rem; border: 1px solid var(--line2); background: #fffdf6; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.histrow .all { font-size: var(--fs-min); border: 1px solid var(--line2); background: #fffdf6; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 @media (max-height: 600px) { .histrow { height: 34px; padding: 0 6px; margin-top: 3px; } .histrow .hc .cardart { height: 22px; } }
 
 /* the history sheet */
@@ -53,6 +53,8 @@
 @media (prefers-reduced-motion: reduce) { #map .forkb { animation: none; } }
 /* Host only: the big card gives up a little room so the history fits under Flip on a phone held upright */
 @media (orientation: portrait) { #v-host .cardart.big { width: min(40vw, 160px); } }
+/* v1.251.0 a short phone with the Simpang banner up: a little smaller still, so Flip stays on screen */
+@media (orientation: portrait) and (max-height: 600px) { #v-host:has(#h-fork:not([hidden])) .cardart.big { width: min(36vw, 150px); } }
 /* a phone on its side: the banner sits with the cards on the right, the history under everything */
 @media (orientation: landscape) and (max-height: 520px) {
   #v-host > #h-fork { grid-column: 2; }

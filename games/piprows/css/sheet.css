@@ -4,8 +4,8 @@
 .pl.me { border-color: var(--fg); }
 .pl .nmx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl b { font-family: var(--serif); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.pl .turn { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pencil); }
-.pl .mx { font-size: .7rem; color: var(--spot); font-weight: 700; }
+.pl .turn { font-size: var(--fs-min); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pencil); }
+.pl .mx { font-size: var(--fs-min); color: var(--spot); font-weight: 700; }
 
 .tray { display: flex; justify-content: center; gap: 6px; padding: 8px 6px; background: var(--card-2); border-radius: 6px; border: 1px solid var(--line); min-height: 62px; align-items: center; }
 .tray .gap { width: 4px; }

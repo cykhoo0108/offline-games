@@ -86,7 +86,7 @@ test('Pip Climb: the node entries load the same parts, in the same order, as the
   for (const [entry, dir] of [['dice.js', 'logic'], ['dice-meta.js', 'meta']]) {
     const src = fs.readFileSync(path.join(ROOT, 'games/dice', entry), 'utf8');
     const parts = JSON.parse(/var PARTS = (\[[\s\S]*?\]);/.exec(src)[1].replace(/'/g, '"'));
-    const tags = [...h.matchAll(new RegExp('<script src="' + dir + '/([a-z0-9-]+)\\.js"></script>', 'g'))].map((m) => m[1]);
+    const tags = [...h.matchAll(new RegExp('<script (?:defer )?src="' + dir + '/([a-z0-9-]+)\\.js"></script>', 'g'))].map((m) => m[1]);
     assert.deepEqual(tags, parts, entry + ' and index.html');
     assert.deepEqual(fs.readdirSync(path.join(ROOT, 'games/dice', dir)).map((f) => f.replace(/\.js$/, '')).sort(), parts.slice().sort(), dir + '/ holds just these parts');
   }

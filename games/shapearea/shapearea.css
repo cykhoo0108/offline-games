@@ -57,7 +57,7 @@ body.area-page {
 .fig .dot { fill: var(--fg); }
 .fig text { text-anchor: middle; dominant-baseline: central; }
 .fig .pt { font: italic 13px var(--serif); fill: var(--muted); }
-.fig .nts { font: italic 11px var(--font); fill: var(--muted); text-anchor: end; dominant-baseline: auto; }
+.fig .nts { font: italic 11px var(--font); fill: var(--muted); text-anchor: end; dominant-baseline: auto; } /* fs-ok: SVG text, scales with the drawing */
 .fig .lb text { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .fig .lb .tv { font: 600 15px var(--serif); fill: var(--fg); }
 .fig .lb .cap { font: italic 12px var(--serif); fill: var(--muted); }
@@ -101,7 +101,7 @@ body.area-page {
 .lines li { display: flex; gap: 8px; align-items: baseline; border-bottom: 1px dotted var(--line); padding: 4px 2px; }
 .lines .n { color: var(--muted); font-size: .8rem; width: 1.2em; flex: none; }
 .lines .t { min-width: 0; overflow-wrap: anywhere; }
-.lines .r { margin-left: auto; font-family: var(--font); font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; white-space: nowrap; flex: none; }
+.lines .r { margin-left: auto; font-family: var(--font); font-size: var(--fs-min); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; white-space: nowrap; flex: none; }
 .lines .v { color: var(--pencil); font-weight: 700; }
 .lines .xv { color: var(--spot); font-weight: 700; }
 .lines .now { background: color-mix(in srgb, #f6deaa 40%, transparent); }

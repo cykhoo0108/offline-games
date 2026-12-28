@@ -42,6 +42,7 @@ async function pickPort() {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   // Reduced motion: cards land at once, so their boxes can be measured right after a move.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -257,7 +258,7 @@ async function pickPort() {
   check((await page.textContent('#continue').catch(() => '')).includes('Klondike'), 'menu Continue lists Klondike');
 
   // ---- stats page ----
-  await page.goto(BASE + 'stats/');
+  await page.goto(BASE + 'stats/#stats-klondike');   // v1.211.0: stats live in the game's (i) sheet
   await page.waitForSelector('#stats-klondike');
   const fv = (f) => page.textContent(`#stats-klondike [data-field="${f}"] dd`);
   check((await fv('won')) === '1', 'Stats page: Klondike won 1');

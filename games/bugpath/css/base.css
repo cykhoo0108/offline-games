@@ -1,6 +1,6 @@
 /* Bug Path styles, part 1 of 4 (games/bugpath/css/, linked in this order; see CODE-STRUCTURE.md): the page, board, HUD, bottom bar, toast, world select, tree, loadout, quarter picker, forks. */
 /* Bug Path review fix 14: no text under .7rem (11.2 px; it went down to .6rem); a plain small is .83em, .7rem at least. */
-small { font-size: max(.7rem, .83em); }
+small { font-size: max(var(--fs-min), .83em); }
 /* Bug Path: ink bugs on squared paper, stationery towers. Light only (data-theme-only="light", like Pip Climb). */
 header.bar { grid-template-columns: 1fr auto 1fr; row-gap: 6px; }
 header.bar .hud { grid-column: 1 / -1; }
@@ -9,7 +9,7 @@ header.bar .hud { grid-column: 1 / -1; }
   flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 2px 6px;
   background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius); line-height: 1.15;
 }
-.score small { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); }
+.score small { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); }
 .score b { font-family: var(--serif); font-size: 1.25rem; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .score.low b { color: var(--spot); }
 .score[hidden] { display: none; }
@@ -106,7 +106,7 @@ header.bar .hud { grid-column: 1 / -1; }
   .bp { padding-top: 4px; }
 }
 @media (max-width: 360px) {
-  .score small { font-size: .7rem; letter-spacing: .02em; }
+  .score small { font-size: var(--fs-min); letter-spacing: .02em; }
   header.bar { gap: 5px; }
 }
 /* A coin that flies from a kill to the Gold box (bugpath-ui.js coinFly). */
@@ -117,7 +117,7 @@ header.bar .hud { grid-column: 1 / -1; }
 .worlds, .tree, .kit { max-width: 100%; gap: 8px; }
 .ttabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .ttab { flex-direction: column; min-height: 44px; padding: 2px; gap: 0; line-height: 1.1; font-size: .85rem; }
-.ttab small { font-size: .7rem; color: var(--muted); }
+.ttab small { font-size: var(--fs-min); color: var(--muted); }
 .ttab[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .ttab[aria-pressed="true"] small { color: var(--bg); }
 .trow { text-align: left; }
@@ -130,7 +130,7 @@ header.bar .hud { grid-column: 1 / -1; }
 .trow .p3 { display: inline-block; margin-left: 4px; padding: 1px 7px; border: 1.5px solid #24548a; border-radius: 999px; background: #e7eef8; color: var(--fg); font-weight: 700; font-size: .75rem; }
 .side { flex-direction: column; align-items: flex-start; text-align: left; min-height: 52px; padding: 4px 7px; gap: 1px; line-height: 1.15; }
 .side b { font-family: var(--serif); font-size: .9rem; }
-.side small { font-size: .72rem; font-weight: 400; color: var(--muted); }
+.side small { font-size: var(--fs-min); font-weight: 400; color: var(--muted); }
 .side[aria-pressed="true"], .kitb[aria-pressed="true"] { background: var(--accent-soft); color: var(--fg); border: 2px solid var(--pencil); }
 .side[aria-pressed="true"] small { color: var(--fg); }
 .trow.got .side[aria-pressed="false"] { opacity: .75; }
@@ -152,7 +152,7 @@ header.bar .hud { grid-column: 1 / -1; }
 .quarters { display: grid; grid-template-columns: 52px 52px; grid-template-rows: 52px 52px; gap: 3px; padding: 3px; border: 2px solid var(--fg); background: var(--card-2); }
 .quarter { min-height: 0; min-width: 0; padding: 0; flex-direction: column; gap: 0; font-weight: 700; font-size: .82rem; line-height: 1.1; background: #e4ead8; }
 .quarter.lane { background: #d6dbe2; color: var(--muted); font-weight: 400; }
-.quarter.lane small { font-size: .7rem; }
+.quarter.lane small { font-size: var(--fs-min); }
 .quarter.has { background: var(--accent-soft); }
 /* v1.98.0: Start never wraps; at 320 2x gets narrower. */
 .ctl #start { white-space: nowrap; min-width: max-content; }
@@ -173,6 +173,6 @@ header.bar .hud { grid-column: 1 / -1; }
 .side.lk { border-style: dashed; background: #efece2; opacity: 1; color: var(--muted); }
 .side.lk b { color: var(--fg); }
 .side .lki { width: 12px; height: 12px; vertical-align: -1px; }
-.side .unl { color: var(--fg); font-size: .68rem; margin-top: 2px; }
+.side .unl { color: var(--fg); font-size: var(--fs-min); margin-top: 2px; }
 
 

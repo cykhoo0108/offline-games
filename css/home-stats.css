@@ -34,11 +34,11 @@
 .gs-stats .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); margin: 0; }
 .gs-stats .num { display: flex; flex-direction: column; justify-content: space-between; padding: 4px 2px; text-align: center; }
 .gs-stats .num + .num { border-left: 1px solid var(--line); }
-.gs-stats .num dt { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); }
+.gs-stats .num dt { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); }
 .gs-stats .num dd { margin: 2px 0 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
 .gs-stats .best { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .92rem; font-variant-numeric: tabular-nums; }
 .gs-stats .best caption, .gs-stats .dist figcaption {
-  text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); padding-bottom: 2px;
+  text-align: left; font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); padding-bottom: 2px;
 }
 .gs-stats .best th, .gs-stats .best td { padding: 5px 2px; border-bottom: 1px solid var(--line); }
 .gs-stats .best th { text-align: left; font-weight: 400; }

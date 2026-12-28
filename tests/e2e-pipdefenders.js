@@ -15,7 +15,6 @@ const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'tests', 'out-pipdefenders');
 const SHOTS = process.argv[3] || '';
 const SUB = '/' + path.basename(ROOT) + '/';
-const BOT = fs.readFileSync(path.join(ROOT, 'tools', 'pipdefenders-bot.js'), 'utf8');
 
 let failures = 0, passes = 0;
 function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL ' + msg); } if (process.env.VERBOSE) console.log((ok ? 'PASS ' : 'FAIL ') + msg); }
@@ -95,7 +94,7 @@ async function pickPort() {
     // ---- 390: home, a first turn, Library, How to play --------------------------------------
     let { context, page } = await open(390);
     await page.goto(GAME);
-    await page.addScriptTag({ content: BOT });
+    await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
     check(await page.locator('#heroes [data-hero]').count() === 3, 'home: 3 heroes');
     check(await page.locator('#villains [data-vil]').count() === 2, 'home: 2 villains');
     check(await page.locator('#heroes [data-art] svg').count() === 3, 'home: hero pictures drawn');
@@ -151,7 +150,7 @@ async function pickPort() {
     check(S.phase === 'player' && S.round === 2, 'villain phase: back to round 2');
     const keepM = S.minions.length, keepH = JSON.stringify(S.hand);
     // Reload: Continue.
-    await page.reload(); await page.addScriptTag({ content: BOT });
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
     check(await page.isVisible('#cont'), 'reload: Continue shows');
     check((await page.textContent('#cont-sub')).includes('Round 2'), 'reload: Round 2');
     await page.click('#b-cont');
@@ -174,7 +173,7 @@ async function pickPort() {
 
     // ---- 390: a full game to a win, all taps --------------------------------------------------
     ({ context, page } = await open(390));
-    await page.goto(GAME); await page.addScriptTag({ content: BOT });
+    await page.goto(GAME); await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
     await page.evaluate(() => { window.PDUI.fast(true); window.PDUI.setup(window.PipDefenders.newGame({ hero: 'tin', villain: 'dust', mode: 'std', seed: 26 })); });
     S = await playOut(page, 'bot');
     check(S.over && S.over.win, 'full game: the bot wins Tin Knight vs Dust King (seed 26) by taps, round ' + (S.over && S.over.round));
@@ -197,7 +196,7 @@ async function pickPort() {
 
     // ---- 320, dark: home and a full game by taps ----------------------------------------------
     ({ context, page } = await open(320, { colorScheme: 'dark' }));
-    await page.goto(GAME); await page.addScriptTag({ content: BOT });
+    await page.goto(GAME); await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
     check(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark', '320: dark theme');
     check(!(await overflow(page)), '320 home: no sideways scroll');
     await shot(page, 'home-320-dark');
@@ -213,7 +212,7 @@ async function pickPort() {
 
     // ---- 320 light, reduced motion: a few turns by taps -------------------------------------
     ({ context, page } = await open(320, { reducedMotion: 'reduce' }));
-    await page.goto(GAME); await page.addScriptTag({ content: BOT });
+    await page.goto(GAME); await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
     await page.evaluate(() => { window.PDUI.fast(true); window.PDUI.setup(window.PipDefenders.newGame({ hero: 'ninja', villain: 'mildew', mode: 'exp', seed: 11 })); });
     await shot(page, 'board-320');
     S = await playOut(page, 'bot', 60);

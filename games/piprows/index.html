@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pip Rows · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -84,7 +85,7 @@
     <div class="tray" id="tray" aria-label="Dice"></div>
     <p class="step" id="step" aria-live="polite"></p>
     <p class="whose" id="whose"></p>
-    <div class="sheet-wrap" id="sheet-wrap"><div class="sheet" id="sheet" aria-label="Your sheet"></div><div id="note-on" aria-live="polite"></div></div>
+    <div class="sheet-wrap no-zoom" id="sheet-wrap"><div class="sheet" id="sheet" aria-label="Your sheet"></div><div id="note-on" aria-live="polite"></div></div>
     <p class="said" id="said" aria-live="polite"></p>
     <div class="picks" id="picks"></div>
     <div class="actions" id="actions"></div>
@@ -185,29 +186,29 @@
   </div>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
 
-  <script src="../../js/mail.js"></script>
-  <script src="../../js/link-data.js"></script>
-  <script src="../../js/link.js"></script>
-  <script src="../../js/link-week.js"></script>
-  <script src="../../js/link-town.js"></script>
-  <script src="../../js/collect-data.js"></script>
-  <script src="../../js/link-collect.js"></script>
-  <script src="../../js/link-fest.js"></script>
-  <script src="../../js/stats.js"></script>
-  <script src="../../js/link-ui.js"></script>
-  <script src="../../js/link-toast.js"></script>
-  <script src="../../js/fx.js"></script>
-  <script src="piprows.js"></script>
-  <script src="piprows-table.js"></script>
-  <script src="piprows-bot.js"></script>
-  <script src="ui/core.js"></script>
-  <script src="ui/setup.js"></script>
-  <script src="ui/play.js"></script>
-  <script src="ui/end.js"></script>
-  <script src="ui/host.js"></script>
-  <script src="ui/table.js"></script>
-  <script src="piprows-fx.js"></script>
-  <script src="ui/start.js"></script>
-  <script src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="piprows.js"></script>
+  <script defer src="piprows-table.js"></script>
+  <script defer src="piprows-bot.js"></script>
+  <script defer src="ui/core.js"></script>
+  <script defer src="ui/setup.js"></script>
+  <script defer src="ui/play.js"></script>
+  <script defer src="ui/end.js"></script>
+  <script defer src="ui/host.js"></script>
+  <script defer src="ui/table.js"></script>
+  <script defer src="piprows-fx.js"></script>
+  <script defer src="ui/start.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
 </body>
 </html>

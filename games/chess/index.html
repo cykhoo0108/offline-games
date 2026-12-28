@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Chess · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -55,13 +56,13 @@
       <p class="turn" id="turn" role="status" aria-live="polite"></p>
       <button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
-    <div class="tools">
+    <div data-more-row class="tools">
       <button id="undo" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
-      <button id="draw" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg> Offer draw</button>
+      <button id="draw" data-more="opt" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg> Offer draw</button>
       <button id="resign" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg> Resign</button>
       <button id="new" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> New</button>
     </div>
-    <div class="view" id="view" role="group" aria-label="View">
+    <div class="view" id="view" data-more="opt" role="group" aria-label="View">
       <button id="rotate" class="btn" type="button" aria-pressed="false" title="Turn the board so the player to move sees it from their side">Rotate each turn</button>
       <button id="ftf" class="btn" type="button" aria-pressed="false" title="Phone flat between two players: Black is drawn upside down">Face-to-face</button>
     </div>
@@ -127,26 +128,27 @@
       </div>
     </div>
   </div>
-  <script src="../../js/mail.js"></script>
-  <script src="../../js/link-data.js"></script>
-  <script src="../../js/link.js"></script>
-  <script src="../../js/link-week.js"></script>
-  <script src="../../js/link-town.js"></script>
-  <script src="../../js/collect-data.js"></script>
-  <script src="../../js/link-collect.js"></script>
-  <script src="../../js/link-fest.js"></script>
-  <script src="../../js/mode-gate.js"></script>
-  <script src="../../js/town-art.js"></script>
-  <script src="../../js/pip-seat.js"></script>
-  <script src="../../js/stats.js"></script>
-  <script src="../../js/link-ui.js"></script>
-  <script src="../../js/link-toast.js"></script>
-  <script src="../../js/fx.js"></script>
-  <script src="../../js/facetoface.js"></script>
-  <script src="chess.js"></script>
-  <script src="../../js/collect-art.js"></script>
-  <script src="../../js/look-row.js"></script>
-  <script src="chess-ui.js"></script>
-  <script src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/mode-gate.js"></script>
+  <script defer src="../../js/town-art.js"></script>
+  <script defer src="../../js/pip-seat.js"></script>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/facetoface.js"></script>
+  <script defer src="chess.js"></script>
+  <script defer src="../../js/collect-art.js"></script>
+  <script defer src="../../js/look-row.js"></script>
+  <script defer src="chess-ui.js"></script>
+  <script defer src="../../js/more.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
 </body>
 </html>

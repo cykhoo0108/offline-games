@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pip Parade · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
@@ -46,7 +47,7 @@
           </div>
           <button class="gb go play" id="b-play" type="button"></button>
         </div>
-        <div class="lab" id="l-worlds">Worlds: each asks a question, your party is the answer</div>
+        <div class="lab" id="l-worlds">Worlds: each asks, your party answers</div>
         <div id="worlds"></div>
         <p class="daynote" id="daynote"></p>
         <div class="row2 hl"><button class="gb" id="b-how" type="button">How to play</button><button class="gb libb" id="b-lib" type="button" data-lib="heroes"><span class="bk" data-art="star"></span>Library <small id="lib-n"></small></button><button class="gb" id="b-bag" type="button">Bag <small id="bag-n"></small></button></div>
@@ -110,40 +111,40 @@
     <p class="sr-only" id="live" aria-live="polite"></p>
   </main>
   <p id="pq-toast" class="toast" role="status"></p>
-  <script src="../../js/mail.js"></script>
-  <script src="../../js/link-data.js"></script>
-  <script src="../../js/link.js"></script>
-  <script src="../../js/link-week.js"></script>
-  <script src="../../js/link-town.js"></script>
-  <script src="../../js/collect-data.js"></script>
-  <script src="../../js/link-collect.js"></script>
-  <script src="../../js/link-fest.js"></script>
-  <script src="../../js/stats.js"></script>
-  <script src="../../js/fx.js"></script>
-  <script src="pipparade.js"></script>
-  <script src="hard.js"></script>
-  <script src="gauntlet.js"></script>
-  <script src="chute.js"></script>
-  <script src="keepsakes.js"></script>
-  <script src="feel.js"></script>
-  <script src="gear.js"></script>
-  <script src="art.js"></script>
-  <script src="library.js"></script>
-  <script src="worlds.js"></script>
-  <script src="errands.js"></script>
-  <script src="errandsui.js"></script>
-  <script src="cues.js"></script>
-  <script src="gearui.js"></script>
-  <script src="bg.js"></script>
-  <script src="ui.js"></script>
-  <script src="ui-world.js"></script>
-  <script src="ui-fight.js"></script>
-  <script src="ui-feel.js"></script>
-  <script src="../../js/early-buy.js"></script>
-  <script src="ui-hard.js"></script>
-  <script src="ui-chute.js"></script>
-  <script src="ui-keep.js"></script>
-  <script src="ui-end.js"></script>
-  <script src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="pipparade.js"></script>
+  <script defer src="hard.js"></script>
+  <script defer src="gauntlet.js"></script>
+  <script defer src="chute.js"></script>
+  <script defer src="keepsakes.js"></script>
+  <script defer src="feel.js"></script>
+  <script defer src="gear.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="library.js"></script>
+  <script defer src="worlds.js"></script>
+  <script defer src="errands.js"></script>
+  <script defer src="errandsui.js"></script>
+  <script defer src="cues.js"></script>
+  <script defer src="gearui.js"></script>
+  <script defer src="bg.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="ui-world.js"></script>
+  <script defer src="ui-fight.js"></script>
+  <script defer src="ui-feel.js"></script>
+  <script defer src="../../js/early-buy.js"></script>
+  <script defer src="ui-hard.js"></script>
+  <script defer src="ui-chute.js"></script>
+  <script defer src="ui-keep.js"></script>
+  <script defer src="ui-end.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
 </body>
 </html>

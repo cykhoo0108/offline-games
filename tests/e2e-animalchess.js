@@ -48,6 +48,7 @@ function check(ok, msg) {
   process.on('exit', () => { try { server.kill(); } catch (e) { /* gone */ } });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];
@@ -252,7 +253,7 @@ function check(ok, msg) {
   await page.click('#setup [data-k="ert"][data-v="1"]');
   await page.click('#su-go');
   await waitMoves(1);
-  check((await page.textContent('#info')).startsWith('Against the computer, Easy. You are Red.') && !(await page.isVisible('#view')) &&
+  check((await page.textContent('#info')).startsWith('Against the computer, Easy. You are Red.') && !(await page.$eval('#view', (e) => !e.hidden)) &&
     (await turn()).includes('You (Red) to move'), 'vs computer: Blue (the computer) moves first, then your turn');
   check([...requested].some((u) => u.endsWith('games/animalchess/animalchess-worker.js')), 'the computer runs in the Web Worker');
   await tap(sq('g3')); await tap(sq('g4'));

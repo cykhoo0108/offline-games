@@ -30,7 +30,8 @@
     return out;
   };
 
-  // np: 1 marks a line that changed no play (code split into smaller files, checks only, v1.202.0).
+  // np: 1 marks a line that changed no play (code split into smaller files, checks only, v1.202.0;
+  // since v1.251.2 also a fix that only puts back what worked: fits again, tap sizes, tests).
   // It stays on What's new and the game sheet, but does not move a game up the strip or light its dot.
   G.played = function (it) { return !(it && typeof it === 'object' && it.np); };
 

@@ -71,7 +71,7 @@
 .stamp { width: var(--board); max-width: 560px; display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 10px 12px;
   background: var(--card); border: 1px dashed var(--line); border-radius: 8px; box-sizing: border-box; }
 .stamp svg { width: 64px; height: 64px; transform: rotate(-9deg); color: var(--pencil); }
-.stamp .sl { font: 700 6px var(--font); letter-spacing: .08em; }
+.stamp .sl { font: 700 6px var(--font); letter-spacing: .08em; } /* fs-ok: SVG text, user units (64 px stamp) */
 .stamp b { display: block; font-size: .95rem; }
 .stamp span { font-size: .82rem; color: var(--muted); display: block; }
 .stamp .tk { margin-top: 4px; color: var(--fg); }

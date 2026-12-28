@@ -94,7 +94,7 @@
 @media (max-height: 600px) { .banner .rart { aspect-ratio: auto; height: 96px; } .banner .bt { min-height: 0; padding-top: 4px; padding-bottom: 6px; } .steps { margin: 0 0 4px; } .car-dots { margin: 0; } }
 @media (max-height: 420px) { .banner .rart { height: 78px; } .wban { min-height: 0; padding-top: 4px; padding-bottom: 4px; } .wthumb svg, .wthumb.tall svg { height: 86px; } .wthumb.tall svg { width: 58px; } }
 @media (prefers-reduced-motion: reduce) { .car-track, .car-dot i { transition: none !important; } }
-.mchip { display: inline-block; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--roof); color: #fff; vertical-align: 2px; }
+.mchip { display: inline-block; font-size: var(--fs-min); font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--roof); color: #fff; vertical-align: 2px; }
 .mchip.classic { background: #7d8aa8; }
 #stairs-pick { margin-top: 6px; }
 .cover.tall { max-width: 180px; }
@@ -111,7 +111,7 @@
 .qlist .qx { flex: 1; min-width: 0; }
 .qlist .qx span { display: block; color: var(--soft); font-size: .82rem; }
 .qlist .q.done .qx span { color: var(--ink); }
-.tier { font-size: .68rem; padding: 0 6px; border-radius: 99px; background: #eee6d2; color: var(--ink); font-weight: 700; }
+.tier { font-size: var(--fs-min); padding: 0 6px; border-radius: 99px; background: #eee6d2; color: var(--ink); font-weight: 700; }
 .tier.t1 { background: #dff3e2; } .tier.t3 { background: #fbd9d3; }
 .quests { background: var(--paper); border: 1px solid var(--line2); border-radius: 14px; padding: 8px 10px; margin: 6px 0 10px; }
 .quests .qh { margin: 2px 0; font-family: var(--serif); }
@@ -127,5 +127,5 @@
 .sthumb.tall svg { width: 32px; height: 46px; }
 .sideb .st { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .sideb .st b { font-size: .92rem; }
-.sideb .st small { font-size: .72rem; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sideb .st small { font-size: var(--fs-min); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-height: 600px) { .sidepick .sideb { min-height: 44px; padding: 3px 6px; } .sthumb svg { width: 34px; height: 34px; } .sthumb.tall svg { width: 26px; height: 38px; } }

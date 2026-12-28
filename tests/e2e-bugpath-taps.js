@@ -62,7 +62,10 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
     check(setup.built >= 11 && setup.spot, `a busy Roof wave: ${setup.built} towers, a free square ${setup.spot}`);
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    // At least 5 s, then until 10 bugs are out (up to 15 s): since v1.250.0 the first open also caches the game's
+    // files, which slows the first seconds on a 4x slower CPU (9 bugs at 5 s instead of 10+).
     await page.waitForTimeout(5000);
+    await page.waitForFunction(() => BugPath.ui.s.bugs.length >= 10, null, { timeout: 10000, polling: 100 }).catch(() => {});
     const bugs = await page.evaluate(() => BugPath.ui.s.bugs.length);
     check(bugs >= 10, `the wave is busy: ${bugs} bugs on the board`);
     // a real tap: down, 90 ms, up (a finger is on the glass for about that long)

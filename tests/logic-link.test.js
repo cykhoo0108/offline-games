@@ -232,7 +232,9 @@ test('the hook in Stats.record pays through OGLink when the page loaded it', () 
   } finally { delete global.OGLink; delete require.cache[require.resolve('../js/stats.js')]; }
 });
 
-test('every page that loads js/stats.js loads mail, link-data and link first', () => {
+// v1.251.3 game first (tools/defer-meta.js): on most game pages they load after the game, all deferred; a record made
+// before js/link.js has run is paid at DOMContentLoaded (js/stats.js metaWait). So: all loaded, link-data before link.
+test('every page that loads js/stats.js loads mail, and link-data then link', () => {
   const pages = [];
   (function walk(dir) {
     for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -245,10 +247,9 @@ test('every page that loads js/stats.js loads mail, link-data and link first', (
     const html = fs.readFileSync(p, 'utf8'), i = html.search(/js\/stats\.js"/);
     if (i < 0) continue;
     n++;
-    for (const f of ['js/mail.js"', 'js/link-data.js"', 'js/link.js"']) {
-      const j = html.indexOf(f);
-      assert.ok(j >= 0 && j < i, path.relative(ROOT, p) + ' loads ' + f + ' before stats.js');
-    }
+    const at = (f) => html.indexOf('js/' + f + '.js"'), last = at('link');
+    assert.ok(at('mail') >= 0 && at('link-data') >= 0 && at('link-data') < last, path.relative(ROOT, p) + ': mail, link-data, then link');
+    if (last > i) assert.ok(/<script defer src="[^"]*js\/link\.js"/.test(html), path.relative(ROOT, p) + ': link.js after stats.js is deferred');
   }
   assert.ok(n >= 50, n + ' pages');
 });

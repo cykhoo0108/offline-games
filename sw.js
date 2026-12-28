@@ -1,19 +1,29 @@
 // The ONE service worker for the whole app.
-// Bump CACHE_VERSION whenever any file changes, so users get the new files.
+// Bump CACHE_VERSION whenever any file changes, then run node tools/sw-files.js (it writes sw-files.json,
+// the hash of each file), so users get the new files and download only those.
 // Semver v<MAJOR>.<MINOR>.<BUG_FIX>: see README "Ship an update" and CHANGELOG.md.
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.249.0';
+const CACHE_VERSION = 'v1.251.4';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // Every file the app needs. Paths are relative to this file, so the app
 // works from a subfolder host (for example GitHub Pages /<repo>/).
+// Add a new file here (any place; a game's files with that game), then run node tools/sw-files.js.
+// Files in games/<id>/ are cached when that game is first opened; the rest (the shell) on install.
+// A folder line ('./games/x/') is the same file as its index.html and is fetched once.
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './sw-plan.js',
+  './sw-files.json',
+  './offline.html',
+  './js/offline-page.js',
+  './js/offline-ui.js',
+  './css/offline.css',
   './css/common.css',
   './css/menu.css',
   './css/updates.css',
@@ -23,6 +33,7 @@ const PRECACHE = [
   './css/facetoface.css',
   './js/title.js',
   './js/app.js',
+  './js/more.js',
   './js/stats.js',
   './js/mail.js',
   './js/link-data.js',
@@ -119,19 +130,20 @@ const PRECACHE = [
   './js/whatsnew-card.js',
   './stats/',
   './stats/index.html',
+  './stats/redirect.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/sudoku.webp',
+  './img/posters/codewords.webp',
   './img/posters/porch-v1.249.0.webp',
   './img/posters/chess-v1.248.0.webp',
   './img/posters/xiangqi.webp',
   './img/posters/piphatchery.webp',
-  './img/posters/sudoku-v1.244.0.webp',
   './img/posters/dice.webp',
-  './img/posters/piprows-v1.242.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -799,31 +811,162 @@ const PRECACHE = [
   './games/wordhunt/wordhunt-ui.js'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
-  );
-});
+// ---- How the cache is filled (v1.250.0) ----
+// sw-files.json (node tools/sw-files.js, run at release time) has each file's hash, size and games.
+// Install: the shell (every file no game owns) plus the games the old cache had (or all of them, after
+// Configuration > "Make all games work offline"). A file whose hash did not change is copied from the old
+// cache; only new and changed files are downloaded. The old cache stays until this one is complete.
+// A game's files are cached the first time it is opened (js/app.js sends CACHE_GAMES), and Home sends My games.
+// './x/' is the same file as './x/index.html': it is stored and downloaded once.
+importScripts('./sw-plan.js?' + CACHE_VERSION);
+const P = self.SwPlan;
+const LIST = P.list(PRECACHE);
+const STATE = './__og/offline-state';   // { all: true } once the player asked for every game offline
+const BASE = new URL('./', self.location).href;
+let manP = null;
+const busy = {};
+
+function rel(href) { return href.startsWith(BASE) ? './' + href.slice(BASE.length) : null; }
+async function hashOf(res) { return P.hex(await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer())); }
+// This version's manifest: from its cache, else the network. {} when there is none (every file a download).
+function manifest() {
+  if (!manP) {
+    manP = caches.open(CACHE_NAME).then((c) => c.match(P.FILES))
+      .then((r) => r || fetch(new Request(P.FILES, { cache: 'no-cache' })))
+      .then((r) => (r && r.ok ? r.json() : {})).catch(() => ({}));
+    manP.then((m) => { if (!m.files) manP = null; });
+  }
+  return manP;
+}
+// Download one file. With a known hash, a revalidated copy from the HTTP cache is enough when it matches.
+async function download(u, h) {
+  if (h) {
+    const r = await fetch(new Request(u, { cache: 'no-cache' }));
+    if (r.ok && await hashOf(r) === h) return r;
+  }
+  const r = await fetch(new Request(u, { cache: 'reload' }));
+  if (!r.ok) throw new Error(u + ': ' + r.status);
+  return r;
+}
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); }));
+}
+async function cachedPaths(cache) { return (await cache.keys()).map((r) => rel(r.url)).filter(Boolean).map(P.norm); }
+async function oldCaches() {
+  return (await caches.keys()).filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME);
+}
+async function readState(names) {
+  for (const n of names) {
+    const r = await (await caches.open(n)).match(STATE);
+    if (r) return r.json().catch(() => ({}));
+  }
+  return {};
+}
+// Fill `cache` with the planned files. o: { man, games, shell, have }: `have` (a Set) are files already in this
+// cache and left alone. A file whose hash did not change is copied from `sources` (older caches, or this one
+// from an earlier try); the rest are downloaded, a game's page after its files. onFile(done, total) reports.
+async function fill(cache, o, sources, onFile) {
+  const man = o.man, trust = P.trusted(man, CACHE_VERSION);
+  const want = P.wanted(LIST, man, o.games, o.shell).filter((u) => !(o.have && o.have.has(u)));
+  const old = {}, from = {};
+  if (trust) {
+    for (const u of want) {
+      const e = P.entry(man, u);
+      if (!e) continue;
+      for (const s of sources) {
+        const r = await s.match(u);
+        if (r && await hashOf(r) === e[0]) { old[u] = e[0]; from[u] = { r, self: s === cache }; break; }
+      }
+    }
+  }
+  const plan = P.plan({ list: want, man, version: CACHE_VERSION, games: 'all', shell: true, old });
+  let done = 0;
+  const total = plan.keep.length + plan.fetch.length, step = () => { done++; if (onFile) onFile(done, total); };
+  for (const u of plan.keep) { if (!from[u].self) await cache.put(u, from[u].r); step(); }
+  const pages = plan.fetch.filter((u) => /\/index\.html$/.test(u)), rest = plan.fetch.filter((u) => pages.indexOf(u) < 0);
+  const get = async (u) => { const e = trust && P.entry(man, u); await cache.put(u, await download(u, e && e[0])); step(); };
+  await pool(rest, 6, get);
+  await pool(pages, 6, get);
+  return plan;
+}
+
+self.addEventListener('install', (event) => { event.waitUntil(install()); });
+async function install() {
+  const res = await fetch(new Request(P.FILES, { cache: 'reload' })).catch(() => null);
+  const man = res && res.ok ? await res.clone().json().catch(() => ({})) : {};
+  manP = Promise.resolve(man);
+  const olds = await oldCaches();
+  const cache = await caches.open(CACHE_NAME);   // may hold part of an earlier try: checked by hash like the rest
+  const state = await readState(olds);
+  let games = [];
+  for (const n of olds) games = games.concat(P.cachedGames(await cachedPaths(await caches.open(n))));
+  const sources = [cache].concat(await Promise.all(olds.map((n) => caches.open(n))));
+  await fill(cache, { man, games: state.all ? 'all' : games, shell: true }, sources);
+  if (res && res.ok) await cache.put(P.FILES, res);
+  if (state.all) await cache.put(STATE, new Response(JSON.stringify(state)));
+}
+
+// Cache whole games now (each one once at a time). Resolves when they are all in.
+async function cacheGames(ids, onFile) {
+  const known = P.allGames(LIST);
+  ids = ids.filter((id) => known.indexOf(id) >= 0);
+  const man = await manifest(), cache = await caches.open(CACHE_NAME);
+  const have = new Set(await cachedPaths(cache));
+  const missing = ids.filter((id) => P.gameFiles(LIST, man, id).some((u) => !have.has(u)));
+  const key = missing.join(' ');
+  if (!missing.length) return;
+  if (!busy[key]) {
+    busy[key] = fill(cache, { man, games: missing, shell: false, have }, [], onFile)
+      .finally(() => { delete busy[key]; });
+  }
+  return busy[key];
+}
+async function offlineInfo() {
+  const man = await manifest(), cache = await caches.open(CACHE_NAME);
+  const have = new Set(await cachedPaths(cache));
+  const games = P.allGames(LIST), ready = games.filter((id) => P.gameFiles(LIST, man, id).every((u) => have.has(u)));
+  const need = LIST.filter((u) => !have.has(u) && !P.isShell(u, man));
+  return { games: games.length, ready: ready.length, bytes: P.bytes(need, man), gz: P.bytes(need, man, true), size: P.size(P.bytes(need, man, true)), all: !!(await cache.match(STATE)) };
+}
 
 // SKIP_WAITING: the page asks for this only when the user taps "Reload" on the banner.
 // GET_VERSION: the menu footer shows which version is really cached.
+// CACHE_GAMES { ids }: answers { started } at once, then { done } (or { failed }) when they are cached.
+// CACHE_ALL: every game, with { progress: [done, total] } on the way; later versions keep them all.
+// OFFLINE_INFO: how many games work offline, and the size of the rest.
 self.addEventListener('message', (event) => {
-  const type = event.data && event.data.type;
+  const d = event.data || {}, type = d.type, port = event.ports && event.ports[0];
+  const say = (m) => { if (port) port.postMessage(m); };
   if (type === 'SKIP_WAITING') self.skipWaiting();
-  if (type === 'GET_VERSION' && event.ports[0]) event.ports[0].postMessage({ version: CACHE_VERSION });
+  if (type === 'GET_VERSION' && port) port.postMessage({ version: CACHE_VERSION });
+  if (type === 'CACHE_GAMES' || type === 'CACHE_ALL') {
+    say({ started: true });
+    const all = type === 'CACHE_ALL';
+    const job = (async () => {
+      if (all) await (await caches.open(CACHE_NAME)).put(STATE, new Response(JSON.stringify({ all: true })));
+      await cacheGames(all ? P.allGames(LIST) : (Array.isArray(d.ids) ? d.ids : []).map(String),
+        all ? (done, total) => say({ progress: [done, total] }) : null);
+    })();
+    event.waitUntil(job.then(() => say({ done: true }), (e) => say({ failed: String(e && e.message || e) })));
+  }
+  if (type === 'OFFLINE_INFO') event.waitUntil(offlineInfo().then(say, () => say({})));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
+self.addEventListener('activate', (event) => { event.waitUntil(activate()); });
+async function activate() {
+  const olds = await oldCaches();
+  // Games first opened on the old version while this one waited: bring them over (best effort).
+  try {
+    let games = [];
+    for (const n of olds) games = games.concat(P.cachedGames(await cachedPaths(await caches.open(n))));
+    const cache = await caches.open(CACHE_NAME), have = new Set(await cachedPaths(cache)), man = await manifest();
+    const missing = games.filter((id, i) => games.indexOf(id) === i && P.gameFiles(LIST, man, id).some((u) => !have.has(u)));
+    if (missing.length) await fill(cache, { man, games: missing, shell: false, have }, await Promise.all(olds.map((n) => caches.open(n))));
+  } catch (e) { /* offline: they are cached again the next time they are opened */ }
+  await Promise.all(olds.map((k) => caches.delete(k)));
+  await self.clients.claim();
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -831,27 +974,39 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(handle(req, url));
+  event.respondWith(handle(event, req, url));
 });
 
-async function handle(req, url) {
+async function handle(event, req, url) {
   const cache = await caches.open(CACHE_NAME);
+  const path = rel(url.origin + url.pathname);
+  const key = path ? P.norm(path) : req;
   // Cache-first. ignoreSearch so "?x=1" still hits the precached page.
-  const cached = await cache.match(req, { ignoreSearch: true });
+  const cached = await cache.match(key, { ignoreSearch: true });
   if (cached) return cached;
 
   try {
     const res = await fetch(req);
-    if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
+    // Keep what the page loads (a game's files as it is played). A file the manifest knows is kept only
+    // when its bytes match, so an old copy from the HTTP cache never goes into this version.
+    if (res && res.ok && res.type === 'basic' && !res.redirected) {
+      const copy = res.clone();
+      event.waitUntil((async () => {
+        const man = await manifest(), e = path && P.trusted(man, CACHE_VERSION) && P.entry(man, key);
+        if (!e || await hashOf(copy) === e[0]) await cache.put(key, copy);
+      })().catch(() => {}));
+    }
     return res;
   } catch (err) {
     if (req.mode === 'navigate') {
-      // Offline navigation fallback: try "<dir>/index.html", then the menu.
-      const dirIndex = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname + '/';
-      const fallback = await cache.match(dirIndex, { ignoreSearch: true });
+      // Offline navigation fallback: "<dir>/index.html", then the friendly page for a game not cached yet,
+      // then the menu.
+      const fallback = path && await cache.match(P.norm(path.endsWith('/') ? path : path + '/'), { ignoreSearch: true });
       if (fallback) return fallback;
+      const game = path && P.gameOf(P.norm(path.endsWith('.html') || path.endsWith('/') ? path : path + '/'));
+      if (game && await cache.match('./offline.html')) return Response.redirect(new URL('./offline.html?game=' + encodeURIComponent(game), self.registration.scope).href, 302);
       // Send the page to the menu's own address, so its relative scripts (which draw the menu) load.
-      if (await cache.match('./')) return Response.redirect(new URL('./', self.registration.scope).href, 302);
+      if (await cache.match('./index.html')) return Response.redirect(new URL('./', self.registration.scope).href, 302);
     }
     throw err;
   }

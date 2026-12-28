@@ -40,6 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const requested = new Set(), errors = [];
   const shot = async (page, name, sel) => { if (!SHOTS) return; await sleep(400); const f = path.join(SHOTS, name + '.png'); if (sel) await page.locator(sel).first().screenshot({ path: f }); else await page.screenshot({ path: f, fullPage: true }); };
 
@@ -91,7 +92,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await page.click('#side-pick [data-side="A"]');
       for (let i = 1; i < 5; i++) { await mapDot(i); check(await page.isDisabled('#b-map'), tag + ': Solo: world ' + i + ' locked'); }
       check((await page.textContent('#map-lock')).includes('10 solo quests in all, 0 of 10'), tag + ': Vale says 10 quests');
-      check(await page.locator('#maps .wban.locked').count() === 4, tag + ': 4 world cards greyed');
+      await mapDot(5);   // Kite Coast (v1.238.0)
+      check(await page.isDisabled('#b-map') && (await page.textContent('#map-lock')).includes('16 solo quests in all, 0 of 16'), tag + ': Solo: Kite Coast locked, 16 quests');
+      check(await page.locator('#maps .wban.locked').count() === 5, tag + ': 5 world cards greyed (Kite Coast since v1.238.0)');
       await shot(page, 'after-rails-locked-' + W);
       await page.click('#b-map-back');
       await page.click('#car-role + .car-dots [data-dot="3"]'); await page.click('#b-role');

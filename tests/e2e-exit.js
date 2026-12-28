@@ -30,6 +30,7 @@ function check(ok, msg) {
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
+  require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];
@@ -58,7 +59,12 @@ function check(ok, msg) {
     await page.waitForURL((u) => u.href === BASE, { timeout: 5000 });
     await page.waitForSelector('#mine');
   };
-  const rows = () => page.$$eval('#continue-list a.continue', (as) => as.map((a) => a.getAttribute('data-game')));
+  // v1.204.0: Home shows 2 Continue rows and "N more in progress" past 3; rows() opens the rest first.
+  const rows = async () => {
+    const mb = await page.$('#continue-list .c-mb');
+    if (mb && await mb.isVisible()) await mb.click();
+    return page.$$eval('#continue-list a.continue', (as) => as.map((a) => a.getAttribute('data-game')));
+  };
 
   // Bug Path draws its own top rows: it opens on its Home page (v1.103.0; header.bar is hidden there, the Exit is
   // .hexit), and its stage header is compact on short screens. Both Exits keep every rule below but the shared spot.
@@ -212,6 +218,8 @@ function check(ok, msg) {
 
   // ---- Continue x: hide a row, the save stays, Undo, back when played again ----
   await page.goto(BASE);
+  const shut = await page.$$eval('#continue-list a.continue', (as) => as.length);
+  check(shut === 2 && (await page.textContent('#continue-list .c-mb')) === '3 more in progress', 'menu: 2 Continue rows and "3 more in progress" (v1.204.0)');
   let r0 = await rows();
   check(r0.length === 5 && r0.join(' ').includes('word') && r0[0] === 'seabattle', 'menu: five Continue rows, the last game first: ' + r0.join(' '));
   const xs = await page.$$eval('#continue-list .c-x', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('aria-label'), r.width, r.height]; }));

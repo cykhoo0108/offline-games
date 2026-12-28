@@ -36,7 +36,7 @@
 .pp-art svg { width: 100%; height: 100%; display: block; }
 .pp-slot { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 4px; color: var(--line); font-weight: 800; font-size: 1.3rem; }
 .pp-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-.pp-tags i { font-style: normal; font-size: .68rem; font-weight: 700; padding: 0 4px; border: 1px solid #b08a28; border-radius: 3px; background: #f6e6b0; color: #5a4210; }
+.pp-tags i { font-style: normal; font-size: var(--fs-min); font-weight: 700; padding: 0 4px; border: 1px solid #b08a28; border-radius: 3px; background: #f6e6b0; color: #5a4210; }
 .pp-tags i:not(.now) { filter: grayscale(1); opacity: .7; }
 .pp-note { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 10px; border: 1.5px dashed #b08a28; border-radius: 6px; background: color-mix(in srgb, #f6e6b0 55%, var(--card)); color: var(--fg); font-size: .9rem; }
 .pp-note svg { width: 22px; height: 22px; flex: none; }
@@ -75,7 +75,7 @@
   .pp { padding: 6px 10px 32px; }
   .pp-n b { font-size: 1.7rem; }
   .pp-stamps { gap: 10px 6px; }
-  .pp-st b { font-size: .74rem; }
+  .pp-st b { font-size: var(--fs-min); }
 }
 /* v1.226.0 Linked unlocks and Keepsakes */
 .pp-sub { margin: 0 0 6px; color: var(--muted); font-size: .88rem; }
