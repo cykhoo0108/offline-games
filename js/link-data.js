@@ -25,7 +25,7 @@
       ['2048', 'quick', '2048', '2k'], ['snake', 'quick', 'Snake', 'S'], ['fence', 'quick', 'Hem In', '\u2b22'], ['tackwheel', 'quick', 'Tack Wheel', '\u25d4'],
       ['carpark', 'quick', 'Car Park', 'P'], ['rollbrick', 'quick', 'Roll Brick', '\u25a0'], ['pipswap', 'quick', 'Pip Swap', '\u25c9'], ['pipfarm', 'quick', 'Pip Farm', '\u2698'], ['piprows', 'quick', 'Pip Rows', '\u2716'],
       ['piphatchery', 'quick', 'Pip Hatchery', '\u2b2e'],
-      ['chess', 'two', 'Chess', '\u265e'], ['xiangqi', 'two', 'Chinese Chess', '\u5e25'], ['animalchess', 'two', 'Animal Chess', '\u2740'],
+      ['chess', 'two', 'Chess', '\u265e'], ['xiangqi', 'two', 'Chinese Chess', '\u5e25', ['xiangqi', 'xiangqi-puzzle']], ['animalchess', 'two', 'Animal Chess', '\u2740'],
       ['stacktac', 'two', 'Cup Cover', '\u00d7'], ['fivemoves', 'two', 'Five Moves', '5'], ['seabattle', 'two', 'Sea Battle', '\u2693'],
       ['kingdoms', 'two', 'Map Rivals', '\u2691'], ['mancala', 'two', 'Mancala', '\u2237'], ['gomoku', 'two', 'Gomoku', '\u25cf'],
       ['porch', 'two', 'Pip Porch', '\u201c'],
@@ -128,7 +128,8 @@
       { id: 't1', page: 'two', text: 'Beat the computer at Chess', st: ['chess'], go: 'chess' },
       { id: 't2', page: 'two', text: 'Beat the computer at Mancala', st: ['mancala'], go: 'mancala' },
       { id: 't3', page: 'two', text: 'Beat the computer at Gomoku or Animal Chess', st: ['gomoku', 'animalchess'], go: 'gomoku' },
-      { id: 't4', page: 'two', text: 'Beat the computer at Chinese Chess', st: ['xiangqi'], go: 'xiangqi' }
+      { id: 't4', page: 'two', text: 'Beat the computer at Chinese Chess', st: ['xiangqi'], go: 'xiangqi' },
+      { id: 't5', page: 'two', text: 'Solve 3 Chinese Chess puzzles', st: ['xiangqi-puzzle'], n: 3, go: 'xiangqi' }   // v1.246.0
     ],
     TOUR_N: 5, TOUR_PAY: 2, TOUR_ALL: 10, TOUR_RR: 4,
     // Day streak: a day with any win or finished game. Every STREAK_AT days: +STREAK_PAY (inside the day cap).

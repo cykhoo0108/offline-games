@@ -15,7 +15,8 @@
   document.addEventListener('dblclick', function (e) { if (onBoard(e)) e.preventDefault(); });
 
   // A game page: note when it was last open, so the menu's Continue picks the latest game.
-  var gameId = (/\/games\/([^/]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1];
+  // v1.246.0: Chinese Chess puzzles (games/xiangqi/puzzles.html) is a page of that game too.
+  var gameId = (/\/games\/([^/]+)\/(?:index\.html|puzzles\.html)?$/.exec(location.pathname) || [])[1];
   function markRecent() {
     try {
       var r = JSON.parse(localStorage.getItem('og.recent.v1')) || {};

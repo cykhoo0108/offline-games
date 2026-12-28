@@ -1,0 +1,85 @@
+/* Chinese Chess puzzles: the play screen. The board itself is xiangqi.css (same paper board and discs as the game). */
+.xqp-play { --keep: 318px; }
+.xqp-play[hidden] { display: none; }
+.goal { width: var(--board); margin: 0; padding: 0 4px; display: flex; align-items: center; gap: 8px; min-height: 40px;
+  font-family: var(--serif); font-weight: 700; font-size: 1.2rem; }
+@media (max-width: 359px) { .goal { font-size: 1.02rem; } }
+.goal .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--spot); flex: none;
+  background: color-mix(in srgb, var(--spot) 22%, var(--card)); }
+.goal.in { animation: xqp-goal .5s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes xqp-goal { from { opacity: 0; transform: translateY(-8px); } }
+.line2 { width: var(--board); display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 30px; font-size: .9rem; }
+.mvleft { font-weight: 650; }
+.mvleft .pip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--spot); margin-left: 3px; vertical-align: -1px; }
+.mvleft .pip.used { background: var(--spot); }
+.line2 .say { margin-left: auto; color: var(--muted); }
+.xqp-play .strip { width: var(--board); margin: 0; padding: 8px 10px; border-radius: var(--radius); font-size: .92rem; display: flex; gap: 8px; align-items: flex-start; }
+.xqp-play .strip[hidden] { display: none; }
+.strip.good { background: color-mix(in srgb, var(--ok) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.strip.bad { background: color-mix(in srgb, var(--spot) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--spot) 45%, var(--line)); }
+.strip.tip { background: color-mix(in srgb, var(--pencil) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--pencil) 45%, var(--line)); }
+.strip .ic { margin-top: 2px; }
+.strip.good .ic { color: var(--ok); }
+.strip.bad .ic { color: var(--spot); }
+.strip.tip .ic { color: var(--pencil); }
+.strip small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.xqp-play .tools { width: var(--board); display: flex; gap: 6px; padding: 0 4px; }
+.xqp-play .tools[hidden] { display: none; }
+.xqp-play .tools .btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; font-size: .9rem; }
+.xqp-play .tools .btn[hidden] { display: none; }
+@media (max-width: 359px) { .xqp-play .tools .btn { font-size: .82rem; gap: 3px; } }
+.xqp-src { width: var(--board); text-align: center; }
+
+/* Marks on the board: your good move (green ring), a wrong one (red ring on the point), the hint (pencil halo + dot). */
+.xqp-play .pt.good .pc { outline: 3px solid var(--ok); outline-offset: 1px; }
+.xqp-play .pt.bad::after { content: ""; position: absolute; inset: 14%; border: 3px solid var(--spot); border-radius: 50%; pointer-events: none; }
+.xqp-play .pt.hint .pc { outline: 3px solid var(--pencil); outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px var(--disc), inset 0 0 0 3px currentColor, 0 0 0 7px color-mix(in srgb, var(--pencil) 25%, transparent); }
+.xqp-play .pt.hint-t::after { content: ""; position: absolute; width: 28%; aspect-ratio: 1; border-radius: 50%; background: var(--pencil); }
+.xqp-play .arrow .case { stroke: var(--card); stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.xqp-play .arrow .shaft { stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.xqp-play .arrow.you .shaft { stroke: var(--ok); } .xqp-play .arrow.you .head { fill: var(--ok); }
+.xqp-play .arrow.them .shaft { stroke: var(--spot); } .xqp-play .arrow.them .head { fill: var(--spot); }
+.xqp-play .arrow.hintc .shaft { stroke: var(--pencil); stroke-dasharray: .06 .05; } .xqp-play .arrow.hintc .head { fill: var(--pencil); }
+.xqp-play .arrow .shaft { stroke-dasharray: 1; stroke-dashoffset: 1; animation: xqp-draw .35s ease-out forwards; }
+.xqp-play .arrow.hintc .shaft { animation: none; stroke-dashoffset: 0; }
+@keyframes xqp-draw { to { stroke-dashoffset: 0; } }
+.board-wrap.nudge { animation: xqp-nudge .3s ease-out; }
+@keyframes xqp-nudge { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-1px); } }
+
+/* Solved card and Passport stamp. */
+.won { width: var(--board); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+.won[hidden], .stamp[hidden], .book[hidden] { display: none; }
+.won h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.6rem; display: inline-block; padding-bottom: 4px; border-bottom: 3px double var(--fg); }
+.won p { margin: 6px 0; color: var(--muted); font-size: .9rem; }
+.won .row { display: flex; gap: 6px; margin-top: 8px; }
+.won .row .btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
+.won.pop .stars.big span { animation: xqp-star .45s cubic-bezier(.2, .9, .3, 1.5) backwards; }
+.won.pop .stars.big span:nth-child(2) { animation-delay: .15s; }
+.won.pop .stars.big span:nth-child(3) { animation-delay: .3s; }
+@keyframes xqp-star { from { transform: scale(0) rotate(-30deg); opacity: 0; } }
+.stamp { width: var(--board); display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 10px 12px;
+  background: var(--card); border: 1px dashed var(--line); border-radius: 8px; }
+.stamp svg { width: 64px; height: 64px; transform: rotate(-9deg); color: var(--spot); }
+.stamp .sg { font: 700 20px "Kaiti TC", "STKaiti", "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC", "Microsoft YaHei", serif; }
+.stamp .sl { font: 700 6px var(--font); letter-spacing: .08em; }
+.stamp b { display: block; font-size: .95rem; }
+.stamp span { font-size: .82rem; color: var(--muted); display: block; }
+.stamp .tk { margin-top: 4px; color: var(--fg); }
+.stamp .tk i { font-style: normal; color: var(--ok); font-weight: 700; }
+.stamp.thump svg { animation: xqp-thump .5s .5s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+@keyframes xqp-thump { from { transform: rotate(-9deg) scale(1.8); opacity: 0; } }
+
+/* An old-book puzzle: its poem-line title, the book and year. */
+.book { width: var(--board); padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--spot); border-radius: 8px; position: relative; }
+.book .zh { font-family: var(--cjk); font-size: 1.5rem; font-weight: 700; letter-spacing: .12em; margin: 0; }
+.book .en { margin: 0; font-family: var(--serif); font-style: italic; }
+.book .cr { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.book .seal { position: absolute; right: 10px; top: 10px; width: 34px; height: 34px; border: 2px solid var(--spot); color: var(--spot);
+  border-radius: 4px; font-family: var(--cjk); font-size: 12px; line-height: 1.05; display: grid; place-items: center; transform: rotate(4deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal.in, .won.pop .stars.big span, .stamp.thump svg, .board-wrap.nudge { animation: none; }
+  .xqp-play .arrow .shaft { animation: none; stroke-dashoffset: 0; }
+}
+.xqp-play.fx-still .goal.in, .xqp-play.fx-still .won.pop .stars.big span, .xqp-play.fx-still .stamp.thump svg { animation: none; }
