@@ -16,7 +16,7 @@
     suitsort: 'solitaire patience cards', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
     eights: 'cards wild', gin: 'rummy cards ' + TWO, pipdefenders: 'card game cards solo strategy heroes deck deckbuilder villain', pipflip: 'cards push your luck bots ' + TWO, piprails: 'trains rail map malaysia flip write ' + TWO,
     '2048': 'numbers slide merge', snake: 'arcade', fence: 'trap cat', tackwheel: 'arcade timing', carpark: 'sliding puzzle cars traffic', rollbrick: 'block roll puzzle', pipswap: 'match 3 swap buttons sewing levels puzzle',
-    pipfarm: 'idle clicker dice farm',
+    pipfarm: 'idle clicker dice farm', piprows: 'dice roll and write cross bots ' + TWO,
     chess: 'chess ' + TWO, xiangqi: 'chess xiangqi ' + TWO, animalchess: 'chess jungle dou shou qi ' + TWO,
     stacktac: 'tic tac toe noughts crosses ' + TWO, fivemoves: 'cards strategy ' + TWO, seabattle: 'ships guess ' + TWO,
     kingdoms: 'strategy map ' + TWO, mancala: 'oware sowing ' + TWO, gomoku: 'five in a row gobang renju ' + TWO,
@@ -154,6 +154,11 @@
       open: function (get) {
         var s = get('og.pipfarm.v1');
         return s && s.life > 0 ? { code: s.seeds ? s.seeds + (s.seeds === 1 ? ' seed' : ' seeds') : '', time: PipFmt(s.pips) + ' pips' } : null;
+      } },
+    { id: 'piprows', name: 'Pip Rows', sub: 'Roll 6 dice, cross numbers left to right. Bots or friends.', group: 'quick', daily: true,
+      open: function (get) {
+        var s = get('og.piprows.v1'), G = s && s.G;
+        return G && G.code && !G.over && G.n > 0 ? { code: G.code, time: 'Turn ' + (G.n + 1) } : null;
       } },
     { id: 'chess', name: 'Chess', sub: 'Play a friend or the computer.', group: 'two',
       open: function (get) {

@@ -1,0 +1,44 @@
+/* Pip Rows, part 3: notes on the sheet (miss, lock), pass-the-phone cover, end screen, effects. */
+.card-note { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) rotate(-3deg); background: var(--spot); color: var(--spot-fg); font-family: var(--serif); font-weight: 700; font-size: 1.25rem; padding: 10px 18px; border-radius: 4px; z-index: 5; box-shadow: 3px 3px 0 var(--fg); text-align: center; line-height: 1.2; pointer-events: none; width: max-content; max-width: 90%; }
+.card-note small { display: block; font-family: var(--font); font-weight: 600; font-size: .8rem; }
+.card-note.good { background: var(--leaf-die); color: #fff; }
+.card-note.inline { position: static; transform: rotate(-1.5deg); align-self: center; margin: 2px auto; }
+
+/* Pass the phone: a cover so the next person sees only their own ask. */
+.cover { position: fixed; inset: 0; z-index: 12; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.cover[hidden] { display: none; }
+.cover .panel { background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--fg); padding: 22px; max-width: 340px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+.cover h2 { margin: 0; font-family: var(--serif); font-size: 1.6rem; }
+.cover p { margin: 0; color: var(--muted); }
+
+/* End */
+.result { text-align: center; padding: 6px 0 2px; }
+.result h2 { margin: 0; font-family: var(--serif); font-size: 2rem; border-bottom: 3px double var(--fg); display: inline-block; padding: 0 10px 4px; }
+.result p { margin: 6px 0 0; color: var(--muted); }
+table.tally { width: 100%; border-collapse: collapse; background: var(--card); border: 2px solid var(--fg); font-variant-numeric: tabular-nums; }
+.tally caption { text-align: left; font-size: .8rem; color: var(--muted); padding: 0 0 4px; }
+.tally th, .tally td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; font-size: .95rem; }
+.tally th { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tally td:first-child, .tally th:first-child { text-align: left; }
+.tally .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tally tr.total td { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; border-top: 3px double var(--fg); border-bottom: 0; }
+.tally .neg { color: var(--spot); }
+.ladder { font-size: .78rem; color: var(--muted); text-align: center; margin: 0; }
+.ladder b { color: var(--fg); }
+.pl.sel { box-shadow: 0 0 0 2px var(--pencil); }
+
+/* Effects: only when the Effects switch is on and motion is allowed (html.rows-fx, set by piprows-fx.js). */
+.rows-fx .tray.rolling .die { animation: pr-tumble .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+.rows-fx .tray.rolling .die:nth-child(2) { animation-delay: 60ms; } .rows-fx .tray.rolling .die:nth-child(4) { animation-delay: 120ms; }
+.rows-fx .tray.rolling .die:nth-child(5) { animation-delay: 180ms; } .rows-fx .tray.rolling .die:nth-child(6) { animation-delay: 240ms; }
+.rows-fx .tray.rolling .die:nth-child(7) { animation-delay: 300ms; }
+@keyframes pr-tumble { 0% { transform: translateY(-26px) rotate(-90deg); opacity: 0; } 70% { transform: translateY(2px) rotate(8deg); opacity: 1; } 85% { transform: translateY(-4px); } 100% { transform: none; } }
+.rows-fx .box.x.new::after { animation: pr-pencil .32s ease-out both; }
+@keyframes pr-pencil { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.rows-fx .stamp.new { animation: pr-stamp .35s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes pr-stamp { from { transform: translateY(-50%) rotate(-8deg) scale(2.2); opacity: 0; } to { transform: translateY(-50%) rotate(-8deg) scale(1); opacity: 1; } }
+.rows-fx .card-note:not(.inline) { animation: pr-note .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes pr-note { from { transform: translate(-50%, -50%) rotate(-3deg) scale(.6); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-3deg) scale(1); opacity: 1; } }
+.rows-fx .shake { animation: pr-shake .22s linear; }
+@keyframes pr-shake { 25% { transform: translateX(2px); } 75% { transform: translateX(-2px); } }
+.plus { position: fixed; z-index: 30; pointer-events: none; font-family: var(--serif); font-weight: 700; color: var(--pencil); font-size: 1.1rem; transform: translate(-50%, -50%); }

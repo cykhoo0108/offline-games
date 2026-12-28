@@ -1,0 +1,89 @@
+/* Pip Rows, part 2: players strip, dice tray, step line, the sheet, pick chips. */
+.players { display: flex; gap: 6px; flex-wrap: wrap; }
+.pl { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 8px; min-height: 44px; font: inherit; font-size: .88rem; color: var(--fg); cursor: pointer; text-align: left; }
+.pl.me { border-color: var(--fg); }
+.pl .nmx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl b { font-family: var(--serif); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.pl .turn { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pencil); }
+.pl .mx { font-size: .7rem; color: var(--spot); font-weight: 700; }
+
+.tray { display: flex; justify-content: center; gap: 6px; padding: 8px 6px; background: var(--card-2); border-radius: 6px; border: 1px solid var(--line); min-height: 62px; align-items: center; }
+.tray .gap { width: 4px; }
+.die { width: 44px; height: 44px; border-radius: 9px; background: #fbfbf9; border: 2px solid #111; position: relative; flex: none; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+:root[data-theme="dark"] .die:not(.c):not(.blank) { background: #f1f1ec; border-color: #000; }
+.die.c { border-color: transparent; }
+.die.berry { background: var(--berry-die); } .die.sun { background: var(--sun-die); } .die.leaf { background: var(--leaf-die); } .die.sky { background: var(--sky-die); }
+.die i { position: absolute; width: 18%; height: 18%; border-radius: 50%; background: #111; transform: translate(-50%, -50%); }
+.die.c i { background: #fff; }
+.die.lit { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.die.out { opacity: .22; filter: grayscale(1); }
+.die.out::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 3px; background: var(--fg); transform: rotate(-35deg); border-radius: 2px; }
+.die.blank { background: transparent; border: 2px dashed var(--line); box-shadow: none; }
+
+.step { display: flex; align-items: center; gap: 8px; font-size: .95rem; min-height: 26px; margin: 0; }
+.step .num { background: var(--fg); color: var(--bg); border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; flex: none; }
+.step b { font-family: var(--serif); font-size: 1.15rem; }
+.whose { margin: 0; font-size: .8rem; color: var(--muted); text-align: center; }
+.whose b { color: var(--fg); }
+
+.sheet-wrap { position: relative; }
+.sheet { background: var(--card); border: 2px solid var(--fg); border-radius: 4px; padding: 6px 4px 6px 8px; display: flex; flex-direction: column; gap: 5px; position: relative; }
+.row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; padding: 3px; border-radius: 4px; position: relative; touch-action: manipulation; }
+.row.tap { cursor: pointer; }
+.row.berry { background: var(--berry-bg); --c: var(--berry); }
+.row.sun { background: var(--sun-bg); --c: var(--sun); }
+.row.leaf { background: var(--leaf-bg); --c: var(--leaf); }
+.row.sky { background: var(--sky-bg); --c: var(--sky); }
+.box { height: 38px; min-width: 0; border: 1.5px solid var(--c); border-radius: 3px; background: var(--card); color: var(--c); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; position: relative; padding: 0; font-family: inherit; }
+.box.past { opacity: .35; border-style: dashed; }
+.box.lit { outline: 3px solid var(--pencil); outline-offset: 1px; z-index: 1; background: color-mix(in srgb, var(--pencil) 14%, var(--card)); color: var(--fg); cursor: pointer; }
+.box.x::after { content: ""; position: absolute; inset: 3px; background:
+  linear-gradient(45deg, transparent 44%, var(--pencil) 44%, var(--pencil) 56%, transparent 56%),
+  linear-gradient(-45deg, transparent 44%, var(--pencil) 44%, var(--pencil) 56%, transparent 56%); }
+.box.x { color: color-mix(in srgb, var(--c) 55%, var(--card)); }
+.box.new { box-shadow: 0 0 0 3px var(--fg); z-index: 2; }
+.box.lock { border-radius: 50%; background: var(--c); color: var(--card); border-color: var(--c); }
+.box.lock svg { width: 16px; height: 16px; }
+.box.lock.x::after { inset: 1px; }
+.box.lock.done { box-shadow: 0 0 0 3px var(--fg); }
+/* Shape mark per row, at the left edge (colour-blind help). */
+.row::before { content: ""; position: absolute; left: -5px; top: 50%; width: 7px; height: 7px; transform: translate(-50%, -50%); background: var(--c); }
+.row.berry::before { border-radius: 50%; }
+.row.sun::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 9px; height: 9px; }
+.row.leaf::before { transform: translate(-50%, -50%) rotate(45deg); }
+.row.sky::before { border-radius: 1px; }
+.row.locked .box:not(.lock):not(.x) { opacity: .3; }
+.stamp { position: absolute; left: 30%; top: 50%; transform: translateY(-50%) rotate(-8deg); border: 3px solid var(--c); color: var(--c); background: var(--card); font-family: var(--serif); font-weight: 700; font-size: .95rem; padding: 0 8px; border-radius: 3px; letter-spacing: .08em; z-index: 3; box-shadow: 2px 2px 0 var(--fg); pointer-events: none; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 0; }
+.misses { display: flex; gap: 4px; align-items: center; font-size: .78rem; color: var(--muted); }
+.miss { width: 26px; height: 26px; border: 1.5px solid var(--fg); border-radius: 3px; position: relative; background: var(--card); }
+.miss.x::after { content: ""; position: absolute; inset: 3px; background:
+  linear-gradient(45deg, transparent 42%, var(--spot) 42%, var(--spot) 58%, transparent 58%),
+  linear-gradient(-45deg, transparent 42%, var(--spot) 42%, var(--spot) 58%, transparent 58%); }
+.miss.new { box-shadow: 0 0 0 3px var(--spot); }
+.arrow { font-size: .75rem; color: var(--muted); text-align: right; }
+
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pick { min-height: 48px; border: 2px solid var(--c, var(--line)); background: var(--card); color: var(--fg); border-radius: var(--radius); font: inherit; font-size: .95rem; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; padding: 4px 6px; }
+.pick small { color: var(--muted); font-size: .8rem; }
+.pick b { font-family: var(--serif); font-size: 1.2rem; color: var(--c); }
+.pick.berry { --c: var(--berry); } .pick.sun { --c: var(--sun); } .pick.leaf { --c: var(--leaf); } .pick.sky { --c: var(--sky); }
+.pick.skip { --c: var(--line); grid-column: 1 / -1; }
+.pick.skip.warn { border-color: var(--spot); color: var(--spot); }
+.pick:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; }
+.actions.one { grid-template-columns: 1fr; }
+.said:empty { display: none; }
+.said { margin: 0; font-size: .9rem; text-align: center; min-height: 1.3em; }
+
+@media (max-width: 340px) {
+  .box { font-size: .8rem; height: 40px; border-width: 1px; }
+  .die { width: 38px; height: 38px; border-radius: 8px; }
+  .tray { gap: 4px; padding: 8px 4px; }
+  .pick { font-size: .88rem; }
+  .sheet { padding-left: 7px; }
+  .pl { padding: 4px 6px; }
+  .pl .turn { display: none; }
+  .pl.roll { box-shadow: inset 0 -3px 0 var(--pencil); }
+}
+.picks[hidden], .actions[hidden], .whose[hidden] { display: none; }

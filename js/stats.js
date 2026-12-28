@@ -421,6 +421,15 @@
     sums: [{ key: 'seeds', label: 'Seeds earned' }]
   });
 
+  // Pip Rows: a solo game is won with the top score (a tie counts); best score per bot skill. Pass the phone: 'end'.
+  register({
+    id: 'piprows', name: 'Pip Rows', href: 'games/piprows/',
+    fields: ['played', 'won', 'winPct', 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'easy', label: 'Best score vs Easy' }, { id: 'fair', label: 'Best score vs Fair' }, { id: 'sharp', label: 'Best score vs Sharp' }, { id: 'table', label: 'Top score, pass the phone' }],
+    sums: [{ key: 'win_easy', label: 'Wins vs Easy' }, { key: 'win_fair', label: 'Wins vs Fair' }, { key: 'win_sharp', label: 'Wins vs Sharp' },
+      { key: 'locks', label: 'Rows you locked' }, { key: 'misses', label: 'Misses' }, { key: 'table', label: 'Pass-the-phone games' }, { key: 'daily', label: 'Daily games' }]
+  });
+
   register({
     id: 'letters', name: 'Letter Sums', href: 'games/letters/',
     fields: ['played', { id: 'won', label: 'Solved' }, 'winPct', 'streak', 'bestStreak'],
