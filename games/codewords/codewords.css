@@ -113,14 +113,14 @@
 /* v1.251.0 Short phones (320 x 568, 390 x 664): grid, clue line and letter keys fit with no scroll.
    The number key strip hides (tap a square to pick its number); the letter guide hides; a smaller grid. */
 @media (max-height: 700px) {
-  .cw { gap: 6px; }
+  .cw { gap: 4px; padding-top: 6px; }   /* v1.251.2 tighter, so the letter keys keep 44 px */
   .cw .keyrow, .cw .guide { display: none; }
   .cw:has(.clue:not([hidden])) .line:not(.on):not(.bad) { display: none; }
   .board { --side: min(calc(100vw - 20px), 440px, calc(100dvh - 356px)); --cell: max(24px, calc((var(--side) - 6px) / var(--n))); }
   .cw .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-play); }
   .cw .clue, .cw .helper { min-height: 0; padding-top: 3px; padding-bottom: 3px; font-size: var(--fs-play); }
   .abc { gap: 3px; }
-  .cw .abc .btn, .cw .abc .btn.wide { min-height: 40px; }
+  .cw .abc .btn, .cw .abc .btn.wide { min-height: 44px; }   /* v1.251.2 the 44 px tap floor stays; the gaps above tighten */
 }
 
 @media (max-width: 360px) {

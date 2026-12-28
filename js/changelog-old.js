@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.244.0', date: '2026-12-28', items: [
+      { g: ['sudoku'], h: 'New: Learn 27 tricks', t: 'Sudoku: tap Learn to learn 27 solving tricks, one at a time. See each one, try it on a real board, then practise it.' },
+      { g: ['sudoku'], h: 'Next trick hint', t: 'Sudoku: the Next trick button names the trick that moves your puzzle on. Tap again to light its cells, again to play it. Free, counts as Assist.' },
+      { g: ['sudoku'], h: 'Chalk board paper', t: 'Sudoku: learn 10 tricks for the Chalk board paper. Learn every trick in chapter 4 to open Cross.' }
+    ] },
     { version: 'v1.243.1', date: '2026-12-28', items: [
       { g: ['dice'], h: 'Warrior rage vs threats', t: 'Pip Climb: Warrior\u2019s Deep Rage box now also helps with threats on. A foe hit of 5 or more past your block gives 1 more Fury.' }
     ] },

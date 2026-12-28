@@ -1,6 +1,6 @@
 // Browser test for v1.251.0 small screens: on a 320 x 568 and a 390 x 664 phone, every grid or keypad game
 // shows its board keys with no scroll (the play keys and the row of at most 4 tools); at most 4 buttons sit in
-// the tools row; Codewords' number keys are 24 px or wider at 320; Pip Rails' "New game" stays on one line.
+// the tools row; v1.251.2: shrunk keys back at the 44 px tap floor; Codewords' number keys are 24 px or wider at 320; Pip Rails' "New game" stays on one line.
 // The shared More sheet (js/more.js) is checked in light and dark: same order, opens, closes, keeps focus.
 // Dev-only, not shipped. Run: NODE_PATH=<dir with node_modules/playwright> node tests/e2e-smallscreen.js [outDir]
 const path = require('path');
@@ -160,6 +160,36 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       passes += 6;
       await ctx.close();
     }
+  }
+
+  // 4b. v1.251.2 Tap floor: buttons v1.251.0 had shrunk under 44 px are 44 px or taller again, at both sizes.
+  const TAPS = {
+    codewords: ['#abc .btn'],
+    calcudoku: ['.lgame .tools .btn'], futoshiki: ['.lgame .tools .btn'], skyscrapers: ['.lgame .tools .btn'],
+    nonogram: ['.lgame .tools .btn', '.ng-mode .btn', '.ng-level .btn'],
+  };
+  for (const [game, sels] of Object.entries(TAPS)) {
+    for (const [w, h] of SIZES) {
+      const { p, ctx } = await open(game, w, h);
+      for (const s of sels) {
+        const hs = await p.$$eval(s, (es) => es.map((e) => e.getBoundingClientRect().height).filter((v) => v > 0));
+        check(hs.length > 0 && Math.min(...hs) >= 44, `${game} ${w}x${h}: ${s} 44 px or taller (min ${hs.length ? Math.min(...hs).toFixed(1) : 'none'})`);
+        passes++;
+      }
+      await ctx.close();
+    }
+  }
+  // Pip Parade's "‹ All heroes" back button (library card view): its own rule, measured on a stand-in.
+  for (const [w, h] of SIZES) {
+    const { p, ctx } = await open('pipparade', w, h);
+    const ch = await p.evaluate(() => {
+      const host = document.querySelector('.pq') || document.body; const b = document.createElement('button');
+      b.className = 'gb cback'; b.textContent = '\u2039 All heroes'; host.appendChild(b);
+      const v = b.getBoundingClientRect().height; b.remove(); return v;
+    });
+    check(ch >= 44, `pipparade ${w}x${h}: back button 44 px or taller (${ch.toFixed(1)})`);
+    passes++;
+    await ctx.close();
   }
 
   // 5. A plain item closes the sheet, then does its job (Sudoku New starts a new puzzle).

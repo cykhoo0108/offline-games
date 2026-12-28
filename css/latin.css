@@ -131,7 +131,7 @@
 .settings .btn { flex: 1; max-width: 160px; padding: 6px 10px; font-size: .9rem; }
 @media (max-width: 360px) { .tools { gap: 4px; } .tools .btn { font-size: .85rem; } }
 /* v1.251.0 Short phones: tighter rows, so the board and its keys fit with no scroll (Nonogram's Fill / Mark X too). */
-@media (max-height: 700px) { .lgame { padding-top: 8px; gap: 8px; } .lgame .tools .btn, .lgame .ng-mode .btn { min-height: 42px; } }
+@media (max-height: 700px) { .lgame { padding-top: 8px; gap: 8px; } .lgame .tools .btn, .lgame .ng-mode .btn { min-height: 44px; } }   /* v1.251.2 44 px tap floor */
 
 .hint { color: var(--muted); font-size: .8rem; margin: 2px 0 0; text-align: center; }
 @media (hover: none) { .hint { display: none; } }

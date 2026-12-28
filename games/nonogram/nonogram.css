@@ -153,5 +153,6 @@
 /* v1.251.0 Short phones: a tighter level row, so Undo / Clear / Check / More stay on screen at 320 x 568. */
 @media (max-height: 700px) {
   .ng-level { gap: 2px 8px; }
-  .ng-level .btn { min-height: 38px; padding-top: 4px; padding-bottom: 4px; }
+  .lgame.nonogram { padding-top: 6px; gap: 6px; }   /* v1.251.2 tighter rows pay for the 44 px level and mode keys */
+  .ng-level .btn { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }   /* v1.251.2 44 px tap floor */
 }

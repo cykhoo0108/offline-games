@@ -204,7 +204,8 @@ could only tag `'app'`, for you to check. `tests/logic-gamelog.test.js` fails on
 unknown id, or a line that names a game it is not tagged with.
 Since v1.202.0 a game's line can carry `h: '<3-6 words>'`, the hook on its Recently updated poster
 (`{ g: ['pipswap'], h: 'New: 14 boss puzzles', t: '...' }`; the strip's 7 must have one), and `np: 1` on a line
-that changed no play ("loads in smaller parts", "checks only"): such a line stays on What's new but does not
+that changed no play ("loads in smaller parts", "checks only", or a fix that only puts back what worked:
+"fits again", tap sizes, tests): such a line stays on What's new but does not
 put the game on the strip. **Then run `node tools/posters.js <poster library>`** (the library is
 `offline-apps-design/posters/`, outside this repo: one webp per game, `<id>-<version>.webp` for a feature
 poster, `recipes.js` and `make.js` to make them). It copies only the strip's 7 posters into `img/posters/`,
