@@ -2836,6 +2836,8 @@ async function pickPort() {
       const HS = await pr.evaluate(() => [...document.querySelectorAll('.mapb[data-map="2"] .stars i')].map((i) => (i.classList.contains('on') ? 'on' : 'off') + i.textContent).join(' '));
       check(HS === 'on\u2605 on\u2605 off\u2606', `${tag}: Home: lit stars filled, unlit an outline (${HS})`);
       // the world rules How to play cut in v1.151.0, back on each open world card (numbers from the engine)
+      // v1.262.1: wait for Home's slide-in (hIn, .32 s): mid-move the summary's box reads 43.99994 px, a fail under load.
+      await pr.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.animationName === 'hIn').map((a) => a.finished)));
       const WR = await pr.evaluate(() => { const o = {}; document.querySelectorAll('.world:not(.locked)').forEach((w) => { const d = document.querySelector('.wmap[data-w="' + w.dataset.w + '"] details.wrules'); o[w.dataset.w] = d ? d.textContent : ''; }); const sm = document.querySelector('.wmap:not([hidden]) .wrules summary').getBoundingClientRect(); return { o, h: sm.height, fit: [...document.querySelectorAll('.wrules')].every((d) => d.getBoundingClientRect().right <= innerWidth) }; });
       check(/x1\.25 health/.test(WR.o[2]) && /all x1\.25 here/.test(WR.o[2]) && /always come: Sprinkler\./.test(WR.o[2]) && /Split tiles/.test(WR.o[3]) && /Short cuts/.test(WR.o[3]) && /come hidden/.test(WR.o[3]) && /Dark: .*30% less range/.test(WR.o[4]) && /Oiled 3 s, and fire hits it x2/.test(WR.o[5]) && WR.h >= 44 && WR.fit,
         `${tag}: each open world card has its rules (${Object.keys(WR.o).join(',')}; summary ${Math.round(WR.h)} px)`);

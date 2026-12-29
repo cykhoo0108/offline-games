@@ -9,6 +9,18 @@ in the menu footer):
 
 
 
+## v1.262.1
+
+- Release-gate fixes for the v1.251.5 .. v1.262.0 batch (offline-apps-design/reviews/release-check-v1.262.0.md).
+- `tests/e2e-gomoku.js`, `tests/e2e-chess.js`: the v1.218.1 tablet check knows the v1.262.0 side panel. When the
+  buttons sit right of the board (1180 x 820, 1024 x 768), the board must take 90% of the smaller of the height under
+  its top and the width left of the panel, and stay on screen. The game was right (board fully visible, buttons on
+  screen, no scroll); the old formula assumed the buttons sit under the board.
+- `tests/e2e-bugpath.js`: the 390 x 844 world rules check waits for Home's slide-in (`hIn`, .32 s) before it measures.
+  Mid-move the summary box reads 43.99994 px, so `>= 44` failed when the machine was busy. No app change.
+- `tests/e2e-seabattle.js`, `tests/e2e-seabattle-defenses.js`: use `E2E_CHROME` like the other suites.
+- CHANGELOG.md: add the missing v1.255.1, v1.251.6 and v1.251.5 sections.
+
 ## v1.262.0
 
 - iPad sideways (it_4583c765): new `css/wide.css`, linked last on 30 game pages. On a landscape screen at least
@@ -121,6 +133,15 @@ in the menu footer):
 - `tools/seabattle-sim.js`: 1000 games, 10 × 10, casual person firing first wins 76% vs Easy (65.9 shots),
   51% vs Fair (54.7), 32% vs Sharp (47.2). New `tests/logic-seabattle-bot.test.js`, `tests/e2e-seabattle-cpu.js`.
 
+## v1.255.1
+
+- Pip Swap retunes, set by `tools/pipswap-sim.js` (it_cec8182a): level 7 (id 9, Spool it) also asks a 2 x 2 felt
+  goal, 16 moves (casual bot 94.6% -> 88.6%); level 81 (First thread) has 3 lint, 7 moves (human bot 96.4% -> 92.4%,
+  casual 86.6% -> 74.2%).
+- Pip Rails Night (B) maps ask their own numbers on 17 quests (`R.QUESTS_B`, `logic/quests.js`), so the casual bot
+  meets each about as often as on Day. The Quests list shows the side picked and ticks Night games (record keyed by
+  world). Logic and e2e tests (`tests/logic-piprails-quests.test.js`, `tests/e2e-piprails-quests.js`).
+
 ## v1.255.0
 
 - Bug Path Pantry Raid (it_59b9561b; design `offline-apps-design/new-ideas/pantry-raid/`): no must-take towers. Map 31
@@ -185,6 +206,22 @@ in the menu footer):
   Home redrawn by a hashchange event (draw.js unchanged). Off under `navigator.webdriver` unless open, so other
   suites see plain Home. New `tests/logic-welcome.test.js`, `tests/e2e-welcome.js` (390 x 844 and 320 x 568, light
   and dark, fit, 44 px, 12 px, offline, no outside requests).
+
+## v1.251.6
+
+- Bug Path tap freeze (it_93268cb3): the HUD writes only changed values and reads no layout each frame (page
+  background `clientWidth` and the page foot now update on resize). The live bugs-left list updates at most 4 times a
+  second and never while a finger is down; its Hide button is never rebuilt; no kill coins appear under a finger. A
+  quiet busy wave went from 333 to 30 DOM changes a second.
+- Live bug counter switch in the pause menu (`og.bugpath.settings` `live`, on by default). Off: the bugs-left list
+  shows between waves only.
+- `tests/e2e-bugpath-taps.js` measures tap-to-response, DOM churn and the switch.
+
+## v1.251.5
+
+- Tap floor at 44 px (it_e5dea6d5; critic 2026-12-29 UX 4): Pip Defenders library tabs (were 38 px), Pip Parade
+  errand buttons (36 px) and the 568 x 320 world row and Start (40 px), Pip Climb Clear a foe die (32 px), Bug Path
+  tower filter chips (34-36 px). `tests/e2e-smallscreen.js` measures them.
 
 ## v1.251.1
 

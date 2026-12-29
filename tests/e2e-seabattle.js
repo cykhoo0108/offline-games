@@ -1,6 +1,6 @@
 // Browser test for Sea Battle (v1.11.0; v1.12.0 mode chooser, weapon draw, turn rules): two players
 // pass one phone. Dev-only, not shipped.
-// Run: NODE_PATH=<dir with node_modules/playwright> node tests/e2e-seabattle.js [outDir] [shotsDir] [weaponsShotsDir]
+// Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-seabattle.js [outDir] [shotsDir] [weaponsShotsDir]
 // Covers the New game screen (Special picked for a first game), Classic and Special weapons
 // (all 10 weapons with preview + confirm, the loadout at setup, enemy counts, a lost weapon),
 // Salvo, Pity, the cover, save/resume, stats, 320 px and offline.
@@ -71,7 +71,7 @@ async function serve(dir) {
   const GAME = BASE + 'games/seabattle/';
   console.log('serving a copy on ' + BASE + (app.patched ? ' (Sea Battle files added to its PRECACHE)' : ''));
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];

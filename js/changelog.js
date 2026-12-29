@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.262.1', date: '2026-12-29', items: [
+      { g: ['chess', 'gomoku', 'bugpath', 'seabattle'], np: 1, h: 'Steadier tests', t: 'Chess, Gomoku, Bug Path and Sea Battle: steadier tests for the iPad side panel and the Bug Path world cards. No change to play.' }
+    ] },
     { version: 'v1.262.0', date: '2026-12-29', items: [
       { g: ['sudoku', 'chess'], np: 1, h: 'Big boards on an iPad', t: 'Sudoku, Chess and 28 more games: on an iPad held sideways the board fills the screen height, with the keys and buttons in a panel beside it. No more small board in a thin strip.' },
       { g: ['codewords', 'word', 'wordhunt'], np: 1, h: 'Keys beside the grid', t: 'Codewords, Word, Word Hunt and the maths games: on an iPad held sideways the letter or number keys sit next to the grid, so nothing needs a scroll.' }
@@ -47,9 +50,6 @@
     { version: 'v1.255.0', date: '2026-12-29', items: [
       { g: ['bugpath'], h: 'Pick any towers', t: 'Bug Path: Pantry Raid has no must-take towers now. Pick any 6.' },
       { g: ['bugpath'], h: 'Pantry Raid challenges', t: 'Bug Path: 5 Pantry Raid challenges: Rush Hour, Small Shelf, Thin Purse, One Jar and Boss Rush. Each has a goal and its own best. Hold the goal to win its jar for your Pantry card.' }
-    ] },
-    { version: 'v1.254.0', date: '2026-12-29', items: [
-      { g: ['dice', 'pipparade'], h: 'Big wins get a moment', t: 'A short big-win card (tap to skip) for a Pip Climb run won or new best level, and a Pip Parade world cleared or first 3 stars. The free Pip Town stage toast shows there too.' }
     ] },
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

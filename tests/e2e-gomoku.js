@@ -332,11 +332,16 @@ function check(ok, msg) {
     const r = await tp.evaluate(() => {
       const b = document.getElementById('board').getBoundingClientRect();
       const low = Math.max(...[...document.querySelectorAll('.status, .tools, .view')].map((e) => e.getBoundingClientRect().bottom));
-      return { w: b.width, h: b.height, low, sw: document.documentElement.scrollWidth };
+      const t = document.querySelector('.tools').getBoundingClientRect();
+      return { w: b.width, h: b.height, top: b.top, left: b.left, right: b.right, bottom: b.bottom, tl: t.left, low, sw: document.documentElement.scrollWidth };
     });
-    const free = H - (r.low - r.h);   // the height the board could take
-    check(r.w >= 0.9 * Math.min(W, free) && r.low <= H && r.sw <= W,
-      `${W}x${H}: board ${Math.round(r.w)} px >= 90% of min(width ${W}, free height ${Math.round(free)}), buttons on screen`);
+    // v1.262.1: landscape 900x600+ (css/wide.css) puts the buttons in a side panel right of the board,
+    // so the board can take the height under its top and the width left of the panel.
+    const side = r.tl >= r.right - 1;
+    const free = side ? H - r.top : H - (r.low - r.h);   // the height the board could take
+    const room = side ? r.tl - r.left : W;               // the width the board could take
+    check(r.w >= 0.9 * Math.min(room, free) && r.low <= H && r.bottom <= H && r.sw <= W,
+      `${W}x${H}: board ${Math.round(r.w)} px >= 90% of min(width ${Math.round(room)}, free height ${Math.round(free)})${side ? ' (side panel)' : ''}, board and buttons on screen`);
     await tc.close();
   }
 
