@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.1', date: '2026-12-29', items: [
+      { g: ['pipswap'], h: 'Replay the new boards', t: 'Pip Swap: Replay new boards, on the Worlds screen, clears old stars on the 20 new-board levels to win them fresh. They stay open; all else stays.' }
+    ] },
     { version: 'v1.268.0', date: '2026-12-29', items: [
       { g: ['bugpath'], h: 'New: 5 extra maps', t: 'Bug Path: 5 extra maps. Two Doors Down (Garden): two gates meet at a hole, then the stairs. Twin Spiral: In and Out (Kitchen): the same arms, walked both ways.' },
       { g: ['bugpath'], h: 'Bridges and far walls', t: 'Bug Path: Over and Under (Attic) crosses on two bridges. Swap Lanes (Garage) comes up at the far wall. Each opens at stage 3 of its world, under the stage card.' }
@@ -42,11 +45,7 @@
       { g: ['pipswap'], h: 'New: Pip Swap button sets', t: 'Pip Swap: pick Wood Toggles, Seashell or Sweet Shop buttons under the map. Same colours and shapes, a new shine. Looks only.' },
       { g: ['bugpath'], h: 'New: Bug Path tower boxes', t: 'Bug Path: pick a tower box on Home: Picnic Cloth, Paper Crane or Pale Stone. Win worlds to open them. Looks only.' },
       { g: ['pipparade', 'pipfarm', 'pipswap', 'bugpath', 'app'], h: 'Festival prizes in 4 more games', t: 'Kite Week gives a Kite String garland, New Year a Mandarin Grove field, Rain Week Raindrop buttons, Snow Week a Frost tower box. Did Snow Week 2026? Claim your Frost box now.' }
-    ] },
-    { version: 'v1.260.0', date: '2026-12-29', items: [
-      { g: ['dice'], h: 'Dice tumble in 3D', t: 'Pip Climb: rolled dice now fall and tumble in 3D, then land on their number. Tap to skip it. Speed Off or reduced motion shows the numbers at once.' },
-      { g: ['app'], h: 'Pennies spill', t: 'A win that pays Pip Pennies spills the coins, and they fly into a Penny counter that counts up. Reduced motion shows the count only.' }
-    ] },
+    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

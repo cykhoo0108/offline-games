@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.260.0', date: '2026-12-29', items: [
+      { g: ['dice'], h: 'Dice tumble in 3D', t: 'Pip Climb: rolled dice now fall and tumble in 3D, then land on their number. Tap to skip it. Speed Off or reduced motion shows the numbers at once.' },
+      { g: ['app'], h: 'Pennies spill', t: 'A win that pays Pip Pennies spills the coins, and they fly into a Penny counter that counts up. Reduced motion shows the count only.' }
+    ] },
     { version: 'v1.259.0', date: '2026-12-29', items: [
       { g: ['app'], h: '12 games on Home', t: 'Home now holds your 12 main games. A new player starts with 12 good picks. Pin and Unpin in More games to choose your own, and Edit to set the order.' },
       { g: ['app'], h: 'One More games button', t: 'Every other game is under More games. If you had more than 12, the first 12 stay on Home and the rest wait at the top of More games, in Your other games.' },

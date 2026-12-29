@@ -54,7 +54,8 @@
     return { w: w, arms: !!(m && m.armsOpen), top: Math.max(climbTop(m), lv && typeof lv.won === 'number' ? lv.won : -1) };
   }
   // v1.234.0 Phase 7.1: the Pip Swap level ids with a win (og.pipswap.v1 best: { id: { st } }), for boss routes.
-  function swapOf(o) { var b = obj(o && o.best), w = {}; Object.keys(b).forEach(function (k) { if (b[k] && num(b[k].st) >= 1) w[k] = 1; }); return w; }
+  // v1.268.1: was (ids whose stars Replay new boards cleared) still counts as won, so nothing re-locks.
+  function swapOf(o) { var b = obj(o && o.best), v = obj(o && o.was), w = {}; Object.keys(b).forEach(function (k) { if (b[k] && num(b[k].st) >= 1) w[k] = 1; }); Object.keys(v).forEach(function (k) { if (v[k]) w[k] = 1; }); return w; }
   // The boss ids of Pip Swap world w (1-7): ids 141 + 2(w-1) and the next (games/pipswap/levels.js, 22 a world).
   function swapBoss(f, w) { var a = 141 + 2 * (w - 1); return f.swap[a] || f.swap[a + 1] ? 1 : 0; }
   // The top level of a Pip Climb win, any weapon (won.w keys '0'-'5'; 'z' Zen never counts), or -1.

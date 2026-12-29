@@ -50,6 +50,7 @@
     <div class="mset" role="group" aria-label="Settings">
       <button class="btn" id="b-hint" type="button" aria-pressed="true" title="After 5 seconds with no swap, one swap glows">Hints</button>
       <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button class="btn" id="b-replay" type="button" aria-haspopup="dialog" hidden>Replay new boards</button>
     </div>
     <div class="mplay"><button class="btn primary" id="play-next" type="button">Play level 1</button></div>
     <div class="looks lk-page" data-look-game="pipswap" data-look-key="og.pipswap.looks.v1" data-look-rec="pipswap"></div>
@@ -177,6 +178,18 @@
       </div>
     </div>
   </div>
+  <div id="rpl" class="overlay pmenu rpl" role="dialog" aria-modal="true" aria-labelledby="rp-title" aria-describedby="rp-text">
+    <div class="panel">
+      <h2 id="rp-title">Replay new boards?</h2>
+      <p id="rp-text"></p>
+      <p class="sm" id="rp-list"></p>
+      <p class="sm">They stay open. Your other stars, worlds, bag, Pennies, stamps and Collection stay as they are.</p>
+      <div class="col">
+        <button id="rp-yes" class="btn primary" type="button">Yes, clear their stars</button>
+        <button id="rp-no" class="btn" type="button">No, keep my stars</button>
+      </div>
+    </div>
+  </div>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/mail.js"></script>
   <script defer src="../../js/link-data.js"></script>
@@ -229,6 +242,7 @@
   <script defer src="ui/steps.js"></script>
   <script defer src="ui/panels.js"></script>
   <script defer src="ui/menu.js"></script>
+  <script defer src="ui/replay.js"></script>
   <script defer src="ui/looks.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/link-ui.js"></script>

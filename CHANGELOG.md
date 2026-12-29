@@ -9,6 +9,18 @@ in the menu footer):
 
 
 
+## v1.268.1
+
+- Pip Swap Replay new boards (it_3bff7da1): v1.264.0 kept old stars on the 20 levels it put on a new board. A
+  "Replay new boards" button by Hints and Effects (Worlds screen, 44 px, light only as the game) shows while one of
+  them has stars; a sheet lists them and asks (Esc, No or a tap off it: nothing changes). `E.replayNew` (`ps-tiers.js`)
+  clears `best` for those ids only. Since what is open is read from wins, every level open before goes in `sv.open`,
+  so next levels, worlds and bosses stay open. `sv.was` keeps the ids that were won, and `js/link-collect.js` `swapOf`
+  counts it, so Collection boss routes (Wood Toggles: World 1 boss 141; Calm Swap: World 2 boss 143) never re-lock,
+  claimed or not. A win again pays as any replay: boss milestones (`js/link.js` marks) and stamps are once a key.
+  Other stars, Daily days, bag, map, boss tries, the game in play, Pennies, stamps and History are untouched.
+  `ui/replay.js`; `tests/logic-pipswap-replay.test.js`, `tests/e2e-pipswap-replay.js` (390 x 844, 320 x 568).
+
 ## v1.268.0
 
 - Bug Path extra maps (it_8d08cc63; design offline-apps-design/new-ideas/bugpath-maps, the one-file mock
