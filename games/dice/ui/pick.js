@@ -134,6 +134,7 @@
       if (w.heal) got.push('heal ' + w.heal);   // v1.35.0: an elite or a boss won heals
       if (w.quests) got.push('Quest done');   // v1.39.0
       if (w.art) got.push('+' + esc(D.ARTS[w.art].name) + ' (Bold Detour)');   // v1.63.0
+      if (w.bloomN) got.push('Notch ' + esc(D.NOTCHES[w.bloomN].name) + ' on your weapon (Slow Bloom)');   // v1.268.4
       if (w.quests && !w.qShown) { w.qShown = true; toast(w.quests.map(function (q) { return q.msg; }).join(' '), qToast(w.quests)); }
       b.innerHTML = (w.kind === 'elite' ? 'Elite ' : '') + esc(foeName(w.foe)) + ' beaten<small>' + w.turns + (w.turns === 1 ? ' turn' : ' turns') + '</small>' +
         '<span class="loot">' + got.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</span>' +

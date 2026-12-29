@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.262.1', date: '2026-12-29', items: [
+      { g: ['chess', 'gomoku', 'bugpath', 'seabattle'], np: 1, h: 'Steadier tests', t: 'Chess, Gomoku, Bug Path and Sea Battle: steadier tests for the iPad side panel and the Bug Path world cards. No change to play.' }
+    ] },
     { version: 'v1.262.0', date: '2026-12-29', items: [
       { g: ['sudoku', 'chess'], np: 1, h: 'Big boards on an iPad', t: 'Sudoku, Chess and 28 more games: on an iPad held sideways the board fills the screen height, with the keys and buttons in a panel beside it. No more small board in a thin strip.' },
       { g: ['codewords', 'word', 'wordhunt'], np: 1, h: 'Keys beside the grid', t: 'Codewords, Word, Word Hunt and the maths games: on an iPad held sideways the letter or number keys sit next to the grid, so nothing needs a scroll.' }

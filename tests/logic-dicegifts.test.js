@@ -131,8 +131,29 @@ test('v1.63.0 the odd gifts: Flip Coin, Slow Bloom, Fog Path', () => {
   b.phase = 'fight'; D.enter(Object.assign(b, { phase: 'map', at: D.prev(D.mapOf(b), D.mapOf(b).boss)[0] }), D.mapOf(b).boss);
   assert.equal(b.phase, 'fight');
   { b.fight.hp = 0; D.endTurn(b); assert.equal(D.card(b.gear[0]).name, 'Sword++', '- -> plain -> + -> ++'); assert.equal(b.bloom, 0); }
-  const dn = nextFloor(run(code('SN', 8), [])); delete dn.gear[0].dn; dn.gear[0].up = 2; dn.gifts = []; dn.phase = 'gift'; dn.giftOffer = ['bloom']; D.takeGift(dn, 0);
-  assert.equal(dn.gear[0].up, true, '++ -> +');
+  // v1.268.4: never at + or ++ (refused, never drawn); a step past ++ at the boss is a free notch, then gold
+  for (const up of [true, 2]) {
+    const dn = nextFloor(run(code('SN', 8), [])); delete dn.gear[0].dn; dn.gear[0].up = up; dn.gifts = []; dn.phase = 'gift'; dn.giftOffer = ['bloom'];
+    assert.equal(D.takeGift(dn, 0), false, 'no Slow Bloom at +/++'); assert.equal(dn.gear[0].up, up);
+    assert.ok(!D.bloomOk(dn));
+  }
+  for (let i = 1; i < 400; i++) { const t2 = nextFloor(run(code('SN', i))); if (t2.gear[0].up) assert.ok((t2.giftOffer || []).indexOf('bloom') < 0, 'not offered at +'); }
+  {
+    const o = nextFloor(run(code('SN', 8), [])); delete o.gear[0].dn; o.gear[0].up = 2; o.gear[0].n = null; o.notchN = 0;
+    const g0 = o.gold, r1 = D.bloomOver(o, 2);
+    assert.ok(r1.notch && o.gear[0].n === r1.notch && o.notchN === 1, 'first step past ++: a free notch');
+    assert.equal(r1.gold, D.NOTCH_GOLD); assert.equal(o.gold, g0 + D.NOTCH_GOLD, 'the second: gold (one notch a card)');
+  }
+  {   // v1.268.4: a path weapon jumped to ++ by the boss still gets its path pick
+    const w = D.CLASSES.map((k) => k.weapons[0].id).find((id) => D.CARDS[id].paths);
+    const L = { short: 'ASN', bear: 'HB', sword: 'SN', oak: 'MO', tower: 'GT' }[w];
+    const p = nextFloor(run('R2' + L + '-00008')); delete p.gear[0].dn; p.gear[0].up = false; delete p.gear[0].path; p.gifts = []; p.phase = 'gift'; p.giftOffer = ['bloom'];
+    assert.ok(D.takeGift(p, 0)); delete p.gear[0].dn;   // as if XP made it plain again before the boss
+    p.at = D.prev(D.mapOf(p), D.mapOf(p).boss)[0]; p.phase = 'map'; D.enter(p, D.mapOf(p).boss);
+    assert.equal(p.phase, 'fight'); p.fight.hp = 0; D.endTurn(p);
+    assert.equal(p.gear[0].up, 2); assert.equal(p.phase, 'path', w + ': the path pick comes');
+    assert.ok(D.pickPath(p, 'A') && p.gear[0].path === 'A');
+  }
   const mm = nextFloor(run(code('SN', 8), [])); mm.gear[0].dn = true; mm.phase = 'gift'; mm.giftOffer = ['bloom']; D.takeGift(mm, 0);
   assert.ok(mm.gear[0].dn && !mm.gear[0].up, '- stays -');
   // Fog Path: +1 key, the first chest is free, rooms hidden until next to you (not the boss)

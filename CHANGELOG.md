@@ -9,6 +9,26 @@ in the menu footer):
 
 
 
+## v1.268.4
+
+- Pip Climb Slow Bloom (Trail Gift, floor 2; it_0b80d04a; issue: "my weapon was already ++ ... serves no purpose"):
+  - Offered only while the starting weapon is plain or - (`bloomOk` in `logic/rewards.js`): at + or ++ the boss's
+    steps were ones XP pays anyway, so the floor draws another gift. `D.takeGift` refuses it there too.
+  - Now: the weapon goes 1 step down (plain -> -; - stays -). The floor 2 boss: `D.BLOOM_STEPS` = 3 steps up (was 2).
+  - A step past ++ (`D.bloomOver`): the first is a free notch on the weapon (the first plain notch that fits, in
+    `D.NOTCH_IDS` order; counts toward `D.NOTCH_MAX`); a step no notch can take (one a card, none left, a code with
+    no notches) is `D.NOTCH_GOLD` (25) gold. The boss win screen says the notch (`ui/pick.js`); gold adds to the loot.
+  - Fix: a path weapon that the boss lifts past + in one go (- or plain -> ++) still gets its path pick
+    (`logic/quests.js`). Before, it reached ++ with no path, which made Slow Bloom a trap for the Druid.
+  - Gift text: 'Now: weapon 1 step down.' / 'Floor 2 boss: 3 steps up; any step past ++ is a free notch.'; the Trail
+    Gifts how-to updated.
+  - Casual bot, level 3, full tree, 200 codes, first weapon of each class, win % with no Slow Bloom / Slow Bloom
+    forced when offered (before, main): warrior 45/44.5, archer 29/18.5, mage 40/46.5, guardian 24/20.5,
+    druid 67.5/44.5. After: warrior 44.5/45.5, archer 29/27, mage 39.5/41.5, guardian 23/22.5, druid 67/67.
+    The codes that took it (31-54 of 200), wins none -> forced: warrior 15 -> 17, mage 16 -> 20, druid 19 -> 19,
+    archer 9 -> 5 (an honest choice: the weak floor 2 costs the Archer).
+  - `tests/logic-dicegifts.test.js`.
+
 ## v1.268.3
 
 - Pip Climb fight and pick screens, UI only (no rule change: the bot sims match main;

@@ -78,8 +78,14 @@
     var pick = false;
     if (D.locked(s, 0)) {
       var wg = s.gear[0], wfrom = cardOf(wg).name, xm = D.xpAdd(s, D.XP[kind]), bl = false;
-      if (boss && s.bloom) { s.bloom = 0; if (D.wupStep(wg)) bl = true; if (D.wupStep(wg)) bl = true; }   // v1.63.0 Slow Bloom: 2 more steps
+      if (boss && s.bloom) {   // v1.63.0 Slow Bloom: 2 more steps; v1.268.4: a step past ++ is a free notch (D.bloomOver)
+        var over = 0; s.bloom = 0;
+        for (var bk = 0; bk < D.BLOOM_STEPS; bk++) { if (D.wupStep(wg)) bl = true; else over++; }
+        if (over) { var bo = D.bloomOver(s, over); if (bo.notch) s.won.bloomN = bo.notch; if (bo.gold) { s.won.gold += bo.gold; s.won.bloomG = bo.gold; } }
+      }
       if (bl) xm = D.xpMoved(s, wfrom);
+      // v1.268.4: Slow Bloom can jump a path weapon past + (- or plain -> ++): its path pick still comes (the sims: no path made it a trap).
+      if (bl && xm && CARDS[wg.id].paths && wg.up && !wg.path) xm.pick = true;
       if (xm) { s.won.wup = xm; ev.push({ k: 'wup', to: xm.to }); }
       pick = !!(xm && xm.pick);
     } else D.xpAdd(s, D.XP[kind]);
