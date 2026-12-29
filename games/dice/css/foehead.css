@@ -1,0 +1,40 @@
+/* Pip Climb styles: the foe head in a fight, and card lines in Short text (v1.268.3,
+   offline-apps-design/pip-ux/fix-v1.268.3). Loaded after extras.css.
+   The portrait on the left; beside it one wrapping block: the name (one line, ... at the end) with its health,
+   then its marks (guard, traits) and statuses in one row that wraps, then the bar, then the Next line.
+   h2 and .hpline are display: contents, so their parts take part in that row. Nothing overlaps at 320, 360,
+   390 and 844 x 390. */
+#fight .foe { align-items: start; }
+#fight .foe-main { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+#fight .foe-main > h2, #fight .foe-main > .hpline { display: contents; }
+#fight #foe-name { order: 1; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#fight .foe-main .right { order: 2; flex: none; margin-left: auto; }
+#fight .foe-marks { order: 3; flex: 0 1 auto; }
+#fight .foe-main .nwfx { order: 4; flex: 0 1 auto; align-items: center; }
+#fight .foe-main .nwfx:empty { display: none; }
+#fight .foe-main > .hp { order: 5; flex: 1 0 100%; margin: 2px 0 0; }
+#fight .foe-main > .foe-tip { order: 6; flex: 1 0 100%; margin: 0; }
+#fight .foe-main > .intent { order: 7; max-width: 100%; margin-top: 2px; }
+#fight .foe-main > .then { order: 8; flex: 1 0 100%; }
+/* Under the portrait: Elite, then Floor 1, kept in the portrait's own width (a 48 px head puts them on 2 lines). */
+#fight .foe-pic { min-width: 0; }
+#fight .foe-pic small { white-space: normal; text-align: center; max-width: 100%; }
+#fight .foe-pic small .tag { display: inline-block; margin: 0 0 1px; }
+.dd.fit3 #fight .foe-pic small { font-size: var(--fs-min); }
+/* The foe's bar reads as health: deep red with a pale red trail; its guard on the bar is never a sliver. */
+#foe-hpbox b { background: color-mix(in srgb, var(--spot) 80%, var(--fg)); }
+#foe-hpbox .lag { background: color-mix(in srgb, var(--spot) 30%, var(--card)); }
+#foe-hpbox .blk { min-width: 8px; }
+/* Short text: a card's line wraps to 2 lines at a word, with ... only at the end of the 2nd (was cut mid-word). */
+.dd.short #gear .eq .words .wl { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* fit3 (a tight phone): the foe's statuses get their own row; marks and chips a little smaller, so 5 marks and 3
+   statuses stay at 2 + 1 rows. */
+#fight .foe-main .nwfx { flex: 1 0 100%; }
+.dd.fit3 #fight .foe-marks .fmark, .dd.fit3 #fight .foe-main .nwfx .fx-chip { font-size: var(--fs-min); }
+.dd.fit3 #fight .foe-main { row-gap: 2px; }
+/* the status chips: the row's gap only (no extra left margin), so 3 statuses fit one row on a 320 px phone */
+#fight .foe-main .nwfx { gap: 3px; }
+#fight .foe-main .nwfx .fx-chip { margin-left: 0; }
+.dd.fit3 #fight .foe-main .nwfx .fx-chip { padding: 0 3px; }
+/* Short text on a fight card: a plain line (a path's text) wraps to 2 lines as well. */
+.dd.short #gear .eq p { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }

@@ -6,7 +6,7 @@
   var CARDS = priv.CARDS, P = priv.P, T = priv.T, W = priv.W, addAura = priv.addAura, addBlock = priv.addBlock,
       addChill = priv.addChill, addGrove = priv.addGrove, addGrudge = priv.addGrudge, addMana = priv.addMana,
       arms = priv.arms, armsForm = priv.armsForm, arrowBurn = priv.arrowBurn, boostable = priv.boostable,
-      cardOf = priv.cardOf, corCap = priv.corCap, cutAny = priv.cutAny, dieSides = priv.dieSides,
+      cardOf = priv.cardOf, corCap = priv.corCap, cutAny = priv.cutAny, dullEv = priv.dullEv, dieSides = priv.dieSides,
       fireCap = priv.fireCap, freeDie = priv.freeDie, groveOpened = priv.groveOpened, grudgeUse = priv.grudgeUse,
       has = priv.has, heal = priv.heal, hitFoe = priv.hitFoe, isBlade = priv.isBlade, isBow = priv.isBow,
       mastery = priv.mastery, mix = priv.mix, mkDie = priv.mkDie, pierceFoe = priv.pierceFoe,
@@ -61,6 +61,7 @@
     f.cutD = oe && !oddT && !odd ? 1 : 0;
     f.cutB = oe && oddT && odd ? 1 : 0;
     if (nt && nt.deep) f.cutA -= nt.deep;   // v1.62.0 Deep: the first hit, block, mana or heal +1 (Dull's cut, the other way)
+    if (f.cutA > 0) f.dullC = 1;   // v1.268.3 the cut is Dull's: said in the log and the preview
     mirrorSkin(s, f, ev);
     cornered(s, f);
     if (cd.cool) { f.cd = f.cd || {}; f.cd[c] = f.turn + cd.cool; }
@@ -374,6 +375,7 @@
     if (wolfDeal >= 6 && wolfOk(s)) ev.push({ k: 'heal', n: heal(s, 1) });
     // An attack card with no hit of its own (the Fire Sword): the Fury lands as a hit.
     if (f.furyOn) ev.push({ k: 'dmg', n: hitFoe(f, 0) });
+    dullEv(f, ev);
     f.cutA = f.cutB = f.cutD = 0; f.bcut = 0; f.lens = 0; f.gx = false;
     // v1.31.0 Spiked: a 6 on an attack card costs you 1.
     if (v === 6 && tr(f, 'spiked') && cd.types.indexOf('atk') >= 0) traitHurt(s, 1, 'spiked', ev);

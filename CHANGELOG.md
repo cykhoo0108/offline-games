@@ -9,6 +9,40 @@ in the menu footer):
 
 
 
+## v1.268.3
+
+- Pip Climb fight and pick screens, UI only (no rule change: the bot sims match main;
+  offline-apps-design/pip-ux/fix-v1.268.3 has before / after shots at 320, 362, 390 and 844 x 390; it_029cf424):
+  - Foe head (`css/foehead.css`, `.foe-main` in `index.html`): the portrait on the left; beside it one wrapping row:
+    the name (one line, ... at the end) with its health, the marks (guard, traits) in a row, the statuses in their own
+    row, the bar, the Next line (`h2` and `.hpline` are `display: contents`). Elite / Floor stay inside the portrait's
+    width. The old fit3 grid that put the health beside the name and let the name and the marks spill over the
+    portrait is gone (`css/extras.css`). Worst case Cairn Mother (5 marks, 3 statuses, -10): head 214 -> 148 px.
+  - Foe bar: deep red with a pale red trail (was black); its guard on the bar is 8 px at least (was a sliver).
+  - Short text: a fight card's line wraps to 2 lines at a word, with ... only at the end (was cut mid-word:
+    'Acid Bow- ... (round dowr'). On the pick screens (offers, Drop one card) lines wrap in full (`css/offer.css`).
+  - Dull: a 1 it cuts says so. The card preview: 'heal 1 − 1 Dull = 0' (hit, block, mana: '(Dull −1)'); the log:
+    'Dull: your 1 lost 1.' The rules are as before: `logic/hits.js` marks the cut (`f.dullC`, `f.dullU`, cleared
+    after each die, never saved), `D.place` and the Magician's hand add a `trait` event, `D.preview` replays the die
+    with no Dull to say what it took. The Dull tag: 'A die showing 1 gives 1 less.'
+  - Offers (`ui/offer.js`, `D.fullText` and `D.magicText` in `logic/card-text.js`): a card offer shows its whole rule:
+    Magic Quiver(+) its 3 arrows with the + in them (deal 6 through Guard / half +3, burn 2 / deal 3, Corrode +2), a
+    quest item its quest. An upgrade (camp, shop, belt item) shows Now and Then, the changed words marked. A notch
+    shows the picked card Now and Then. Camps (a quiet camp, Gold Camp) show HP now; Sleep, Hot meal, +5 health and
+    Train show what HP becomes (played on a copy of the run).
+  - Artifact and gift sheet: Short text made every span in a row a block, so each icon took its own line (Oiled
+    Edge: 'Sword or bow / +1 / (Fire Sword / +1 / )'); only the row is a block now (`css/screens.css`). A gift's But:
+    has its own line. Icon text: Warm Coal 'can't be [frozen] Frozen', Restless Die 'A re-rolled die [reroll] never
+    lands on the same number' (`tools/dice-words.txt`).
+  - `tools/dice-glossary.js` runs again (a weapon with no card or paths: the Magician's hands). The glossary
+    (generated, not shipped) had stale die ranges; rebuilt from `logic/cards.js`: Smoke Bomb 1–2 / + 1–3 (was 5+ /
+    4+), Torch 5+ (was 6), Lucky Coin 1–4 / + 1–5 (was 1–3 / 1–4), Net 4+ / + 3+ (was 5+ / 4+), Mark 4+ / + 3+ (was
+    any), Hide Coat odd (was 4+ / 3+).
+  - Tests: `tests/logic-dicedull.test.js`; `tests/e2e-dice-ux.js` (the foe head at 4 sizes for an elite and a boss,
+    Dull preview and log, the bag sheet has no line of only an icon or ')', camp HP, Sleep, an upgrade's Now / Then,
+    Magic Quiver's arrows, no cut card line). Known: at 320 x 568 4 dice and Aim still take 2 rows, so that short
+    screen scrolls a little (73 px for the boss, was 102), as before.
+
 ## v1.268.2
 
 - Release-gate fixes for v1.251.5..v1.268.1 (release-check-v1.268.1.md):

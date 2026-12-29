@@ -4,7 +4,7 @@
   var D = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.Dice;
   var priv = D._p;   // names shared between the rule parts (CODE-STRUCTURE.md)
   var L = priv.L, P = priv.P, T = priv.T, W = priv.W, addBlock = priv.addBlock, addChill = priv.addChill,
-      arrowBurn = priv.arrowBurn, fdApply = priv.fdApply, has = priv.has, heal = priv.heal, hitFoe = priv.hitFoe,
+      arrowBurn = priv.arrowBurn, dullEv = priv.dullEv, fdApply = priv.fdApply, has = priv.has, heal = priv.heal, hitFoe = priv.hitFoe,
       mix = priv.mix, mkDie = priv.mkDie, oilBurn = priv.oilBurn, ouch = priv.ouch, pierceFoe = priv.pierceFoe,
       restless = priv.restless, sdRoll = priv.sdRoll, tr = priv.tr, traitHurt = priv.traitHurt, wolfOk = priv.wolfOk;
   function G() { return priv.G.apply(this, arguments); }   // in a later part
@@ -472,15 +472,18 @@
     cornered(s, f);
     f.bst = null; f.gx = false;
     f.cutA = tr(f, 'dull') && vals.indexOf(1) >= 0 ? 1 : 0;
+    f.dullC = f.cutA;   // v1.268.3 said in the log
     f.cutD = tr(f, 'oddeven') && f.turn % 2 === 0 ? 1 : 0;
     f.cutB = tr(f, 'oddeven') && f.turn % 2 === 1 ? 1 : 0;
     if (o.hit > 0) {
       var dn = o.pierce ? pierceFoe(f, o.hit) : hitFoe(f, o.hit);
       ev.push({ k: 'dmg', n: dn, pierce: o.pierce });
+      dullEv(f, ev);
       if (vals.indexOf(10) >= 0 && tr(f, 'spiked')) traitHurt(s, 1, 'spiked', ev);
       if (dn >= 6 && wolfOk(s)) ev.push({ k: 'heal', n: heal(s, 1), why: 'wolf' });
       if (f.hp <= 0) { winFight(s, ev); return; }
     }
+    dullEv(f, ev);
     f.cutA = 0; f.cutD = 0;
     if (o.blk > 0) ev.push({ k: 'block', n: addBlock(s, f, o.blk), total: f.pBlock });
     f.cutB = 0;

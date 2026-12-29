@@ -301,7 +301,7 @@
   // Shown names after the name check: Bitter End (design: Last Gasp, a Magic card), Nettle Skin (design: Mirror Skin,
   // a Diablo III rune). ids stay.
   D.TRAITS = {
-    dull:    { stage: 1, name: 'Dull', text: 'Your dice that show 1 do 1 less.' },
+    dull:    { stage: 1, name: 'Dull', text: 'A die showing 1 gives 1 less.' },
     swift:   { stage: 1, name: 'Swift', text: 'Your first turn: you roll half your dice (round down, 1 at least). The Magician: 5 of the 10 are locked.' },   // v1.91.1 issue #16 (was: it moved once before your first turn)
     greedy:  { stage: 1, name: 'Greedy', text: 'Each hit that gets past your block steals 2 gold.' },
     spiked:  { stage: 1, name: 'Spiked', text: 'Hit it with a 6 and you lose 1 health.' },

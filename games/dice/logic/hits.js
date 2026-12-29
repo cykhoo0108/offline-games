@@ -11,7 +11,7 @@
   function weakFoe() { return priv.weakFoe.apply(this, arguments); }   // in a later part
   priv.addAura = addAura; priv.addBlock = addBlock; priv.addChill = addChill; priv.addGrove = addGrove;
   priv.addMana = addMana; priv.armsForm = armsForm; priv.arrowBurn = arrowBurn; priv.b3Start = b3Start;
-  priv.bigHit = bigHit; priv.boostable = boostable; priv.corCap = corCap; priv.cutAny = cutAny;
+  priv.bigHit = bigHit; priv.boostable = boostable; priv.corCap = corCap; priv.cutAny = cutAny; priv.dullEv = dullEv;
   priv.druidFight = druidFight; priv.fireCap = fireCap; priv.fuseBlow = fuseBlow; priv.gain = gain;
   priv.groveOpened = groveOpened; priv.hitFoe = hitFoe; priv.hitSize = hitSize; priv.mastery = mastery;
   priv.oilBurn = oilBurn; priv.passiveBlock = passiveBlock; priv.pierceFoe = pierceFoe; priv.scornOf = scornOf;
@@ -21,8 +21,15 @@
   // v1.31.0 traits: Dull (cutA: a die showing 1, the first hit, block, mana or heal it makes) and Odd or Even (cutD:
   // an even die on an even turn deals 1 less; cutB: an odd die on an odd turn blocks 1 less). Set by D.place, used once.
   // v1.33.0 pacts: Glass Heart (f.glass: every hit +1), Twin Bond (f.bcut: a one-die attack card 1 less, set by D.place).
-  function hitSize(f, n) { return Math.max(0, n - D.weakCut(f.weak) - (f.fd && fdN(f, 'weight') ? D.FDT.weight : 0) - (f.plate || 0) - (f.cutA || 0) - (f.cutD || 0) - (f.bcut || 0) + (f.glass || 0)) + (f.corrode || 0) + (f.lens && f.fweak > 0 ? f.lens : 0) + (f.immAtk && f.immTo >= f.turn ? f.immAtk : 0); }   // v1.37.0 + Scout's Lens; v1.58.0 Run Down++
-  function cutAny(f) { var c = f.cutA || 0; f.cutA = 0; return c; }
+  function hitSize(f, n) {
+    var raw = n - D.weakCut(f.weak) - (f.fd && fdN(f, 'weight') ? D.FDT.weight : 0) - (f.plate || 0) - (f.cutD || 0) - (f.bcut || 0) + (f.glass || 0);
+    if (f.dullC && f.cutA > 0 && raw > 0) f.dullU = 1;   // v1.268.3 Dull took some of this hit
+    return Math.max(0, raw - (f.cutA || 0)) + (f.corrode || 0) + (f.lens && f.fweak > 0 ? f.lens : 0) + (f.immAtk && f.immTo >= f.turn ? f.immAtk : 0);
+  }   // v1.37.0 + Scout's Lens; v1.58.0 Run Down++
+  function cutAny(f) { var c = f.cutA || 0; if (c > 0 && f.dullC) f.dullU = 1; f.cutA = 0; return c; }
+  // v1.268.3 Dull said out loud (no rule change): f.dullC marks this die's cut as Dull's (set by D.place / the hand),
+  // f.dullU that a hit, block, mana or heal took it. dullEv adds the event ('Dull: your 1 lost 1') and clears both.
+  function dullEv(f, ev) { if (f.dullC) { if (f.dullU) ev.push({ k: 'trait', id: 'dull', n: 1 }); delete f.dullC; delete f.dullU; } }
   // Rage (a boss trait): a hit of D.RAGE_AT or more makes its hits 1 harder (f.raged: for the event).
   function dealt(f, n) { f.cutA = 0; f.cutD = 0; if (n >= D.RAGE_AT && tr(f, 'rage')) { f.rage++; f.raged = (f.raged || 0) + 1; } return n; }
   // Mark (v1.23.0): the next hit deals more, then the mark is gone.

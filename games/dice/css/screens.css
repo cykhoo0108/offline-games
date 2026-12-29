@@ -280,8 +280,8 @@
 /* v1.35.0 (#6): Short text also reaches the artifact lists, the tree sheet and the tree box names.
    v1.69.0: there it is the short words (brief) only, never a cut line: the sheets and the box names are where you read a
    thing in full, and a one-line ellipsis hid most of a tree box's text (Embers). */
-.dd.short .alist li span { display: block; max-width: 100%; }
-.dd.short .alist li span br { display: none; }
+.dd.short .alist li > span { display: block; max-width: 100%; }   /* v1.268.3: the row only, not the icon text inside it (an icon kept its own line) */
+.dd.short .alist li > span > br { display: none; }
 .dd.short .mq.split li, .dd.short .mq.split li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dd.short .alist li span b { margin-right: 6px; }
 /* The artifact list (the sheet, the pause screen). */
