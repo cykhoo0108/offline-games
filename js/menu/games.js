@@ -16,6 +16,7 @@
     suitsort: 'solitaire patience cards freecell', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
     eights: 'cards wild', gin: 'rummy cards ' + TWO, pipdefenders: 'card game cards solo strategy heroes deck deckbuilder villain', pipflip: 'cards push your luck bots ' + TWO, piprails: 'trains rail map malaysia flip write ' + TWO,
     pipatlas: 'map drawing flip write shapes seasons ' + TWO,
+    pipdelve: 'cards solo dungeon roguelike monsters weapons potions crawl',
     '2048': 'numbers slide merge', snake: 'arcade', fence: 'trap cat', tackwheel: 'arcade timing', carpark: 'sliding puzzle cars traffic', rollbrick: 'block roll puzzle', pipswap: 'match 3 swap buttons sewing levels puzzle',
     pipfarm: 'idle clicker dice farm', piprows: 'dice roll and write cross bots ' + TWO,
     piphatchery: 'dice roll write draft park beasts ' + TWO,
@@ -126,6 +127,10 @@
     { id: 'pipatlas', name: 'Pip Atlas', sub: 'Flip a card, draw its shape on your map. 4 seasons, 1 or more phones.', group: 'cards', daily: true, open: function (get) {
       var s = get('og.pipatlas.v1'), who = { solo: 'Solo', pass: 'Pass the phone', host: 'Host', player: 'Player' }, sn = ['Spring', 'Summer', 'Autumn', 'Winter'];
       return s && s.v === 1 && s.phase !== 'over' && who[s.mode] && sn[s.si] ? { code: who[s.mode], time: sn[s.si] } : null;
+    } },
+    { id: 'pipdelve', name: 'Pip Delve', sub: 'A dungeon in one deck: fight, arm, heal, get out alive.', group: 'cards', daily: true, open: function (get) {
+      var s = get('og.pipdelve.v1');
+      return s && s.code && !s.over && s.moves && s.moves.length ? { code: s.code, time: s.moves.length + (s.moves.length === 1 ? ' card' : ' cards') } : null;
     } },
     { id: '2048', name: '2048', sub: 'Slide and merge to 2048.', group: 'quick',
       open: function (get) {

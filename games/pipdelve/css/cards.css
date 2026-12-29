@@ -1,0 +1,46 @@
+/* Pip Delve cards (ui/art.js draws the insides). Light and dark follow the app theme. */
+.pd { --cw: min(84px, calc((100vw - 64px) / 4)); --mon: var(--fg); --wpn: var(--pencil); --pot: var(--spot); }
+.dc {
+  position: relative; width: var(--cw); aspect-ratio: 5 / 7; box-sizing: border-box; flex: none;
+  background: var(--card); color: var(--fg); border: 1.5px solid var(--fg); border-radius: 7px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .18); font-family: var(--serif); user-select: none; -webkit-user-select: none;
+}
+.dc.red { color: var(--spot); }
+.dc .rk { position: absolute; left: 5px; top: 2px; font-weight: 700; font-size: calc(var(--cw) * .27); line-height: 1.1; }
+.dc .su { position: absolute; left: 5px; top: calc(var(--cw) * .32); width: calc(var(--cw) * .17); height: calc(var(--cw) * .17); fill: currentColor; }
+.dc .vl {
+  position: absolute; right: 4px; bottom: 3px; font: 700 var(--fs-min)/1 var(--font); padding: 1px 4px;
+  border-radius: 99px; background: var(--fg); color: var(--bg);
+}
+.dc .mk { position: absolute; left: 22%; top: 30%; width: 70%; height: 56%; overflow: visible; }
+/* the role pictures */
+.dc .mk .bd { fill: var(--card-2); stroke: var(--mon); stroke-width: 1.6; stroke-linejoin: round; }
+.dc .mk .ey { fill: var(--mon); }
+.dc .mk .gl { fill: var(--spot); }
+.dc .mk .ln { fill: none; stroke: var(--mon); stroke-width: 1.5; stroke-linecap: round; }
+.dc .mk .tt { fill: var(--card); stroke: var(--mon); stroke-width: .9; stroke-linejoin: round; }
+.dc .mk .hn { fill: var(--mon); }
+.dc .mk .cr { fill: #e2b23a; stroke: var(--mon); stroke-width: 1.2; stroke-linejoin: round; }
+.dc.wpn .mk .bl { fill: var(--card); stroke: var(--wpn); stroke-width: 1.6; stroke-linejoin: round; }
+.dc.wpn .mk .ln { stroke: var(--wpn); stroke-width: .9; }
+.dc.wpn .mk .gd { fill: var(--wpn); }
+.dc.wpn .mk .hd { fill: #8a5a32; }
+.dc.wpn .mk .gm { fill: var(--spot); }
+.dc.pot .mk .lq { fill: var(--pot); opacity: .85; }
+.dc.pot .mk .gs { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linejoin: round; }
+.dc.pot .mk .ck { fill: #a8774a; stroke: var(--fg); stroke-width: 1.1; }
+.dc.pot .mk .bb { fill: var(--card); opacity: .8; }
+.dc.pot .mk .sh { fill: none; stroke: var(--card); stroke-width: 1.4; stroke-linecap: round; opacity: .8; }
+:root[data-theme="dark"] .dc .mk .cr { fill: #c99a2e; }
+:root[data-theme="dark"] .dc.wpn .mk .hd { fill: #b07a4a; }
+/* a card you can tap */
+button.dc { padding: 0; cursor: pointer; text-align: left; font-family: var(--serif); }
+button.dc:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.dc.sel { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--pencil), 0 6px 12px rgba(0, 0, 0, .25); }
+.dc.kept::after {
+  content: 'kept'; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); padding: 0 6px;
+  font: 700 var(--fs-min)/16px var(--font); color: var(--bg); background: var(--muted); border-radius: 99px;
+}
+.dc.slot { border-style: dashed; border-color: var(--line); background: transparent; box-shadow: none; }
+.dc.back { background: var(--fg); border-color: var(--fg); box-shadow: inset 0 0 0 3px var(--card); }
+.dc.back i { position: absolute; inset: 7px; border: 1.5px solid var(--card); border-radius: 4px; opacity: .6; }

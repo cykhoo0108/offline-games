@@ -27,6 +27,7 @@
         { id: 'pipburrow', why: 'Map a pencil maze, roll to beat foes.' },
         { id: 'tile', why: 'Eight hex floors, one careful step a turn.' },
         { id: 'pipparade', why: 'Lead a party through boss fights.' },
+        { id: 'pipdelve', why: 'Fight, arm and heal through a deck of rooms.' },
         { id: 'pipswirl', why: 'Orb combos power your heroes.' },
         { id: 'pipdefenders', why: 'A deck of heroes against a villain.' },
         { id: 'bugpath', why: 'Towers, upgrades and wave after wave.' },
@@ -36,8 +37,7 @@
         { id: 'piprows', why: 'Push-your-luck dice, beat the bots.' },
         { id: 'pipflip', why: 'Flip or stay: one bust ends it.' },
         { id: 'tiptoe', why: 'One wrong tap and the run is over.' },
-        { id: 'fence', why: 'Trap the runner before it slips out.' },
-        { id: 'spider', why: 'Long hard deals with a big payoff.' }
+        { id: 'fence', why: 'Trap the runner before it slips out.' }
       ] },
     { id: 'numbers', name: 'Number Puzzler', blurb: 'Sudoku and other pure logic grids.',
       icon: svg('<rect x="34" y="6" width="26" height="26" rx="2" fill="#fff"' + SW + '/><path d="M42.7 6v26M51.3 6v26M34 14.7h26M34 23.3h26" stroke="' + K + '" stroke-width="1" fill="none"/>' +
@@ -110,13 +110,13 @@
         { id: 'eights', why: 'Crazy Eights: match suit or rank.' },
         { id: 'pipdefenders', why: 'Hero cards against a villain deck.' },
         { id: 'pipflip', why: 'Flip cards, push your luck.' },
+        { id: 'pipdelve', why: 'A solo dungeon crawl with one deck.' },
         { id: 'fivemoves', why: 'A duel of five cards each.' },
         { id: 'pipatlas', why: 'Flip a card, draw its shape on your map.' },
         { id: 'piprails', why: 'Flip a card, draw a rail line.' },
         { id: 'porch', why: 'Talk cards for a night with friends.' },
         { id: 'pipswap', why: 'A calm match 3 between deals.' },
-        { id: 'codewords', why: 'A slow puzzle for card-table patience.' },
-        { id: 'mancala', why: 'A table game with seeds, not cards.' }
+        { id: 'codewords', why: 'A slow puzzle for card-table patience.' }
       ] },
     { id: 'words', name: 'Word Lover', blurb: 'Letters, clues and hidden words.',
       icon: svg('<g' + SW + '><rect x="36" y="8" width="20" height="20" rx="2.5" fill="#d9a521"/><rect x="42" y="32" width="18" height="18" rx="2.5" fill="#1d6b3c"/></g>' +

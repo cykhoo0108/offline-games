@@ -94,6 +94,7 @@
     },
     lose: function () { tone(392, 0.25, { g: 0.2 }); tone(330, 0.45, { at: 0.22, g: 0.18 }); },
     clear: function () { bell(hz(7), 0, 0.18); bell(hz(12), 0.09, 0.16); },
+    heal: function () { [0, 4, 7].forEach(function (n, i) { tone(hz(n + 5), 0.3, { at: i * 0.07, a: 0.03, type: 'sine', g: 0.14 }); }); },   // v1.267.0 Pip Delve potion
     flip: function () { noise(0.07, { f: 1400, to: 4200, q: 1.2, g: 0.35 }); },
     place: function () { noise(0.06, { ft: 'lowpass', f: 900, g: 0.5 }); tone(190, 0.07, { to: 110, g: 0.25 }); },
     match: function (o) { var c = Math.max(1, Math.min(5, (o.combo | 0) || 1)); bell(hz(PENTA[c + 1]), 0, 0.22); },

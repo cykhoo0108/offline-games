@@ -414,6 +414,14 @@
     sums: [{ key: 'junctions', label: 'Junctions built' }, { key: 'goals', label: 'Goals met' }]
   });
 
+  // Pip Delve: a game = one dungeon; best score per mode (Normal, Easy); rooms seen.
+  register({
+    id: 'pipdelve', name: 'Pip Delve', href: 'games/pipdelve/',
+    fields: ['played', { id: 'won', label: 'Wins' }, 'winPct', 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'normal', label: 'Normal' }, { id: 'easy', label: 'Easy' }],
+    sums: [{ key: 'rooms', label: 'Rooms' }]
+  });
+
   // Pip Atlas: a game = 4 seasons on this phone; a solo win = its target beaten; best per mode (a host scores nothing).
   register({
     id: 'pipatlas', name: 'Pip Atlas', href: 'games/pipatlas/',

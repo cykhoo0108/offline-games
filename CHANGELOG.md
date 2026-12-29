@@ -9,6 +9,23 @@ in the menu footer):
 
 
 
+## v1.267.0
+
+- New game: **Pip Delve** (`games/pipdelve`, Card games, Daily; it_b30a5ac4). A solo dungeon in one 44-card deck, on the
+  rules of Scoundrel by Zach Gage and Kurt Bieg (credited on the credits page; our own name, words and drawings).
+  Rooms of 4, pick 3, the 4th carries on; monsters bare-handed or with a weapon that only fights lower than its last
+  kill; one potion a room heals; run past a room, never two in a row. Score as the rules give it (30 best; a loss is
+  health minus the monsters left). Daily deal, deal codes (`D-01234`, `?p=`), Share, Easy (25 health, no monster Aces).
+- Files: `logic/core.js` (pure), `ui/art.js` (cards drawn in code), `ui/fx.js`, `ui/play.js`, `css/base|cards|play.css`.
+  Follows the app theme, light and dark; a stone-brick board with two torches.
+- Balance (`tools/pipdelve-bot.js`, `tools/pipdelve-sim.js`, 500 deals): Normal casual 0.4%, careful 2.4%; Easy casual
+  12.4%, careful 40.4%.
+- Sounds: a new soft `heal` in `js/sfx.js`. A win with a new best shows the big-win card.
+- App hooks: menu (Card games, daily, icon, tags), Stats `pipdelve` (best per mode), Passport stamp and Card vest,
+  Explore (Card Table, Roguelike Lover), What's new, poster, credits, README rows.
+- Tests: `tests/logic-pipdelve.test.js`, `tests/e2e-pipdelve.js`; card-game lists in logic, logic-cats and e2e-menu.
+- Design and mocks: `offline-apps-design/new-ideas/dungeon-deck/` (DESIGN.md, static and animated single-file mocks).
+
 ## v1.266.0
 
 - Sudoku Learn: a Turbot fish lesson (lesson 17, chapter 4, right after 2-String Kite; the lessons after it move up

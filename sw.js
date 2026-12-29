@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.266.0';
+const CACHE_VERSION = 'v1.267.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -154,13 +154,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pipdelve.webp',
   './img/posters/sudoku.webp',
   './img/posters/pippicnic.webp',
   './img/posters/pipswap.webp',
   './img/posters/calcudoku.webp',
   './img/posters/futoshiki.webp',
   './img/posters/skyscrapers.webp',
-  './img/posters/hidden.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -398,6 +398,15 @@ const PRECACHE = [
   './games/piprails/ui/progress.js',
   './games/piprails/ui/library.js',
   './games/piprails/ui/main.js',
+  './games/pipdelve/',
+  './games/pipdelve/index.html',
+  './games/pipdelve/css/base.css',
+  './games/pipdelve/css/cards.css',
+  './games/pipdelve/css/play.css',
+  './games/pipdelve/logic/core.js',
+  './games/pipdelve/ui/art.js',
+  './games/pipdelve/ui/fx.js',
+  './games/pipdelve/ui/play.js',
   './games/pipatlas/',
   './games/pipatlas/index.html',
   './games/pipatlas/css/base.css',

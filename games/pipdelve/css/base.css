@@ -1,0 +1,50 @@
+/* Pip Delve: page, info row, health bar and the stone board. Light and dark follow the app theme. */
+main.pd { max-width: 460px; margin: 0 auto; padding: 8px 12px 24px; display: flex; flex-direction: column; gap: 8px; }
+.pd .info { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); }
+.pd .info .lbl { display: block; color: var(--muted); font-size: var(--fs-min); }
+.pd .info b { font-variant-numeric: tabular-nums; font-size: var(--fs-play); }
+.pd .info .code { font-family: var(--mono); }
+.pd .tag { margin-left: 4px; padding: 0 5px; border-radius: 99px; background: var(--spot); color: var(--spot-fg); font: 700 var(--fs-min)/16px var(--font); }
+.pd .tag[hidden] { display: none; }
+.pd .mode-tag { background: var(--ok); color: var(--bg); }
+/* health */
+.pd .hp { display: flex; align-items: center; gap: 8px; }
+.pd .hp svg { width: 22px; height: 22px; fill: var(--spot); flex: none; }
+.pd .hp .bar { position: relative; flex: 1; height: 14px; border: 1.5px solid var(--fg); border-radius: 99px; overflow: hidden; background: var(--card); }
+.pd .hp .fill { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--spot); transition: width .35s ease-out; }
+.pd .hp .ghost { position: absolute; inset: 0 auto 0 0; background: var(--spot); opacity: .3; transition: width .6s .25s ease-out; }
+.pd .hp b { min-width: 58px; text-align: right; font: 700 var(--fs-play)/1 var(--font); font-variant-numeric: tabular-nums; }
+.pd .hp.low .fill { animation: pd-low 1.2s ease-in-out infinite; }
+@keyframes pd-low { 50% { opacity: .55; } }
+/* the board: soft stone bricks and two torches */
+.pd .board {
+  position: relative; border: 1.5px solid var(--fg); border-radius: 10px; padding: 18px 10px 12px;
+  --brick: rgba(0, 0, 0, .055);
+  background-color: var(--card-2);
+  background-image:
+    linear-gradient(var(--brick) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--brick) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--brick) 1.5px, transparent 1.5px);
+  background-size: 100% 22px, 44px 44px, 44px 44px;
+  background-position: 0 0, 0 0, 22px 22px;
+}
+:root[data-theme="dark"] .pd .board { --brick: rgba(255, 255, 255, .05); }
+.pd .torch { position: absolute; top: 6px; width: 16px; height: 32px; }
+.pd .torch.l { left: 8px; } .pd .torch.r { right: 8px; }
+.pd .torch .fl { fill: #e8892e; } .pd .torch .fi { fill: #f6d25c; } .pd .torch .tc { fill: #6b4a2c; }
+:root[data-theme="dark"] .pd .torch .tc { fill: #a3774d; }
+.pd .torch .fl, .pd .torch .fi { transform-origin: 12px 20px; animation: pd-flick 1.6s ease-in-out infinite alternate; }
+.pd .torch.r .fl, .pd .torch.r .fi { animation-delay: -.7s; }
+@keyframes pd-flick { 0% { transform: scale(1, 1); } 40% { transform: scale(.94, 1.06) rotate(-2deg); } 100% { transform: scale(1.04, .95) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .pd .torch .fl, .pd .torch .fi, .pd .hp.low .fill { animation: none; } }
+html.fx-off .pd .torch .fl, html.fx-off .pd .torch .fi { animation: none; }
+.pd .sec { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 0 26px 8px; font: 700 var(--fs-play)/1.2 var(--font); }
+.pd .pips { display: inline-flex; gap: 4px; }
+.pd .pips i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--fg); }
+.pd .pips i.on { background: var(--fg); }
+.pd .tools, .pd .settings { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pd .tools .btn { min-height: 44px; }
+.pd #run { flex-direction: column; justify-content: center; }
+.pd .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.pd .why { display: block; font-size: var(--fs-min); color: var(--muted); font-weight: 400; }
+.pd .live { min-height: 1.4em; margin: 0; text-align: center; font-size: var(--fs-play); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
