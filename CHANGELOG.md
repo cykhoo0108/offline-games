@@ -9,6 +9,18 @@ in the menu footer):
 
 
 
+## v1.254.0
+
+- Big-win moment (it_f40721de; design offline-apps-design/new-ideas/big-win): new shared `js/bigwin.js` +
+  `css/bigwin.css` (`BigWin.show({ title, sub, art, stars, calm })`): a ~1.9 s card over the win panel (springs in,
+  gold rays, a crown or 3 stars pop, FX confetti over it), tap / Esc / Enter / Space skips (the tap never reaches a
+  button under it), reduced motion or Pip Climb Speed Off: no movement, Effects off: none; aria-hidden (the panel says
+  it). Pip Climb (`ui/over.js`): every run won ('Run won!', 'New best!' at a level not won before, 'Deep win!'), not
+  the Echo Tower; boss beats keep 'Boss down!'. Pip Parade (`ui-end.js`): a world's boss won the first time ('World N
+  cleared!') and a stage's first 3 stars. Both pages now load `js/link-ui.js` + `js/link-toast.js` + `css/rewards.css`,
+  so the shared 5.1 'Big win! A free Town stage' toast shows there. No change to rewards or balance. New
+  `tests/e2e-bigwin.js` (390 / 320, Pip Parade light + dark).
+
 ## v1.253.1
 
 - Renames (it_6fdd33d5): Minesweeper is now **Mine Sweep** and FreeCell is now **Free Cells** wherever a player
