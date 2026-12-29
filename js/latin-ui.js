@@ -5,9 +5,10 @@
 // This file does the rest, the same way Sudoku does: tap a cell + number pad, notes,
 // undo, erase, mistakes, keyboard, codes (enter, share, ?p= links), daily, timer,
 // pause (saved, reopens paused), save in progress, effects and stats.
+// v1.263.0 Simulate (js/simulate.js, js/simulate-ui.js): free tries on a clone of the board, then Reset or Submit.
 (function () {
   'use strict';
-  var FX = window.FX || null;
+  var FX = window.FX || null, Sim = window.Simulate || null;
   var $ = function (id) { return document.getElementById(id); };
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
@@ -85,11 +86,16 @@
         s.elapsed = +s.elapsed || 0;
         s.mistakes = +s.mistakes || 0;
         s.paused = !s.solved;   // reopening mid-game always starts paused
+        if (Sim) Sim.check(s, ['values', 'notes'], function (r) {
+          return r.values.length === N && r.values.every(function (v, j) { return v >= 0 && v <= p.size && (!p.givens[j] || v === p.givens[j]); });
+        });
         P = p;
         return s;
       } catch (e) { return null; }
     }
-    function inProgress() { return S && !S.solved && (S.history.length > 0 || S.elapsed >= 1000); }
+    function inProgress() { return S && !S.solved && (hist().length > 0 || S.elapsed >= 1000); }
+    function sim() { return !!(Sim && Sim.on(S)); }
+    function hist() { return Sim ? Sim.history(S) : S.history; }
     function firstEmpty() { for (var i = 0; i < n * n; i++) if (!S.values[i]) return i; return 0; }
 
     function newGame(code, daily) {
@@ -160,11 +166,11 @@
         S.notes[i] = 0;
         if (v) {
           for (j = 0; j < n * n; j++) if (j !== i && sameLine(i, j)) S.notes[j] &= ~bit;
-          if (v !== P.solution[i]) S.mistakes++;
-          entered = v;
+          if (!sim() && v !== P.solution[i]) S.mistakes++;
+          entered = sim() ? 0 : v;   // Simulate: free, nothing judged, no effects
         }
       }
-      var won = checkWin();
+      var won = !sim() && checkWin();
       save();
       render();
       if (entered) celebrate(i, entered === P.solution[i], won);
@@ -273,17 +279,18 @@
       var sv = S.values[sel], N = n * n, placed = new Array(n + 1).fill(0), i, j;
       var focused = document.activeElement && document.activeElement.classList.contains('cell');
       // Row/column duplicates: both cells get a clash mark.
-      var clash = new Array(N).fill(false);
-      for (i = 0; i < N; i++) {
+      var clash = new Array(N).fill(false), sm = sim(), real = sm ? S.sim.real.values : null;
+      for (i = 0; i < N && !sm; i++) {
         if (!S.values[i]) continue;
         for (j = i + 1; j < N; j++) if (S.values[j] === S.values[i] && sameLine(i, j)) { clash[i] = clash[j] = true; }
       }
       for (i = 0; i < N; i++) {
         var v = S.values[i], el = cells[i], given = !!P.givens[i];
-        if (v && v === P.solution[i]) placed[v]++;
+        if (v && v === P.solution[i] && !sm) placed[v]++;
         var cls = 'cell ' + base[i];
         if (given) cls += ' given';
-        if (v && v !== P.solution[i]) cls += ' wrong';
+        if (v && v !== P.solution[i] && !sm) cls += ' wrong';
+        if (sm && v && v !== real[i]) cls += ' sim-new';
         if (clash[i]) cls += ' clash';
         if (i === sel) cls += ' sel';
         else if (sv && v === sv) cls += ' same';
@@ -294,7 +301,7 @@
         var slot = el.querySelector('.v') || el;
         if (v) {
           slot.textContent = v;
-          aria += v + (given ? ' (given)' : '') + (v !== P.solution[i] ? ' (wrong)' : '');
+          aria += v + (given ? ' (given)' : '') + (v !== P.solution[i] && !sm ? ' (wrong)' : '');
         } else if (S.notes[i]) {
           var html = '<span class="notes" aria-hidden="true">', list = [];
           for (var d = 1; d <= n; d++) {
@@ -311,7 +318,8 @@
         if (el.dataset.clue) aria += '. ' + el.dataset.clue;
         el.setAttribute('aria-label', aria);
       }
-      cfg.mark(P, S.values, Logic.broken(P, S.values));
+      // Simulate: no broken cages, signs or clues (an empty board breaks nothing).
+      cfg.mark(P, S.values, Logic.broken(P, sm ? new Array(N).fill(0) : S.values), sm);
       padBtns.forEach(function (b, idx) { b.classList.toggle('done', placed[idx + 1] === n); });
       mistakesEl.textContent = 'Mistakes: ' + S.mistakes;
       codeEl.textContent = S.code;
@@ -320,6 +328,7 @@
       undoBtn.disabled = S.history.length === 0 || S.solved || S.paused;
       notesBtn.setAttribute('aria-pressed', String(notesMode));
       renderPause();
+      if (simUI) simUI.refresh();
       if (focused && !S.paused) cells[sel].focus();
     }
 
@@ -455,7 +464,44 @@
       return cells[i];
     }
     var hintUI = window.OGLinkHint ? window.OGLinkHint.mount({ game: cfg.id, fill: pipHint, say: toast,
-      can: function () { return !!S && !S.daily && !S.solved && !S.paused; } }) : null;
+      can: function () { return !!S && !S.daily && !S.solved && !S.paused && !sim(); } }) : null;
+
+    // ---- v1.263.0 Simulate: the game plays on a clone; Submit puts the clone's changes on the board as if typed now ----
+    function simSubmit() {
+      var ch = Sim.submit(S), idx = [], seen = {}, bad = 0;
+      ch.forEach(function (c) { if (!seen[c.at]) { seen[c.at] = 1; idx.push(c.at); } });
+      if (!idx.length) { save(); render(); return 'Nothing changed. Back to your board.'; }
+      var after = ch.reduce(function (o, c) { (o[c.at] = o[c.at] || {})[c.key] = c.to; return o; }, {});
+      record(idx);   // one Undo step takes the whole Submit back
+      idx.forEach(function (j) {
+        var a = after[j];
+        if ('values' in a) { S.values[j] = a.values; if (a.values && a.values !== P.solution[j]) { S.mistakes++; bad++; } }
+        if ('notes' in a) S.notes[j] = a.notes;
+      });
+      startClock();
+      var won = checkWin();
+      save(); render();
+      if (won && FX) { FX.dismiss(timerEl); FX.confetti(); }
+      var msg = 'Submitted ' + idx.length + (idx.length === 1 ? ' box' : ' boxes') + (bad ? ': ' + bad + (bad === 1 ? ' mistake.' : ' mistakes.') : '.');
+      toast(msg);
+      return msg;
+    }
+    // Fill notes (Simulate only): every empty square gets the digits its row and column do not have yet. One Undo step.
+    function simFill() {
+      if (!sim()) return '';
+      var nn = Sim.fillNotes(S.values, S.notes, n, null), ch = [];
+      for (var j = 0; j < nn.length; j++) if (nn[j] !== S.notes[j]) ch.push(j);
+      var msg = ch.length ? 'Notes filled in ' + ch.length + (ch.length === 1 ? ' square.' : ' squares.') : 'The notes are already full.';
+      if (ch.length) { record(ch); ch.forEach(function (j) { S.notes[j] = nn[j]; }); save(); render(); }
+      toast(msg);
+      return msg;
+    }
+    var simUI = Sim && window.SimulateUI ? SimulateUI.mount({ main: mainEl, info: mainEl.querySelector('.info'), timer: timerEl,
+      can: function () { return !!S && !S.solved && !S.paused; }, active: sim,
+      enter: function () { Sim.enter(S, ['values', 'notes']); save(); render(); },
+      reset: function () { Sim.reset(S); sel = Math.min(sel, n * n - 1); save(); render(); toast('Clone reset. Your board is as it was.'); },
+      submit: simSubmit, fill: simFill, fillBox: false }) : null;
+
 
     // ---- start ----
     // ./?p=C5-01234 opens that puzzle (works offline: the service worker ignores the query).

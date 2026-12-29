@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.263.0', date: '2026-12-29', items: [
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'New: Simulate your tries', t: 'Sudoku and 5 maths games: tap Simulate by the timer to copy your board. Try any digit free: no mistakes, nothing checked.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'Reset or Submit', t: 'Reset the clone puts your board back. Submit to board puts your tries on it, judged as if typed now. One Undo takes it back.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers'], h: 'One tap fills notes', t: 'In Simulate, More > Fill notes notes every digit each empty square can still take: row, column and, in Sudoku, box.' },
+      { g: ['app'], h: 'Not a hint', t: 'Simulate and Fill notes are not hints. A win after them gets the same stars, stamps, Pennies, best times and streaks.' }
+    ] },
     { version: 'v1.262.1', date: '2026-12-29', items: [
       { g: ['chess', 'gomoku', 'bugpath', 'seabattle'], np: 1, h: 'Steadier tests', t: 'Chess, Gomoku, Bug Path and Sea Battle: steadier tests for the iPad side panel and the Bug Path world cards. No change to play.' }
     ] },
@@ -46,11 +52,7 @@
     { version: 'v1.255.1', date: '2026-12-29', items: [
       { g: ['pipswap'], np: 1, h: 'Fairer levels 7 and 81', t: 'Pip Swap: level 7 (Spool it) now also asks for a small felt patch, and level 81 (First thread) has 3 lint on the thread, not 2. Both fit their worlds better.' },
       { g: ['piprails'], np: 1, h: 'Fairer Night quests', t: 'Pip Rails: some Night map quests ask a new number, so each is about as hard on Night as on Day. The list shows the Night number when you pick Night.' }
-    ] },
-    { version: 'v1.255.0', date: '2026-12-29', items: [
-      { g: ['bugpath'], h: 'Pick any towers', t: 'Bug Path: Pantry Raid has no must-take towers now. Pick any 6.' },
-      { g: ['bugpath'], h: 'Pantry Raid challenges', t: 'Bug Path: 5 Pantry Raid challenges: Rush Hour, Small Shelf, Thin Purse, One Jar and Boss Rush. Each has a goal and its own best. Hold the goal to win its jar for your Pantry card.' }
-    ] },
+    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

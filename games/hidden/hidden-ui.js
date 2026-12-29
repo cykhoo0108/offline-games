@@ -5,7 +5,7 @@
   'use strict';
   var SET_KEY = 'og.hidden.settings';
   var saveKey = function (mode) { return 'og.hidden.' + mode + '.v1'; };
-  var FX = window.FX || null;
+  var FX = window.FX || null, Sim = window.Simulate || null;   // v1.263.0 Simulate (js/simulate.js)
   var $ = function (id) { return document.getElementById(id); };
   var sheetEl = $('sheet'), wrapEl = $('sheet-wrap'), padEl = $('pad'), levelSel = $('level');
   var statusEl = $('status'), countsEl = $('counts'), hintEl = $('hint-text'), timerEl = $('timer');
@@ -66,12 +66,17 @@
       s.mode = m; s.history = s.history || []; s.revealed = s.revealed || {};
       s.elapsed = +s.elapsed || 0; s.hints = +s.hints || 0; s.mistakes = +s.mistakes || 0;
       s.paused = !s.solved;   // reopening mid-game always starts paused
+      if (Sim) Sim.check(s, ['grid'], function (r) {
+        for (var rk in r.grid) if (!keys[rk] || !(r.grid[rk] >= 0 && r.grid[rk] <= 9)) return false;
+        return true;
+      });
       return { s: s, g: g };
     } catch (e) { return null; }
   }
   function started() {
-    return S && !S.solved && (S.history.length > 0 || S.hints > 0 || S.elapsed >= 1000);
+    return S && !S.solved && ((Sim ? Sim.history(S) : S.history).length > 0 || S.hints > 0 || S.elapsed >= 1000);
   }
+  function sim() { return !!(Sim && Sim.on(S)); }
   function statsRecord(r) {
     if (!window.Stats) return;
     if (S.mode === 'M') Stats.record('hidden-mul', r);
@@ -198,10 +203,11 @@
   }
 
   function render() {
+    var sm = sim(), real = sm ? S.sim.real.grid : null;
     BOX.forEach(function (c) {
       var el = boxEls[c.key], v = S.grid[c.key], given = !!S.revealed[c.key];
       el.textContent = v == null ? '' : String(v);
-      el.className = 'box' + (v == null ? '' : ' set') + (given ? ' given' : '') +
+      el.className = 'box' + (v == null ? '' : ' set') + (given ? ' given' : '') + (sm && v != null && v !== real[c.key] ? ' sim-new' : '') +
         (c.key === sel && !S.solved ? ' on' : '') + (c.key === S.hintKey && !S.solved && c.key !== sel ? ' hinted' : '');
       el.tabIndex = c.key === sel ? 0 : -1;
       el.setAttribute('aria-label', el._label + ': ' + (v == null ? 'empty' : v + (given ? ' (revealed)' : '')));
@@ -218,9 +224,11 @@
     ['D', 'M'].forEach(function (m) { $('tab-' + m).setAttribute('aria-selected', String(m === S.mode)); $('tab-' + m).tabIndex = m === S.mode ? 0 : -1; });
     var off = S.solved || S.paused;
     undoBtn.disabled = off || !S.history.length;
-    [clearBtn, hintBtn, revealBtn, checkBtn].forEach(function (x) { x.disabled = off; });
+    clearBtn.disabled = off;
+    [hintBtn, revealBtn, checkBtn].forEach(function (x) { x.disabled = off || sm; });   // Simulate: nothing checked or shown
     renderTime();
     renderPause();
+    if (simUI) simUI.refresh();
   }
 
   function renderPause() {
@@ -284,7 +292,7 @@
     if (S.history.length > 400) S.history.shift();
     if (d == null) delete S.grid[k]; else S.grid[k] = d;
     if (d != null) sel = nextInRow(k);
-    var done = d != null && allFilled() ? autoCheck() : false;
+    var done = d != null && allFilled() && !sim() ? autoCheck() : false;   // Simulate: no check
     save();
     render();
     if (!done && FX && d != null) {
@@ -300,8 +308,10 @@
     if (!S || S.solved || S.paused) return;
     var step = S.history.pop();
     if (!step) return;
-    if (step[1] == null) delete S.grid[step[0]]; else S.grid[step[0]] = step[1];
-    sel = step[0];
+    (Array.isArray(step[0]) ? step : [step]).forEach(function (e) {   // v1.263.0 a Submit is one step of many boxes
+      if (e[1] == null) delete S.grid[e[0]]; else S.grid[e[0]] = e[1];
+    });
+    sel = Array.isArray(step[0]) ? step[0][0] : step[0];
     save();
     render();
   }
@@ -316,7 +326,7 @@
   }
   // Check: how many filled boxes are wrong, never which. A wrong check is a mistake.
   function check() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.paused || sim()) return;
     if (solvedNow()) { win(); save(); render(); return; }
     var filled = BOX.filter(function (c) { return S.grid[c.key] != null; }).length, w = Hidden.wrongBoxes(G, S.grid);
     if (!filled) { toast('Fill some boxes first.'); return; }
@@ -328,7 +338,7 @@
 
   // Hint 1: one step of the working for the first box still empty or wrong.
   function hint() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.paused || sim()) return;
     var h = Hidden.stepHint(G, S.grid);
     if (!h) return;
     if (h.text !== S.hintText) { S.hints++; S.hintText = h.text; }
@@ -339,7 +349,7 @@
   }
   // Hint 2: show one box (the selected one if it is not right yet). It is locked.
   function reveal() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.paused || sim()) return;
     var todo = BOX.filter(function (c) { return S.grid[c.key] !== c.v; });
     if (!todo.length) return;
     var c = cellOf(sel);
@@ -536,6 +546,26 @@
     else handled = false;
     if (handled) e.preventDefault();
   });
+
+  // ---- v1.263.0 Simulate: free tries on a clone; Submit puts them on the sheet as if typed now (one Undo step) ----
+  function simSubmit() {
+    var ch = Sim.submit(S).filter(function (c) { return !S.revealed[c.at]; });
+    if (!ch.length) { save(); render(); return 'Nothing changed. Back to your sheet.'; }
+    S.history.push(ch.map(function (c) { return [c.at, c.from]; }));
+    if (S.history.length > 400) S.history.shift();
+    ch.forEach(function (c) { if (c.to == null) delete S.grid[c.at]; else S.grid[c.at] = c.to; });
+    startClock();
+    var msg = 'Submitted ' + ch.length + (ch.length === 1 ? ' box.' : ' boxes.');
+    toast(msg);
+    if (allFilled()) autoCheck();
+    save(); render();
+    return msg;
+  }
+  var simUI = Sim && window.SimulateUI ? SimulateUI.mount({ main: mainEl, info: mainEl.querySelector('.info'), timer: timerEl,
+    can: function () { return !!S && !S.solved && !S.paused; }, active: sim,
+    enter: function () { Sim.enter(S, ['grid']); save(); render(); },
+    reset: function () { Sim.reset(S); save(); render(); toast('Clone reset. Your sheet is as it was.'); },
+    submit: simSubmit }) : null;
 
   // ---- start ----
   // ./?p=D2-01234 opens that puzzle (works offline: the service worker ignores

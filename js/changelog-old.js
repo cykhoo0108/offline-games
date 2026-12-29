@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.255.0', date: '2026-12-29', items: [
+      { g: ['bugpath'], h: 'Pick any towers', t: 'Bug Path: Pantry Raid has no must-take towers now. Pick any 6.' },
+      { g: ['bugpath'], h: 'Pantry Raid challenges', t: 'Bug Path: 5 Pantry Raid challenges: Rush Hour, Small Shelf, Thin Purse, One Jar and Boss Rush. Each has a goal and its own best. Hold the goal to win its jar for your Pantry card.' }
+    ] },
     { version: 'v1.254.0', date: '2026-12-29', items: [
       { g: ['dice', 'pipparade'], h: 'Big wins get a moment', t: 'A short big-win card (tap to skip) for a Pip Climb run won or new best level, and a Pip Parade world cleared or first 3 stars. The free Pip Town stage toast shows there too.' }
     ] },

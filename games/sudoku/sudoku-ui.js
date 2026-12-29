@@ -5,7 +5,7 @@
   var KEY = 'og.sudoku.v1';
   var BEST_KEY = 'og.sudoku.best';
   var SET_KEY = 'og.sudoku.settings';
-  var FX = window.FX || null;
+  var FX = window.FX || null, Sim = window.Simulate || null;   // v1.263.0 Simulate (js/simulate.js)
   var $ = function (id) { return document.getElementById(id); };
   var boardEl = $('board'), padEl = $('pad'), notesBtn = $('notes'), undoBtn = $('undo');
   var eraseBtn = $('erase'), newBtn = $('new'), diffSel = $('difficulty');
@@ -104,6 +104,9 @@
         if (!Array.isArray(s.counted) || s.counted.length !== 81) s.counted = Sudoku.countedFrom(s.values, s.puzzle, s.solution);
         // Opening the app mid-game always starts paused, so the clock waits for the player.
         s.paused = !s.solved && !s.lost;
+        if (Sim) Sim.check(s, ['values', 'notes'], function (r) {
+          return r.values.length === 81 && r.notes.length === 81 && r.values.every(function (v, j) { return v >= 0 && v <= 9 && (!s.puzzle[j] || v === s.puzzle[j]); });
+        });
         return s;
       }
     } catch (e) { /* corrupt save: start fresh */ }
@@ -228,8 +231,9 @@
   }
 
   function inProgress() {
-    return S && !S.solved && !S.lost && S.history.length > 0;
+    return S && !S.solved && !S.lost && (Sim ? Sim.history(S) : S.history).length > 0;
   }
+  function sim() { return !!(Sim && Sim.on(S)); }
   // v1.226.0 Assist as it works now: always off in a Challenge (the setting stays as it is for other games).
   function aOn() { return assist && !(S && S.challenge); }
 
@@ -256,7 +260,7 @@
       S.notes[i] ^= (1 << v);
     } else {
       // v1.20.0: a digit never replaces another one (erase first); Assist locks right digits.
-      var why = Sudoku.blockEntry(S.values, S.puzzle, S.solution, i, v, aOn());
+      var why = sim() ? '' : Sudoku.blockEntry(S.values, S.puzzle, S.solution, i, v, aOn());   // Simulate: any digit, anywhere
       if (why) { toast(BLOCKED[why], 2500); if (window.SFX) SFX.play('error'); render(); return; }
       if (!v && !S.values[i] && !S.notes[i]) return;
       var bit = 1 << v;
@@ -267,6 +271,7 @@
       S.notes[i] = 0;
       if (v) {
         PEERS[i].forEach(function (p) { S.notes[p] &= ~bit; });
+        if (sim()) { save(); render(); return; }   // Simulate: nothing judged, no effects, no win
         if (v !== S.solution[i]) S.mistakes++;
         if (S.challenge && Sudoku.challengeState(S) === 'lost') { save(); render(); challengeLost(); return; }
         entered = v;
@@ -411,26 +416,27 @@
     crossUI();
     if (hintUI) hintUI.refresh();
     if (G.onRender) G.onRender();
-    var sv = S.values[sel];
+    var sv = S.values[sel], sm = sim(), real = sm ? S.sim.real.values : null;
     var ad = aOn() ? (sv || pick) : 0;
-    var sh = aOn() ? (isCross() ? X : Sudoku).assistShade(S.values, S.solution, ad) : null, cx = isCross(), sd = cx && X.onDiag(sel);
+    var sh = aOn() && !sm ? (isCross() ? X : Sudoku).assistShade(S.values, S.solution, ad) : null, cx = isCross(), sd = cx && X.onDiag(sel);
     var placed = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     var focused = document.activeElement && document.activeElement.classList.contains('cell');
     for (var i = 0; i < 81; i++) {
       var v = S.values[i];
-      if (v && v === S.solution[i]) placed[v]++;
+      if (v && v === S.solution[i] && !sm) placed[v]++;
       var cls = 'cell';
       if (i % 9 % 3 === 2 && i % 9 < 8) cls += ' br';
       if ((i / 9 | 0) % 3 === 2 && i < 72) cls += ' bb';
       if (cx && X.onDiag(i)) cls += ' dg';
       if (S.puzzle[i]) cls += ' given';
-      if (v && v !== S.solution[i]) cls += ' wrong';
+      if (v && v !== S.solution[i] && !sm) cls += ' wrong';
+      if (sm && v && v !== real[i]) cls += ' sim-new';
       if (i === sel) cls += ' sel';
       else if (sv && v === sv) cls += ' same';
       else if (PEERS[sel].indexOf(i) >= 0 || (sd && ((X.D1.indexOf(sel) >= 0 && X.D1.indexOf(i) >= 0) || (X.D2.indexOf(sel) >= 0 && X.D2.indexOf(i) >= 0)))) cls += ' rel';
       if (sh) { if (sh.done[i]) cls += ' a-done'; else if (sh.zone[i]) cls += ' a-zone'; }
       if (G.marks && G.marks[i]) cls += ' ' + G.marks[i];   // v1.244.0 Next trick hint (sudoku-trick-ui.js)
-      var locked = aOn() && v && !S.puzzle[i] && v === S.solution[i];
+      var locked = aOn() && !sm && v && !S.puzzle[i] && v === S.solution[i];
       if (locked) cls += ' locked';
       var el = cells[i];
       el.className = cls;
@@ -438,7 +444,7 @@
       var label = 'Row ' + ((i / 9 | 0) + 1) + ', column ' + (i % 9 + 1) + ': ';
       if (v) {
         el.textContent = v;
-        label += v + (S.puzzle[i] ? ' (given)' : '') + (v !== S.solution[i] ? ' (wrong)' : '') + (locked ? ' (locked)' : '');
+        label += v + (S.puzzle[i] ? ' (given)' : '') + (v !== S.solution[i] && !sm ? ' (wrong)' : '') + (locked ? ' (locked)' : '');
       } else if (S.notes[i]) {
         var html = '<span class="notes" aria-hidden="true">', list = [];
         for (var d = 1; d <= 9; d++) {
@@ -470,6 +476,7 @@
     undoBtn.disabled = S.history.length === 0 || S.solved || S.lost || S.paused;
     notesBtn.setAttribute('aria-pressed', String(notesMode));
     renderPause();
+    if (simUI) simUI.refresh();
     if (focused && !S.paused) cells[sel].focus();
   }
 
@@ -664,7 +671,7 @@
   // place(i): the right digit, as a hint (Assist). clear([[cell, mask]]): notes off. hold(on): Learn covers the game.
   G.state = function () { return S; };
   G.isCross = isCross;
-  G.can = function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused && !isCross(); };
+  G.can = function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused && !isCross() && !sim(); };
   G.select = function (i) { sel = i; render(); };
   G.toast = toast;
   G.render = function () { if (S) render(); };
@@ -709,8 +716,57 @@
   var hintUI = null;
   function mountHint() {
     hintUI = window.OGLinkHint ? OGLinkHint.mount({ game: 'sudoku', fill: pipHint, say: function (t) { toast(t, 4000); },
-      can: function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused; } }) : null;
+      can: function () { return !!S && !S.daily && !S.challenge && !S.solved && !S.lost && !S.paused && !sim(); } }) : null;
   }
+
+  // ---- v1.263.0 Simulate: play on a clone; Submit puts its changes on the board as if typed now (one Undo step) ----
+  function simSubmit() {
+    var ch = Sim.submit(S), after = {}, idx = [], bad = 0, kept = 0;
+    ch.forEach(function (c) { if (!after[c.at]) { after[c.at] = {}; idx.push(c.at); } after[c.at][c.key] = c.to; });
+    // Assist keeps a right digit (it is locked), as it does when you type over one.
+    idx = idx.filter(function (j) {
+      var lock = aOn() && S.values[j] && !S.puzzle[j] && S.values[j] === S.solution[j] && 'values' in after[j] && after[j].values !== S.values[j];
+      if (lock) kept++;
+      return !lock;
+    });
+    if (!idx.length) { save(); render(); return kept ? 'Assist kept your right digits. Nothing else changed.' : 'Nothing changed. Back to your board.'; }
+    record(idx);
+    idx.forEach(function (j) {
+      var a = after[j];
+      if ('notes' in a) S.notes[j] = a.notes;
+      if (!('values' in a)) return;
+      S.values[j] = a.values;
+      if (!a.values) return;
+      if (a.values !== S.solution[j]) { S.mistakes++; bad++; }
+      Sudoku.countEntry(S.counted, j, a.values === S.solution[j]);
+    });
+    startClock();
+    var msg = 'Submitted ' + idx.length + (idx.length === 1 ? ' square' : ' squares') + (bad ? ': ' + bad + (bad === 1 ? ' mistake.' : ' mistakes.') : '.') +
+      (kept ? ' Assist kept ' + kept + ' right ' + (kept === 1 ? 'digit.' : 'digits.') : '');
+    if (S.challenge && Sudoku.challengeState(S) === 'lost') { save(); render(); challengeLost(); return msg; }
+    var won = checkWin();
+    save(); render();
+    if (window.SFX) SFX.play(won ? 'win' : bad ? 'error' : 'place');
+    if (won && FX) { FX.dismiss(timerEl); FX.confetti(); }
+    toast(msg, 4000);
+    return msg;
+  }
+  // Fill notes (Simulate only): every empty square gets the digits its row, column and box do not have yet. One Undo step.
+  function simFill() {
+    if (!sim()) return '';
+    var nn = Sim.fillNotes(S.values, S.notes, 9, [3, 3]), ch = [];
+    for (var j = 0; j < nn.length; j++) if (nn[j] !== S.notes[j]) ch.push(j);
+    var msg = ch.length ? 'Notes filled in ' + ch.length + (ch.length === 1 ? ' square.' : ' squares.') : 'The notes are already full.';
+    if (ch.length) { record(ch); ch.forEach(function (j) { S.notes[j] = nn[j]; }); save(); render(); }
+    toast(msg, 3000);
+    return msg;
+  }
+  var simUI = Sim && window.SimulateUI ? SimulateUI.mount({ main: mainEl, info: mainEl.querySelector('.info'), timer: timerEl,
+    can: function () { return !!S && !S.solved && !S.lost && !S.paused && !G.held; }, active: sim,
+    enter: function () { Sim.enter(S, ['values', 'notes']); if (G.onMove) G.onMove(); save(); render(); },
+    reset: function () { Sim.reset(S); save(); render(); toast('Clone reset. Your board is as it was.', 3000); },
+    submit: simSubmit, fill: simFill, fillBox: true }) : null;
+
   // v1.251.3 game first: the Passport files load after the game (tools/defer-meta.js). They have run by DOMContentLoaded.
   if (window.OGLinkHint) mountHint();
   else document.addEventListener('DOMContentLoaded', function () { mountHint(); crossUI(); if (hintUI) hintUI.refresh(); });

@@ -9,6 +9,31 @@ in the menu footer):
 
 
 
+## v1.263.0
+
+- Simulate (it_3d0662de) in Sudoku (every level, Daily, Challenge, Cross), CalcuDoku, Futoshiki, Skyscrapers, Hidden Sums
+  and Letter Sums. Design, static and animated mocks: `offline-apps-design/new-ideas/simulate/` (DESIGN.md,
+  static.html, animated.html, shots/). Left out: Fraction Pieces, Target Sums, Bar Models, Angle Hunt, Shape Area (no
+  digit grid to copy), Codewords (letters), Sudoku Learn (a lesson).
+- A Simulate button left of the timer copies the board (entries and notes). The info row turns into a violet
+  Simulating bar with Reset the clone and Submit to board; the board gets a dashed violet edge; digits the clone
+  changed are violet italic. In Simulate: any digit anywhere (Sudoku's Erase-first rule and Assist locks off), no
+  mistakes, no red, no clash, broken-cage, sign or Skyscrapers clue marks, no Assist shading, no win, no effects or
+  sounds for right digits; Check, Hint, Reveal, No solution, Pip hint and Next trick are off. Undo works on the clone.
+- Reset the clone: the real board and its Undo steps come back. Submit to board: every changed box goes on the board
+  as if typed now (Sudoku and the Latin games count a mistake for each wrong new digit and a Challenge can end; Hidden
+  Sums and Letter Sums run their normal full-board check; a full right board wins), as one Undo step. Assist keeps a
+  locked right Sudoku digit.
+- The clone and the real board are saved with the game (`S.sim`); a reload opens paused, still simulating.
+- Fill notes (user scope add): in Simulate, More > Fill notes gives every empty square of the clone every digit not
+  yet in its row and column (and its 3 x 3 box in Sudoku). Plain elimination, no cage, sign or clue logic. One Undo
+  step; Submit keeps the notes, Reset drops them. Hidden Sums and Letter Sums have no notes, so no button.
+- Not cheating (user ruling): Simulate and Fill notes never mark a game as Assist or hinted. A win after them records
+  and pays the same as a plain win (tested).
+- Files: `js/simulate.js` (pure: enter, reset, submit changes, save check, fillNotes), `js/simulate-ui.js` (button,
+  bar, Fill notes), `css/simulate.css` (light and dark, 320 short labels), hooks in `js/latin-ui.js`,
+  `games/sudoku/sudoku-ui.js`, `games/hidden/hidden-ui.js`, `games/letters/letters-ui.js`,
+  `games/skyscrapers/skyscrapers-ui.js`. Tests: `tests/logic-simulate.test.js`, `tests/e2e-simulate.js`.
 ## v1.262.1
 
 - Release-gate fixes for the v1.251.5 .. v1.262.0 batch (offline-apps-design/reviews/release-check-v1.262.0.md).
