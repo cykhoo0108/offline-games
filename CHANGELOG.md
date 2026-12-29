@@ -9,6 +9,20 @@ in the menu footer):
 
 
 
+## v1.269.0
+
+- Every game works offline after the first visit (gamer review HO-01; Configuration said '12 of 57 games work
+  offline', and a More game never opened failed offline). After the shell and My games, `js/app.js` sends
+  `CACHE_ALL` when the page is idle (not on Save-Data, not offline; again on every load, so a cut run goes on).
+  - `sw.js` `cacheAll()`: one shared run (a second ask joins it and gets progress), game by game, low priority
+    (`priority: 'low'`, 3 at a time). It keeps the `{ all: true }` state, so updates keep every game (unchanged files
+    copied, changed ones downloaded). `OFFLINE_INFO` adds `busy: [done, total]`.
+  - Configuration > Offline (`js/offline-ui.js`): 'N of 57 games ready offline.', '... Saving the rest…' with the
+    progress bar while it runs, then '57 of 57 games ready offline.'. The button stays for Save-Data or a stopped run.
+  - Size: core (shell + 12 My games) 335 files, 1700 KB gzip; the other 45 games 458 files, 2162 KB gzip, in the
+    background after first paint. `tests/e2e-sw-delta.js` rewritten: fresh profile, Home once, offline, Gomoku,
+    Xiangqi and Futoshiki (never opened) load, 0 outside requests.
+
 ## v1.268.6
 
 - Pip Climb text audit (it_d4b2b9b2; the owner: "items where text does not fit the description when we straight away

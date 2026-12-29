@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.269.0', date: '2026-12-30', items: [
+      { g: ['app'], h: 'Every game works offline', t: 'After your first visit, every game is saved for offline in the background, not just the ones on Home. Configuration shows how many are ready, like 57 of 57.' }
+    ] },
     { version: 'v1.268.6', date: '2026-12-29', items: [
       { g: ['dice'], np: 1, h: 'Upgrades say it all', t: 'Pip Climb: an upgrade or + card now shows its whole rule with the new numbers, not just the change. One you cannot pay for still shows what it does.' },
       { g: ['dice'], np: 1, h: 'Card words fixed', t: 'Pip Climb: Big Quiver+, Volley, Nock+, Split Arrow+, Whetstone and Tower Shield now say exactly what they do. No change to play.' }
@@ -40,9 +43,6 @@
     ] },
     { version: 'v1.266.0', date: '2026-12-29', items: [
       { g: ['sudoku'], h: 'New lesson: Turbot fish', t: 'Sudoku Learn: a new Turbot fish lesson after 2-String Kite, with links to Skyscraper, Kite and X-Chain. The Next trick hint now links to it. Your stars stay.' }
-    ] },
-    { version: 'v1.265.0', date: '2026-12-29', items: [
-      { g: ['pippicnic'], h: 'New game: Pip Picnic', t: 'Pip Picnic: tap an ant nest and its ants eat every pixel of their colour they can reach. Other colours are walls, and each nest sends one swarm. 5 levels to try.' }
     ] },
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
