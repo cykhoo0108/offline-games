@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.1', date: '2026-12-29', items: [
+      { g: ['pipswap'], h: 'Replay the new boards', t: 'Pip Swap: Replay new boards, on the Worlds screen, clears old stars on the 20 new-board levels to win them fresh. They stay open; all else stays.' }
+    ] },
     { version: 'v1.268.0', date: '2026-12-29', items: [
       { g: ['bugpath'], h: 'New: 5 extra maps', t: 'Bug Path: 5 extra maps. Two Doors Down (Garden): two gates meet at a hole, then the stairs. Twin Spiral: In and Out (Kitchen): the same arms, walked both ways.' },
       { g: ['bugpath'], h: 'Bridges and far walls', t: 'Bug Path: Over and Under (Attic) crosses on two bridges. Swap Lanes (Garage) comes up at the far wall. Each opens at stage 3 of its world, under the stage card.' }

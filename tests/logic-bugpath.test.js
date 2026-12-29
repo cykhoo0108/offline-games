@@ -1180,7 +1180,7 @@ test('bugpath v1.123.0: the Slingshot: flyers first with a splash, 1 on ground b
   BP.step(f.s, 0.05); assert.equal(f.b.hp, 46, 'Flat Stone: 4 on the ground');
   // Net Shot: the flyer walks for 1.5 s (bosses 0.75), so ground towers and Glue can reach it
   const n = withBug('moth', 3); n.b.hp = n.b.max = 30; n.s.queue = [{ t: 'ant', at: 1e9, scale: 1, path: 0 }]; slingAt(n.s, n.b, 2, 'b');
-  BP.step(n.s, 0.05); assert.equal(n.b.hp, 25, 'Net Shot: hit 5'); assert.ok(Math.abs(n.b.netT - 1.5) < 1e-9 && !BP.flies(n.b), 'netted: it walks');
+  BP.step(n.s, 0.05); assert.equal(n.b.hp, 22, 'Net Shot: hit 8 (v1.269.0, was 5)'); assert.ok(Math.abs(n.b.netT - 1.5) < 1e-9 && !BP.flies(n.b), 'netted: it walks');
   stepN(n.s, 31); assert.ok(BP.flies(n.b), 'after 1.5 s it flies again');
   const nb = withBug('mother', 3); nb.s.queue = [{ t: 'ant', at: 1e9, scale: 1, path: 0 }]; slingAt(nb.s, nb.b, 2, 'b', { slNet: 0.5 });
   BP.step(nb.s, 0.05); assert.ok(Math.abs(nb.b.netT - 1.0) < 1e-9, 'a boss: half of 1.5 + Long Net 0.5');
@@ -1201,7 +1201,7 @@ function addBug(s, k, d, hp) { const b = { id: 60 + Math.round(d * 10), t: k, hp
 function liveGame(m) { const s = BP.newGame(m, { kit: BP.ORDER }); s.gold = 9999; s.running = true; s.wave = 1; s.queue = [{ t: 'ant', at: 1e9, scale: 1, path: 0 }]; return s; }
 test('bugpath v1.124.0: the Sniper: flyers too (v1.145.1), whole map, Strongest first, one a map, Garage and Roof only', () => {
   const T = BP.TOWERS.sniper, F = BP.FORKS.sniper;
-  assert.deepEqual([T.cost, T.rate, T.dmg, T.ups[0].dmg, F.a.dmg, F.a.line, F.b.dmg, F.b.markX, F.b.markS], [150, 6, 10, 15, 12, 0.35, 20, 0.25, 3], 'v1.145.1: every 6 s (was 5)');
+  assert.deepEqual([T.cost, T.rate, T.dmg, T.ups[0].dmg, F.a.dmg, F.a.lineDmg, F.a.line, F.b.dmg, F.b.markX, F.b.markS], [150, 6, 10, 15, 16, 12, 0.35, 20, 0.25, 3], 'v1.145.1: every 6 s (was 5); v1.269.0 Pierce 16 on its bug, 12 on the line');
   assert.equal(BP.TOWER_WORLD.sniper, 5); assert.ok(T.range >= 50 && T.air, 'v1.145.1: it hits flyers');
   for (const m of [1, 6, 11, 16]) { const g = BP.newGame(m, { kit: BP.ORDER }); assert.equal(onSq(g, (c, r) => BP.canBuild(g, c, r, null, 'sniper')), null, BP.MAPS[m].name + ': no Sniper square'); }
   const s = liveGame(26), sq = onSq(s, (c, r) => BP.canBuild(s, c, r, null, 'sniper')), t = BP.build(s, 'sniper', sq[0], sq[1]);
@@ -1218,7 +1218,7 @@ test('bugpath v1.124.0: the Sniper: flyers too (v1.145.1), whole map, Strongest 
   BP.hit(m2, B, 8, 'crush'); assert.ok(Math.abs(B.hp - (80 - 8 * 1.25 * 1.5)) < 1e-6, 'a marked bug takes +25% (x the Stamp 1.5 on big)');
   const p = liveGame(26), t3 = BP.build(p, 'sniper', sq[0], sq[1]); BP.upgrade(p, t3); BP.upgrade(p, t3, 'a');
   const a1 = addBug(p, 'ant', 4, 100), a2 = addBug(p, 'ant', 4.05, 50); BP.setAim(t3, 's');
-  BP.step(p, 0.05); assert.ok(a1.hp === 88 && a2.hp === 38, 'Pierce Shot: 12 to the target and a bug on its line');
+  BP.step(p, 0.05); assert.ok(a1.hp === 84 && a2.hp === 38, 'Pierce Shot: 16 to the target (v1.269.0, was 12), 12 to a bug on its line');
   assert.equal(BP.runStats(Object.assign({}, m2, { mods: { snFast: 0.5 } }), t2).rate, 5.5, 'Quick Bolt (6 - 0.5)');
   assert.equal(BP.costOf({ mods: { snCost: 20 } }, 'sniper'), 130, 'Cheap Sniper');
 });

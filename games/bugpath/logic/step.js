@@ -319,7 +319,7 @@
         } else eat.forEach(function (b) { b.hp = 0; b.killer = t; b.eaten = 1; s.fx.push({ k: 'chomp', x: b.pos[0], y: b.pos[1], fx: tp[0], fy: tp[1], t: 0.3 }); });
         var down = eat.length && eat.every(function (b) { return BUGS[b.t].fly; });   // v1.130.0 Down + Flytrap: a downed flyer, half the digest
         if (down) { combo(s, 'downTrap'); mark(s, eat[0], 'x\u00bd'); }
-        t.fire = 0.12; rearm(t, st.rate * (down ? COMBO.downTrap : 1), dt); t.n = (t.n || 0) + 1; if (eat.length) { t.ate = 1; t.spitT = 0; } return;
+        t.fire = 0.12; rearm(t, st.rate * (down ? COMBO.downTrap : 1), dt); t.n = (t.n || 0) + 1; if (eat.length) t.ate = 1; return;   // v1.269.0 Spit keeps its 0.5 s pace across meals (was reset at each meal: Twin Head's short digests lost a spit each)
       }
       s.curT = t;   // v1.128.0 the shooter, for a Coin Dish (cleared after the tower loop)
       if (st.kind === 'trap') {                                       // Snap Trap: the first ground bug on its square
@@ -346,7 +346,7 @@
           var ax = stg.pos[0] - tp[0], ay = stg.pos[1] - tp[1], L2 = ax * ax + ay * ay || 1, u = ((b.pos[0] - tp[0]) * ax + (b.pos[1] - tp[1]) * ay) / L2;
           if (u < 0 || u > 1.15) return; var px = tp[0] + u * ax - b.pos[0], py = tp[1] + u * ay - b.pos[1]; if (px * px + py * py <= st.line * st.line) shot.push(b);
         });
-        shot.forEach(function (b) { hit(s, b, st.dmg * hx * (M.snSky && st.line && flies(b) ? M.snSky : 1), 'snipe'); });   // v1.145.1 Sky Line: Pierce Shot x1.5 on flyers
+        shot.forEach(function (b) { hit(s, b, (b === stg || !st.lineDmg ? st.dmg : st.lineDmg) * hx * (M.snSky && st.line && flies(b) ? M.snSky : 1), 'snipe'); });   // v1.145.1 Sky Line: Pierce Shot x1.5 on flyers; v1.269.0 Pierce: its bug takes dmg, the rest of the line lineDmg
         if (st.markS) sn.slice(0, M.snTwoMark || 1).forEach(function (mb2) { mb2.snMarkT = st.markS + (M.snMarkL || 0); mb2.snMarkX = st.markX; });   // v1.144.0 Two Marks
         s.fx.push({ k: 'snipe', x: stg.pos[0], y: stg.pos[1], fx: tp[0], fy: tp[1], pts: shot.map(function (b) { return b.pos.slice(); }), line: st.line || 0, t: 0.3 });
       } else if (st.kind === 'bolt') {                                       // Storm Rod: one bug, then Wet bugs near it (Chain Rod: any)

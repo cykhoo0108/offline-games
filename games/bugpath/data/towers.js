@@ -134,9 +134,12 @@
     candle: { a: { name: 'Big Flame', cost: 70, range: 1.4, burn: 2 }, b: { name: 'Wax Drip', cost: 70, range: 1.25, wax: 0.2 } },
     honey: { a: { name: 'Bee Hive', cost: 90, pay: 40, hold: 330 }, b: { name: 'Bee Keeper', cost: 80, pay: 30, hold: 310, keeper: 0.15, keeperR: 2 } },
     flytrap: { a: { name: 'Twin Head', cost: 90, eat: 2 }, b: { name: 'Iron Jaw', cost: 90, bite: 40, big: 1 } },
-    sniper: { a: { name: 'Pierce Shot', cost: 130, dmg: 12, line: 0.35 }, b: { name: 'Marker', cost: 130, dmg: 20, markS: 3, markX: 0.25 } },
-    sling: { a: { name: 'Pebble Burst', cost: 90, splash: 1.7, dmg: 5, rate: 1.1 }, b: { name: 'Net Shot', cost: 90, dmg: 5, rate: 1.6, splash: 0, net: 1.5 } }
+    sniper: { a: { name: 'Pierce Shot', cost: 130, dmg: 16, lineDmg: 12, line: 0.35 }, b: { name: 'Marker', cost: 130, dmg: 20, markS: 3, markX: 0.25 } },
+    sling: { a: { name: 'Pebble Burst', cost: 90, splash: 1.7, dmg: 5, rate: 1.1 }, b: { name: 'Net Shot', cost: 90, dmg: 8, rate: 1.6, splash: 0, net: 1.5 } }
   };
+  // v1.269.0 (tower-dps report, Surprises 4-5): Pierce Shot hits its bug 16 (was 12, under Scope's 15: a trap on one
+  // bug), the other bugs on its line 12 as before (lineDmg);
+  // Net Shot hit 8 (was 5: 3.1 a second, under Strong Band's 4.2; 7 cost the Counter plan a life), so the net costs no damage.
   var FORK_TODAY = DATA.FORK_TODAY = { pin: 'a', ink: 'a', glue: 'a', lamp: 'b', stamp: 'a', sprinkler: 'a', tack: 'a', pepper: 'a', mirror: 'a', trap: 'a', torch: 'a', fan: 'a', rod: 'a', barrel: 'a', sling: 'a', sniper: 'a', sugar: 'a', candle: 'a', honey: 'a', flytrap: 'a' };
   var FORK_VS = { pin: ['big flyers', 'crowds'], ink: ['damage', 'team damage'], glue: ['damage', 'hold'], lamp: ['see far', 'towers near'],
     stamp: ['crowds', 'bosses'], sprinkler: ['hold a few', 'slow many'], tack: ['crowds', 'shells'], pepper: ['wide area', 'one spot'],
@@ -178,7 +181,7 @@
     torch: 'Fire: hits the first ground bug and bugs right by it. x2 on oiled bugs, half on wet ones. Fire gets past shells.',
     fan: 'No damage: blows up to 3 flyers back half a square. Its last pick Bellows makes Torches near it hotter.',
     sniper: 'The whole map: one bug at a time, flyers too; shells do not stop it. No hidden bugs. One a map, and only on Garage and Roof stages. It starts on Strongest.',
-    rod: 'A bolt on one bug that jumps to wet bugs near it. x2 on wet bugs. Hits flyers.',
+    rod: 'A bolt on one bug. It jumps only to Wet bugs near it, and hits Wet bugs x2: build a Rain Barrel by it. With no Rain Barrel, take Dry Bolt in the tree (x1.5 on bugs that are not Wet) or Chain Rod (jumps to any bug). Hits flyers.',
     barrel: 'No damage: splashes bugs round the first one, flyers too, and makes them wet.',
     honey: 'One a map. Pays gold at each wave held, more than it cost in all, then stops. It sells for half.'
   };

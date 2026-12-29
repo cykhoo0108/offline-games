@@ -9,6 +9,29 @@ in the menu footer):
 
 
 
+## v1.273.0
+
+- Bug Path weak last picks (it_c0ac08a2; offline-apps-design/bug-path-2/tower-dps/REPORT.md, Surprises 4-6, 8):
+  - Sniper **Pierce Shot** hits its bug 16 (was 12, under Scope's 15) and every other bug on its line 12 as before
+    (`FORKS.sniper.a.lineDmg`, `logic/step.js`). Card: 'Hit 16 to its bug and 12 to every other bug on its line'.
+  - Slingshot **Net Shot** hit 8 (was 5). 7 was enough on paper but cost the Counter challenge plan a life.
+  - Flytrap **Spit** keeps its 0.5 s pace across meals (`spitT` no longer reset at each eat), so Twin Head spits as
+    often as Quick Gut.
+  - Storm Rod text: Library box, build note and Thunder Rod pick say it jumps only to Wet bugs (Rain Barrel); the
+    Library box and Dry Bolt point a lone Rod to Dry Bolt or Chain Rod. A lone Rod is not dead (World 6 full tree,
+    Rain Barrel swapped for a Pin: 60.1% mean vs 63.8% with it; no Rod at all 23.6%), so no buff.
+  - `upLine` adds 'same {fist}' to a level that adds no damage (Lamp L2/See Far/Warm Glow, Mixer, Candy Press, every
+    Honey Pot level); Lamp, Factory and Honey pick texts say so too.
+  - Challenge 21 'Sugar and scope' plan retuned (any stronger Pierce kept its Sugar Cube alive past the tower cap):
+    sell the cube before wave 9, Drill the new Factory then; a Slingshot replaces the wave 11 Snap Trap (gold, 20 lives).
+- DPS (dps.js, full tree, 240 s), before -> after: Pierce Shot single 2.75 -> 3.67 (Scope 3.44), crowd 22.0 -> 22.9,
+  air crowd 33.0 -> 34.4; Net Shot single 3.13 -> 5.00 (Strong Band 4.17), air 3.75 -> 5.63; Flytrap spit 1.75 /
+  1.67 / 1.50 / 1.67 -> 1.98 / 1.97 / 1.95 / 1.97; Storm Rod, Lamp, Factory, Honey Pot unchanged.
+- Sims (casual bot, 200 runs, 36 maps, trees max and empty): every map identical before and after (the bot builds none
+  of the changed picks). Opt-in Sniper bot (SN=1, maps 21-30 full): 29 Weather Vane 76 -> 84.5, 30 Storm Roof 94 -> 98.5,
+  others within 3.
+- Tests: `tests/logic-bugpath-picks.test.js` (new; fails on v1.272.0), `tests/logic-bugpath.test.js` Sniper and Net Shot numbers.
+
 ## v1.272.0
 
 - Pip Delve and Pip Swirl fixes from the gamer review (it_6dfb4a6b). Normal Pip Delve rules unchanged.
