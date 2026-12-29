@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.3', date: '2026-12-29', items: [
+      { g: ['dice'], np: 1, h: 'A clear foe header', t: 'Pip Climb: the foe\u2019s name, marks and statuses no longer sit on each other. The name keeps one line, marks and statuses get a row each, and the health bar is red.' },
+      { g: ['dice'], np: 1, h: 'Card lines wrap', t: 'Pip Climb: with Short text a card line wraps to 2 lines instead of stopping mid-word, in a fight and when you pick or drop a card.' },
+      { g: ['dice'], np: 1, h: 'Dull says why', t: 'Pip Climb: when Dull cuts a 1, the card says so (heal 1 \u2212 1 Dull = 0) and so does the log.' },
+      { g: ['dice'], np: 1, h: 'Offers say it all', t: 'Pip Climb: a card offer shows its whole rule (Magic Quiver\u2019s 3 arrows, a quest). Upgrades show Now and Then. Camps show your HP and what Sleep makes it.' },
+      { g: ['dice'], np: 1, h: 'Icons stay in the line', t: 'Pip Climb: artifact and gift texts keep their icons inside the sentence, and a gift\u2019s But: has its own line.' }
+    ] },
     { version: 'v1.268.2', date: '2026-12-29', items: [
       { g: ['bugpath'], np: 1, h: 'Garden fills the page', t: 'Bug Path: on a phone held sideways the garden backdrop now reaches the bottom of the page, under the tower bar.' },
       { g: ['pipdelve'], np: 1, h: 'No zoom on the cards', t: 'Pip Delve: a pinch or a double tap on the cards no longer zooms the page, as in the other games.' }

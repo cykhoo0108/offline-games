@@ -146,13 +146,19 @@
     var units = L.cols - narrow;
     var avail = wrapEl.clientWidth - 18;
     var cw = Math.max(26, Math.min(44, Math.floor(avail / units)));
+    naturalCw = cw;
     sheetEl.style.setProperty('--cw', cw + 'px');
     var cols = [];
     var thin = G.mode === 'D' ? G.layout.work.k : -1;
     for (var c = 0; c < L.cols; c++) cols.push(c === thin ? 'calc(var(--cw) * ' + (1 - narrow).toFixed(2) + ')' : 'var(--cw)');
     sheetEl.style.gridTemplateColumns = cols.join(' ');
     sheetEl.style.gridTemplateRows = 'repeat(' + L.rows + ', var(--cw))';
+    if (zoom) zoom.update();
   }
+  // v1.269.0 Zoom (js/grid-zoom.js): boxes under 44 px get a Zoom by the timer; zoomed boxes are 46 px and the
+  // sheet pans in its place (review HID-02). The sheet sizes its own boxes, so Zoom only swaps --cw.
+  var naturalCw = 0;
+  function zoomCw(on) { sheetEl.style.setProperty('--cw', (on ? GridZoom.TARGET : naturalCw) + 'px'); }
   window.addEventListener('resize', fit);
 
   function build() {
@@ -566,6 +572,7 @@
     enter: function () { Sim.enter(S, ['grid']); save(); render(); },
     reset: function () { Sim.reset(S); save(); render(); toast('Clone reset. Your sheet is as it was.'); },
     submit: simSubmit }) : null;
+  var zoom = window.GridZoom ? GridZoom.mount({ id: 'hidden', content: sheetEl, sel: '.box.on', cell: '.box', apply: zoomCw }) : null;
 
   // ---- start ----
   // ./?p=D2-01234 opens that puzzle (works offline: the service worker ignores

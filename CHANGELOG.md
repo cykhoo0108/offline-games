@@ -9,6 +9,28 @@ in the menu footer):
 
 
 
+## v1.275.0
+
+- Phone Zoom and pan for the number-grid games, from the gamer review (it_c8d42991; offline-apps-design/reviews/gamer-review-2026-12-30/FIX-grid-zoom.md):
+  SUD-01 Sudoku, CAL-01 CalcuDoku, FUT-01 Futoshiki, SKY-01 Skyscrapers, HID-02 Hidden Sums.
+  - One shared helper, `js/grid-zoom.js` + `css/grid-zoom.css` (`GridZoom.mount({ id, content, sel, cell, apply? })`), linked by
+    the 5 game pages; hooks in `js/latin-ui.js` (after each board build), `games/sudoku/sudoku-ui.js` and
+    `games/hidden/hidden-ui.js` (its `fit()` swaps `--cw` to 46 px).
+  - A Zoom button (44 px, `aria-pressed`) first in the timer row, only when squares would be under 44 px. Zoomed squares
+    are 46 px; the board keeps its own place and size on the page and pans inside it (native scroll: drag, two fingers,
+    wheel), so the number keys and tools never move. On phones of 430 px or less the puzzle code takes its own line
+    while Zoom shows, so it is never cut.
+  - Under 34 px, a one-time tip over the board: Zoom in / No thanks (never forced; a tap on the board hides it for the
+    visit). The choice is kept per game in `og.gridzoom.v1`.
+  - The selected square scrolls into view after every change (taps, arrow keys, hints, Undo, Fill notes); smooth, or
+    at once with reduced motion.
+  - Simulate: the button rides in the Simulating bar (Submit reads "Submit" there on phones), the dashed violet edge is
+    on the zoomed view; Fill notes works zoomed. iPad landscape and roomy boards show no button.
+  - Squares at 320 x 568 before -> zoomed: Sudoku 29.3 -> 46.4, CalcuDoku 7x7 37.7 -> 46.3, Futoshiki 7x7 27.2 -> 47.1,
+    Skyscrapers 7x7 32.5 -> 46.0, Hidden Sums L4 29 -> 46. No change to puzzles, scoring, rules or saves.
+  - tests/e2e-gridzoom.js (144 checks: 5 games, light and dark, tip, place kept, pan, keys, Simulate, Fill notes,
+    reload, No thanks, iPad landscape, reduced motion, no outside requests).
+
 ## v1.274.0
 
 - Kid-safe words and math/word text from the gamer review (it_2c791a8b; offline-apps-design/reviews/gamer-review-2026-12-30/FIX-kid-safe-words.md):
