@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.256.0', date: '2026-12-29', items: [
+      { g: ['seabattle'], h: 'Play Sea Battle vs the computer', t: 'Sea Battle: on New game, pick Play against: The computer. You place your ships, it hides its own, and you fire first. No phone to pass.' },
+      { g: ['seabattle'], h: '3 computer levels', t: 'Sea Battle: Easy shoots at random, Fair hunts after a hit, Sharp thinks ahead. Each one still makes mistakes, like a person.' },
+      { g: ['seabattle'], h: 'Wins per level', t: 'Sea Battle: Stats count your games and wins vs Easy, Fair and Sharp. Two-player games work as before.' }
+    ] },
     { version: 'v1.255.1', date: '2026-12-29', items: [
       { g: ['pipswap'], np: 1, h: 'Fairer levels 7 and 81', t: 'Pip Swap: level 7 (Spool it) now also asks for a small felt patch, and level 81 (First thread) has 3 lint on the thread, not 2. Both fit their worlds better.' },
       { g: ['piprails'], np: 1, h: 'Fairer Night quests', t: 'Pip Rails: some Night map quests ask a new number, so each is about as hard on Night as on Day. The list shows the Night number when you pick Night.' }
@@ -37,11 +42,7 @@
     ] },
     { version: 'v1.251.4', date: '2026-12-29', items: [
       { g: ['fractions'], np: 1, h: 'Steadier pad test', t: 'Fraction Pieces: the short-phone test now opens a puzzle that uses the number pad, so it checks the pad every time. No change to play.' }
-    ] },
-    { version: 'v1.251.3', date: '2026-12-29', items: [
-      { g: ['app'], np: 1, h: 'Games open sooner', t: 'Games open sooner on a slow phone: each game loads its own files first, then the Passport, stamps and Collection.' },
-      { g: ['app'], np: 1, h: 'Safer pages', t: 'Safer pages: every page now blocks any script or picture from outside the app, so a pasted backup code cannot run code.' }
-    ] },
+    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

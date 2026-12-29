@@ -4,7 +4,7 @@ Hide your ships, pass the phone, take turns firing.
 
 Folder `games/seabattle/`, menu group **Two players**. Back to the [main README](../../README.md).
 
-Played by two people on one phone. The shared two-player look is in the [main README](../../README.md#two-player-games-one-look).
+Played by two people on one phone, or by one person against the computer (v1.256.0). The shared two-player look is in the [main README](../../README.md#two-player-games-one-look).
 
 ## How to play and rules
 
@@ -59,10 +59,32 @@ Submarine 2, Destroyer 2), ships never touch, one shot a turn, no weapons or def
 `mode: 'tiny'` in `og.seabattle.settings`, so the 10 × 10 / 8 × 8 pick stays for the other cards.
 Stats: level `tiny` keeps its own best accuracy; sum `tiny` counts its games.
 
+v1.256.0 adds **vs computer**: New game opens with **Play against** (A friend, the default, or The
+computer) and, for the computer, a level: **Easy** (random shots, follows up a hit 65% of the time,
+often fires next to ships it sank), **Fair** (hunts after a hit and along a line, a loose checkerboard,
+forgets now and then) or **Sharp** (hunts, counts where ships still fit, a checkerboard; picks loosely
+among its best squares and has the odd random shot). The computer plays Classic shots only (Classic and
+5 × 5 Classic, every turn rule; the Special card is greyed out), hides its fleet with `SB.random` when
+you press Ready (every legal layout as likely), thinks 0.65-1.5 s before each shot and sees only its own
+shots and the ships it sank (`seabattle-bot.js`, a test checks the pick never depends on hidden ships).
+You are Player 1 and fire first; there is no cover between turns (Pause still covers, one tap goes on).
+`cfg.cpu` = `'easy' | 'fair' | 'sharp'` (left out for two players), save format still v4;
+settings `opp: 'two' | 'cpu'` and `cpu`. Stats: `cpuEasy` / `cpuEasyWin` (and Fair, Sharp) per level;
+vs-computer games add no Player 1 / Player 2 wins, and only your wins set best accuracy and average shots.
+
+`node tools/seabattle-sim.js [games] [fleet] [rule] [touch]`: each level's average shots to sink a fleet
+alone, and how often a casual person (bot style `human`, 53.8 shots) wins, firing first. 1000 games:
+
+| Level | 10 × 10 shots | Person wins 10 × 10 | 8 × 8 | 5 × 5 |
+|---|---|---|---|---|
+| Easy | 65.9 | 76% | 77% | 75% |
+| Fair | 54.7 | 51% | 52% | 57% |
+| Sharp | 47.2 | 32% | 33% | 45% |
+
 ## Files
 
 ```
-games/seabattle/        index.html, seabattle.css, seabattle.js (rules), seabattle-ui.js + seabattle-ui-setup, -battle, -turn, -end.js (the screens in 5 parts, in load order; shared names window.SeaBattleUI)
+games/seabattle/        index.html, seabattle.css, seabattle.js (rules), seabattle-bot.js (the computer player), seabattle-ui.js + seabattle-ui-setup, -battle, -turn, -cpu, -end.js (the screens in 6 parts, in load order; shared names window.SeaBattleUI)
 ```
 
 ## Tests
@@ -75,5 +97,8 @@ node --test tests/logic-seabattle.test.js  # placement, 500 random seeds x 4 rul
 NODE_PATH=/path/to/node_modules node tests/e2e-seabattle.js /tmp/seabattle-out /tmp/seabattle-shots
 # Sea Battle Defenses + new attacks (placement, hidden after the cover, each trigger and message, stats, offline):
 NODE_PATH=/path/to/node_modules node tests/e2e-seabattle-defenses.js /tmp/seabattle-def-out /tmp/seabattle-def-shots
+node --test tests/logic-seabattle-bot.test.js  # vs computer: config, save, fair play (no peeking), legal whole games for each level x fleet x rule, level order, hunt, think delay
+# Vs computer (chooser, no cover, think, its shot on your fleet, pause, reload in its turn, win + loss + Stats per level, 2 players unchanged, 320 px light/dark, offline):
+NODE_PATH=/path/to/node_modules node tests/e2e-seabattle-cpu.js /tmp/seabattle-cpu-out /tmp/seabattle-cpu-shots
 node --test tests/logic.test.js     # shared: menu, stats, Exit, and the rules of the older games
 ```

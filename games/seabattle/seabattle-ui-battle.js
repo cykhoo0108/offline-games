@@ -1,4 +1,4 @@
-// Sea Battle screens, part 3 of 5: the battle screen: icons, hints, targets, scans, drawing, aiming and firing.
+// Sea Battle screens, part 3 of 6: the battle screen: icons, hints, targets, scans, drawing, aiming and firing.
 (function () {
   'use strict';
   var priv = window.SeaBattleUI;   // names shared between the screen parts (CODE-STRUCTURE.md)
@@ -122,7 +122,7 @@
     // Each turn starts on the single shot, Torpedo from the left, Air strike across.
     sb.screen = 'battle'; sb.viewer = p; sb.aim = -1; sb.aim2 = -1; sb.picks = []; sb.wpn = 'shot'; dirs = Object.assign({}, DIRS0);
     pityTurn = sb.st.cfg.pity && SB.movesLeft(sb.st) === 2;
-    setBand(p, P(p) + '\u2019s turn');
+    setBand(p, priv.cpu() ? 'Your turn' : P(p) + '\u2019s turn');
     var o = 1 - p, sp = special();
     stage.innerHTML = '<p class="msg" id="msg" role="status" aria-live="polite"></p>' +
       (pityTurn ? '<p class="pity p' + p + '" id="pity">' + mk(p) + '<span id="pity-t"></span></p>' : '');
@@ -265,7 +265,7 @@
     fire.querySelector('span').textContent = text;
     fire.querySelector('svg').outerHTML = icon(sb.aim >= 0 && !sb.st.cfg.salvo ? sb.wpn : 'shot');
     fire.hidden = !!passing;
-    $('pass').hidden = !passing;
+    $('pass').hidden = !passing || priv.cpu();
     $('resign').disabled = $('new').disabled = !!passing;
     stage.classList.toggle('passing', !!passing);
   }

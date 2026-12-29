@@ -128,22 +128,28 @@
   }
   var RULES = ['normal', 'salvo', 'again', 'pity'];
   var SUB_WALK = 4;
+  // Vs computer (v1.256.0): Player 2 is the computer at one of these levels (seabattle-bot.js).
+  // Classic shots only, so never with Special weapons. null = two players.
+  var CPU = ['easy', 'fair', 'sharp'];
 
   // The rules of a game. rule: one turn rule (see above); an old { salvo, again } pair
   // reads as Salvo when both were set. salvo / again / pity are that rule as flags.
   // draw: 'same' (both players get the same weapons) or 'own' (each draws their own).
   // pool: 1 (v1.12.0 weapons) or 2 (v1.15.0). defenses: on only when asked for, in Special mode;
   // mines / aa: how many each player hides (0 when defenses are off).
+  // cpu: one of CPU (Player 2 is the computer), left out for two players; Classic and 5 x 5 only.
   // subWalk: SUB_WALK (v1.20.0 games: a Sub strike shot walks at most 4 squares) or 0 (older games: to the edge).
   function config(o) {
     o = o || {};
     var fleet = FLEETS[o.fleet] ? o.fleet : 'classic', size = FLEETS[fleet].size, tiny = fleet === 'tiny';
     var rule = tiny ? 'normal' : RULES.indexOf(o.rule) >= 0 ? o.rule : o.salvo ? 'salvo' : o.again ? 'again' : 'normal';
     var mode = o.mode === 'special' && !tiny ? 'special' : 'classic', def = mode === 'special' && !!o.defenses;
-    return { fleet: fleet, size: size, touch: !tiny && !!o.touch, mode: mode,
+    var c = { fleet: fleet, size: size, touch: !tiny && !!o.touch, mode: mode,
       rule: rule, draw: o.draw === 'own' ? 'own' : 'same', salvo: rule === 'salvo', again: rule === 'again', pity: rule === 'pity',
       pool: o.pool === 2 ? 2 : 1, defenses: def, mines: def ? count(o.mines, 'mine', size) : 0, aa: def ? count(o.aa, 'aa', size) : 0,
       subWalk: o.subWalk === SUB_WALK ? SUB_WALK : 0 };
+    if (mode === 'classic' && CPU.indexOf(o.cpu) >= 0) c.cpu = o.cpu;
+    return c;
   }
   function shipsOf(cfg) { return FLEETS[cfg.fleet].ships; }
   function shipDef(cfg, id) {
@@ -794,7 +800,7 @@
     POOL: POOL, POOLS: POOLS, WEIGHTS: WEIGHTS, poolOf: poolOf, RULES: RULES, loadout: loadout, armsOf: armsOf,
     movesLeft: movesLeft, depthCells: depthCells, TYPES: TYPES, DEFS: DEFS, isType: isType, bomberCells: bomberCells,
     subDirs: subDirs, subReach: subReach, SUB_WALK: SUB_WALK, column: column, checkDef: checkDef, validDefs: validDefs, randomDefs: randomDefs,
-    guards: guards, guardCells: guardCells, liveDef: liveDef, shownDefs: shownDefs
+    guards: guards, guardCells: guardCells, liveDef: liveDef, shownDefs: shownDefs, CPU: CPU
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SeaBattle;
   else root.SeaBattle = SeaBattle;

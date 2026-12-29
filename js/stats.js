@@ -324,7 +324,7 @@
     best: 'score', levels: [{ id: 'all', label: 'Longest game (moves)' }],
     sums: [{ key: 'p1', label: 'Player 1 wins' }, { key: 'p2', label: 'Player 2 wins' }, { key: 'draws', label: 'Draws' }]
   });
-  // Sea Battle: score = the winner's accuracy % (higher is better), per fleet.
+  // Sea Battle: score = the winner's accuracy % (higher is better), per fleet; vs computer only your wins set it.
   // Average shots to win = winShots / sinkWins (the game's end screen shows it; the Stats page has no averages).
   register({
     id: 'seabattle', name: 'Sea Battle', href: 'games/seabattle/',
@@ -333,6 +333,9 @@
       { id: 'tiny', label: 'Best accuracy %, 5 × 5 Classic' }],
     sums: [{ key: 'p1', label: 'Player 1 wins' }, { key: 'p2', label: 'Player 2 wins' },
       { key: 'sinkWins', label: 'Wins by sinking the fleet' }, { key: 'winShots', label: 'Shots in those wins' },
+      { key: 'cpuEasy', label: 'Games vs computer, Easy' }, { key: 'cpuEasyWin', label: 'Wins vs computer, Easy' },
+      { key: 'cpuFair', label: 'Games vs computer, Fair' }, { key: 'cpuFairWin', label: 'Wins vs computer, Fair' },
+      { key: 'cpuSharp', label: 'Games vs computer, Sharp' }, { key: 'cpuSharpWin', label: 'Wins vs computer, Sharp' },
       { key: 'special', label: 'Special weapons games' }, { key: 'tiny', label: '5 × 5 Classic games' }, { key: 'salvo', label: 'Salvo games' },
       { key: 'again', label: 'Hit = shoot again games' }, { key: 'pity', label: 'Pity games' },
       { key: 'air', label: 'Air strikes' }, { key: 'scout', label: 'Scout planes' }, { key: 'cross', label: 'Cross bombs' }, { key: 'gun', label: 'Big gun shots' },

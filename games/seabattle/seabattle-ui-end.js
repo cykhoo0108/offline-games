@@ -1,9 +1,9 @@
-// Sea Battle screens, part 5 of 5: stats, game over, the cover, pause and privacy, and the start.
+// Sea Battle screens, part 6 of 6: stats, game over, the cover, pause and privacy, and the start.
 (function () {
   'use strict';
   var priv = window.SeaBattleUI;   // names shared between the screen parts (CODE-STRUCTURE.md)
   var sb = priv.st;
-  var $ = priv.$, HOLD_MS = priv.HOLD_MS, P = priv.P, SB = priv.SB, applyStyle = priv.applyStyle, cover = priv.cover,
+  var $ = priv.$, HOLD_MS = priv.HOLD_MS, P = priv.P, Ps = priv.Ps, cpu = priv.cpu, SB = priv.SB, applyStyle = priv.applyStyle, cover = priv.cover,
       coverLine = priv.coverLine, esc = priv.esc, flipDir = priv.flipDir, load = priv.load, mk = priv.mk,
       named = priv.named, newGame = priv.newGame, paint = priv.paint, pauseBtn = priv.pauseBtn,
       pickWeapon = priv.pickWeapon, readSet = priv.readSet, revealBtn = priv.revealBtn, rotate = priv.rotate,
@@ -16,10 +16,14 @@
   function finish() {
     if (sb.rec || sb.st.phase !== 'over') return;
     sb.rec = true;
-    var w = sb.st.winner, acc = SB.accuracy(sb.st, w), sank = sb.st.reason === 'sunk';
-    var r = { result: 'end', level: sb.st.cfg.fleet, extra: { p1: w === 0 ? 1 : 0, p2: w === 1 ? 1 : 0,
-      sinkWins: sank ? 1 : 0, winShots: sank ? sb.st.shots[w].length : 0, resigns: sank ? 0 : 1,
+    var w = sb.st.winner, acc = SB.accuracy(sb.st, w), sank = sb.st.reason === 'sunk', vc = sb.st.cfg.cpu;
+    // Vs computer: no Player 1 / Player 2 wins; your wins only count for shots and best accuracy.
+    var mine = sank && (!vc || w === 0);
+    var r = { result: 'end', level: sb.st.cfg.fleet, extra: { p1: !vc && w === 0 ? 1 : 0, p2: !vc && w === 1 ? 1 : 0,
+      sinkWins: mine ? 1 : 0, winShots: mine ? sb.st.shots[w].length : 0, resigns: sank ? 0 : 1,
       special: sb.st.cfg.mode === 'special' ? 1 : 0, tiny: sb.st.cfg.fleet === 'tiny' ? 1 : 0, salvo: sb.st.cfg.salvo ? 1 : 0, again: sb.st.cfg.again ? 1 : 0, pity: sb.st.cfg.pity ? 1 : 0 } };
+    // Vs computer, per level: games (cpuEasy) and your wins (cpuEasyWin).
+    if (vc) { var key = 'cpu' + vc.charAt(0).toUpperCase() + vc.slice(1); r.extra[key] = 1; r.extra[key + 'Win'] = w === 0 ? 1 : 0; }
     // Weapon uses this game, both players together (Special mode only).
     if (sb.st.cfg.mode === 'special') SB.WEAPONS.forEach(function (d) { if (d.uses) r.extra[d.id] = (sb.st.used[0][d.id] || 0) + (sb.st.used[1][d.id] || 0); });
     // Defenses this game, both players together: games with them, times one went off, whole attacks
@@ -32,7 +36,7 @@
       r.extra.defShot = all.filter(function (d) { return d.end === 'shot'; }).length;
     }
     // Best accuracy compares single shots only, so Special games do not set it.
-    if (acc != null && sank && sb.st.cfg.mode !== 'special') r.score = acc;
+    if (acc != null && mine && sb.st.cfg.mode !== 'special') r.score = acc;
     if (window.Stats) Stats.record('seabattle', r);
     save();
   }
@@ -53,7 +57,7 @@
       }).join(' ');
       used = '<p class="used">Weapons used. ' + esc(used) + '</p>';
     }
-    stage.innerHTML = '<div class="win p' + w + '" id="win">' + mk(w, 'mk-big') + '<h2>' + P(w) + ' wins</h2><p>' + esc(how) + '</p>' + used + '</div>' +
+    stage.innerHTML = '<div class="win p' + w + '" id="win">' + mk(w, 'mk-big') + '<h2>' + (cpu() ? (w === 0 ? 'You win' : 'Computer wins') : P(w) + ' wins') + '</h2><p>' + esc(how) + '</p>' + used + '</div>' +
       '<div class="act"><button id="show-both" class="btn primary" type="button">Reveal both boards</button>' +
       '<button id="new" class="btn" type="button">New game</button></div>' +
       '<div class="both" id="both" hidden></div>' + record();
@@ -74,14 +78,14 @@
       var o = 1 - p, f = document.createElement('figure');
       f.className = 'both-sea p' + p;
       var a = SB.accuracy(sb.st, o);
-      f.innerHTML = '<figcaption>' + mk(p) + '<b>' + P(p) + '\u2019s fleet</b><span class="muted">' +
+      f.innerHTML = '<figcaption>' + mk(p) + '<b>' + Ps(p) + ' fleet</b><span class="muted">' +
         (sb.st.shots[o].length ? P(o) + ' fired ' + sb.st.shots[o].length + ', hit ' + SB.hits(sb.st, o) + ' (' + a + '%)' : 'Not fired at') + '</span></figcaption>';
       var s = sea('view', '');
       f.appendChild(s);
       box.appendChild(f);
       var sunk = named(SB.sunkShips(sb.st, p));
       paint(s, { kind: 'view', ships: named(sb.st.fleets[p]), sunk: sunk, shots: sb.st.shots[o], fleet: sb.st.fleets[p], defs: sb.st.defs[p] });
-      s.querySelector('.grid').setAttribute('aria-label', P(p) + '\u2019s fleet, ' + SB.hits(sb.st, o) + ' of ' +
+      s.querySelector('.grid').setAttribute('aria-label', Ps(p) + ' fleet, ' + SB.hits(sb.st, o) + ' of ' +
         sb.st.fleets[p].reduce(function (t, x) { return t + x.len; }, 0) + ' ship squares hit');
     });
     $('show-both').hidden = true;
@@ -98,6 +102,10 @@
     return '<dl class="record"><div><dt>Games</dt><dd>' + s.played + '</dd></div>' +
       '<div><dt>' + mk(0) + 'Player 1 wins</dt><dd>' + (sm.p1 || 0) + '</dd></div>' +
       '<div><dt>' + mk(1) + 'Player 2 wins</dt><dd>' + (sm.p2 || 0) + '</dd></div>' +
+      SB.CPU.map(function (l) {
+        var k = 'cpu' + l.charAt(0).toUpperCase() + l.slice(1), g = sm[k] || 0;
+        return '<div><dt>Vs computer, ' + l.charAt(0).toUpperCase() + l.slice(1) + '</dt><dd>' + (g ? (sm[k + 'Win'] || 0) + ' of ' + g + ' won' : '–') + '</dd></div>';
+      }).join('') +
       '<div><dt>Average shots to win</dt><dd>' + (avg == null ? '–' : avg) + '</dd></div>' +
       '<div><dt>Best accuracy</dt><dd>' + (best == null ? '–' : best + '%') + '</dd></div>' +
       '<div><dt>Special weapons games</dt><dd>' + (sm.special || 0) + '</dd></div>' +
@@ -109,6 +117,8 @@
   // kind: 'pass' (hand the phone over) or 'pause'. The cover is for player p; revealing goes to their setup or turn.
   function showCover(p, kind, text) {
     clearTimeout(sb.passTimer);
+    priv.cpuStop();
+    if (cpu()) { sb.passing = false; kind = 'pause'; p = 0; }
     if (sb.passing) { sb.passing = false; kind = 'pass'; text = coverLine(sb.st.last); }
     sb.picks = [];
     sb.screen = 'cover';
@@ -123,11 +133,11 @@
     cover.querySelector('.mk-big').outerHTML = mk(p, 'mk-big');
     var setup = sb.st.phase === 'setup';
     $('cv-title').textContent = kind === 'pause' ? 'Paused' : 'Pass the phone to ' + P(p);
-    $('cv-text').textContent = (text || (setup ? P(p) + ' is placing ships.' : P(p) + '\u2019s turn.') + ' The boards are hidden.') +
+    $('cv-text').textContent = cpu() ? 'The game is paused. Your board is hidden.' : (text || (setup ? P(p) + ' is placing ships.' : P(p) + '\u2019s turn.') + ' The boards are hidden.') +
       (sb.st.phase === 'battle' && sb.st.cfg.pity && SB.movesLeft(sb.st) === 2 && sb.st.turn === p ? ' Pity: ' + P(p) + ' gets 2 shots this turn.' : '');
-    rvLabel.textContent = 'I\'m ' + P(p) + ', show my board';
+    rvLabel.textContent = cpu() ? 'Show my board' : 'I\'m ' + P(p) + ', show my board';
     revealBtn.classList.remove('armed', 'holding');
-    $('cv-hint').textContent = 'Press and hold, or tap twice.';
+    $('cv-hint').textContent = cpu() ? 'Tap to go on.' : 'Press and hold, or tap twice.';
     document.body.classList.add('covered');
     cover.hidden = false;
     sb.shown = true;
@@ -146,7 +156,7 @@
     hideCover();
     sb.guardUntil = Date.now() + 300;       // the lifting finger must not tap a square
     if (sb.st.phase === 'setup') showSetup(p);
-    else if (sb.st.phase === 'battle') showBattle(p);
+    else if (sb.st.phase === 'battle') { showBattle(p); priv.cpuResume(); }
     else showOver(false);
     window.scrollTo(0, 0);
   }
@@ -164,6 +174,7 @@
   revealBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   revealBtn.addEventListener('click', function () {
     if (!sb.shown) return;
+    if (cpu()) { reveal(); return; }   // one person: no hand-over to guard
     if (revealBtn.classList.contains('armed')) { clearTimeout(armT); reveal(); return; }
     revealBtn.classList.add('armed');
     $('cv-hint').textContent = 'Tap again to show ' + P(sb.cv.p) + '\u2019s board.';

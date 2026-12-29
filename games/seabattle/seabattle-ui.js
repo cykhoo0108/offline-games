@@ -11,7 +11,9 @@
 // The cover also comes up on Pause (button, P, Esc) and whenever the page is
 // hidden (app switch, lock, back), so a thumbnail or a return never shows a board.
 //
-// Screens part 1 of 5 (seabattle-ui*.js, in load order): saved rules, small helpers, the turn band, a sea.
+// Vs computer (v1.256.0, cfg.cpu set): Player 2 is the computer (seabattle-bot.js); no cover between turns.
+//
+// Screens part 1 of 6 (seabattle-ui*.js, in load order): saved rules, small helpers, the turn band, a sea.
 (function () {
   'use strict';
   var priv = window.SeaBattleUI = {};   // names shared between the screen parts (CODE-STRUCTURE.md)
@@ -23,7 +25,7 @@
   function revealBoth() { return priv.revealBoth.apply(this, arguments); }   // in a later part
   function scanBadge() { return priv.scanBadge.apply(this, arguments); }   // in a later part
   function scanText() { return priv.scanText.apply(this, arguments); }   // in a later part
-  priv.P = P; priv.applyStyle = applyStyle; priv.arrows = arrows; priv.cellFromPoint = cellFromPoint;
+  priv.P = P; priv.Ps = Ps; priv.cpu = cpu; priv.applyStyle = applyStyle; priv.arrows = arrows; priv.cellFromPoint = cellFromPoint;
   priv.defIcon = defIcon; priv.esc = esc; priv.inProgress = inProgress; priv.load = load; priv.mk = mk;
   priv.msg = msg; priv.named = named; priv.newSeed = newSeed; priv.nm = nm; priv.paint = paint;
   priv.gameOpts = gameOpts; priv.readRaw = readRaw; priv.readSet = readSet; priv.save = save; priv.saveSet = saveSet; priv.sea = sea;
@@ -50,15 +52,19 @@
     if (!s || typeof s !== 'object') s = { mode: 'special' };
     // mode 'tiny' = 5 x 5 Classic; fleet stays the 10 x 10 or 8 x 8 pick for the other two cards.
     var c = SB.config(s.fleet === 'tiny' ? Object.assign({}, s, { fleet: 'classic' }) : s);
-    var o = { fleet: c.fleet, touch: c.touch, mode: s.mode === 'tiny' ? 'tiny' : c.mode, rule: c.rule, draw: c.draw, defenses: s.defenses !== false };
+    var o = { fleet: c.fleet, touch: c.touch, mode: s.mode === 'tiny' ? 'tiny' : c.mode, rule: c.rule, draw: c.draw, defenses: s.defenses !== false,
+      opp: s.opp === 'cpu' ? 'cpu' : 'two', cpu: SB.CPU.indexOf(s.cpu) >= 0 ? s.cpu : 'easy' };
+    if (o.opp === 'cpu' && o.mode === 'special') o.mode = 'classic';   // the computer plays Classic shots only
     if (Number.isInteger(s.mines)) o.mines = s.mines;
     if (Number.isInteger(s.aa)) o.aa = s.aa;
     return o;
   }
   function readSet() { return SB.config(gameOpts(readRaw())); }
-  // The options SB.create needs for these saved choices (the 5 x 5 card picks the 'tiny' fleet).
+  // The options SB.create needs for these saved choices (the 5 x 5 card picks the 'tiny' fleet;
+  // opp 'cpu' sets the computer's level).
   function gameOpts(o) {
-    return Object.assign({}, o, { fleet: o.mode === 'tiny' ? 'tiny' : o.fleet, mode: o.mode === 'tiny' ? 'classic' : o.mode, pool: 2, subWalk: SB.SUB_WALK });
+    return Object.assign({}, o, { fleet: o.mode === 'tiny' ? 'tiny' : o.fleet, mode: o.mode === 'tiny' ? 'classic' : o.mode, pool: 2, subWalk: SB.SUB_WALK,
+      cpu: o.opp === 'cpu' ? o.cpu : null });
   }
   function saveSet(c) { try { localStorage.setItem(SET_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } }
   function newSeed() {
@@ -93,7 +99,10 @@
   }
 
   // ---- small helpers ----
-  function P(p) { return 'Player ' + (p + 1); }
+  // Vs computer: 'You' and 'Computer'. Ps: the owner's word ("Your", "Computer’s", "Player 2’s").
+  function cpu() { return !!(sb.st && sb.st.cfg.cpu); }
+  function P(p) { return cpu() ? (p === 0 ? 'You' : 'Computer') : 'Player ' + (p + 1); }
+  function Ps(p) { return cpu() && p === 0 ? 'Your' : P(p) + '\u2019s'; }
   function mk(p, cls) {
     return '<svg class="mk p' + p + (cls ? ' ' + cls : '') + '" viewBox="0 0 20 20" aria-hidden="true">' +
       (p === 0 ? '<circle cx="10" cy="10" r="7.5"/>' : '<path d="M10 2.2 18.4 17.3H1.6Z"/>') + '</svg>';

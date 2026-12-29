@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.256.0
+
+- Sea Battle vs computer (it_f2c60137): New game has Play against (A friend, default; The computer) and three
+  levels, Easy / Fair / Sharp, each a casual player with habits (`games/seabattle/seabattle-bot.js`, pure, node
+  tested). Classic shots only (Classic + 5 × 5, all four turn rules; Special greyed out). The computer hides a random
+  legal fleet on Ready, thinks 0.65-1.5 s a shot, sees only what a person would. No cover between turns. New
+  screen part `seabattle-ui-cpu.js`. `cfg.cpu` (save v4 unchanged). Stats sums `cpuEasy`/`cpuEasyWin`, Fair, Sharp.
+- `tools/seabattle-sim.js`: 1000 games, 10 × 10, casual person firing first wins 76% vs Easy (65.9 shots),
+  51% vs Fair (54.7), 32% vs Sharp (47.2). New `tests/logic-seabattle-bot.test.js`, `tests/e2e-seabattle-cpu.js`.
+
 ## v1.255.0
 
 - Bug Path Pantry Raid (it_59b9561b; design `offline-apps-design/new-ideas/pantry-raid/`): no must-take towers. Map 31

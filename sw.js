@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.255.1';
+const CACHE_VERSION = 'v1.256.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -144,13 +144,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/seabattle-v1.256.0.webp',
   './img/posters/bugpath-v1.255.0.webp',
   './img/posters/dice.webp',
   './img/posters/pipparade.webp',
   './img/posters/sudoku.webp',
   './img/posters/klondike.webp',
   './img/posters/pipswap.webp',
-  './img/posters/codewords.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -295,10 +295,12 @@ const PRECACHE = [
   './games/seabattle/index.html',
   './games/seabattle/seabattle.css',
   './games/seabattle/seabattle.js',
+  './games/seabattle/seabattle-bot.js',
   './games/seabattle/seabattle-ui.js',
   './games/seabattle/seabattle-ui-setup.js',
   './games/seabattle/seabattle-ui-battle.js',
   './games/seabattle/seabattle-ui-turn.js',
+  './games/seabattle/seabattle-ui-cpu.js',
   './games/seabattle/seabattle-ui-end.js',
   './games/seabattle/sketch.js',
   './js/vendor/rough.min.js',

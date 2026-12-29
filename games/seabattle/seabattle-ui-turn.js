@@ -1,4 +1,4 @@
-// Sea Battle screens, part 4 of 5: a turn: the shot, what it did, the pass, effects, resign and a new game.
+// Sea Battle screens, part 4 of 6: a turn: the shot, what it did, the pass, effects, resign and a new game.
 (function () {
   'use strict';
   var priv = window.SeaBattleUI;   // names shared between the screen parts (CODE-STRUCTURE.md)
@@ -41,6 +41,7 @@
     msg(d.html, d.hit ? 'hit' : '');
     effects(r);
     clearTimeout(sb.passTimer);
+    if (priv.cpu()) { priv.cpuTurn(d.html); return; }   // the computer moves next (seabattle-ui-cpu.js)
     sb.passTimer = setTimeout(passNow, d.sunk.length ? SUNK_MS : PASS_MS);
   }
   function tally(h, m) { return (h ? h + (h === 1 ? ' hit' : ' hits') : 'No hits') + ', ' + m + (m === 1 ? ' miss' : ' misses'); }
@@ -212,7 +213,7 @@
   }
   function onResign() {
     var p = sb.viewer, o = 1 - p;
-    if (!window.confirm(P(p) + ': resign this game? ' + P(o) + ' wins.')) return;
+    if (!window.confirm(priv.cpu() ? 'Resign this game? The computer wins.' : P(p) + ': resign this game? ' + P(o) + ' wins.')) return;
     SB.resign(sb.st, p);
     finish();
     showOver(true);
@@ -222,7 +223,7 @@
     newGame();
   }
   function newGame() {
-    clearTimeout(sb.passTimer); sb.passing = false;
+    clearTimeout(sb.passTimer); sb.passing = false; priv.cpuStop();
     sb.st = SB.create(readSet()); sb.draft = []; sb.ddraft = []; sb.sel = null; sb.vert = false; sb.rec = false;
     save();
     hideCover();
