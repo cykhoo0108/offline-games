@@ -223,8 +223,8 @@
   .pq .wpick .world .wst { font-size: var(--fs-min); } .pq .wpick .world .wbar { display: none; }
   .pq .wpick .world .today { padding: 1px 4px; font-size: var(--fs-min); }
   .pq .team .tf { padding: 2px 5px; } .pq .team .tf .face { width: 24px; height: 24px; }
-  .pq .wpick .row2.hl .gb { min-height: 40px; font-size: var(--fs-min); } .pq .wpick #lib-n, .pq .wpick .libb .bk { display: none; }
-  .pq .hub .gb.play { font-size: .8rem; min-height: 40px; }
+  .pq .wpick .row2.hl .gb { min-height: 44px; font-size: var(--fs-min); } .pq .wpick #lib-n, .pq .wpick .libb .bk { display: none; }
+  .pq .hub .gb.play { font-size: .8rem; min-height: 44px; }   /* v1.251.5 44 px tap floor */
 }
 
 /* v1.183.1 calmer world screen (design offline-apps-design/pipparade/world-screen): the world view is a column with the

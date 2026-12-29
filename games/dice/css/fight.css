@@ -97,7 +97,7 @@
 .kzh b { flex: 1; color: var(--cls-magician); font-size: .82rem; text-align: right; }
 .kzpick { min-height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--fg); font: 700 .8rem var(--font); cursor: pointer; }
 .kzpick[aria-pressed="true"] { border-color: var(--cls-magician); color: var(--cls-magician); }
-.kzclr { min-height: 32px; padding: 0 8px; border: 1px dashed var(--fg); border-radius: 16px; background: var(--card); color: var(--fg); font: 600 var(--fs-min) var(--font); cursor: pointer; }
+.kzclr { min-height: 44px; padding: 0 8px; border: 1px dashed var(--fg); border-radius: 16px; background: var(--card); color: var(--fg); font: 600 var(--fs-min) var(--font); cursor: pointer; }
 .kzclr[aria-pressed="true"] { border-style: solid; border-color: var(--ok, #1d6b3c); color: var(--ok, #1d6b3c); font-weight: 700; }
 .kzfx { margin: 3px 2px 0; min-height: 1.1rem; font: 600 .78rem/1.25 var(--font); }
 .kzfx .clr { color: var(--ok, #1d6b3c); }

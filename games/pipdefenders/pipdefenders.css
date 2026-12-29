@@ -220,7 +220,7 @@
 
 /* library + how to play */
 .pd .lib-tabs { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-.pd .lib-tabs .gb { flex: none; min-height: 38px; font-size: var(--fs-min); }
+.pd .lib-tabs .gb { flex: none; min-height: 44px; font-size: var(--fs-min); }
 .pd .lib-tabs .gb[aria-selected="true"] { box-shadow: 0 0 0 2.5px var(--blue), var(--shadow); }
 .pd .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .pd .tile { aspect-ratio: 5 / 7.2; position: relative; overflow: hidden; border-radius: 11px; padding: 16px 4px 4px 6px; background: var(--glass-2); border: 1px solid var(--rim); box-shadow: var(--shadow); text-align: left; cursor: pointer; }
