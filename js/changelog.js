@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.253.1', date: '2026-12-29', items: [
+      { g: ['tiptoe', 'suitsort'], np: 1, h: 'New names', t: 'Minesweeper is now called Mine Sweep, and FreeCell is now Free Cells. Your saves, wins and best times stay.' },
+      { g: ['piprows'], np: 1, h: 'Slim mode switch', t: 'Pip Rows: pick At a table, Vs computer or Pass phone on one slim bar at the top, so Start sits higher.' }
+    ] },
     { version: 'v1.253.0', date: '2026-12-29', items: [
       { g: ['app'], h: 'New: sound effects', t: 'Sound effects, made by the app itself with no sound files. Turn them off or set the volume in the menu, Configuration. The iPhone silent switch mutes them.' },
       { g: ['dice', 'bugpath', 'pipswap', 'pipparade', 'sudoku', 'klondike'], h: 'Now with sound', t: 'Pip Climb, Bug Path, Pip Swap, Pip Parade, Sudoku and Klondike have sound: dice, hits, tower shots, combos that ring higher, card flips and a win tune.' }
@@ -43,11 +47,6 @@
       { g: ['app'], h: 'One More button', t: 'Under the board: at most 4 buttons. Daily, Enter #, Share, Effects and the rest are in one More sheet, in the same order in every game.' },
       { g: ['app'], h: 'Bigger small text', t: 'No text in the app is under 12 px now. Labels, counts and tags are easier to read.' },
       { g: ['app'], h: 'Keys stay in reach', t: 'Sum and maths games: on a short phone the number pad stays at the bottom while a tall sum scrolls under it.' }
-    ] },
-    { version: 'v1.250.0', date: '2026-12-29', items: [
-      { g: ['app'], h: 'Much smaller updates', t: 'Updates now download only the files that changed, not the whole app again. A small fix costs a few KB instead of about 4 MB.' },
-      { g: ['app'], h: 'Faster first visit', t: 'The first visit saves Home and your My games for offline play. Every other game is saved the first time you open it.' },
-      { g: ['app'], h: 'All games offline', t: 'Configuration: Make all games work offline saves every game now, with a progress bar and the download size.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

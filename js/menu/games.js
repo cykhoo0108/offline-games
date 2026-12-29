@@ -6,14 +6,14 @@
   // Hidden search words (Categories search only, never shown).
   var TWO = '2 players two players friend pass and play';
   var TAGS = {
-    sudoku: 'numbers logic', calcudoku: 'numbers maths cages', futoshiki: 'numbers logic', skyscrapers: 'numbers logic towers', tiptoe: 'mines logic',
+    sudoku: 'numbers logic', calcudoku: 'numbers maths cages', futoshiki: 'numbers logic', skyscrapers: 'numbers logic towers', tiptoe: 'mines minesweeper logic',
     nonogram: 'picture logic paint', dotlanes: 'lines pairs paths', spotdiff: 'differences picture find',
     hidden: 'maths math division multiplication long division', letters: 'maths math addition cryptarithm alphametic',
     target: 'maths math arithmetic countdown add subtract multiply divide', barmodels: 'maths math word problems model',
     anglehunt: 'maths math angles geometry triangle', shapearea: 'maths math area perimeter geometry shapes',
     fractions: 'maths math fractions halves quarters',
     word: 'letters guess five', hive: 'letters spelling', codewords: 'crossword cipher letters', wordhunt: 'word search letters',
-    suitsort: 'solitaire patience cards', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
+    suitsort: 'solitaire patience cards freecell', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
     eights: 'cards wild', gin: 'rummy cards ' + TWO, pipdefenders: 'card game cards solo strategy heroes deck deckbuilder villain', pipflip: 'cards push your luck bots ' + TWO, piprails: 'trains rail map malaysia flip write ' + TWO,
     pipatlas: 'map drawing flip write shapes seasons ' + TWO,
     '2048': 'numbers slide merge', snake: 'arcade', fence: 'trap cat', tackwheel: 'arcade timing', carpark: 'sliding puzzle cars traffic', rollbrick: 'block roll puzzle', pipswap: 'match 3 swap buttons sewing levels puzzle',
@@ -30,7 +30,7 @@
     { id: 'calcudoku', name: 'CalcuDoku', sub: 'Cages add up to their target.', group: 'grids', daily: true, open: timed('og.calcudoku.v1') },
     { id: 'futoshiki', name: 'Futoshiki', sub: 'Numbers with < and > signs.', group: 'grids', daily: true, open: timed('og.futoshiki.v1') },
     { id: 'skyscrapers', name: 'Skyscrapers', sub: 'Edge clues count the towers.', group: 'grids', daily: true, open: timed('og.skyscrapers.v1') },
-    { id: 'tiptoe', name: 'Minesweeper', sub: 'Find the hidden hazards. No guessing.', group: 'grids', daily: true,
+    { id: 'tiptoe', name: 'Mine Sweep', sub: 'Find the hidden hazards. No guessing.', group: 'grids', daily: true,
       open: function (get) {
         var s = get('og.tiptoe.v1');
         return s && s.code && !s.over && s.moves > 0 ? { code: s.code, time: mmss(s.elapsed) } : null;
@@ -78,7 +78,7 @@
         var s = get('og.wordhunt.v1');
         return s && !s.over && s.code && s.found && s.found.length ? { code: s.code, time: s.found.length + (s.found.length === 1 ? ' word' : ' words') } : null;
       } },
-    { id: 'suitsort', name: 'FreeCell', sub: 'Sort a deck home with four spare cells.', group: 'cards', daily: true, open: function (get) {
+    { id: 'suitsort', name: 'Free Cells', sub: 'Sort a deck home with four spare cells.', group: 'cards', daily: true, open: function (get) {
       var s = get('og.suitsort.v1');
       return s && s.code && !s.won && s.moves && s.moves.length ? { code: s.code, time: mmss(s.elapsed) } : null;
     } },

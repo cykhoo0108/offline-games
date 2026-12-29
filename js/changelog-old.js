@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.250.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'Much smaller updates', t: 'Updates now download only the files that changed, not the whole app again. A small fix costs a few KB instead of about 4 MB.' },
+      { g: ['app'], h: 'Faster first visit', t: 'The first visit saves Home and your My games for offline play. Every other game is saved the first time you open it.' },
+      { g: ['app'], h: 'All games offline', t: 'Configuration: Make all games work offline saves every game now, with a progress bar and the download size.' }
+    ] },
     { version: 'v1.249.0', date: '2026-12-29', items: [
       { g: ['porch'], h: 'Group play: one reads, all answer', t: 'Pip Porch: new Play style. In Group, one reads a card and everyone answers in turn round the table, then the phone moves on. Pairs is the old way.' },
       { g: ['porch'], h: 'Pick your categories', t: 'Pip Porch: every card has a category, like Childhood, Dreams or Culture & Travel. Turn off the ones you do not want. Your pick is kept.' },

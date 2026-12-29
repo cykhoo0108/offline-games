@@ -47,7 +47,7 @@
         { id: 'calcudoku', why: 'Sudoku with sums in every cage.' },
         { id: 'futoshiki', why: 'Fill the grid by the < and > signs.' },
         { id: 'skyscrapers', why: 'Edge clues count the towers you see.' },
-        { id: 'tiptoe', why: 'Minesweeper with no guessing, ever.' },
+        { id: 'tiptoe', why: 'Mine Sweep with no guessing, ever.' },
         { id: 'nonogram', why: 'Number clues paint a hidden picture.' },
         { id: 'letters', why: 'Crack which digit hides behind each letter.' },
         { id: 'dotlanes', why: 'One clean path for every pair.' },
@@ -56,7 +56,7 @@
         { id: 'codewords', why: 'A crossword where numbers are letters.' },
         { id: 'carpark', why: 'Slide the cars in the fewest moves.' },
         { id: 'rollbrick', why: 'Plan each tip of the brick.' },
-        { id: 'suitsort', why: 'FreeCell: almost every deal can be won.' },
+        { id: 'suitsort', why: 'Free Cells: almost every deal can be won.' },
         { id: '2048', why: 'Merge numbers all the way to 2048.' }
       ] },
     { id: 'quick', name: '3-Minute Break', blurb: 'One short game a day, then go.',
@@ -104,7 +104,7 @@
       games: [
         { id: 'klondike', why: 'Classic patience: turn the stock, build down.' },
         { id: 'spider', why: 'One, two or four suits, as hard as you like.' },
-        { id: 'suitsort', why: 'FreeCell: think it through, win the deal.' },
+        { id: 'suitsort', why: 'Free Cells: think it through, win the deal.' },
         { id: 'gin', why: 'Gin Rummy against the computer or a friend.' },
         { id: 'golf', why: 'Up or down one rank, clear the columns.' },
         { id: 'eights', why: 'Crazy Eights: match suit or rank.' },

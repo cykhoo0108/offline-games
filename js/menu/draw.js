@@ -119,7 +119,7 @@
   var TICK3 = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   // Where a long one-word name may break in a 3-across tile (a soft hyphen).
   var BRK = { skyscrapers: 'Sky\u00ADscrapers', calcudoku: 'Calcu\u00ADDoku', futoshiki: 'Futo\u00ADshiki', nonogram: 'Nono\u00ADgram',
-    klondike: 'Klon\u00ADdike', codewords: 'Code\u00ADwords', tiptoe: 'Mine\u00ADsweeper', spotdiff: 'Spot the Differ\u00ADence' };
+    klondike: 'Klon\u00ADdike', codewords: 'Code\u00ADwords', spotdiff: 'Spot the Differ\u00ADence' };
   function calm() { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
   function plural(n) { return n === 1 ? '1 game' : n + ' games'; }
 

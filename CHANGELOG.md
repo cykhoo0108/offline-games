@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.253.1
+
+- Renames (it_6fdd33d5): Minesweeper is now **Mine Sweep** and FreeCell is now **Free Cells** wherever a player
+  sees them (menu cards, Explore, Stats, Passport and Collection tasks, page title and h1, share text). Ids
+  (`tiptoe`, `suitsort`), URLs and save keys are unchanged. Search still finds `minesweeper` and `freecell`;
+  `tools/changelog-tag.js` takes the old names as aliases. Older What's new lines keep the old words.
+- Pip Rows setup: the three mode boxes are now one slim switch on top (At a table / Vs computer / Pass phone,
+  44 px taps, `#pick-*` ids kept); only the picked mode's box shows. Start moves from 853 px to 388 px down at
+  390 x 844. Screenshots: `offline-apps-design/new-ideas/rows/banner/`.
+
 ## v1.253.0
 
 - Sound effects (it_98bd6236; mock in `offline-apps-design/new-ideas/sound/`): new `js/sfx.js`, made by code with the

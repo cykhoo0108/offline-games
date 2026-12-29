@@ -13,10 +13,10 @@ const Menu = require('../js/menu.js');
 
 const ROOT = path.join(__dirname, '..');
 const FILES = ['js/changelog.js', 'js/changelog-old.js'];
-// Old names (v1.19.1 and v1.57.0 renames) and other words that mean one game.
+// Old names (v1.19.1, v1.57.0 and v1.251.x renames) and other words that mean one game.
 const ALIASES = {
   dice: ['Dice Dungeon'], kingdoms: ['Tiny Kingdoms', 'Kingdoms'], stacktac: ['Stack Tac Toe'], hive: ['Word Hive'],
-  tiptoe: ['Tiptoe Field', 'Tiptoe'], suitsort: ['Suit Sort']
+  tiptoe: ['Minesweeper', 'Tiptoe Field', 'Tiptoe'], suitsort: ['FreeCell', 'Suit Sort']
 };
 
 function names() {

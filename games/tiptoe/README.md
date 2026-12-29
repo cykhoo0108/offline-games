@@ -1,4 +1,4 @@
-# Minesweeper
+# Mine Sweep (games/tiptoe/, was Minesweeper until v1.251)
 
 Find the hidden hazards on a square or hex field; every board is no-guess. Easy, Medium, Hard, codes, daily.
 

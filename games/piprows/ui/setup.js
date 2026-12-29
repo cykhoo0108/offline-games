@@ -1,4 +1,4 @@
-// Pip Rows screens, part 2: the setup screen (Solo vs computer or Pass the phone, bots and skill, names), Daily,
+// Pip Rows screens, part 2: the setup screen (the At a table / Vs computer / Pass phone switch, bots and skill, names), Daily,
 // Enter a code, How to play, and U.begin, which starts a game.
 (function (root) {
   'use strict';
@@ -13,6 +13,7 @@
   function paint() {
     ['table', 'solo', 'pass'].forEach(function (m) {
       $('m-' + m).classList.toggle('picked', cfg.mode === m);
+      $('m-' + m).hidden = cfg.mode !== m;   // v1.251.x: the switch on top picks one; only its box shows
       $('pick-' + m).setAttribute('aria-pressed', String(cfg.mode === m));
     });
     Array.prototype.forEach.call(doc.querySelectorAll('#v-setup [data-k]'), function (b) {

@@ -23,7 +23,7 @@ The home shows the player's own list, **My games**. **Categories** lists every g
 | CalcuDoku | Number grids | [games/calcudoku/README.md](games/calcudoku/README.md) | Cages with a target and + − × ÷; 4 × 4 to 7 × 7 with notes, codes, daily, timer and pause. |
 | Futoshiki | Number grids | [games/futoshiki/README.md](games/futoshiki/README.md) | < and > signs; 4 × 4 to 7 × 7 with notes, codes, daily, timer and pause. |
 | Skyscrapers | Number grids | [games/skyscrapers/README.md](games/skyscrapers/README.md) | Edge clues count the towers you see; 4 × 4 to 7 × 7 with notes, codes, daily, timer and pause. |
-| Minesweeper | Number grids | [games/tiptoe/README.md](games/tiptoe/README.md) | Find the hidden hazards by the numbers; every board is no-guess; square or hex, three levels, codes, daily. |
+| Mine Sweep | Number grids | [games/tiptoe/README.md](games/tiptoe/README.md) | Find the hidden hazards by the numbers; every board is no-guess; square or hex, three levels, codes, daily. |
 | Nonogram | Picture puzzles | [games/nonogram/README.md](games/nonogram/README.md) | Paint the hidden picture from row and column clues; 80 of our own pictures plus endless random patterns, 5 × 5 to 15 × 15. |
 | Dot Lanes | Picture puzzles | [games/dotlanes/README.md](games/dotlanes/README.md) | Join each pair of matching dots; lanes never cross and fill every cell; 50 levels 5 × 5 to 9 × 9, one answer each, a Daily, Undo, Hint. |
 | Spot the Difference | Picture puzzles | [games/spotdiff/README.md](games/spotdiff/README.md) | Find what changed between two drawn pictures; 8 themes in two looks (Ink Sketch, Halftone Line), picture codes, a Daily, Hint. |
@@ -38,7 +38,7 @@ The home shows the player's own list, **My games**. **Categories** lists every g
 | Middle Letter | Word games | [games/hive/README.md](games/hive/README.md) | Make words from seven letters, always using the centre one; ranks, hints. |
 | Codewords | Word games | [games/codewords/README.md](games/codewords/README.md) | A crossword with no clues: each number is one letter; 9 × 9 to 13 × 13. |
 | Word Hunt | Word games | [games/wordhunt/README.md](games/wordhunt/README.md) | Trace words on a 4 × 4 or 5 × 5 letter grid; 2 or 3 minutes, or relaxed. |
-| FreeCell | Card games | [games/suitsort/README.md](games/suitsort/README.md) | 52 cards, 8 columns, 4 spare cells: sort each suit home A to K; tap or drag, undo, deal codes, daily, every deal winnable. |
+| Free Cells | Card games | [games/suitsort/README.md](games/suitsort/README.md) | 52 cards, 8 columns, 4 spare cells: sort each suit home A to K; tap or drag, undo, deal codes, daily, every deal winnable. |
 | Crazy Eights | Card games | [games/eights/README.md](games/eights/README.md) | Match suit or rank, 8s are wild and name a suit; vs 1-3 computers (Easy, Medium, Hard) or 2 players on one phone with a pass screen; to 100 or one round. |
 | Golf | Card games | [games/golf/README.md](games/golf/README.md) | Clear 7 columns of 5 by playing cards one rank up or down onto the waste; draw from 16; lowest score wins; hint, daily, 9 holes, every deal can be cleared. |
 | Spider | Card games | [games/spider/README.md](games/spider/README.md) | 104 cards, 10 columns: build K to A runs of one suit; 1, 2 or 4 suits, tap or drag, deal, hint, undo, score, deal codes, a daily per level. |
@@ -333,7 +333,7 @@ opens today's puzzle.)
 **Categories v2 (v1.122.0).** At the top, a sticky row: a search box (`Search 43 games`) and a list / grid
 switch. Typing searches **every** game (a chosen chip goes back to All): name starts first, then word starts
 in the name, then the sub line, the Chinese name and a short hidden tag list (`TAGS` in `js/menu/games.js`, e.g.
-`patience` for Klondike, Spider, FreeCell, Golf; `chess`; maths topics; `2 players`). No case, no accents.
+`patience` for Klondike, Spider, Free Cells, Golf; `chess`; maths topics; `2 players`). No case, no accents.
 `/` jumps to the box, Esc or the × clears it, Enter with one match opens it, no match shows "No games for
 …" and **Clear search**. Under it, chips (`All 43`, then the groups with counts, `Menu.CHIPS`) in one row
 that slides sideways; tapping one clears the search. **Recently played** (All, empty search only) shows the

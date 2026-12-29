@@ -52,14 +52,14 @@
       { id: 'cards.back.durian', game: 'cards', name: 'Durian', task: 'Win 5 Crazy Eights games vs the bots', routes: [{ own: true, won: 'eights', n: 5, go: 'eights' }, { rails: 'my', n: 4, task: 'Pip Rails: 4 solo quests on Malaysia', go: 'piprails' }], price: 20, go: 'eights' },
       { id: 'cards.back.crane', game: 'cards', name: 'Crane', task: 'Win 3 Spider games', routes: [{ own: true, won: 'spider', n: 3, go: 'spider' }], price: 25, go: 'spider' },
       { id: 'cards.back.button', game: 'cards', name: 'Button', task: 'Win 5 Gin Rummy games vs the bot', routes: [{ own: true, won: 'gin', n: 5, go: 'gin' }], price: 20, go: 'gin' },
-      { id: 'cards.back.lantern', game: 'cards', name: 'Lantern', task: 'Win 5 FreeCell deals', routes: [{ own: true, won: 'suitsort', n: 5, go: 'suitsort' }], price: 20, go: 'suitsort' },
+      { id: 'cards.back.lantern', game: 'cards', name: 'Lantern', task: 'Win 5 Free Cells deals', routes: [{ own: true, won: 'suitsort', n: 5, go: 'suitsort' }], price: 20, go: 'suitsort' },
       { id: 'cards.back.thorn', game: 'cards', name: 'Thorn', task: 'Win 5 Pip Flip games vs bots', routes: [{ own: true, won: 'pipflip', n: 5, go: 'pipflip' }], price: 20, go: 'pipflip' },
       { id: 'cards.back.gold', game: 'cards', name: 'Gold', task: 'All 7 card backs (the Card Sharp set)', routes: [{ own: true, set: 'cardsharp', go: 'klondike' }], only: 1, go: 'klondike' },
       // Three UI-game looks, each won in its own game.
       { id: 'word.tiles.classic', game: 'word', name: 'Classic', starter: true },
       { id: 'word.tiles.wood', game: 'word', name: 'Wood', task: 'Win 10 Word games', routes: [{ own: true, won: 'word', n: 10 }], price: 15 },
       { id: 'tiptoe.hazard.classic', game: 'tiptoe', name: 'Classic', starter: true },
-      { id: 'tiptoe.hazard.acorn', game: 'tiptoe', name: 'Acorns', task: 'Win 5 Minesweeper games', routes: [{ own: true, won: 'tiptoe', n: 5 }], price: 15 },
+      { id: 'tiptoe.hazard.acorn', game: 'tiptoe', name: 'Acorns', task: 'Win 5 Mine Sweep games', routes: [{ own: true, won: 'tiptoe', n: 5 }], price: 15 },
       { id: 'sudoku.paper.plain', game: 'sudoku', name: 'Plain', starter: true },
       { id: 'sudoku.paper.graph', game: 'sudoku', name: 'Graph paper', task: 'Win 10 Sudoku puzzles', routes: [{ own: true, won: 'sudoku', n: 10 }], price: 10 },
       // v1.244.0 Sudoku Learn: { learn: n } lessons with Try it done (og.sudoku.learn); { learnAll: [ids] } all of them tried.
