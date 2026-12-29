@@ -23,7 +23,10 @@
   // My games: { ids: [game ids, in the player's order], seen: [game ids the player has seen in Categories] }.
   // A game not in seen (and never opened) gets a "New" mark in Categories.
   var MINE_KEY = 'og.mygames.v1';
-  var DEFAULT_MINE = ['sudoku', 'dice', 'word'];
+  // v1.259.0 Home holds at most HOME_MAX games (the player picks them); the rest are under More games.
+  // A new player starts with these 12 (one or two from each group), after any game already played.
+  var HOME_MAX = 12;
+  var DEFAULT_MINE = ['sudoku', 'dice', 'word', 'klondike', 'chess', '2048', 'tiptoe', 'nonogram', 'mancala', 'pipflip', 'bugpath', 'hidden'];
   // Continue rows hidden with their x: { <game id>: <stamp of the save when hidden> }.
   // The row comes back by itself once that game's save changes (you play it again).
   var HIDE_KEY = 'og.continue.hidden.v1';
@@ -63,6 +66,6 @@
   function hints(s) { return s.hints > 0; }
 
 
-  priv.DEFAULT_MINE = DEFAULT_MINE; priv.GROUPS = GROUPS; priv.HIDE_KEY = HIDE_KEY; priv.MINE_KEY = MINE_KEY;
+  priv.DEFAULT_MINE = DEFAULT_MINE; priv.HOME_MAX = HOME_MAX; priv.GROUPS = GROUPS; priv.HIDE_KEY = HIDE_KEY; priv.MINE_KEY = MINE_KEY;
   priv.RECENT_KEY = RECENT_KEY;
 })(typeof window !== 'undefined' ? window : globalThis);

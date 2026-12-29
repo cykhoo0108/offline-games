@@ -6,7 +6,7 @@
   'use strict';
   var priv = root.MenuParts, E = root.Explore;
   if (!priv || !E) return;
-  var byId = priv.byId, mine = priv.mine, addGame = priv.addGame, markSeen = priv.markSeen, get = priv.get, put = priv.put;
+  var byId = priv.byId, mine = priv.mine, moreMine = priv.moreMine, addGame = priv.addGame, markSeen = priv.markSeen, get = priv.get, put = priv.put;
   var PLUS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   var PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
   var TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -108,9 +108,9 @@
     var acts = el(doc, 'div', 'ex-acts');
     var add = el(doc, 'button', 'btn ex-add');
     add.type = 'button';
-    add.setAttribute('aria-label', 'Add ' + g.name + ' to My games');
+    add.setAttribute('aria-label', 'Pin ' + g.name + ' to Home');
     add.insertAdjacentHTML('beforeend', PLUS);
-    add.appendChild(el(doc, 'span', null, 'Add'));
+    add.appendChild(el(doc, 'span', null, 'Pin'));
     add.addEventListener('click', function () { onAdd(doc, g, li, slot); });
     var play = el(doc, 'a', 'btn primary ex-play');
     play.href = g.url;
@@ -127,11 +127,12 @@
   function onAdd(doc, g, li, slot) {
     if (busy) return;
     addGame(g.id);
+    var bm = priv.bumped ? byId(priv.bumped) : null;
     var say = doc.getElementById('ex-say');
     function next() {
       busy = false;
       draw(doc, { fresh: true });
-      if (say) say.textContent = 'Added ' + g.name + ' to My games';
+      if (say) say.textContent = 'Pinned ' + g.name + ' to Home' + (bm ? '. ' + bm.name + ' moved to More' : '');
       var adds = doc.querySelectorAll('#ex-list .ex-add');
       var to = adds[Math.min(slot, adds.length - 1)] || doc.getElementById('ex-ph');
       if (to) to.focus();
@@ -151,7 +152,8 @@
     var sec = doc.getElementById('ex-picks');
     sec.hidden = !cur;
     if (!cur) { lastShown = []; return; }
-    var p = E.profile(cur), r = E.picks(cur, mine(), E.SHOW, known);
+    // v1.259.0 leaves out the player's own games: Home and Your other games (a pin on a full Home moves one there).
+    var p = E.profile(cur), r = E.picks(cur, mine().concat(moreMine()), E.SHOW, known);
     var ph = doc.getElementById('ex-ph'), list = doc.getElementById('ex-list');
     ph.textContent = '';
     ph.appendChild(el(doc, 'span', null, p.name + ' picks'));
@@ -162,10 +164,10 @@
     lastShown = r.shown.map(function (x) { return x.id; });
     var more = doc.getElementById('ex-more'), all = doc.getElementById('ex-all'), rest = r.left - r.shown.length;
     all.hidden = r.left > 0;
-    all.textContent = r.left ? '' : 'You have all ' + r.total + ' on Home already! Try another profile.';
+    all.textContent = r.left ? '' : 'You have all ' + r.total + ' in your games already! Try another profile.';
     more.hidden = !r.left;
     more.textContent = rest > 0 ? rest + ' more in this list. Add one and the next comes in.'
-      : 'That’s the last of them. You have the other ' + (r.total - r.left) + ' on Home.';
+      : 'That’s the last of them. You have the other ' + (r.total - r.left) + ' in your games.';
   }
 
   priv.showExplore = function (doc) {

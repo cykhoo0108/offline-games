@@ -64,8 +64,8 @@
   function drawStar(doc) {
     var b = doc.getElementById('gs-star'), on = mine().indexOf(S.id) >= 0, g = byId(S.id);
     b.setAttribute('aria-pressed', String(on));
-    b.querySelector('span').textContent = on ? 'In My games' : 'Add to My games';
-    b.setAttribute('aria-label', on ? g.name + ' is in My games. Tap to take it off' : 'Add ' + g.name + ' to My games');
+    b.querySelector('span').textContent = on ? 'On Home' : 'Pin to Home';
+    b.setAttribute('aria-label', on ? g.name + ' is on Home. Tap to move it to More games' : 'Pin ' + g.name + ' to Home');
     b.classList.toggle('on', on);
   }
   function drawLog(doc) {

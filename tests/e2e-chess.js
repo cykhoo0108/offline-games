@@ -73,7 +73,7 @@ async function pickPort() {
       await new Promise((r2) => setTimeout(r2, 250));
     }
     await page.waitForFunction(() => (document.getElementById('offline-status') || { textContent: '' }).textContent.includes('Ready'), null, { timeout: 20000 });
-    check(await page.locator('#mine-list a[href="games/chess/"]').count() === 0, 'not in My games for a new player');
+    check(await page.locator('#mine-list a[href="games/chess/"]').count() === 1, 'v1.259.0: on Home for a new player (one of the 12)');
     await page.goto(BASE + '#categories');
     await page.waitForSelector('#view-cats:not([hidden])');
     const card = page.locator('a.card[href="games/chess/"]');

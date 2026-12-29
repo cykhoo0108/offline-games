@@ -146,11 +146,11 @@
       <ul class="upd-list" id="upd-list"></ul>
     </section>
     <section id="mine" aria-labelledby="mine-h">
-      <h2 class="t-head m-head"><span id="mine-h">My games</span><button type="button" class="t-btn" id="mine-edit" aria-pressed="false" aria-controls="mine-list">Edit</button></h2>
+      <h2 class="t-head m-head"><span id="mine-h">My games</span> <span class="m-n" id="mine-n"></span><button type="button" class="t-btn" id="mine-edit" aria-pressed="false" aria-controls="mine-list">Edit</button></h2>
       <ul id="mine-list" class="cards"></ul>
-      <p class="m-empty" id="mine-empty" hidden>No games here yet. Add some from Categories.</p>
+      <p class="m-empty" id="mine-empty" hidden>No games here yet. Pin up to 12 from More games.</p>
       <!-- v1.247.0 Explore games (#explore, js/menu/explore-ui.js) next to All games -->
-      <div class="mine-go"><a class="btn add-more" id="add-more" href="#categories">All games<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn add-more" id="explore-go" href="#explore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore games</a></div>
+      <div class="mine-go"><a class="btn add-more" id="add-more" href="#categories">More games <span class="more-n" id="more-n"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn add-more" id="explore-go" href="#explore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore games</a></div>
     </section>
     </div>
     <div id="view-cats" hidden>
@@ -194,6 +194,7 @@
   <script defer src="js/menu/welcome.js"></script>
   <script defer src="js/menu/welcome-fx.js"></script>
   <script defer src="js/menu/welcome-ui.js"></script>
+  <script defer src="js/menu/ripple.js"></script>
   <script defer src="js/menu/draw.js"></script>
   <script defer src="js/menu/topbar.js"></script>
   <script defer src="js/whatsnew-card.js"></script>

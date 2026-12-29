@@ -9,6 +9,25 @@ in the menu footer):
 
 
 
+## v1.259.0
+
+- Home holds 12 games (it_7382f1a3; critic 2026-12-29 product 1). `og.mygames.v1.ids` is Home, at most `HOME_MAX` 12, in
+  the player's order; new `more` is "Your other games" (the player's own, in order). An older list over 12 keeps its
+  first 12 on Home and moves the rest to `more`, nothing lost. A new player starts with 12 (Sudoku, Pip Climb, Word,
+  Klondike, Chess, 2048, Mine Sweep, Nonogram, Mancala, Pip Flip, Bug Path, Hidden Sums) after any game already
+  played; first install caches about 1.1 MB gzip of games (was 0.6 MB). Pin goes last; on a full Home it goes first
+  and the 12th moves to the top of `more` (a toast says so). Unpin (Edit cross, Categories, the info sheet) moves a
+  game to the top of `more`. Categories buttons say Pin / Unpin; the info star says Pin to Home / On Home.
+- Home: "My games 8 of 12" and one More games button with the count of the rest (was All games). More games is
+  Categories with "Your other games" on top of All. Explore and the welcome leave out Home and Your other games.
+- Home cards ripple in once a page load (`js/menu/ripple.js`): WAAPI, a spring sampled into CSS `linear()`, 600 ms,
+  delay by grid distance from the top middle (at most 330 ms), `fill: backwards`. Off under reduced motion and with
+  Effects off. Mocks: `offline-apps-design/new-ideas/home-12/`.
+- Tests: logic.test (pin, unpin, More, migration), e2e-menu (migration of 15, pin when full, unpin, reload, More list,
+  ripple on / reduced motion / Effects off, taps during the ripple), e2e-explore, e2e-sw-delta (12 cached on first
+  install), e2e-chess, e2e-tiptoe, e2e-nonogram.
+
+
 ## v1.258.0
 
 - Gomoku Renju rules (it_2d4bdc51): a Rules row in New game, Free (default, as before) or Renju. Under Renju Black may

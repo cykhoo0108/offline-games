@@ -140,7 +140,7 @@
     var list = doc.getElementById('wl-list'), say = doc.getElementById('wl-say');
     list.textContent = '';
     say.textContent = '';
-    var shown = W.picks(profile.id, priv.mine(), function (id) { return !!byId(id); });
+    var shown = W.picks(profile.id, priv.mine().concat(priv.moreMine()), function (id) { return !!byId(id); });
     doc.getElementById('wl-h2').textContent = (shown.length === 1 ? '1 game' : shown.length + ' games') + ' for a ' + profile.name;
     if (!shown.length) list.appendChild(el('li', 'wl-none', 'You have them all on Home already!'));
     shown.forEach(function (x, i) {

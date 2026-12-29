@@ -22,6 +22,7 @@ const BASE = `http://127.0.0.1:${PORT}${SUB}`;
 const ALL = Menu.GAMES.map((g) => g.id);
 const N = ALL.length;
 const DAILY = Menu.GAMES.filter((g) => g.daily);
+const D12 = Menu.DEFAULT_MINE;   // v1.259.0 the 12 a new player starts with
 
 let failures = 0;
 function check(ok, msg) {
@@ -60,8 +61,9 @@ function check(ok, msg) {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
 
-  // ---- a new player: My games is Sudoku, Pip Climb, Word ----
-  check(JSON.stringify(await mineIds()) === JSON.stringify(['sudoku', 'dice', 'word']), 'new player: My games is Sudoku, Pip Climb, Word: ' + await mineIds());
+  // ---- a new player: My games is the 12 hero games (v1.259.0) ----
+  check(D12.length === 12 && JSON.stringify(await mineIds()) === JSON.stringify(D12), 'new player: My games is the 12 defaults: ' + await mineIds());
+  check((await page.textContent('#mine-n')) === '12 of 12' && (await page.textContent('#more-n')) === String(N - 12), 'Home says 12 of 12; More games counts the other ' + (N - 12));
   check((await page.textContent('#mine-list')).includes('Pip Climb') && (await page.textContent('#mine-list')).includes('Word'), 'cards show the names');
   check(await page.getAttribute('#tab-mine', 'aria-current') === 'page' && !(await page.getAttribute('#tab-cats', 'aria-current')) &&
     await page.isVisible('#view-mine') && !(await page.isVisible('#view-cats')), 'My games tab is open, Categories hidden');
@@ -70,12 +72,15 @@ function check(ok, msg) {
   check(!(await page.isVisible('#wn-card')), 'first visit: no What\u2019s new card (og.mygames.v1 does not count as played)');
   check(await page.locator('#today, #today-list, .today-all').count() === 0, 'v1.204.0: no Today section on the home');
   const s0 = await saved();
-  check(JSON.stringify(s0.ids) === JSON.stringify(['sudoku', 'dice', 'word']) && s0.seen.length === N, 'og.mygames.v1 saved, every game seen');
+  check(JSON.stringify(s0.ids) === JSON.stringify(D12) && JSON.stringify(s0.more) === '[]' && s0.seen.length === N, 'og.mygames.v1 saved, every game seen');
   for (const w of [390, 320]) {
     await page.setViewportSize({ width: w, height: 844 });
     await shot(`home-new-light-${w}`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  // The rest of this file was written for 3 games on Home: start from Sudoku, Pip Climb, Word.
+  await setMine(['sudoku', 'dice', 'word']);
+  await page.goto(BASE);
 
   // ---- Categories: every game, by group, in order ----
   await goCats();
@@ -90,8 +95,8 @@ function check(ok, msg) {
     'groups in order with their games: ' + groups.map((g) => g.name + ' ' + g.games.length).join(', '));
   check(await page.locator('#groups a.card').count() === N && await page.locator('#groups button.c-add').count() === N, `all ${N} games have a row and a button`);
   const btns = await page.$$eval('#groups button.c-add', (bs) => bs.map((b) => [b.dataset.game, b.textContent, b.getAttribute('aria-pressed'), b.getAttribute('aria-label')]));
-  check(btns.every(([id, t, p, l]) => (['sudoku', 'dice', 'word'].includes(id) ? t === 'Remove' && p === 'true' && /^Remove .* from My games$/.test(l) : t === 'Add' && p === 'false' && /^Add .* to My games$/.test(l))),
-    'Remove on the 3 in My games, Add on the rest, with aria-pressed and labels');
+  check(btns.every(([id, t, p, l]) => (['sudoku', 'dice', 'word'].includes(id) ? t === 'Unpin' && p === 'true' && /^Unpin .* from Home$/.test(l) : t === 'Pin' && p === 'false' && /^Pin .* to Home$/.test(l))),
+    'Unpin on the 3 on Home, Pin on the rest, with aria-pressed and labels');
   check(await page.locator('#groups .new-tag').count() === 0 && !(await page.isVisible('#menu-new')) && await page.getAttribute('#menu-new', 'hidden') !== null, 'no New marks for a new player (none on ☰)');
   for (const w of [390, 320]) {
     await page.setViewportSize({ width: w, height: 844 });
@@ -101,10 +106,11 @@ function check(ok, msg) {
   await page.setViewportSize({ width: 390, height: 844 });
   // Add and Remove.
   await page.click('button.c-add[data-game="nonogram"]');
-  check(await page.textContent('button.c-add[data-game="nonogram"]') === 'Remove' && await page.getAttribute('button.c-add[data-game="nonogram"]', 'aria-pressed') === 'true' &&
-    await page.evaluate(() => document.activeElement.dataset.game) === 'nonogram', 'Add: the button turns to Remove and keeps focus');
+  check(await page.textContent('button.c-add[data-game="nonogram"]') === 'Unpin' && await page.getAttribute('button.c-add[data-game="nonogram"]', 'aria-pressed') === 'true' &&
+    await page.evaluate(() => document.activeElement.dataset.game) === 'nonogram', 'Pin: the button turns to Unpin and keeps focus');
   await page.click('button.c-add[data-game="dice"]');
-  check(await page.textContent('button.c-add[data-game="dice"]') === 'Add', 'Remove: the button turns to Add');
+  check(await page.textContent('#g-adventure button.c-add[data-game="dice"]') === 'Pin' && await page.isVisible('#g-kept button.c-add[data-game="dice"]'),
+    'Unpin: the button turns to Pin, and Pip Climb is now in Your other games');
   await page.focus('button.c-add[data-game="snake"]');
   await page.keyboard.press('Enter');
   check(JSON.stringify((await saved()).ids) === JSON.stringify(['sudoku', 'word', 'nonogram', 'snake']), 'keyboard Enter adds too; new games go last: ' + (await saved()).ids);
@@ -179,7 +185,7 @@ function check(ok, msg) {
     Stats.record('codewords', { result: 'win', timeMs: 5000, level: 'easy' });
   });
   await page.goto(BASE);
-  check(JSON.stringify(await mineIds()) === JSON.stringify(['letters', 'kingdoms', 'codewords', 'snake', 'sudoku', 'dice', 'word']),
+  check(JSON.stringify(await mineIds()) === JSON.stringify(['letters', 'kingdoms', 'codewords', 'snake', 'sudoku', 'dice', 'word', 'klondike', 'chess', '2048', 'tiptoe', 'nonogram']),
     'migration: opened (latest first), stats, saves, then the defaults: ' + await mineIds());
   check(await page.isVisible('#wn-card'), 'an older player still gets the What\u2019s new card');
   check(await page.isVisible('#continue') && (await page.textContent('#continue')).includes('Snake'), 'Continue still shows the saved Snake');
@@ -314,7 +320,7 @@ function check(ok, msg) {
   const small = await page.$$eval('.hb-b, #mine-edit, #add-more, footer .btn:not([hidden])', (xs) => xs.filter((x) => x.getBoundingClientRect().height < 44).length);
   await page.goto(BASE + '#categories');
   const small2 = await page.$$eval('.c-add', (xs) => xs.filter((x) => x.getBoundingClientRect().height < 44 || x.getBoundingClientRect().width < 44).length);
-  check(small === 0 && small2 === 0, 'Search and ☰, Edit, All games, Add / Remove and footer buttons are 44 px or more');
+  check(small === 0 && small2 === 0, 'Search and ☰, Edit, More games, Pin / Unpin and footer buttons are 44 px or more');
   check(await page.isVisible('#check-update') && (await page.textContent('#app-version')).startsWith('Version v') &&
     await page.locator('footer .stats-link, footer [data-fx-toggle], footer [data-theme-set]').count() === 0 &&
     await page.locator('#cfg-sheet [data-theme-switch] [data-theme-set]').count() === 3 && await page.locator('#cfg-sheet [data-fx-toggle]').count() === 1,
@@ -395,17 +401,17 @@ function check(ok, msg) {
       await shot(`cats2-grid-${theme}-${W}`, { fullPage: false });
       await page.click('.cv-add[data-game="spider"]');
       check((await saved()).ids.includes('spider') && await page.getAttribute('.cv-add[data-game="spider"]', 'aria-pressed') === 'true' &&
-        (await page.getAttribute('.cv-add[data-game="spider"]', 'aria-label')) === 'Remove Spider from My games' &&
-        (await page.textContent('#cv-toast')) === 'Added Spider to My games' && await page.isVisible('#cv-toast'), `${tag} grid +: Spider added, tick, toast`);
+        (await page.getAttribute('.cv-add[data-game="spider"]', 'aria-label')) === 'Unpin Spider from Home' &&
+        /^Pinned Spider to Home/.test(await page.textContent('#cv-toast')) && await page.isVisible('#cv-toast'), `${tag} grid +: Spider added, tick, toast`);
       await shot(`cats2-grid-added-${theme}-${W}`, { fullPage: false });
       await page.click('.cv-add[data-game="sudoku"]');
-      check(!(await saved()).ids.includes('sudoku') && (await page.textContent('#cv-toast')) === 'Removed Sudoku from My games' &&
+      check(!(await saved()).ids.includes('sudoku') && (await page.textContent('#cv-toast')) === 'Moved Sudoku to More' &&
         await page.evaluate(() => document.activeElement.dataset.game) === 'sudoku', `${tag} grid tick: Sudoku removed, toast, focus kept`);
       // Chip and view come back; the search text does not.
       await page.click('#cv-chips [data-chip="two"]');
       await page.fill('#cv-q', 'chess');
       await page.reload();
-      check(JSON.stringify(await cvPressed()) === '["all"]' && await page.inputValue('#cv-q') === '' && await page.locator('#groups .cv-tile').count() === N,
+      check(JSON.stringify(await cvPressed()) === '["all"]' && await page.inputValue('#cv-q') === '' && await page.locator('#groups .group:not([data-group="kept"]) .cv-tile').count() === N,
         `${tag} after reload: grid kept, search text not kept (typing had moved the chip to All)`);
       await page.click('#cv-chips [data-chip="two"]');
       await page.reload();
@@ -428,7 +434,7 @@ function check(ok, msg) {
   await shot('cats2-focus-search-light-390', { fullPage: false });
   await page.keyboard.type('zz');
   await page.keyboard.press('Escape');
-  check(await page.inputValue('#cv-q') === '' && await page.locator('#groups a.card').count() === N, 'Esc clears the search');
+  check(await page.inputValue('#cv-q') === '' && await page.locator('#groups .group:not([data-group="kept"]) a.card').count() === N, 'Esc clears the search');
   await page.keyboard.type('fraction');
   await page.keyboard.press('Enter');
   await page.waitForURL((u) => u.pathname.endsWith('/games/fractions/'));
@@ -478,6 +484,8 @@ function check(ok, msg) {
       await setMine(['sudoku', 'dice', 'word']);
       await page.goto(BASE);
       await page.waitForFunction(() => document.querySelectorAll('#upd-list a').length > 0, null, { timeout: 5000 }).catch(() => null);
+      // v1.259.0 the Home cards ripple in (under 1 s): measure them at rest.
+      await page.waitForFunction(() => [...document.querySelectorAll('#mine-list > li')].every((li) => !li.getAnimations().length), null, { timeout: 3000 }).catch(() => null);
     };
     let first = true;
     for (const theme of ['light', 'dark']) for (const W of [390, 320, 844]) {
@@ -731,9 +739,9 @@ function check(ok, msg) {
       await page.goBack();
       await page.waitForFunction(() => !document.getElementById('view-mine').hidden, null, { timeout: 3000 }).catch(() => null);
       check(!page.url().includes('#') && await page.isVisible('#view-mine'), `${tag} Back from Categories: My games`);
-      check((await page.textContent('#add-more')).trim() === 'All games', `${tag} My games ends with All games`);
+      check(/^More games \d+$/.test((await page.textContent('#add-more')).trim()), `${tag} My games ends with More games and a count`);
       await page.click('#add-more');
-      check(page.url().endsWith('#categories') && await page.isVisible('#view-cats'), `${tag} All games opens Categories`);
+      check(page.url().endsWith('#categories') && await page.isVisible('#view-cats'), `${tag} More games opens Categories`);
       await page.goto(BASE);
       await page.waitForSelector('#upd-list a');
       if (!first) continue;
@@ -812,6 +820,60 @@ function check(ok, msg) {
     check(oldReq.length === 0 && await page.evaluate((v) => JSON.parse(localStorage.getItem('og.updates.v1')).v === v, CL.current), 'Recently updated: kept for ' + CL.current + ', the older list is not read again');
     await page.evaluate(() => localStorage.setItem('og.theme.v1', 'light'));
   }
+  // ---- v1.259.0 Home holds 12: migration keeps the order, pin / unpin persists, More lists the rest, the ripple ----
+  const old15 = ALL.slice(0, 15);
+  await setMine(old15);
+  await page.goto(BASE);
+  const m15 = await saved();
+  check(JSON.stringify(await mineIds()) === JSON.stringify(old15.slice(0, 12)) && JSON.stringify(m15.more) === JSON.stringify(old15.slice(12)),
+    'migration: an old list of 15 keeps its first 12 on Home in order, the other 3 under More: ' + m15.more);
+  check((await page.textContent('#mine-n')) === '12 of 12' && (await page.textContent('#more-n')) === String(N - 12), 'Home: 12 of 12, More games ' + (N - 12));
+  await page.click('#add-more');
+  await page.waitForSelector('#g-kept');
+  const kept = await page.$$eval('#g-kept a.card', (as) => as.map((a) => a.dataset.game));
+  check(JSON.stringify(kept) === JSON.stringify(old15.slice(12)) && await page.isVisible('#gh-kept') && (await page.textContent('#gh-kept .g-name')) === 'Your other games',
+    'More games starts with Your other games, in order: ' + kept);
+  const allRows = await page.$$eval('#groups .group:not([data-group="kept"]) a.card', (as) => as.length);
+  check(allRows === N, `More games still lists every game by group (${allRows})`);
+  // Pin from More when Home is full: the 12th moves to the top of Your other games, the toast says so.
+  const twelfth = old15[11], pinId = ALL[20];
+  await page.click(`#g-${Menu.GAMES[20].group} button.c-add[data-game="${pinId}"]`);
+  const pm = await saved();
+  check(pm.ids.length === 12 && pm.ids[0] === pinId && pm.more[0] === twelfth && /moved to More$/.test(await page.textContent('#cv-toast')),
+    `pin when full: ${pinId} is first on Home, ${twelfth} tops More; toast: ` + await page.textContent('#cv-toast'));
+  await page.reload();
+  check(JSON.stringify((await saved()).ids) === JSON.stringify(pm.ids) && (await page.$$eval('#g-kept a.card', (as) => as[0].dataset.game)) === twelfth, 'pin persists after reload');
+  // Unpin from Home (Edit ✕): to the top of More; persists.
+  await page.goto(BASE);
+  await page.click('#mine-edit');
+  check((await page.getAttribute(`.m-row[data-game="${old15[0]}"] .m-rm`, 'aria-label')).endsWith('to More games'), 'Edit ✕ says Move … to More games');
+  await page.click(`.m-row[data-game="${old15[0]}"] .m-rm`);   // old15[0] is 2nd now
+  await page.click('#mine-edit');
+  await page.reload();
+  const um = await saved();
+  check(um.ids.length === 11 && !um.ids.includes(old15[0]) && um.more[0] === old15[0] && (await page.textContent('#mine-n')) === '11 of 12' && (await page.textContent('#more-n')) === String(N - 11),
+    'unpin persists: 11 of 12, the game tops More');
+  // The ripple: cards animate once on load; none on a redraw; none with reduced motion or Effects off.
+  const rip = () => page.evaluate(() => [...document.querySelectorAll('#mine-list > li')].filter((li) => li.getAnimations().length).length);
+  await page.reload();
+  const r1 = await rip();
+  await page.click('#mine-edit'); await page.click('#mine-edit');
+  await page.waitForTimeout(1100);
+  const r2 = await rip();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  const r3 = await rip();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => localStorage.setItem('og.fx.v1', JSON.stringify({ on: false })));
+  await page.reload();
+  const r4 = await rip();
+  await page.evaluate(() => localStorage.removeItem('og.fx.v1'));
+  await page.reload();
+  await page.waitForTimeout(150);
+  await shot('home12-ripple-mid-390', { fullPage: false });
+  check(r1 === 11 && r2 === 0 && r3 === 0 && r4 === 0, `ripple: ${r1} cards on load, ${r2} after Edit, ${r3} with reduced motion, ${r4} with Effects off`);
+  const tap = await page.evaluate(() => { const a = document.querySelector('#mine-list a.game-card'); const r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && a.contains(e)); });
+  check(tap, 'a card can be tapped while it ripples');
   await setMine(ALL);
 
   // ---- offline: both views work with the network off ----
@@ -819,7 +881,7 @@ function check(ok, msg) {
   await page.goto(BASE);
   const offMine = await page.locator('#mine-list a.game-card').count();
   await goCats();
-  check(offMine === N && await page.locator('#groups a.card').count() === N, 'offline: My games and Categories both draw');
+  check(offMine === 12 && await page.locator('#groups .group:not([data-group="kept"]) a.card').count() === N, 'offline: My games (12) and Categories both draw');
   await context.setOffline(false);
 
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`));
