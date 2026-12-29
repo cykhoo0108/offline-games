@@ -2280,7 +2280,7 @@ test('v1.26.0 Mage rewards: Mage pools; Mana Pearl for a Wolf Tooth pick; Spell 
   if (n != null) { D.enter(p, n); assert.equal(p.fight.mana, 7); }
   // Offer text for a spell and its +.
   assert.deepEqual(D.offerText({ t: 'gear', id: 'lance' }).text, '6 mana: Deal 5, Chill +1.');   // v1.132.0: Frost Lance 5
-  assert.equal(D.offerText({ t: 'up', id: 'mirror' }).text, 'Costs 4 mana now, not 5.');
+  assert.equal(D.offerText({ t: 'up', id: 'mirror' }).text, 'Costs 4 mana now, not 5: The foe\u2019s next hit is sent back at it. Then it rests 2 turns.');
   // A save with mana and Aura restores.
   const sv = mageAt('RMO-48213'); sv.fight.mana = 7; sv.fight.aura = 3;
   const back = D.restore(clone(sv));

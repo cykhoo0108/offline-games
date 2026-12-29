@@ -9,6 +9,23 @@ in the menu footer):
 
 
 
+## v1.268.6
+
+- Pip Climb text audit (it_d4b2b9b2; the owner: "items where text does not fit the description when we straight away
+  get a new gear - upgraded version"). Text only, no rule change. Every gear card at base, +, ++ and each path, each
+  die it takes, read against `D.place` (`tests/logic-dicetext.test.js`, which fails on v1.268.5); spells, belt items,
+  artifacts, Trail Gifts and shop items checked by hand. Table: offline-apps-design/pip-ux/text-audit/REPORT.md.
+  - Card text: Big Quiver+ 'Keep X+1 for next turn (a 2nd Aim, 6 at most)' (was ', +1'); Volley 'Deal X. A 2nd die of
+    the same number: deal it +4' (+: +5; the 1st die's hit was not said); Nock+ 'deals the die +1 more, up to 5';
+    Split Arrow+ and Whetstone '(6 at most)'; Tower Shield and its 4 path forms 'Block X−4, at least 1' (a 4 blocks 1);
+    Wide Flame+ 'burn half of X, round down'. Icon text lines to match (`tools/dice-words.txt`).
+  - `D.offerText` upgrade: the whole + rule after what changed ('Takes 1–4 now, not just 1–3: Block that much.',
+    'Costs 2 mana now, not 3: Chill +1.'), from the held card; was only the change (Duck+ lost 'block 1').
+  - Pick screen (`ui/pick.js`): an offer you cannot take (an upgrade with too little gold) still shows its rule and
+    Now / Then; why not goes under it (`.ono`, `css/offer.css`); the screen reader hears both.
+  - `D.fullText` (Magic Quiver's 3 arrows) on the Library card rows (`dice-lib.js`), the drop list and event card picks.
+  - Events: Moss Bowl, Fallen Climber and Still Pool results name the new card's whole rule.
+
 ## v1.268.5
 
 - Bug Path fix: Stamp tree box **Wind Up** now does what its text says (it_239466f3). `logic/step.js` `windUp(t)`:

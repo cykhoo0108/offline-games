@@ -10,6 +10,7 @@
 .pick mark, .gcard .oba mark { background: color-mix(in srgb, var(--gift, #2f7d5b) 22%, var(--card)); color: var(--fg); font-weight: 700; padding: 0 2px; border-radius: 2px; }
 .gcard .oba { display: grid; gap: 2px; font-size: .8rem; line-height: 1.25; text-align: left; }
 .gcard .oba .ob { color: var(--muted); }
+.pick .ono { display: block; margin-top: 2px; font-size: .85rem; font-weight: 700; white-space: normal; }   /* v1.268.6 why you cannot take it, under what it does */
 .pick .ohp { display: block; margin-top: 2px; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .banner .loot .pk-hp { font-variant-numeric: tabular-nums; }
 /* Short text on the pick screens: the offer and the cards to drop wrap to the full rule (the page scrolls). */

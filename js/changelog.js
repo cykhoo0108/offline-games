@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.6', date: '2026-12-29', items: [
+      { g: ['dice'], np: 1, h: 'Upgrades say it all', t: 'Pip Climb: an upgrade or + card now shows its whole rule with the new numbers, not just the change. One you cannot pay for still shows what it does.' },
+      { g: ['dice'], np: 1, h: 'Card words fixed', t: 'Pip Climb: Big Quiver+, Volley, Nock+, Split Arrow+, Whetstone and Tower Shield now say exactly what they do. No change to play.' }
+    ] },
     { version: 'v1.268.5', date: '2026-12-29', items: [
       { g: ['bugpath'], np: 1, h: 'Wind Up fixed', t: 'Bug Path: the Stamp Wind Up box now works as it says. After 3 s with no bug in range, the next stamp hits x1.5. Before, every stamp got it.' }
     ] },
@@ -40,10 +44,6 @@
     { version: 'v1.265.0', date: '2026-12-29', items: [
       { g: ['pippicnic'], h: 'New game: Pip Picnic', t: 'Pip Picnic: tap an ant nest and its ants eat every pixel of their colour they can reach. Other colours are walls, and each nest sends one swarm. 5 levels to try.' }
     ] },
-    { version: 'v1.264.0', date: '2026-12-29', items: [
-      { g: ['pipswap'], h: 'Pip Swap: boards that move', t: 'Pip Swap: 7 new boards. A tin that turns, a table that tips, a seesaw, a tape to the shears, a spinning core, a sleeve with joined edges and dust sheets.' },
-      { g: ['pipswap'], h: 'New shapes and bosses', t: 'Pip Swap: 5 new board shapes and 5 new bosses across the worlds. A new board shows a one-screen tip the first time. Your stars and cleared levels stay.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

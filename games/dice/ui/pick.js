@@ -156,20 +156,21 @@
       var bt = o.t === 'item' || o.t === 'itemup';
       if (bt) hn = { html: '<span class="hints"><span class="hk">' + ic('leaf') + 'Belt: no slot, no die</span></span>', say: '' };
       // v1.268.3 the whole rule (Magic Quiver's arrows, a quest), an upgrade's before / after, what a heal makes your HP.
+      // v1.268.6 one you cannot take yet still says what it does; why not goes under it (was: only why not).
       var hi = o.t === 'up' ? heldAt(s, o.id) : -1, g0 = hi >= 0 ? s.gear[hi] : { id: o.id };
       var ba = o.t === 'up' || o.t === 'itemup' ? upBeforeAfter(s, g0, Object.assign({}, g0, { up: true }), D.CARDS[o.id] ? D.CARDS[o.id].name + '+' : '') : '';
       var more = (card && o.t === 'gear' ? fullRule(s, card) : '') + (/^(rest|meal|heart|train)$/.test(o.t) ? healAfter(s, i) : '');
       return '<button type="button" class="pick' + (no ? ' poor' : '') + (o.t === 'art' ? ' art' : '') + (card ? ' typed' : '') + '" data-i="' + i + '" aria-pressed="' + (i === ui.pickSel) + '"' + (no ? ' aria-disabled="true"' : '') +
-        (card ? ' aria-label="' + esc(t.kind + ': ' + t.name + ' (' + D.typesText(card) + '). ' + (no || t.text) + (hn.say ? ' ' + hn.say : '')) + '"' : '') + '>' + (card ? tyStrip(D.cardTypes(card)) : '') + '<span class="kind">' + esc(t.kind) + '</span>' +
+        (card ? ' aria-label="' + esc(t.kind + ': ' + t.name + ' (' + D.typesText(card) + '). ' + t.text + (no ? ' ' + no : '') + (hn.say ? ' ' + hn.say : '')) + '"' : '') + '>' + (card ? tyStrip(D.cardTypes(card)) : '') + '<span class="kind">' + esc(t.kind) + '</span>' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"' + ((o.t === 'gear' || o.t === 'up' || bt) && D.cardCls(o.id) ? ' data-tint="' + D.cardCls(o.id) + '"' : '') + '><use href="#i-' + (o.t === 'up' ? D.CARDS[o.id].icon : t.icon) + '"/></svg>' +
-        '<span><b>' + esc(t.name) + (card ? tyMark(D.cardTypes(card)) : '') + '</b>' + (ba && !no ? ba : '<span>' + (no ? esc(no) : i === ui.pickSel ? esc(t.text) : bH(t.text)) + '</span>') + more + (hn ? hn.html : '') + '</span></button>';
+        '<span><b>' + esc(t.name) + (card ? tyMark(D.cardTypes(card)) : '') + '</b>' + (ba || '<span>' + (i === ui.pickSel ? esc(t.text) : bH(t.text)) + '</span>') + (no ? '<span class="ono">' + esc(no) + '</span>' : '') + more + (hn ? hn.html : '') + '</span></button>';
     }).join('');
     var needDrop = ui.pickSel >= 0 && D.needsDrop(s, ui.pickSel);
     $('drop').hidden = !needDrop;
     if (needDrop) {
       // v1.34.0 (#2): your gear as the fight shows it (2 a row, the same order), each card with what it does.
       $('drop-list').innerHTML = D.gearOrder(s).map(function (i) {
-        var g = s.gear[i], c = D.card(g, s), full = D.cardText(g, null, s), on = i === ui.dropSel;
+        var g = s.gear[i], c = D.card(g, s), full = D.fullText(g, s), on = i === ui.dropSel;
         // v1.25.0: the starting weapon cannot be dropped.
         if (D.locked(s, i)) return '<button type="button" class="eq gcard locked ty-' + c.types.join(' ty-') + '" disabled aria-label="' + esc(c.name + ': ' + full) + ', your starting weapon: locked">' + cardHead(s, i) + '<p>' + bH(full) + '</p><span class="tagline">' + ic('lock') + 'Locked</span></button>';
         return '<button type="button" class="eq gcard ty-' + c.types.join(' ty-') + '" data-drop="' + i + '" aria-pressed="' + on + '" aria-label="' + esc('Drop ' + c.name + ': ' + full) + '">' + cardHead(s, i) + '<p>' + (on ? esc(full) : bH(full)) + '</p></button>';
@@ -281,7 +282,7 @@
       return '<button type="button" class="pick' + (l.why ? ' poor' : '') + (g ? ' typed' : '') + '" data-ev="' + i + '"' + (l.why ? ' aria-disabled="true"' : '') +
         ' aria-label="' + esc(l.say + (l.why ? '. ' + l.why : l.sub ? ': ' + l.sub : '') + (hn && hn.say ? '. ' + hn.say : '')) + '">' + (g ? tyStrip(c.types) : '') +
         (g ? '<svg viewBox="0 0 24 24" aria-hidden="true"' + (D.cardCls(g.id) ? ' data-tint="' + D.cardCls(g.id) + '"' : '') + '><use href="#i-' + c.icon + '"/></svg>' : '') +
-        '<span><b>' + esc(l.say) + '</b><span>' + (l.why ? esc(l.why) : g ? bH(D.cardText(g, null, s)) : esc(l.sub)) + '</span>' + (hn ? hn.html : '') + '</span></button>';
+        '<span><b>' + esc(l.say) + '</b><span>' + (l.why ? esc(l.why) : g ? bH(D.fullText(g, s)) : esc(l.sub)) + '</span>' + (hn ? hn.html : '') + '</span></button>';
     }).join('');
     $('ev-bag').innerHTML = bag(s);
   }
