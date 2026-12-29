@@ -90,18 +90,18 @@ const saveWith = (ids, extra) => JSON.stringify(Object.assign({ v: 2, best: Obje
       check(await page.locator('#lcard.bc').count() === 1 && /Same board every try/.test(await page.textContent('#lcard')) && /Boss 1/.test(await page.textContent('#lcard h3')), tag + ': a boss card: plum, Boss 1, the same board every try');
       await shot(page, 'boss-card-' + tag);
       await page.click('#lc-go'); await page.waitForSelector('#v-play:not([hidden])');
+      if (await page.isVisible('#btip.show')) await page.click('#bt-ok');   // v1.264.0 Boss 1 is The Turntable: its New board tip first
       const s1 = await S(page);
       check(s1.id === W0.boss[0] && await page.locator('#v-play.bossplay').count() === 1 && /Boss 1/.test(await page.textContent('#lvl')), tag + ': in play: the boss look and its name');
       check(await fits(page), tag + ': the boss board fits');
       await shot(page, 'boss1-play-' + tag);
-      // one swap: the outer ring turns (Spool Wheel)
-      const B = E.level(W0.boss[0]).belt[0].path.map((q) => q[0] * 8 + q[1]);
+      // one swap (v1.264.0 The Turntable; it turns after the 3rd)
       const line = LINES[W0.boss[0]];
       await swap(page, line[0][0], line[0][1]);
       const s2 = await S(page);
       check(s2.used === 1, tag + ': a swap played');
       const ref = E.start(E.level(W0.boss[0]), 1); E.move(ref, line[0][0], line[0][1]);
-      check(B.every((i) => s2.p[i] === ref.p[i]) && s2.p.join() === ref.p.join(), tag + ': the page plays the boss exactly as the engine (belt turned, same drops)');
+      check(s2.p.join() === ref.p.join(), tag + ': the page plays the boss exactly as the engine (same drops)');
       await cx.close();
     }
     // ---- the moth boss: the same board on every try ----

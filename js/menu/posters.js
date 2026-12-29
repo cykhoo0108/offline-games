@@ -2,7 +2,7 @@
 // files: game id -> its poster; none: strip games with no poster yet (they show their icon).
 (function (root) {
   'use strict';
-  var Posters = {"files":{"sudoku":"sudoku.webp","calcudoku":"calcudoku.webp","futoshiki":"futoshiki.webp","skyscrapers":"skyscrapers.webp","hidden":"hidden.webp","letters":"letters.webp","pipparade":"pipparade.webp"},"none":[]};
+  var Posters = {"files":{"pipswap":"pipswap.webp","sudoku":"sudoku.webp","calcudoku":"calcudoku.webp","futoshiki":"futoshiki.webp","skyscrapers":"skyscrapers.webp","hidden":"hidden.webp","letters":"letters.webp"},"none":[]};
   if (typeof module !== 'undefined' && module.exports) module.exports = Posters;
   else root.Posters = Posters;
 })(typeof window !== 'undefined' ? window : globalThis);

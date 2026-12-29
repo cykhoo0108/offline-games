@@ -106,7 +106,7 @@
       if (s.days && typeof s.days === 'object') for (var d in s.days) { var y = s.days[d]; if (/^\d{4}-\d\d-\d\d$/.test(d) && y && y.st >= 1 && y.st <= 3) b.days[d] = { st: y.st | 0, sc: +y.sc || 0 }; }
       var op = s.v === 1 ? oldOpen(b.best) : s.open && typeof s.open === 'object' ? s.open : {};
       for (var o in op) if (op[o] && E.level(+o) && !b.best[o]) b.open[o] = 1;
-      if (okGame(s.cur) && !s.cur.over) { b.cur = E.upgradeGame(s.cur, s.cur.id === 'daily' ? null : E.level(s.cur.id)); if (b.cur.id !== 'daily') b.open[b.cur.id] = 1; }
+      if (okGame(s.cur) && !s.cur.over && (s.cur.id === 'daily' || ((E.level(s.cur.id) || {}).lay || '') === (s.cur.lay || ''))) { b.cur = E.upgradeGame(s.cur, s.cur.id === 'daily' ? null : E.level(s.cur.id)); if (b.cur.id !== 'daily') b.open[b.cur.id] = 1; }
       b.hint = s.hint !== false;
       b.tries = s.tries | 0;
       var m = s.map && typeof s.map === 'object' ? s.map : {};

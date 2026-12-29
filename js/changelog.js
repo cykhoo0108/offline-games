@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.264.0', date: '2026-12-29', items: [
+      { g: ['pipswap'], h: 'Pip Swap: boards that move', t: 'Pip Swap: 7 new boards. A tin that turns, a table that tips, a seesaw, a tape to the shears, a spinning core, a sleeve with joined edges and dust sheets.' },
+      { g: ['pipswap'], h: 'New shapes and bosses', t: 'Pip Swap: 5 new board shapes and 5 new bosses across the worlds. A new board shows a one-screen tip the first time. Your stars and cleared levels stay.' }
+    ] },
     { version: 'v1.263.0', date: '2026-12-29', items: [
       { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'New: Simulate your tries', t: 'Sudoku and 5 maths games: tap Simulate by the timer to copy your board. Try any digit free: no mistakes, nothing checked.' },
       { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'Reset or Submit', t: 'Reset the clone puts your board back. Submit to board puts your tries on it, judged as if typed now. One Undo takes it back.' },
@@ -49,10 +53,6 @@
       { g: ['seabattle'], h: '3 computer levels', t: 'Sea Battle: Easy shoots at random, Fair hunts after a hit, Sharp thinks ahead. Each one still makes mistakes, like a person.' },
       { g: ['seabattle'], h: 'Wins per level', t: 'Sea Battle: Stats count your games and wins vs Easy, Fair and Sharp. Two-player games work as before.' }
     ] },
-    { version: 'v1.255.1', date: '2026-12-29', items: [
-      { g: ['pipswap'], np: 1, h: 'Fairer levels 7 and 81', t: 'Pip Swap: level 7 (Spool it) now also asks for a small felt patch, and level 81 (First thread) has 3 lint on the thread, not 2. Both fit their worlds better.' },
-      { g: ['piprails'], np: 1, h: 'Fairer Night quests', t: 'Pip Rails: some Night map quests ask a new number, so each is about as hard on Night as on Day. The list shows the Night number when you pick Night.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

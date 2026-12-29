@@ -9,6 +9,34 @@ in the menu footer):
 
 
 
+## v1.264.0
+
+- Pip Swap boards (it_04e27ec7; design, mocks and answers: `offline-apps-design/new-ideas/swap-layouts/` NOTES.md,
+  PICKS.md, BUILD.md): 7 board rules and a shape pack, used on 20 levels in place of the plain grid. Level ids,
+  numbers, stars and progress stay; a game in play saved on a level's old board is dropped (`lay`, ps-tiers.js).
+  - Rules, each its own plug-in (`(E, HK)`, node-tested in `tests/logic-pipswap-boards.test.js`): `ps-turn.js` The
+    Turntable (the whole tin turns a quarter right every 3 moves) and The Bobbin Core (the middle 3 x 3 turns every move;
+    the thread waits while the stitch stands up); `ps-gravity.js` The Tilt Table (falls follow the arrow, which turns every
+    3 moves; thimbles leave by the down edge) and The Seesaw (left half down, right half up), both by a frame that maps the
+    board so `ps-fall.js` falls unchanged; `ps-tape.js` The Tape Feed (a row slides right to the shears, what is cut
+    counts); `ps-sleeve.js` The Sleeve (column 8 joins column 1: swaps, lines, neighbours, needles); `ps-dust.js` Dust
+    Sheets (hide a square; a match next to it or a blast lifts it; goal `sheet`). Engine hooks: `fall`, `exits`, `grav`,
+    `runs`, `cover`, `coverNear`; `adjacent(a, b, S)`.
+  - Levels: World 1 Boss 1 The Turntable (was The Spool Wheel), World 2 Boss 1 The Tilt Table (was The Windmill), World 4
+    Boss 2 The Tape Feed (was The Treadle), World 5 Boss 1 The Bobbin Core (was The Turning Hoop), World 8 Boss 2 Dust
+    Sheets (was Moths in the Attic); 33 Bridge, 53 The Seesaw, 54 Crescent, 58 Seesaw thimbles, 73 Spool, 76 Tape run,
+    93 The core, 114 The Sleeve, 118 Round the sleeve, 133 Pouring pot (tilt), 137 Stirring tin (turntable), 152 Dust
+    sheets, 157 Under the sheets, World 1 12 Crossed pins and 14 Diamond. World 1 levels 1-11 stay plain.
+  - Tuned for the casual bot (`tools/pipswap-boards-sim.js`, 200 runs): levels 80-86%, bosses 55-58%; boss lines from
+    `tools/pipswap-boss.js` in `tests/data/pipswap-boss-lines.json`.
+  - Screen (`ps-boards-ui.js`, `boards.css`): the words over the board (Turns in 2, Falls left, 6 sheets left), the
+    board's art (core frame, seam, tape and shears, joined edges, sheets), the Turntable turns the drawing 0.8 s, the core
+    turns its pieces on an arc, falls and exits follow the way down; reduced motion and Effects off land each step at
+    once. A new board's one-screen tip the first time (`ui/boards-tip.js`, kept in `og.pipswap.tips.v1`). How to play:
+    Boards that move. Square words: under a dust sheet, on the tape, falls up, joins column 1.
+  - Tests: `tests/logic-pipswap-boards.test.js`, `tests/e2e-pipswap-boards.js`; the human-bot band tests skip `lay` levels.
+
+
 ## v1.263.0
 
 - Simulate (it_3d0662de) in Sudoku (every level, Daily, Challenge, Cross), CalcuDoku, Futoshiki, Skyscrapers, Hidden Sums

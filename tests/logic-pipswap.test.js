@@ -331,7 +331,7 @@ test('pipswap: the 176 levels are valid: 8 x 8 text, goals that exist on the boa
     assert.ok(open >= 30, lv.n + ': enough squares');
     assert.ok(lv.goals.length >= 1 && lv.goals.length <= 3);
     lv.goals.forEach((g) => {
-      assert.ok(['score', 'collect', 'felt', 'lint', 'knot', 'thimble', 'mold', 'bobbin', 'make', 'thread', 'needle', 'dye', 'combo', 'trunk'].includes(g.t));
+      assert.ok(['score', 'collect', 'felt', 'lint', 'knot', 'thimble', 'mold', 'bobbin', 'make', 'thread', 'needle', 'dye', 'combo', 'trunk', 'sheet'].includes(g.t));
       if (g.t === 'felt') assert.ok(L.felt.some(Boolean)); if (g.t === 'lint') assert.ok(L.lint.some((x, i) => x && !L.mold[i])); if (g.t === 'knot') assert.ok(L.knot.some(Boolean));
       if (g.t === 'mold') assert.ok(L.mold.some(Boolean)); if (g.t === 'bobbin') assert.ok(L.bob.length > 0 && g.n >= L.bob.length);
       if (g.t === 'make') assert.ok(['zip', 'snap', 'spool'].includes(g.sp) && g.n > 0);
@@ -363,7 +363,8 @@ test('pipswap: the 176 levels are valid: 8 x 8 text, goals that exist on the boa
 // World 1 is played by the first-time bot (CASUAL). Bosses: logic-pipswap-tiers.test.js.
 test('pipswap: the human-like bot wins every level within its moves near its band (60 seeds a level)', () => {
   const rate = (lv) => ({ easy: 0.88, medium: 0.7, hard: 0.55 })[E.tierOf(lv.n)];
-  for (const lv of E.LEVELS.filter((l) => !l.boss)) {
+  // v1.264.0 a level on a new board (lay) is tuned for the casual bot instead: tests/logic-pipswap-boards.test.js
+  for (const lv of E.LEVELS.filter((l) => !l.boss && !l.lay)) {
     let won = 0;
     for (let s = 1; s <= 60; s++) if (E.botRun(lv, 31337 + s * 131, { human: W0(lv) === 0 ? 'casual' : true }).won) won++;
     const r = won / 60;
@@ -588,5 +589,5 @@ test('pipswap: wired in: menu (Quick play, daily), stats, precache, light only, 
   assert.ok(/id: 'pipswap', name: 'Pip Swap'[^\n]*group: 'quick', daily: true/.test(menu));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/stats.js'), 'utf8').includes("id: 'pipswap'"));
   const size = ['pipswap.js', 'levels.js', 'ps-art.js', 'ui/core.js', 'ui/map.js', 'ui/board.js', 'ui/steps.js', 'ui/panels.js', 'pipswap.css', 'index.html', 'items.js', 'items-ui.js', 'items.css', 'ps-fall.js', 'ps-thread.js', 'ps-needle.js', 'ps-indigo.js', 'ps-types-ui.js', 'ps-tiers.js', 'ps-belt.js', 'ps-moth.js', 'ps-lid.js', 'ps-boss-ui.js', 'tiers.css'].reduce((n, f) => n + fs.statSync(path.join(ROOT, 'games/pipswap', f)).size, 0);
-  assert.ok(size < 300000, 'small: ' + size);
+  assert.ok(size < 330000, 'small: ' + size);   // v1.264.0: 300000 before the new boards
 });

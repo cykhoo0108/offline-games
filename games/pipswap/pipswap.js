@@ -22,7 +22,10 @@
   // Hooks the level-type files add to: start(S, def), ready(S) once filled, fillAt(S, i) -> piece, canSwap(S, a, b, x, y) -> bool, hit(S, i, v,
   // ev, line), count(S, ev, g), afterMove(S, steps), afterGrow(S, steps), combo(S, ev) a swapped combo, clone(S, C), value(S, ev, a, b, x, y) -> n, snap(S, o),
   // near(S, j, v) -> false: a match of v next to the lint at j leaves it (v1.238.0 trunks), lint(S, i, ev) -> true: the layer taken at i is not lint.
-  var HK = { start: [], ready: [], fillAt: [], canSwap: [], hit: [], count: [], afterMove: [], afterGrow: [], combo: [], clone: [], value: [], snap: [], near: [], lint: [] };
+  // v1.264.0 boards (ps-gravity.js, ps-sleeve.js, ps-dust.js): fall(S, spawn) -> the fall event (another way down), exits(S) -> squares,
+  // grav(S, i) -> [dr, dc] the way down at i, runs(S, out) -> lines (edges that join), cover(S, i, ev) -> true: a hit at i only
+  // lifts what covers it, coverNear(S, j, ev) a match next to j.
+  var HK = { start: [], ready: [], fillAt: [], canSwap: [], hit: [], count: [], afterMove: [], afterGrow: [], combo: [], clone: [], value: [], snap: [], near: [], lint: [], fall: [], exits: [], grav: [], runs: [], cover: [], coverNear: [] };
   function hook(name) { var a = HK[name], r, args = Array.prototype.slice.call(arguments, 1); for (var k = 0; k < a.length; k++) { var o = a[k].apply(null, args); if (o !== undefined) r = typeof o === 'number' && typeof r === 'number' ? r + o : o; } return r; }
   var ZH = 1, ZV = 2, SNAP = 3;
   var PSFall = root.PSFall || (typeof require === 'function' && typeof module === 'object' ? require('./ps-fall.js') : null);
@@ -90,15 +93,17 @@
   // ---- squares ----
   function rc(i) { return [Math.floor(i / N), i % N]; }
   function open(S, r, c) { return r >= 0 && r < N && c >= 0 && c < N && S.mask[r * N + c] === 1; }
+  // S.wrap (v1.264.0 The Sleeve, ps-sleeve.js): column 8 and column 1 are side by side.
   function nbrs(S, i) {
     var r = Math.floor(i / N), c = i % N, out = [];
     if (open(S, r - 1, c)) out.push(i - N);
     if (open(S, r + 1, c)) out.push(i + N);
-    if (open(S, r, c - 1)) out.push(i - 1);
-    if (open(S, r, c + 1)) out.push(i + 1);
+    if (open(S, r, c - 1)) out.push(i - 1); else if (S.wrap && c === 0 && open(S, r, N - 1)) out.push(i + N - 1);
+    if (open(S, r, c + 1)) out.push(i + 1); else if (S.wrap && c === N - 1 && open(S, r, 0)) out.push(i - N + 1);
     return out;
   }
-  function adjacent(a, b) { return (Math.abs(a - b) === 1 && Math.floor(a / N) === Math.floor(b / N)) || Math.abs(a - b) === N; }
+  function adjacent(a, b, S) { var sr = Math.floor(a / N) === Math.floor(b / N); return (Math.abs(a - b) === 1 && sr) || Math.abs(a - b) === N || !!(S && S.wrap && sr && Math.abs(a - b) === N - 1); }
+  function hid(S, i) { return !!(S.sheet && S.sheet[i]); }   // v1.264.0 under a dust sheet (ps-dust.js)
 
   // ---- new game ----
   // def: a level (LEVELS[n-1]) or a Daily; seed: one per try (Again rolls a new one).
@@ -114,6 +119,7 @@
       thOut: 0, thMade: L.th.length, bobT: def.bob || 10, bobMade: L.bob.length, moldCut: 0, over: null, stars: 0, finish: 0, bought: 0
     };
     if (def.fixed) S.dr = (def.fixed ^ 0x9e3779b9) >>> 0;
+    if (def.lay) S.lay = def.lay;   // v1.264.0 a level on a new board: a game saved on its old board is dropped (ps-tiers.js readSave)
     hook('start', S, def);
     for (var tries = 0; tries < 200; tries++) {
       fill(S, L);
@@ -143,7 +149,7 @@
   }
 
   // ---- lines ----
-  function kat(S, r, c) { return open(S, r, c) ? kind(S.p[r * N + c]) : -1; }
+  function kat(S, r, c) { return open(S, r, c) && !hid(S, r * N + c) ? kind(S.p[r * N + c]) : -1; }
   function runs(S) {
     var out = [], r, c, e, k, j;
     for (r = 0; r < N; r++) for (c = 0; c < N; c = e) {
@@ -156,13 +162,14 @@
       while (k >= 0 && e < N && kat(S, e, c) === k) e++;
       if (k >= 0 && e - r >= 3) { var b = []; for (j = r; j < e; j++) b.push(j * N + c); out.push({ h: 0, cells: b }); }
     }
-    return out;
+    return HK.runs.length ? hook('runs', S, out) || out : out;
   }
   function hasRuns(S) { return runs(S).length > 0; }
   // A line of 3+ through square i (quick check for legal swaps).
   function runAt(S, i) {
     var r = Math.floor(i / N), c = i % N, k = kat(S, r, c), a, b;
     if (k < 0) return false;
+    if (S.wrap) return runs(S).some(function (x) { return x.cells.indexOf(i) >= 0; });
     for (a = c; kat(S, r, a - 1) === k; a--);
     for (b = c; kat(S, r, b + 1) === k; b++);
     if (b - a >= 2) return true;
@@ -202,7 +209,7 @@
   function movable(v) { return v >= 0 && !knotted(v); }
   function combo(a, b) { return isSpool(a) && kind(b) >= 0 || isSpool(b) && kind(a) >= 0 || isSpool(a) && isSpool(b) || (special(a) && special(b)); }
   function canSwap(S, a, b) {
-    if (S.over || a === b || !adjacent(a, b) || !S.mask[a] || !S.mask[b]) return false;
+    if (S.over || a === b || !adjacent(a, b, S) || !S.mask[a] || !S.mask[b]) return false;
     var x = S.p[a], y = S.p[b];
     if (!movable(x) || !movable(y)) return false;
     var hs = hook('canSwap', S, a, b, x, y); if (hs !== undefined) return hs;
@@ -219,6 +226,7 @@
       var c = i % N;
       if (c < N - 1 && canSwap(S, i, i + 1)) out.push([i, i + 1]);
       if (i + N < N * N && canSwap(S, i, i + N)) out.push([i, i + N]);
+      if (S.wrap && c === N - 1 && canSwap(S, i, i - N + 1)) out.push([i, i - N + 1]);
     }
     return out;
   }
@@ -257,6 +265,7 @@
     while (q.length) {
       var i = q.shift();
       if (seen[i]) continue; seen[i] = 1;
+      if (HK.cover.length && hook('cover', S, i, ev)) continue;
       var v = S.p[i];
       if (v < 0) { lint(i); continue; }
       if (isThimble(v) || fixed(v)) continue;
@@ -269,7 +278,8 @@
       var k = kind(v); if (k >= 0) ev.kinds[k]++;
     }
     // lint next to a matched square loses a layer (blasts hit lint directly, above)
-    (matched || []).forEach(function (i) { nbrs(S, i).forEach(function (j) { if (S.p[j] < 0 && S.lint[j] && !(HK.near.length && hook('near', S, j, S.p[i]) === false)) lint(j); }); });
+    (matched || []).forEach(function (i) { nbrs(S, i).forEach(function (j) { if (S.p[j] < 0 && S.lint[j] && !hid(S, j) && !(HK.near.length && hook('near', S, j, S.p[i]) === false)) lint(j); }); });
+    if (HK.coverNear.length) (matched || []).forEach(function (i) { nbrs(S, i).forEach(function (j) { if (!line[j]) hook('coverNear', S, j, ev); }); });   // after the lint: a sheet lifts first
     ev.cleared.forEach(function (i) { S.p[i] = EMPTY; });
     spots.forEach(function (s) { S.p[s.i] = s.v; ev.made.push({ i: s.i, v: s.v }); });
     // lint gone: the square is empty and will fill
@@ -294,7 +304,11 @@
   function makeKind(v) { var sp = spec(v); return sp === 4 ? 'spool' : sp === SNAP ? 'snap' : sp ? 'zip' : ''; }
 
   // ---- falling ---- (ps-fall.js: the refill, the Candy Crush way)
-  function fall(S) { return PSFall.fall(S, spawn); }
+  function fall(S) { return HK.fall.length && hook('fall', S, spawn) || PSFall.fall(S, spawn); }
+  // the way down at square i: [1, 0] but on a tilt table or a seesaw (ps-gravity.js)
+  var DOWN = [1, 0];
+  function grav(S, i) { return HK.grav.length && hook('grav', S, i) || DOWN; }
+  function under(S, i) { var d = grav(S, i), r = Math.floor(i / N) + d[0], c = i % N + d[1]; return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1; }
   function thimbleGoal(S) { for (var g = 0; g < S.goals.length; g++) if (S.goals[g].t === 'thimble') return S.goals[g]; return null; }
   function goalOf(S, t) { for (var g = 0; g < S.goals.length; g++) if (S.goals[g].t === t) return S.goals[g]; return null; }
   function drop(S) { if (S.dr == null) return rnd(S); var o = { rs: S.dr }, x = rnd(o); S.dr = o.rs; return x; }
@@ -308,6 +322,7 @@
   function bobs(S) { var out = []; for (var i = 0; i < N * N; i++) if (S.mask[i] && bob(S.p[i])) out.push(i); return out; }
   // The lowest square of each column is its exit: a thimble there leaves the board (not a needle eye's way in).
   function exits(S) {
+    if (HK.exits.length) { var h = hook('exits', S); if (h) return h; }
     var out = [], from = (S.eyes || []).map(function (e) { return e[0]; });
     for (var c = 0; c < N; c++) for (var r = N - 1; r >= 0; r--) if (S.mask[r * N + c]) { if (from.indexOf(r * N + c) < 0) out.push(r * N + c); break; }
     return out;
@@ -325,7 +340,7 @@
   function snap(S) { var o = { p: S.p.slice(), felt: S.felt.slice(), lint: S.lint.slice(), mold: (S.mold || []).slice() }; hook('snap', S, o); return o; }
   function move(S, a, b) {
     var steps = [];
-    if (S.over || !S.mask[a] || !S.mask[b] || !adjacent(a, b) || !movable(S.p[a]) || !movable(S.p[b])) return { ok: false, steps: steps };
+    if (S.over || !S.mask[a] || !S.mask[b] || !adjacent(a, b, S) || !movable(S.p[a]) || !movable(S.p[b])) return { ok: false, steps: steps };
     if (!canSwap(S, a, b)) { steps.push({ type: 'back', a: a, b: b }); return { ok: false, steps: steps }; }
     var x = S.p[a], y = S.p[b];
     S.p[a] = y; S.p[b] = x;
@@ -425,7 +440,7 @@
     if (!S.mold) return null;
     var at = [], i;
     for (i = 0; i < N * N; i++) if (S.mold[i]) nbrs(S, i).forEach(function (j) {
-      var v = S.p[j]; if (!S.lint[j] && kind(v) >= 0 && !special(v) && !knotted(v) && !bob(v) && at.indexOf(j) < 0) at.push(j);
+      var v = S.p[j]; if (!S.lint[j] && !hid(S, j) && kind(v) >= 0 && !special(v) && !knotted(v) && !bob(v) && at.indexOf(j) < 0) at.push(j);
     });
     if (!at.length) return null;
     var j2 = at[Math.floor(rnd(S) * at.length)];
@@ -441,7 +456,7 @@
     S.left = S.moves;
     while (S.moves > 0 && n < 60 && !S.noFinish) {
       var pool = [];
-      for (var i = 0; i < N * N; i++) if (S.mask[i] && kind(S.p[i]) >= 0 && !special(S.p[i]) && !knotted(S.p[i]) && !bob(S.p[i])) pool.push(i);
+      for (var i = 0; i < N * N; i++) if (S.mask[i] && kind(S.p[i]) >= 0 && !special(S.p[i]) && !knotted(S.p[i]) && !bob(S.p[i]) && !hid(S, i)) pool.push(i);
       if (!pool.length) break;
       var at = pool[Math.floor(rnd(S) * pool.length)];
       S.p[at] = make(kind(S.p[at]), n % 2 ? ZV : ZH);
@@ -468,7 +483,7 @@
   function shuffle(S) {
     S.shuffles++;
     var at = [], i, t;
-    for (i = 0; i < N * N; i++) if (S.mask[i] && movable(S.p[i]) && !isThimble(S.p[i]) && !fixed(S.p[i])) at.push(i);
+    for (i = 0; i < N * N; i++) if (S.mask[i] && movable(S.p[i]) && !isThimble(S.p[i]) && !fixed(S.p[i]) && !hid(S, i)) at.push(i);
     for (t = 0; t < 80; t++) {
       var vals = at.map(function (j) { return S.p[j]; });
       for (i = vals.length - 1; i > 0; i--) { var j = Math.floor(rnd(S) * (i + 1)), x = vals[i]; vals[i] = vals[j]; vals[j] = x; }
@@ -513,10 +528,10 @@
       else if (g.t === 'bobbin') v += 12 * ev.bob;
       else if (g.t === 'make') v += 6 * ev.made.filter(function (m) { return makeKind(m.v) === g.sp; }).length;
       else if (g.t === 'thimble') {
-        th.forEach(function (t) { var below = 0; for (var j = t + N; j < N * N; j += N) if (ev.cleared.indexOf(j) >= 0) below++; v += 10 * below; });
+        th.forEach(function (t) { var below = 0; for (var j = under(S, t); j >= 0; j = under(S, j)) if (ev.cleared.indexOf(j) >= 0) below++; v += 10 * below; });
         // a thimble swapped down a square (onto its exit: it leaves)
-        if (isThimble(x) && b > a && b - a === N) v += exits(C).indexOf(b) >= 0 ? 25 : 10;
-        if (isThimble(y) && a > b && a - b === N) v += exits(C).indexOf(a) >= 0 ? 25 : 10;
+        if (isThimble(x) && under(S, a) === b) v += exits(S).indexOf(b) >= 0 ? 25 : 10;
+        if (isThimble(y) && under(S, b) === a) v += exits(S).indexOf(a) >= 0 ? 25 : 10;
       }
     });
     // a bobbin about to run out: clear it now
@@ -664,7 +679,7 @@
     runs: runs, groups: groups, hasRuns: hasRuns, canSwap: canSwap, legalMoves: legalMoves, move: move, fall: fall, spawners: function (S) { return PSFall.spawners(S); },
     shuffle: shuffle, exits: exits, met: met, starsFor: starsFor, goalLeft: goalLeft, goalText: goalText, pieceName: pieceName,
     botPick: botPick, botRun: botRun, hint: hint, dayKey: dayKey, daily: daily, rc: rc, adjacent: adjacent,
-    starLeft: starLeft,
+    starLeft: starLeft, count: count, spawn: spawn, grav: grav, under: under, hid: hid, hook: hook,
     STATS: {
       id: 'pipswap', name: 'Pip Swap', href: 'games/pipswap/',
       fields: [{ id: 'played', label: 'Levels played' }, { id: 'won', label: 'Levels won' }, 'winPct', 'streak', 'bestStreak'],
@@ -674,7 +689,7 @@
     }
   };
   // the level-type files: in the page they load before this file and wait in root.PSTypes; in Node they are required here
-  var TYPES = root.PSTypes || (typeof require === 'function' && typeof module === 'object' ? ['./ps-tiers.js', './ps-thread.js', './ps-needle.js', './ps-indigo.js', './ps-belt.js', './ps-moth.js', './ps-lid.js', './ps-attic.js'].map(function (p) { return require(p); }) : []);
+  var TYPES = root.PSTypes || (typeof require === 'function' && typeof module === 'object' ? ['./ps-tiers.js', './ps-thread.js', './ps-needle.js', './ps-indigo.js', './ps-belt.js', './ps-moth.js', './ps-lid.js', './ps-attic.js', './ps-gravity.js', './ps-turn.js', './ps-tape.js', './ps-sleeve.js', './ps-dust.js'].map(function (p) { return require(p); }) : []);
   TYPES.forEach(function (t) { t(E, HK); });
   if (typeof module === 'object' && module.exports) module.exports = E;
   else root.PipSwap = E;

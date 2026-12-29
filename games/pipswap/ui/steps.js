@@ -103,7 +103,12 @@
       rcA = E.rc(s.a); rcB = E.rc(s.b);
       var va = ui.view.p[s.a], vb = ui.view.p[s.b];
       ui.cover[s.a] = ui.cover[s.b] = 1;
-      if (s.type === 'swap') {
+      if (s.type === 'swap' && Math.abs(rcA[1] - rcB[1]) > 1) {   // v1.264.0 The Sleeve: across the join, out one side and in at the other
+        var da = rcB[1] > rcA[1] ? -1 : 1;
+        ui.spr.push({ v: va, keys: [key(0, rcA[0], rcA[1]), key(0.18, rcA[0], rcA[1] + da * 0.5, { a: 0.2, e: 'swap' }), key(0.181, rcB[0], rcB[1] - da * 0.5, { a: 0.2 }), key(0.36, rcB[0], rcB[1], { e: 'swap' })], lift: 1 });
+        ui.spr.push({ v: vb, keys: [key(0, rcB[0], rcB[1]), key(0.18, rcB[0], rcB[1] - da * 0.5, { a: 0.2, e: 'swap' }), key(0.181, rcA[0], rcA[1] + da * 0.5, { a: 0.2 }), key(0.36, rcA[0], rcA[1], { e: 'swap' })] });
+        ui.dur = 0.36;
+      } else if (s.type === 'swap') {
         ui.spr.push({ v: va, keys: [key(0, rcA[0], rcA[1]), key(0.36, rcB[0], rcB[1], { e: 'swap' })], lift: 1 });
         ui.spr.push({ v: vb, keys: [key(0, rcB[0], rcB[1]), key(0.36, rcA[0], rcA[1], { e: 'swap' })] });
         ui.dur = 0.36;
@@ -155,16 +160,18 @@
     } else if (s.type === 'fall') {
       // a button's trip: straight drops (one eased fall, or smooth when more follows), a short diagonal slide, or a
       // needle eye (in at one, out at its twin). Returns how long it takes.
+      // v1.264.0: a straight fall goes any one way (the Tilt Table, the Seesaw: ps-gravity.js), a slide is one square
+      // along it and one to the side
       var slid = false, trip = function (v, start, path) {
         var pts = start.concat(path.map(function (i) { return E.rc(i); })), t = 0, ks = [key(0, pts[0][0], pts[0][1])], j = 1;
         while (j < pts.length) {
           var a = pts[j - 1], b = pts[j], dr = b[0] - a[0], dc = b[1] - a[1];
-          if (dc === 0 && dr === 1) {
-            var e = j; while (e + 1 < pts.length && pts[e + 1][1] === b[1] && pts[e + 1][0] - pts[e][0] === 1) e++;
-            var d = pts[e][0] - a[0]; t += 0.1 + 0.07 * Math.sqrt(d);
+          if (Math.abs(dr) + Math.abs(dc) === 1) {
+            var e = j; while (e + 1 < pts.length && pts[e + 1][0] - pts[e][0] === dr && pts[e + 1][1] - pts[e][1] === dc) e++;
+            var d = Math.abs(pts[e][0] - a[0]) + Math.abs(pts[e][1] - a[1]); t += 0.1 + 0.07 * Math.sqrt(d);
             ks.push(key(t, pts[e][0], pts[e][1], { e: e === pts.length - 1 ? 'fall' : 'in' })); j = e + 1; continue;
           }
-          if (Math.abs(dc) === 1 && dr === 1) { slid = true; t += 0.14; ks.push(key(t, b[0], b[1], { e: 'swap' })); j++; continue; }
+          if (Math.abs(dc) === 1 && Math.abs(dr) === 1) { slid = true; t += 0.14; ks.push(key(t, b[0], b[1], { e: 'swap' })); j++; continue; }
           ks.push(key(t + 0.06, a[0] + 0.4, a[1], { s: 0.3, a: 0, e: 'in' }), key(t + 0.07, b[0] - 0.4, b[1], { s: 0.3, a: 0 }));
           t += 0.15; ks.push(key(t, b[0], b[1], { e: 'out' })); j++;
         }
@@ -178,12 +185,13 @@
       });
       s.spawns.forEach(function (sp) {
         var b = E.rc(sp.i), p0 = E.rc((sp.path || [sp.i])[0]); ui.cover[sp.i] = 1;
-        if (sp.top) ui.dur = Math.max(ui.dur, trip(sp.v, [[p0[0] - sp.d, p0[1]]], sp.path || [sp.i]));
+        var gv = sp.g || [1, 0];
+        if (sp.top) ui.dur = Math.max(ui.dur, trip(sp.v, [[p0[0] - gv[0] * sp.d, p0[1] - gv[1] * sp.d]], sp.path || [sp.i]));
         else { ui.spr.push({ v: sp.v, keys: [key(0, b[0], b[1], { s: 0.2, a: 0 }), key(0.25, b[0], b[1], { e: 'out' })] }); ui.dur = Math.max(ui.dur, 0.25); }
       });
       ui.dur = Math.min(Math.max(ui.dur, 0.15), slid ? 0.9 : 0.4);
     } else if (s.type === 'exit') {
-      s.cells.forEach(function (i) { var p = E.rc(i); ui.cover[i] = 1; ui.spr.push({ v: E.THIMBLE, keys: [key(0, p[0], p[1]), key(0.3, p[0] + 0.7, p[1], { a: 0, e: 'in' })] }); fx('gleam', 0.05, i, { life: 0.4 }); });
+      s.cells.forEach(function (i) { var p = E.rc(i), gv = E.grav(ui.S, i); ui.cover[i] = 1; ui.spr.push({ v: E.THIMBLE, keys: [key(0, p[0], p[1]), key(0.3, p[0] + 0.7 * gv[0], p[1] + 0.7 * gv[1], { a: 0, e: 'in' })] }); fx('gleam', 0.05, i, { life: 0.4 }); });
       ui.dur = 0.32;
     } else if (s.type === 'shuffle') {
       ui.dur = 0.5;
@@ -258,11 +266,17 @@
     var now = performance.now() / 1000, i, r, c, x, y;
     g.setTransform(ui.dpr, 0, 0, ui.dpr, 0, 0); g.clearRect(0, 0, ui.W, ui.H);
     if (ui.cur && ui.shake && T < 0.2 && !calm()) { var k = 2.5 * (1 - T / 0.2); g.translate(Math.round(Math.sin(T * 90) * k), Math.round(Math.cos(T * 77) * k)); }
+    // v1.264.0 The Turntable: the old board turns a quarter to the right, then lands as the new one (ps-boards-ui.js)
+    if (ui.cur && ui.cur.type === 'spin' && T != null) { var sa = Math.PI / 2 * EASE.swap(Math.min(1, T / ui.dur)), cx0 = ui.ox + N * ui.cell / 2, cy0 = ui.oy + N * ui.cell / 2; g.translate(cx0, cy0); g.rotate(sa); g.translate(-cx0, -cy0); }
     A.cloth(g, ui.rowsTxt, ui.ox, ui.oy, ui.cell);
     var after = ui.cur && ui.cur.board && T >= ui.swapFelt ? ui.cur.board : ui.view;
     for (i = 0; i < N * N; i++) if (ui.S.mask[i] && after.felt[i]) A.felt(g, ui.ox + (i % N) * ui.cell + ui.cell / 2, ui.oy + Math.floor(i / N) * ui.cell + ui.cell / 2, ui.cell, after.felt[i]);
-    if (ui.S.goals.some(function (q) { return q.t === 'thimble'; })) E.exits(ui.S).forEach(function (j) { A.exit(g, ui.ox + (j % N) * ui.cell + ui.cell / 2, ui.oy + Math.floor(j / N) * ui.cell + ui.cell + 3, ui.cell); });
-    TU.under(g, ui.S, after, ui.ox, ui.oy, ui.cell);
+    // exit marks on the down side of each exit (v1.264.0: the way down can turn, E.grav)
+    if (ui.S.goals.some(function (q) { return q.t === 'thimble'; })) E.exits(ui.S).forEach(function (j) {
+      var gv = E.grav(ui.S, j), cx = ui.ox + (j % N) * ui.cell + ui.cell / 2 + gv[1] * (ui.cell / 2 + 3), cy = ui.oy + Math.floor(j / N) * ui.cell + ui.cell / 2 + gv[0] * (ui.cell / 2 + 3);
+      g.save(); g.translate(cx, cy); g.rotate(Math.atan2(gv[0], gv[1]) - Math.PI / 2); A.exit(g, 0, 0, ui.cell); g.restore();
+    });
+    TU.under(g, ui.S, after, ui.ox, ui.oy, ui.cell); BU.under(g, ui.S, after, ui.ox, ui.oy, ui.cell);
     ui.S.eyes.forEach(function (e, k) { A.eye(g, ui.ox + (e[0] % N) * ui.cell + ui.cell / 2, ui.oy + Math.floor(e[0] / N) * ui.cell + ui.cell / 2, ui.cell, false, k); A.eye(g, ui.ox + (e[1] % N) * ui.cell + ui.cell / 2, ui.oy + Math.floor(e[1] / N) * ui.cell + ui.cell / 2, ui.cell, true, k); });
     // the hint: two squares outlined in gold, a slow pulse (still with reduced motion)
     if (ui.hintPair && !ui.cur) {
