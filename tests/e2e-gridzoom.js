@@ -15,12 +15,13 @@ const OUT = process.argv[2] || path.join(process.env.KIROCREW_SCRATCH || ROOT, '
 const PORT = freePortSync();
 const BASE = `http://127.0.0.1:${PORT}/${path.basename(ROOT)}/`;
 
-// size: the #level value for the big board; tip: under 34 px at 320 x 568, so the tip shows.
+// size: the #level value for the big board; tip: the tip shows at 320 x 568 (under 34 px, and since v1.275.1 only with
+// room for it under the board: the number keys stay on the first screen). Sudoku, Futoshiki and Skyscrapers show it at 640.
 const GAMES = [
-  { id: 'sudoku', q: '?p=E-1', cell: '#board .cell', sel: '#board .cell.sel', tip: true, notes: true },
+  { id: 'sudoku', tip640: true, q: '?p=E-1', cell: '#board .cell', sel: '#board .cell.sel', tip: false, notes: true },
   { id: 'calcudoku', size: '7', cell: '#board .cell', sel: '#board .cell.sel', tip: false, notes: true },
-  { id: 'futoshiki', size: '7', cell: '#board .cell', sel: '#board .cell.sel', tip: true, notes: true },
-  { id: 'skyscrapers', size: '7', cell: '#board .cell', sel: '#board .cell.sel', tip: true, notes: true },
+  { id: 'futoshiki', tip640: true, size: '7', cell: '#board .cell', sel: '#board .cell.sel', tip: false, notes: true },
+  { id: 'skyscrapers', tip640: true, size: '7', cell: '#board .cell', sel: '#board .cell.sel', tip: false, notes: true },
   { id: 'hidden', q: '?p=D4-00001', cell: '#sheet .box', sel: '#sheet .box.on', tip: true, notes: false }
 ];
 
@@ -48,9 +49,9 @@ function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (ok) p
     const box = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, r: b.right, b: b.bottom }; };
     const btn = document.querySelector('.gz-btn'), tip = document.querySelector('.gz-tip'), view = document.querySelector('.gz-view');
     const code = document.getElementById('code');
-    return { cell: box(G.cell), view: box('.gz-view'), pad: box('#pad'), undo: box('#undo'), sel: box(G.sel),
+    return { cell: box(G.cell), view: box('.gz-view'), tipBox: tip && !tip.hidden && getComputedStyle(tip).visibility !== 'hidden' ? box('.gz-tip') : null, pad: box('#pad'), undo: box('#undo'), sel: box(G.sel),
       shown: !!btn && !btn.hidden && btn.offsetParent !== null, pressed: btn && btn.getAttribute('aria-pressed'),
-      inBar: !!btn && !!btn.closest('#sim-bar'), tip: !!tip && !tip.hidden, on: view.classList.contains('gz-on'),
+      inBar: !!btn && !!btn.closest('#sim-bar'), tip: !!tip && !tip.hidden && getComputedStyle(tip).visibility !== 'hidden', on: view.classList.contains('gz-on'),
       sx: view.scrollLeft, sy: view.scrollTop, codeCut: code.scrollWidth > code.clientWidth + 1 || code.getBoundingClientRect().right > code.parentNode.getBoundingClientRect().right + 1,
       docW: document.documentElement.scrollWidth };
   }, G);
@@ -62,7 +63,10 @@ function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (ok) p
         const { p, ctx } = await open(G, 320, 568, scheme);
         const a = await look(p, G);
         check(a.shown && a.pressed === 'false' && !a.on && a.cell.w < 44, `${tag}: Zoom shows, off, squares ${a.cell.w.toFixed(1)} px`);
-        check(a.tip === G.tip, `${tag}: tip ${G.tip ? 'suggests Zoom (under 34 px)' : 'stays away (34 px or more)'}`);
+        check(a.tip === G.tip, `${tag}: tip ${G.tip ? 'suggests Zoom (under 34 px)' : 'stays away (34 px or more, or no room under the board)'}`);
+        // v1.275.1: the tip sits under the board (never over a square) and off the number keys.
+        if (a.tipBox) check(a.tipBox.y >= a.view.b && (a.pad.b <= a.tipBox.y || a.pad.y >= a.tipBox.b),
+          `${tag}: the tip sits under the board, off the squares and the keys (tip ${a.tipBox.y.toFixed(0)}-${a.tipBox.b.toFixed(0)}, board bottom ${a.view.b.toFixed(0)}, keys ${a.pad.y.toFixed(0)}-${a.pad.b.toFixed(0)})`);
         check(!a.codeCut && a.docW <= 320, `${tag}: puzzle code fits and the page is no wider than 320`);
         await p.click('.gz-btn');
         const b = await look(p, G);
@@ -116,10 +120,27 @@ function check(ok, msg) { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (ok) p
         await ctx.close();
       }
     }
+    // v1.275.1 the tip at 320 x 640: a line under the board, off the squares, the keys still on the first screen; a tap
+    // on the board closes it and keeps its room (the keys do not jump), and so does Zoom.
+    for (const G of GAMES.filter((g) => g.tip640)) {
+      const { p, ctx } = await open(G, 320, 640);
+      const a = await look(p, G);
+      check(a.tip && a.tipBox && a.tipBox.y >= a.view.b && a.pad.y >= a.tipBox.b && a.pad.b <= 641,
+        `${G.id} 320 x 640: the tip is under the board and the keys stay on screen (tip ${a.tipBox ? a.tipBox.y.toFixed(0) + '-' + a.tipBox.b.toFixed(0) : '-'}, board bottom ${a.view.b.toFixed(0)}, keys ${a.pad.y.toFixed(0)}-${a.pad.b.toFixed(0)})`);
+      const hit = await p.evaluate((G) => { const c = document.querySelector(G.cell), r = c.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest(G.cell.split(' ').pop()); }, G);
+      check(hit, `${G.id} 320 x 640: the first square takes a tap`);
+      await p.click(G.cell);
+      const b = await look(p, G);
+      check(!b.tip && Math.abs(b.pad.y - a.pad.y) < 1 && Math.abs(b.undo.y - a.undo.y) < 1, `${G.id} 320 x 640: a tap on the board closes the tip, the keys do not move`);
+      await p.click('.gz-btn');
+      const c = await look(p, G);
+      check(c.on && Math.abs(c.pad.y - a.pad.y) < 1, `${G.id} 320 x 640: Zoom after the tip, the keys still do not move`);
+      await ctx.close();
+    }
     // "No thanks": the tip goes and stays gone; Zoom stays off.
     {
       const G = GAMES[2];
-      const { p, ctx } = await open(G, 320, 568);
+      const { p, ctx } = await open(G, 320, 640);
       await p.click('.gz-tip .gz-no');
       let c = await look(p, G);
       check(!c.tip && !c.on && c.shown, 'futoshiki: No thanks closes the tip, Zoom stays off and still offered');

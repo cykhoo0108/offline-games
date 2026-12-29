@@ -129,6 +129,9 @@ select.btn { padding-right: 10px; }
   padding: 20px;
 }
 .overlay.show { display: flex; }
+/* v1.275.1: a box a new player meets before the first move (Pip Delve's Easy or Normal, Mancala's Who plays?)
+   keeps the header's Exit on top, so the way back to the menu is never covered. */
+body:has(.overlay.show[data-keep-exit]) .bar a[data-exit] { position: relative; z-index: 11; }
 .overlay .panel {
   background: var(--card);
   border: 1px solid var(--fg);

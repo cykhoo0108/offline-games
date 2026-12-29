@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.275.1', date: '2026-12-30', items: [
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], h: 'Zoom tip under the board', t: 'Sudoku and 4 maths games: the Small squares? tip now sits under the board, only when the keys still fit. It never covers a square.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], np: 1, h: 'Zoom keeps up', t: 'Zoomed boards: when a quick slide stops short, the board still brings the chosen square fully into view.' },
+      { g: ['pipdelve', 'mancala'], h: 'Exit always works', t: 'Pip Delve and Mancala: Exit at the top works while the first Easy or Normal and Who plays? boxes are open.' }
+    ] },
     { version: 'v1.275.0', date: '2026-12-30', items: [
       { g: ['sudoku'], np: 1, h: 'Sudoku Zoom on phones', t: 'Sudoku: on a small phone, tap Zoom by the timer for big squares. Drag the board to move round it. The number keys stay put.' },
       { g: ['calcudoku', 'futoshiki', 'skyscrapers'], np: 1, h: 'Zoom for big grids', t: 'CalcuDoku, Futoshiki and Skyscrapers: 6 \u00d7 6 and 7 \u00d7 7 boards get Zoom on small phones. The square you pick stays in view, by tap or arrow keys.' },
@@ -51,10 +56,6 @@
     ] },
     { version: 'v1.268.5', date: '2026-12-29', items: [
       { g: ['bugpath'], np: 1, h: 'Wind Up fixed', t: 'Bug Path: the Stamp Wind Up box now works as it says. After 3 s with no bug in range, the next stamp hits x1.5. Before, every stamp got it.' }
-    ] },
-    { version: 'v1.268.4', date: '2026-12-29', items: [
-      { g: ['dice'], np: 1, h: 'Slow Bloom pays off', t: 'Pip Climb: Slow Bloom comes only while your weapon is plain or \u2212. The floor 2 boss lifts it 3 steps; a step past ++ is a free notch.' },
-      { g: ['dice'], np: 1, h: 'Path pick kept', t: 'Pip Climb: a weapon that jumps past + at a boss still gets its path pick.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

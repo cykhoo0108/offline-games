@@ -9,6 +9,26 @@ in the menu footer):
 
 
 
+## v1.275.1
+
+- Release gate fixes for v1.275.0 (it_ff28bfa2; offline-apps-design/reviews/release-check-v1.275.0.md):
+  - Grid Zoom tip (`css/grid-zoom.css`, `js/grid-zoom.js` `tipFit`): the one-time "Small squares?" tip is its own line
+    under the board (was absolute over the top of it and took the taps meant for the squares: e2e-link2, e2e-link4,
+    e2e-sudoku-learn). As wide as the board, never wider; the words wrap before the buttons; 52 px. It shows only when
+    the number keys (`#pad`, or `keys`) still end on the first screen with it, so on 320 x 568 Sudoku, Futoshiki and
+    Skyscrapers show just the Zoom button (they show the tip at 320 x 640; Hidden Sums, keys above the sheet, at both).
+    Once shown, closing it (a board tap, Zoom in, No thanks) keeps its room for the visit (`.gz-spent`), so the keys
+    never jump. Sudoku Learn's lesson board has no Zoom and no tip.
+  - Grid Zoom scroll (`js/grid-zoom.js`): 700 ms after a smooth scroll to the selected square, a last check lands it
+    at once. A cut-short smooth scroll (the cell's own focus scroll in `js/latin-ui.js`, a busy phone) had left the
+    square half out of view (gate: Futoshiki dark 320 stopped at 23, 7).
+  - Exit over first-visit boxes (`css/common.css` `.overlay[data-keep-exit]`): Pip Delve's Easy or Normal box (v1.272.0)
+    and Mancala's Who plays? box (v1.271.0) covered the header Exit, so a new player could not leave; Exit now stays on
+    top of those two boxes (e2e-exit).
+  - Tests: e2e-gridzoom checks the tip at 320 x 640 (under the board, keys on screen, first square takes a tap, keys
+    still after a tap and Zoom) and no tip without room at 320 x 568; e2e.js pause at 320 allows
+    the puzzle code line the Zoom adds (info row 68 px; panel, Resume and Pause fit as before).
+
 ## v1.275.0
 
 - Phone Zoom and pan for the number-grid games, from the gamer review (it_c8d42991; offline-apps-design/reviews/gamer-review-2026-12-30/FIX-grid-zoom.md):

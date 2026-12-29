@@ -29,12 +29,16 @@
 .gz-view.gz-on > .sheet { width: max-content; min-width: 100%; overflow: visible; box-sizing: border-box; }
 .simulating .gz-view.gz-on { outline: 3px dashed var(--sim); outline-offset: 3px; }   /* the board's own Simulate edge is clipped: the view shows it */
 
-/* The tip: over the top of the board until a choice (or a tap on the board). */
-.gz-tip { position: absolute; z-index: 1; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px);
-  display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; box-sizing: border-box;
+/* The tip: its own line just under the board, never over a square. v1.275.1: it was over the top of the board and
+   took the taps meant for the squares under it. As wide as the board, never wider (width 0, min-width 100%); the
+   words wrap before the buttons do. Once closed it keeps its room for the visit (.gz-spent), so nothing jumps. */
+.gz-tip { position: relative; margin: 6px 0 0; width: 0; min-width: 100%; justify-content: center;
+  display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 8px; box-sizing: border-box;
   background: var(--card); color: var(--fg); border: 1px solid var(--fg); border-radius: var(--radius); box-shadow: var(--shadow);
   font-size: var(--fs-play); }
+.gz-tip.gz-spent { visibility: hidden; }
 .gz-tip[hidden] { display: none; }
-.gz-tip .btn { min-height: 44px; padding: 4px 10px; font-size: var(--fs-play); white-space: nowrap; }
+.gz-tip > span { flex: 0 1 auto; min-width: 0; line-height: 1.2; }   /* the words wrap before the buttons do */
+.gz-tip .btn { min-height: 44px; padding: 4px 8px; font-size: var(--fs-play); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .gz-tip:not([hidden]) { animation: gz-in .2s ease-out; } }
-@keyframes gz-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+@keyframes gz-in { from { opacity: 0; transform: translateY(-6px); } }
