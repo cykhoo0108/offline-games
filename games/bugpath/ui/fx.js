@@ -501,8 +501,10 @@
 
   // Engine events -> UI effects. Each engine event is read once (seenFx); nothing is written back.
   var seedN = 0;
+  var SHOTS = { point: 1, fly: 1, bolt: 1, flame: 1, spark: 1, spray: 1, silk: 1, wind: 1 };   // a tower fires (one sound)
   function fromEngine(f) {
     var x = P(f.x), y = P(f.y), fc = Math.floor(f.fx), fr = Math.floor(f.fy);
+    if (window.SFX) { if (SHOTS[f.k] && !f.land) SFX.play('shoot'); else if (f.k === 'pop') SFX.play('squish'); }   // v1.253.0 js/sfx.js rate-limits them
     var tw = f.fx != null ? BP.towerAt(UI.s, fc, fr, UI.s.split[fc + ',' + fr] ? (f.fx - fc >= 0.5 ? 1 : 0) + (f.fy - fr >= 0.5 ? 2 : 0) : null) : null;
     if (f.k === 'fly') { addFx('fly', f.t, { x: x, y: y, fx: P(f.fx), fy: P(f.fy), id: f.id, kind: f.kind }); return; }   // v1.145.1 a thrown shot on its way
     if (f.land) return landFx(f, x, y, tw);

@@ -60,6 +60,12 @@
       <button type="button" class="btn" id="fx-toggle" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well">Effects</button>
       <button type="button" class="btn" id="fx-haptic" data-fx-haptic aria-pressed="false" hidden title="A short buzz with each effect">Vibrate</button>
     </div>
+    <!-- v1.253.0 Sound effects (js/sfx.js): made by code, no sound files. On by default; the iPhone silent switch mutes it. -->
+    <p class="cfg-l" id="cfg-sx">Sound <span class="tag">New</span></p>
+    <div class="cfg-row sx-row">
+      <button type="button" class="btn" id="sx-toggle" data-sfx-toggle aria-pressed="true" title="Small sounds in Pip Climb, Bug Path, Pip Swap, Pip Parade, Sudoku and Klondike">Sound effects</button>
+      <label class="sx-vol" for="sx-vol"><span>Volume</span><input type="range" id="sx-vol" data-sfx-vol min="0" max="100" step="5" value="70"></label>
+    </div>
     <p class="cfg-l" id="cfg-th">Light or dark</p>
     <div class="theme-switch" role="group" aria-label="Theme" data-theme-switch>
       <button type="button" class="btn" data-theme-set="auto" aria-pressed="true" title="Follow the phone's light or dark setting">Auto</button>
@@ -193,6 +199,7 @@
   <script defer src="js/whatsnew-card.js"></script>
   <script defer src="js/offline-ui.js"></script>
   <script defer src="js/app.js" data-root="./"></script>
+  <script defer src="js/sfx.js"></script>
   <script defer src="js/mail.js"></script>
   <script defer src="js/link-data.js"></script>
   <script defer src="js/link.js"></script>

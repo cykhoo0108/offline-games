@@ -74,6 +74,7 @@
     var x = ux(el), y = uy(el) + el.offsetHeight * .55, hug = hero && e.k === 'hurt' && !e.n && !e.soak;
     if (heal) { v.rx.push({ t0: vt, stop: 0, kb: 0, col: 'green' }); if (!c) ring(x, uy(el) + el.offsetHeight - 6, '70,190,110', 500); }
     else if (!hug) {
+      if (window.SFX) SFX.play(s.p === 3 ? 'crit' : 'hit');   // v1.253.0 js/sfx.js
       v.rx.push({ t0: vt, stop: s.stop, kb: s.quiet ? 2 : s.kb, dir: hero ? -1 : 1, col: hero ? 'red' : 'white', big: s.p });
       if (!c) sparks(x + (hero ? 14 : -14), y, s.quiet ? 4 : [6, 7, 10, 16][s.p] || 7, hero ? 'red' : s.gold || s.p === 3 ? 'gold' : 'white', s.quiet ? 220 : 320);
       if (!c && s.m === 'bolt' && s.by) { var b = uEl(s.by); if (b) U.cfx.push({ k: 'bolt', t0: vt, d: 160, x0: ux(b) + 12, y0: uy(b) + 30, x1: x, y1: y }); }

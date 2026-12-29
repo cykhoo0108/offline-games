@@ -17,7 +17,7 @@
   priv.tutHint = tutHint;
   // ---- run over ----
   function finish() {
-    var s = ui.S;
+    var s = ui.S, fresh = !s.recorded;
     if (s.echo && priv.echoFinish) priv.echoFinish(s);   // v1.234.0 the Echo Tower pays nothing: its week's best only (ui/echo.js)
     if (!s.recorded) {
       s.recorded = true;
@@ -65,6 +65,7 @@
     render();
     window.scrollTo(0, 0);
     if (window.FX) { if (s.over.won) FX.confetti && FX.confetti(); }
+    if (window.SFX && fresh) SFX.play(s.over.won ? 'win' : 'lose');   // v1.253.0 once, not on a reload
   }
   function renderOver() {
     var s = ui.S, o = s.over, sc = D.score(s);

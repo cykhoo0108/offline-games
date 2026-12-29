@@ -50,6 +50,7 @@
   function endPanel() {
     if (!ui.S || !ui.S.over || vPlay.hidden) return;
     if (ui.S.calm && ui.calmPanel) { ui.calmPanel(); return; }   // v1.234.0 ui/calm.js
+    if (window.SFX && ui.S.over === 'won') SFX.play('win');   // v1.253.0
     var won = ui.S.over === 'won', daily = ui.S.id === 'daily', boss = !daily && E.isBoss(ui.S.id), nx = daily ? 0 : E.after(sv, ui.S.id);
     // v1.198.0: a boss win has its own panel (tiers.css .ov-boss): a plum card, a gold ring, the world's bosses beaten
     ov.classList.toggle('ov-boss', boss && won);

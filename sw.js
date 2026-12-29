@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.252.0';
+const CACHE_VERSION = 'v1.253.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -105,6 +105,7 @@ const PRECACHE = [
   './passport/',
   './passport/index.html',
   './js/fx.js',
+  './js/sfx.js',
   './js/facetoface.js',
   './js/theme.js',
   './js/menu/core.js',
@@ -142,12 +143,12 @@ const PRECACHE = [
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
   './img/posters/sudoku.webp',
-  './img/posters/codewords.webp',
-  './img/posters/porch-v1.249.0.webp',
-  './img/posters/chess-v1.248.0.webp',
-  './img/posters/xiangqi.webp',
-  './img/posters/piphatchery.webp',
+  './img/posters/klondike.webp',
+  './img/posters/pipswap.webp',
   './img/posters/dice.webp',
+  './img/posters/bugpath.webp',
+  './img/posters/pipparade.webp',
+  './img/posters/codewords.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',

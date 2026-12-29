@@ -296,6 +296,7 @@
     }).join('') + '</ul>';
   }
   function renderTray(rolled) {
+    if (rolled && window.SFX) SFX.play('dice');   // v1.253.0 a new roll (js/sfx.js)
     if (cur().fight && cur().fight.hands) { renderHand(rolled); return; }   // v1.70.0
     var s = cur(), f = s.fight, items = [], tray = $('tray');
     var step = ui.T ? ui.TUT[ui.tutStep] : null, endBtn = $('end');

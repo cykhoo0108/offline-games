@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.249.0', date: '2026-12-29', items: [
+      { g: ['porch'], h: 'Group play: one reads, all answer', t: 'Pip Porch: new Play style. In Group, one reads a card and everyone answers in turn round the table, then the phone moves on. Pairs is the old way.' },
+      { g: ['porch'], h: 'Pick your categories', t: 'Pip Porch: every card has a category, like Childhood, Dreams or Culture & Travel. Turn off the ones you do not want. Your pick is kept.' },
+      { g: ['porch'], h: '601 cards from all over', t: 'Pip Porch: 415 new cards, over 130 a level in each deck. Food, festivals and stories from many places, and many cards anyone can answer.' },
+      { g: ['porch'], h: 'More for grown-ups', t: 'Pip Porch: the Adults deck adds Love & Romance and Intimacy: first kisses, love languages, trust. Kind and never graphic. Never in Family.' }
+    ] },
     { version: 'v1.248.0', date: '2026-12-29', items: [
       { g: ['chess'], h: 'New: Chess puzzles', t: 'Chess: pick Puzzles in the New game box. 230 puzzles: Mate in 1, 2, 3, 4-5, and Stop the mate, where you find the one safe move.' },
       { g: ['chess'], h: 'Many kinds of mate', t: 'Chess puzzles: Mate in 1 mixes 14 kinds of mate, from back rank and smothered to promotion and double check. The card names each one.' },

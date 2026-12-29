@@ -16,8 +16,9 @@
   function endPanel() { return ui.endPanel.apply(this, arguments); }
   // ---- playing the steps ----
   function play(steps, words) {
-    ui.busy = true; ui.queue = steps.slice(); ui.queue.words = words;
+    ui.busy = true; ui.queue = steps.slice(); ui.queue.words = words; ui.chain = 0;
     if (calm()) {
+      if (window.SFX && steps.some(function (s) { return s.type === 'clear'; })) SFX.play('match', { combo: 1 });   // v1.253.0 one sound
       while (ui.queue.length) { var s = ui.queue.shift(); enter(s); land(s); }
       ui.cur = null; done(words); return;
     }
@@ -34,6 +35,7 @@
     var now = at != null ? at : performance.now();
     if (ui.cur.type === 'finish' && !ui.fast) ui.fast = { end: now + BONUS * 1000 };
     enter(ui.cur);
+    if (ui.cur.type === 'clear' && window.SFX && !ui.fast) SFX.play('match', { combo: ++ui.chain });   // v1.253.0 each cascade step a note higher (1-5)
     var nf = ui.fxs.length;
     build(ui.cur); ui.t0 = now; ui.spd = 1;
     if (ui.fast) {

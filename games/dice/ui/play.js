@@ -289,6 +289,7 @@
     if (ui.T) ui.tutStep++;
     save();
     renderFight();
+    if (window.SFX) SFX.play('dice');
     out.forEach(function (o) {
       var el = document.querySelector('#tray .die[data-d="' + o.d + '"]');
       move(el, [{ transform: 'translateY(-18px) rotate(-120deg)', opacity: 0.3 }, { transform: 'translateY(2px) rotate(8deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }], 320);

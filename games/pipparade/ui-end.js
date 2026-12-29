@@ -59,6 +59,7 @@
       // v1.226.0 Linked games milestone: a boss stage won pays +3 Pennies once (js/link.js).
       if (won && PQGear.isBoss(ui.S.stage) && window.Stats && Stats.link) Stats.link('pipparade', 'boss.s' + ui.S.stage);
       if (won && window.FX && FX.confetti) FX.confetti(40);
+      if (won && window.SFX) SFX.play('win');   // v1.253.0
     }
     var next = won && ui.S.stage + 1 < ST.length;
     $('ov-panel').innerHTML = '<h2 id="ov-h">' + (won ? esc(stName(ui.S.stage)) + ' cleared!' : 'The party fell') + '</h2>' +

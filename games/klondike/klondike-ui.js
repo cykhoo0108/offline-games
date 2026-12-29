@@ -200,6 +200,7 @@
     renderTime();
     renderPause();
     if (!REDUCED) flips.forEach(function (e) { e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip'); });
+    if (flips.length && anim && anim.mv && anim.mv[0] !== STOCK && window.SFX) SFX.play('flip', { delay: 150 });   // a card turned face up
     if (before) {
       if (anim.deal) dealFly();
       else flip(before, anim);
@@ -267,6 +268,7 @@
     S.moves.push(m);
     refresh();
     var auto = R.auto[R.auto.length - 1] || [];
+    if (window.SFX) SFX.play(m[0] === STOCK ? 'flip' : 'place');   // v1.253.0 js/sfx.js
     if (R.won) win();
     save();
     render({ mv: m, auto: auto });
@@ -349,6 +351,7 @@
     setTimeout(cascade, REDUCED ? 0 : 700);
     setTimeout(function () { showResult(prev && S.elapsed < prev ? ' (new best!)' : ''); }, late);
     if (FX) { setTimeout(function () { FX.confetti(); FX.vibrate(30); }, REDUCED ? 0 : 900); }
+    if (window.SFX) SFX.play('win', { delay: REDUCED ? 0 : 700 });
   }
   // The win: home cards leap off their piles one by one and fall, then land back home.
   function cascade() {

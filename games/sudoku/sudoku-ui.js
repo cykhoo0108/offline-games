@@ -257,7 +257,7 @@
     } else {
       // v1.20.0: a digit never replaces another one (erase first); Assist locks right digits.
       var why = Sudoku.blockEntry(S.values, S.puzzle, S.solution, i, v, aOn());
-      if (why) { toast(BLOCKED[why], 2500); render(); return; }
+      if (why) { toast(BLOCKED[why], 2500); if (window.SFX) SFX.play('error'); render(); return; }
       if (!v && !S.values[i] && !S.notes[i]) return;
       var bit = 1 << v;
       var changed = [i];
@@ -284,6 +284,7 @@
   // (after an erase or undo) neither adds to the combo nor resets it, and shows no effects.
   function celebrate(i, correct, won, fresh) {
     if (!correct || fresh) combo = Sudoku.comboStep(combo, Date.now(), correct);
+    if (window.SFX) SFX.play(won ? 'win' : correct ? 'place' : 'error');   // v1.253.0 js/sfx.js
     if (!FX || !correct) return;
     var el = cells[i];
     if (won) { FX.dismiss(timerEl); FX.confetti(); FX.vibrate(30); return; }

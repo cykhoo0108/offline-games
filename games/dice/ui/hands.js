@@ -155,6 +155,7 @@
     ui.kMode = null; kPick = -1; kSel = -1;
     if (!out) { say(D.cantHandReroll(s) || 'No re-roll.', 'spot'); return; }
     save(); renderFight();
+    if (window.SFX) SFX.play('dice');
     out.forEach(function (o) {
       var el = document.querySelector('#hand .kdie[data-kd="' + o.d + '"]');
       move(el, [{ transform: 'translateY(-18px) rotate(-120deg)', opacity: 0.3 }, { transform: 'translateY(2px) rotate(8deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }], 320);

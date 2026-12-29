@@ -173,6 +173,7 @@
       UI.save.run = null; write();
       setMode('over', { opened: nx && !had && BP.unlocked(UI.save, nx), crumbs: cr, star: st, mark: mb });
       if (window.FX) FX.confetti(70);
+      if (window.SFX) SFX.play('win');
     } else if (UI.s.over) {
       BP.noteBest(UI.save, UI.s); record(false);
       var cl = BP.payCrumbs(UI.save, UI.s);
@@ -180,6 +181,7 @@
       setMode('over', { crumbs: cl });
     } else {
       saveRun();
+      if (window.SFX) SFX.play('clear');   // v1.253.0 a wave held
       toast('Wave ' + w + ' held: +' + Math.floor(BP.waveGold(UI.s, w) * (1 - (UI.s.mkGold || 0))) + ' gold');
       if (window.FX) FX.confetti(24);   // a short shower; js/fx.js has its own off switch and reduced motion
       var hn = UI.honeyNote ? 'Honey Pot paid out. Sell it?' : ''; UI.honeyNote = 0; if (hn) toast(hn);   // v1.159.0 a pot that paid out this wave

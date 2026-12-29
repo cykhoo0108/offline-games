@@ -54,6 +54,11 @@ button.m-row { appearance: none; border: 0; width: 100%; background: none; font:
 .cfg-l { margin: 10px 0 6px; color: var(--muted); font-size: .85rem; }
 .cfg-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .cfg-row .btn[hidden] { display: none; }
+/* v1.253.0 Sound effects: the switch, then the volume slider (44 px tall to tap) */
+.sx-row { align-items: center; }
+.sx-vol { display: flex; align-items: center; gap: 8px; flex: 1 1 150px; min-height: 44px; font-size: var(--fs-sm); color: var(--muted); }
+.sx-vol input { flex: 1; min-width: 80px; height: 44px; margin: 0; accent-color: var(--fg); }
+.sx-vol input:disabled { opacity: .45; }
 .cfg-sheet .theme-switch { display: flex; }
 .cfg-sheet .theme-switch .btn { flex: 1; min-width: 0; }
 

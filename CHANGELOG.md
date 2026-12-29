@@ -9,6 +9,26 @@ in the menu footer):
 
 
 
+## v1.253.0
+
+- Sound effects (it_98bd6236; mock in `offline-apps-design/new-ideas/sound/`): new `js/sfx.js`, made by code with the
+  Web Audio API (oscillators, one noise buffer, gain envelopes, a compressor). No audio files, no library, 9 KB.
+  `SFX.play(name, { delay, combo })` never throws; false when off, hidden, not yet unlocked, rate-limited or unknown.
+  Sounds: tap, error, coin, win, lose, clear, flip, place, match (combo 1-5 up a pentatonic scale), dice, hit, crit,
+  block, shoot, squish. Busy ones are rate-limited (shoot 90 ms, squish 60, hit 50, place/flip 40, dice 120).
+- Setting `og.sfx.v1` `{ on, vol }`, on by default at 0.7. Configuration: Sound effects switch and Volume slider
+  (`data-sfx-toggle`, `data-sfx-vol`, 44 px). No AudioContext until the first tap or key with sound on, none at all
+  while off; suspended while the page is hidden; `navigator.audioSession.type = 'ambient'` (iPhone silent switch).
+  The 'oglink' event with coins plays the coin.
+- Wired: Pip Climb (dice roll and re-roll, hit / crit at 20+, block, win / lose once), Bug Path (tower shot, bug
+  squish, wave held, stage won), Pip Swap (each cascade step a note higher, win), Pip Parade (hit, crit on a big hit,
+  win in all three modes), Sudoku (place, wrong digit and refused entry, win), Klondike (stock flip, place, face-up
+  flip, win). `js/sfx.js` loads on Home and those 6 pages and is precached with the shell.
+- Tests: `tests/logic-sfx.test.js` (switch persists, off = no AudioContext and no audio calls, no AudioContext in the
+  browser, hidden page, rate limit, Penny coin, size), `tests/e2e-sfx.js` (Configuration at 390 / 320, light / dark,
+  saved; off in a game; each game starts sound on its first tap; a Bug Path wave; Klondike stock; no errors, no
+  outside requests).
+
 ## v1.252.0
 
 - First-visit welcome (it_627496f3): a new player (no localStorage key but theme, Effects and `og.welcome.v1`) gets one
