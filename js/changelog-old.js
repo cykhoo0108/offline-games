@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.259.0', date: '2026-12-29', items: [
+      { g: ['app'], h: '12 games on Home', t: 'Home now holds your 12 main games. A new player starts with 12 good picks. Pin and Unpin in More games to choose your own, and Edit to set the order.' },
+      { g: ['app'], h: 'One More games button', t: 'Every other game is under More games. If you had more than 12, the first 12 stay on Home and the rest wait at the top of More games, in Your other games.' },
+      { g: ['app'], h: 'Cards spring in', t: 'Home cards ripple in with a small bounce when you open the app. Off with Effects or the phone’s reduce motion setting.' }
+    ] },
     { version: 'v1.258.0', date: '2026-12-29', items: [
       { g: ['gomoku'], h: 'Fairer Renju rules', t: 'Gomoku: new Renju rules in New game, for a fairer game. Black may not make two open threes, two fours or six in a row. A small cross marks those points; tap one to see why. Free stays the default.' }
     ] },

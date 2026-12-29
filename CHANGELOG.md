@@ -9,6 +9,32 @@ in the menu footer):
 
 
 
+## v1.268.0
+
+- Bug Path extra maps (it_8d08cc63; design offline-apps-design/new-ideas/bugpath-maps, the one-file mock
+  bugpath-maps-single.html): 5 new maps, ids 32-36 in `games/bugpath/data/extra.js`. Each sits in a world
+  (`world`: its look, rules, health x, Crumbs x, must-take towers) but in none of its 5 stages, so world stars, the
+  world map, Swarm totals and Challenges do not change. `after`: the map whose win opens it. `tip`: one line on the
+  first play (the start toast for 5 s, or inside the floor tips card when that shows).
+  - Two Doors Down (Garden, after Pond Edge): the user's map on the 9-wide board. Gates A1 and A9 meet at A5, hole
+    A5 -> M1, up to G1, hole G1 -> G4, stairs H4 H5 I5 I6 J6 J7 K7 K8 K9.
+  - Twin Spiral: In (Kitchen, after Stove): 2 outer gates, 1 store in the middle. Twin Spiral: Out (after In): the same
+    arms reversed, 1 gate in the middle, 2 outer stores. Two map entries, so each has its own stars.
+  - Over and Under (Attic, after Old Rug): 2 roads cross twice. A bridge `[c, r, i]` hides road i only (logic/core.js
+    buildPath; an old `[c, r]` bridge still hides the first pass of every road).
+  - Swap Lanes (Garage, after Car Bay): each hole comes up at the far wall (F4 -> H9, F6 -> H1), the user's change.
+  - Flyers: `tunAll` on Two Doors Down and Swap Lanes. Flyers go through the holes like every bug (no straight
+    flight over the board), so there is one road to build for. Older tunnel maps keep their flyer copy.
+- Home: an Extra maps row under the stage card on a world's map (`ui/extra.js`, `css/xmaps.css`): name, stars, one
+  line, or what opens it (a locked tap says so). A win that opens one says so on the end panel; Next goes from In
+  to Out. The next-wave list keeps clear of an extra map's tunnel holes.
+- Saves: `save.js` keeps best and marks for the extra maps (`EXTRA_IDS`); old saves load as before.
+- Tuning (casual bot, 200 runs, `CASUAL=1 tools/bugpath-sim.js`), full tree / empty tree: Two Doors Down 77.5 / 3,
+  Twin Spiral: In 73 / 1, Twin Spiral: Out 73.5 / 0, Over and Under 66 / 3, Swap Lanes 28.5 / 0 (the world's own
+  stages 3-4: Garden 23-82 / 0-1.5, Kitchen 34-99 / 0-15, Attic 45-84 / 0-1.5, Garage 0.5-34 / 0).
+- Tests: `tests/logic-bugpath-extra.test.js` (roads whole, holes, bridges, unlocks, saves, flyers),
+  `tests/e2e-bugpath-extra.js` (the row at 390, 320 and iPad sideways, each map plays, the tip, a win opens Out).
+
 ## v1.267.0
 
 - New game: **Pip Delve** (`games/pipdelve`, Card games, Daily; it_b30a5ac4). A solo dungeon in one 44-card deck, on the

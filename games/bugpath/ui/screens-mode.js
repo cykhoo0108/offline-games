@@ -65,7 +65,7 @@
       pnTitle.textContent = UI.s.won ? 'Stage held' : 'The bugs got in';
       var nx = UI.nextStage(UI.s.map), n = BP.starsOf({ won: UI.s.won, lives: UI.s.lives }), cr = opts.crumbs ? ' +' + opts.crumbs + ' crumbs.' : '';
       var wm = BP.markCount(UI.s.mk);   // v1.129.0
-      pnText.textContent = UI.s.won ? 'All ' + UI.s.waves + ' waves held with ' + UI.s.lives + ' lives left: ' + n + (n === 1 ? ' star.' : ' stars.') + (wm ? ' ' + wm + (wm === 1 ? ' mark' : ' marks') + ' on: Crumbs x' + UI.num(1 + BP.MARK_CR * wm) + '.' : '') + (opts.opened && nx ? ' ' + BP.MAPS[nx].name + ' is open.' : '') + (UI.s.map === BP.worldOf(UI.s.map).stages[4] && wm === 0 ? ' Swarm marks are open in ' + BP.worldOf(UI.s.map).name + ': pick them before a stage.' : '')
+      pnText.textContent = UI.s.won ? 'All ' + UI.s.waves + ' waves held with ' + UI.s.lives + ' lives left: ' + n + (n === 1 ? ' star.' : ' stars.') + (wm ? ' ' + wm + (wm === 1 ? ' mark' : ' marks') + ' on: Crumbs x' + UI.num(1 + BP.MARK_CR * wm) + '.' : '') + (opts.opened && nx ? ' ' + BP.MAPS[nx].name + ' is open.' : '') + (opts.xopen ? ' New extra map: ' + opts.xopen + '.' : '') + (UI.s.map === BP.worldOf(UI.s.map).stages[4] && wm === 0 ? ' Swarm marks are open in ' + BP.worldOf(UI.s.map).name + ': pick them before a stage.' : '')
         : 'You held ' + Math.max(0, UI.s.wave - 1) + ' of ' + UI.s.waves + ' waves on ' + BP.MAPS[UI.s.map].name + '.' + cr;
       if (UI.s.won) winBox(n, opts.crumbs || 0, opts.star || { n: 0, crumbs: 0 }, opts.mark);
       else lossBox();
@@ -133,6 +133,7 @@
   function spotOf(s, wT, hT) {
     var ends = [];
     s.paths.forEach(function (p) { [0, p.len].forEach(function (d) { var q = BP.posAt(p, d); ends.push([Math.max(0, Math.min(s.cols - 1, Math.floor(q[0]))), Math.max(0, Math.min(s.rows - 1, Math.floor(q[1])))]); }); });
+    if (BP.MAPS[s.map].extra) (BP.MAPS[s.map].tunnels || []).forEach(function (t) { ends.push(t.a, t.b); });   // v1.268.0 tunnel holes too (Two Doors Down comes up at M1); shortcut: extra maps only, so older maps keep their tested spots
     return window.BugPathPlace.listSpot(s.cols, s.rows, ends, wT, hT);
   }
   UI.nwSpot = spotOf;

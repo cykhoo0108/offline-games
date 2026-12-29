@@ -93,8 +93,9 @@
     if (typeof raw === 'string') { try { o = JSON.parse(raw); } catch (e) { o = null; } }
     var out = blankSave();
     if (!o || typeof o !== 'object') return out;
+    var IDS = MAP_IDS.concat(DATA.EXTRA_IDS || []);   // v1.268.0 the extra maps keep their best and marks too
     if (o.best && typeof o.best === 'object') {
-      MAP_IDS.forEach(function (m) {
+      IDS.forEach(function (m) {
         var b = o.best[m];
         if (!b || typeof b !== 'object') return;
         var wave = int(b.wave, 0, 999), lives = int(b.lives, 0, 999);
@@ -110,7 +111,7 @@
       if (o.mkBack) out.mkBack = 1;   // review fix 6: the old-save best-marks back pay is done (BugPath.markBackPay)   // v1.123.0: the old-save star back pay is done (BugPath.starBackPay)
       if (Array.isArray(o.kit)) out.kit = o.kit.filter(function (k) { return typeof k === 'string'; }).slice(0, KIT);   // towers of later worlds stay
       // v1.129.0 Swarm marks: mk = the most marks on in a win, a map; mkOn = the marks last used, a world (bits)
-      if (o.mk && typeof o.mk === 'object') MAP_IDS.forEach(function (m) { var v = int(o.mk[m], 0, 5); if (v && out.best[m] && out.best[m].won) { out.mk = out.mk || {}; out.mk[m] = v; } });
+      if (o.mk && typeof o.mk === 'object') IDS.forEach(function (m) { var v = int(o.mk[m], 0, 5); if (v && out.best[m] && out.best[m].won) { out.mk = out.mk || {}; out.mk[m] = v; } });
       if (o.cb != null) { var cb = int(o.cb, 0, 1 << 20); if (cb) out.cb = cb; }   // v1.130.0 combos whose first-time banner was shown (bits)
       if (o.el) out.el = 1;   // elites-mid: the first-Elite toast was shown
       if (o.pt != null) { var pt = int(o.pt, 0, 1 << 20); if (pt) out.pt = pt; }   // v1.148.0 place kinds whose first-time card was shown (bits, data/places.js order)
@@ -138,6 +139,7 @@
   function unlocked(save, m) {
     var w = worldOf(m);
     if (!MAPS[m] || !worldOpen(save, w.id)) return false;
+    if (MAPS[m].after) return !!(save.best[MAPS[m].after] && save.best[MAPS[m].after].won);   // v1.268.0 an extra map (data/extra.js)
     var i = w.stages.indexOf(m);
     return i === 0 || !!(save.best[w.stages[i - 1]] && save.best[w.stages[i - 1]].won);
   }

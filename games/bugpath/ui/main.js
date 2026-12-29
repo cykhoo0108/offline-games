@@ -33,7 +33,7 @@
     }
   };
   // The next stage of the same world, or 0.
-  function nextStage(m) { var w = BP.worldOf(m), i = w.stages.indexOf(m); return w.stages[i + 1] || 0; }
+  function nextStage(m) { var w = BP.worldOf(m), i = w.stages.indexOf(m); return i < 0 ? (UI.extrasAfter ? UI.extrasAfter(m)[0] || 0 : 0) : w.stages[i + 1] || 0; }   // v1.268.0 an extra map: the extra it opens
   function hasRun() { return !!(UI.s && !UI.s.over && UI.save.run); }
   // Leaving a run that was under way: its best still counts, Stats gets a loss, and its Crumbs are paid.
   function abandon() {
@@ -63,8 +63,10 @@
     saveRun();
     setMode('play');
     var PC = PT && BP.pchOf(UI.ptCh);
-    toast(PC ? PC.name + ': ' + PC.rule.toLowerCase() + '. Hold ' + PC.goal + ' waves for the jar.' : PT ? 'Pantry Raid. The waves never stop: how far can you go?' : BP.MAPS[m].name + '. Tap a square by the path to build.');
-    UI.placeNew();   // v1.148.0 floor tips
+    var tip = !PT && BP.MAPS[m].tip && !UI.save.best[m] ? BP.MAPS[m].tip : '';   // v1.268.0 an extra map's tip, on its first play
+    toast(PC ? PC.name + ': ' + PC.rule.toLowerCase() + '. Hold ' + PC.goal + ' waves for the jar.' : PT ? 'Pantry Raid. The waves never stop: how far can you go?' : BP.MAPS[m].name + '. ' + (tip || 'Tap a square by the path to build.'), tip ? 5000 : 0);
+    if (tip) UI.tell(BP.MAPS[m].name + '. ' + tip);
+    UI.firstTip = tip; UI.placeNew(); UI.firstTip = '';   // v1.148.0 floor tips (the tip goes in their card when it shows)
   }
   // v1.140.0 Challenge mode (challenge.js, ui/challenge.js): the set kit, tree off, 180 gold; never saved for Continue.
   function beginChallenge(m) {
@@ -169,12 +171,13 @@
     }
     if (UI.s.won) {
       var nx = nextStage(UI.s.map), had = nx && BP.unlocked(UI.save, nx);
+      var xs = (UI.extrasAfter ? UI.extrasAfter(UI.s.map) : []).filter(function (x) { return x !== nx && !BP.unlocked(UI.save, x); });   // v1.268.0 extra maps this win opens
       var st = BP.payStars(UI.save, UI.s);   // v1.123.0: before noteBest (it reads the old best)
       var mb = BP.payMarks(UI.save, UI.s);   // review fix 6: new best mark levels (before noteBest too)
       BP.noteBest(UI.save, UI.s); record(true);
       var cr = BP.payCrumbs(UI.save, UI.s);
       UI.save.run = null; write();
-      setMode('over', { opened: nx && !had && BP.unlocked(UI.save, nx), crumbs: cr, star: st, mark: mb });
+      setMode('over', { opened: nx && !had && BP.unlocked(UI.save, nx), crumbs: cr, star: st, mark: mb, xopen: xs.filter(function (x) { return BP.unlocked(UI.save, x); }).map(function (x) { return BP.MAPS[x].name; }).join(', ') });
       if (window.FX) FX.confetti(70);
       if (window.SFX) SFX.play('win');
     } else if (UI.s.over) {

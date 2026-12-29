@@ -22,7 +22,7 @@
   priv.treeSpent = treeSpent; priv.upAt = upAt; priv.waveBonus = waveBonus; priv.worldOf = worldOf;
   priv.worldOpen = worldOpen; priv.worldStarCrLeft = worldStarCrLeft; priv.worldStars = worldStars;
   // Node (tests, tools/bugpath-sim.js): the data files first; in the page index.html loads them before this file.
-  if (typeof module !== 'undefined' && module.exports && !(root.BugPathData && root.BugPathData.TREE)) { require('../data/towers.js'); require('../data/effects.js'); require('../data/bugs.js'); require('../data/worlds.js'); require('../data/pantry.js'); require('../data/themes.js'); require('../data/tree.js'); }
+  if (typeof module !== 'undefined' && module.exports && !(root.BugPathData && root.BugPathData.TREE)) { require('../data/towers.js'); require('../data/effects.js'); require('../data/bugs.js'); require('../data/worlds.js'); require('../data/pantry.js'); require('../data/extra.js'); require('../data/themes.js'); require('../data/tree.js'); }
   var DATA = root.BugPathData = root.BugPathData || {};
   var FORKS = DATA.FORKS, FORK_TODAY = DATA.FORK_TODAY, TOWERS = DATA.TOWERS, ORDER = DATA.ORDER, NEEDLE_HIT = DATA.NEEDLE_HIT, NEEDLE_RATE = DATA.NEEDLE_RATE, NEEDLE_AIR = DATA.NEEDLE_AIR, BUGS = DATA.BUGS, WORLDS = DATA.WORLDS, STARS_TO_OPEN = DATA.STARS_TO_OPEN, TOWER_WORLD = DATA.TOWER_WORLD, REQUIRED = DATA.REQUIRED, KIT = DATA.KIT, MAPS = DATA.MAPS, MAP_IDS = DATA.MAP_IDS, BRANCHES = DATA.BRANCHES, TREE = DATA.TREE, LAMP_BIG = DATA.LAMP_BIG, STATUS = DATA.STATUS, AIMED = DATA.AIMED, COMBO = DATA.COMBO, BIG_X = DATA.BIG_X, AURAS = DATA.AURAS, WATER_T = DATA.WATER_T, WATER_BONUS = DATA.WATER_BONUS, GLUE_MARK = DATA.GLUE_MARK, BASES = DATA.BASES, BASE_ORDER = DATA.BASE_ORDER, ROW_COST = DATA.ROW_COST, RESPEC = DATA.RESPEC;
 
@@ -202,7 +202,8 @@
   // Routes v2 (design bug-path-2/routes-v2): a tunnel joins 2 points next to each other in a path (m.tunnels
   // [{ a, b, len }]): a ground bug walks `len` inside, out of reach (path.hide), and it adds no road squares. The
   // flyers' copy (air) flies straight from a to b instead. A bridge square (m.bridges): its first pass is a 1-tile hide.
-  function buildPath(wps, cols, rows, m, air) {
+  // v1.268.0 extra maps: a bridge [c, r, i] hides road i only (idx: this road's index; Over and Under).
+  function buildPath(wps, cols, rows, m, air, idx) {
     cols = cols || COLS; rows = rows || ROWS;
     var pts = wps.map(function (p) { return [p[0] + 0.5, p[1] + 0.5]; }), tun = (m && m.tunnels) || [];
     var seg = [], len = 0, tiles = {}, hide = [];
@@ -221,6 +222,7 @@
       }
     }
     if (!air) ((m && m.bridges) || []).forEach(function (q) {
+      if (q.length > 2 && q[2] !== idx) return;
       var x = q[0] + 0.5, y = q[1] + 0.5;
       for (var j = 0; j < seg.length; j++) {
         var sg = seg[j]; if (sg.tun) continue;

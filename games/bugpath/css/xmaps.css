@@ -1,0 +1,18 @@
+/* Bug Path extra maps row on a world's map (v1.268.0, ui/extra.js): one wide button a map, under the stage card. */
+.xmaps { display: grid; gap: 8px; margin: 12px 0 4px; }
+.xmaps .xh { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 1rem; }
+.xmaps .xh small { font-family: inherit; font-weight: 400; font-size: var(--fs-min, 12px); color: #4a4a44; margin-left: 6px; }
+.xmap { display: grid; gap: 2px; min-height: 52px; padding: 8px 12px; text-align: left; justify-items: start; background: var(--card); border: 2px dashed var(--fg); border-radius: 12px; }
+.xmap.won { border-style: solid; }
+.xmap.off { opacity: .72; border-color: #8a8a85; }
+.xmaps .xmap { justify-content: stretch; justify-items: start; text-align: left; }
+.xmaps .xmap > * { justify-self: start; }
+.xmap .xt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.xmap .xt b { font-family: var(--serif); font-size: 1.02rem; display: inline-flex; align-items: center; gap: 4px; }
+.xmap .xt .ic { width: 16px; height: 16px; }
+.xmap small { font-size: .82rem; color: #3a3a36; line-height: 1.25; font-weight: 400; }
+.xmap .stars { font-size: 1rem; color: #a8a8a2; }
+.xmap .stars i { font-style: normal; }
+.xmap .stars i.on { color: var(--gold); }
+/* an extra map's first-play tip inside the floor tips card (ui/screens-ring.js) */
+.pnew .pnt { margin: 4px 0 0; font-weight: 700; font-size: var(--fs-sm, 13px); }
