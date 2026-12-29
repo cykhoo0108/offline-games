@@ -76,7 +76,7 @@
         { id: 'stacktac', why: 'Tic-tac-toe with cups, fast.' },
         { id: 'pipflip', why: 'A round of flip or stay is quick.' },
         { id: 'hive', why: 'Find a few words, come back later.' },
-        { id: 'sudoku', why: 'Easy daily Sudoku fits a coffee.' }
+        { id: 'pippicnic', why: 'Five short picture puzzles, no timer.' }
       ] },
     { id: 'board', name: 'Boardgamer', blurb: 'Strategy, maps and roll-and-write.',
       icon: svg('<rect x="36" y="34" width="24" height="24" fill="#fff"' + SW + '/><path d="M36 46h24M48 34v24" stroke="' + K + '" stroke-width="1"/><rect x="36" y="34" width="12" height="12" fill="#cfc6b2"/><rect x="48" y="46" width="12" height="12" fill="#cfc6b2"/>' +

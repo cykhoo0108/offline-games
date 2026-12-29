@@ -1,0 +1,37 @@
+/* Pip Picnic: page, level row, message, buttons, How to play. Light only (art-heavy). */
+.pcbody {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 214, 150, .35) 0 60px, transparent 61px),
+    radial-gradient(circle at 92% 30%, rgba(170, 214, 140, .28) 0 46px, transparent 47px),
+    linear-gradient(#fbf3e6, #f3ead8);
+  min-height: 100vh;
+}
+.pc {
+  --bw: min(96vw, 560px);
+  max-width: 580px; margin: 0 auto; padding: 8px 8px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  user-select: none; -webkit-user-select: none;
+}
+.lv-row, .msg, .nests, .pad, .howto { width: var(--bw); }
+.lv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lv-name { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.1; min-width: 0; }
+.lv-name small { display: block; font-family: var(--sans, system-ui); font-size: var(--fs-min); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lv-dots { display: flex; gap: 4px; }
+.lv-dots .dot {
+  width: 32px; height: 32px; border-radius: 50%; border: 2px solid #8a5a33; background: #fffaf0; color: #5b3a26;
+  font: 700 var(--fs-sm)/1 system-ui, sans-serif; padding: 0; cursor: pointer;
+}
+.lv-dots .dot.done { background: #f2c4b8; }
+.lv-dots .dot.on { background: #d8413a; color: #fff; border-color: #8e2b2b; }
+.lv-dots .dot:disabled { opacity: .45; cursor: default; }
+.msg { margin: 0; min-height: 2.5em; text-align: center; color: var(--muted); font-size: var(--fs-play, 14px); line-height: 1.25; }
+.pad { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.pad .btn { min-height: 44px; justify-content: center; gap: 6px; padding: 6px 8px; background: #fffaf0; }
+.howto { background: #fffaf0; border: 1px solid #d9c3a5; border-radius: 10px; padding: 6px 10px; }
+.howto summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.howto[open] summary .ic { transform: rotate(90deg); }
+.howto-body p { margin: 6px 0; font-size: var(--fs-play, 14px); }
+@media (max-height: 700px) {
+  .pc { gap: 6px; padding-top: 4px; }
+  .msg { min-height: 2.5em; font-size: var(--fs-sm, 13px); }
+}

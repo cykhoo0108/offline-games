@@ -9,6 +9,22 @@ in the menu footer):
 
 
 
+## v1.265.0
+
+- New game: Pip Picnic (`games/pippicnic`, Picture puzzles; it_410886dc; design and mocks in
+  `offline-apps-design/new-ideas/picnic/`). Tap an ant nest: its ants walk from the nest along the cloth, through
+  empty cells and their own colour, and eat every pixel of that colour they can reach. One swarm a nest; a tap that
+  reaches nothing is refused for free; crumbs left walled in strand the board (Stuck, with Undo and Retry). Hint gives
+  the first tap of a winning order. No timer. Light only.
+- 5 test levels, pictures from Nonogram coloured by part: Ice cream (N10-0020), Toadstool (N10-0007), Cherries
+  (N10-0019), Big toadstool (N15-0010), Cupcake (N15-0011). The solver (`P.solve`) wins every level; levels 1-2
+  cannot be lost; 3-5 have losing orders (a random tapper wins 52%, 33%, 26%).
+- Files: `logic/picnic.js` (pure), `data/levels.js`, `ui/{art,fx,play}.js`, `css/{base,board}.css`. Ants follow the
+  real path the rules found; Effects off or reduced motion eat at once.
+- App hooks: menu (Picture puzzles, icon, tags, Continue), Stats `pippicnic`, Passport stamp (link-data GAMES),
+  Explore (3-Minute Break), What's new (v1.256.0 moved to changelog-old), README rows.
+- Tests: `tests/logic-pippicnic.test.js`, `tests/e2e-pippicnic.js`.
+
 ## v1.264.0
 
 - Pip Swap boards (it_04e27ec7; design, mocks and answers: `offline-apps-design/new-ideas/swap-layouts/` NOTES.md,

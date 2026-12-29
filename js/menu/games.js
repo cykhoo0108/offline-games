@@ -7,7 +7,7 @@
   var TWO = '2 players two players friend pass and play';
   var TAGS = {
     sudoku: 'numbers logic', calcudoku: 'numbers maths cages', futoshiki: 'numbers logic', skyscrapers: 'numbers logic towers', tiptoe: 'mines minesweeper logic',
-    nonogram: 'picture logic paint', dotlanes: 'lines pairs paths', spotdiff: 'differences picture find',
+    nonogram: 'picture logic paint', dotlanes: 'lines pairs paths', spotdiff: 'differences picture find', pippicnic: 'ants colours colors pixel picture food order levels',
     hidden: 'maths math division multiplication long division', letters: 'maths math addition cryptarithm alphametic',
     target: 'maths math arithmetic countdown add subtract multiply divide', barmodels: 'maths math word problems model',
     anglehunt: 'maths math angles geometry triangle', shapearea: 'maths math area perimeter geometry shapes',
@@ -47,6 +47,11 @@
         if (!c || typeof c.code !== 'string' || !((c.found && c.found.length) || c.t >= 1000)) return null;
         var m = /^([a-z]+)-(\d{4})$/.exec(c.code);
         return { code: c.day ? 'Daily' : m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + (+m[2]) : c.code, time: mmss(c.t) };
+      } },
+    { id: 'pippicnic', name: 'Pip Picnic', sub: 'Tap ant nests in the right order to eat a pixel picnic.', group: 'pics',
+      open: function (get) {
+        var s = get('og.pippicnic.v1');
+        return s && s.taps && s.taps.length ? { code: 'Level ' + s.cur, time: s.taps.length + (s.taps.length === 1 ? ' tap' : ' taps') } : null;
       } },
     { id: 'hidden', name: 'Hidden Sums', sub: 'Fill in the long division or multiplication.', group: 'maths', daily: true,
       stats: ['hidden-div', 'hidden-mul'],

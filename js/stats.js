@@ -270,6 +270,13 @@
     sums: [{ key: 'stars', label: 'Stars won' }, { key: 'daily', label: 'Daily wins' }, { key: 'zips', label: 'Leftover Zips' }],
     dist: { key: 'stars', max: 3, label: 'Stars' }
   });
+  // Pip Picnic: one record per level cleared (getting stuck is not a loss); best = the highest level cleared.
+  register({
+    id: 'pippicnic', name: 'Pip Picnic', href: 'games/pippicnic/',
+    fields: [{ id: 'played', label: 'Levels cleared' }, 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'all', label: 'Highest level cleared' }],
+    sums: [{ key: 'taps', label: 'Nests tapped' }, { key: 'undos', label: 'Undos' }]
+  });
   // Roll Brick: one record per level cleared (a fall is not a loss); best = the highest level cleared.
   register({
     id: 'rollbrick', name: 'Roll Brick', href: 'games/rollbrick/',
