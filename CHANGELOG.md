@@ -9,6 +9,24 @@ in the menu footer):
 
 
 
+## v1.266.0
+
+- Sudoku Learn: a Turbot fish lesson (lesson 17, chapter 4, right after 2-String Kite; the lessons after it move up
+  one number). Show: a strong link (a row, column or box with the digit in just two spots), two of them joined by a
+  weak link (the inner ends see each other), so one far end is the digit and cells that see both far ends lose it.
+  The last frame says Skyscraper and 2-String Kite are Turbot fish too and an X-Chain is the longer form, with link
+  buttons to those 3 lessons (`see` on a frame in `games/sudoku/data/lesson-text.js`, `#l-see`, `sudoku-learn-lesson.js`).
+- 5 positions (Show, Try it, 3 practice) from `tools/sudoku-tutorial/build.js`, real puzzle K-0009. All 5 use a box
+  link, so no Skyscraper or Kite moves there. The other lessons' positions are unchanged byte for byte.
+- The Next trick hint's "Turbot fish" now has "Learn it" (`St.LESSON.turbot`).
+- Progress saves (`og.sudoku.learn`) are kept by lesson id: old stars stay. Cross's chapter 4 route keeps its
+  v1.244.0 list of 7 lessons, so an open Cross stays open. Its task now reads "Learn 7 chapter 4 tricks in Sudoku
+  Learn" (was "every trick", no longer true) (`js/collect-data.js`).
+- Tests: `tests/logic-sudoku-learn.test.js` checks each Turbot position (4 cells, strong + weak + strong on one digit,
+  every cleared cell sees both far ends and is not the answer, no Skyscraper or Kite there) and an old save;
+  `tests/e2e-sudoku-learn.js` runs 390 and 320 in light and dark, opens the lesson, its see-also links and the hint's
+  Learn it. `tests/e2e-sudoku.js` and `tests/e2e-sudoku-learn.js` use `E2E_CHROME`.
+
 ## v1.265.0
 
 - New game: Pip Picnic (`games/pippicnic`, Picture puzzles; it_410886dc; design and mocks in

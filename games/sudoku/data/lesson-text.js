@@ -4,6 +4,8 @@
 // easy: the Steps.ORDER trick where "easier" ends for this lesson (default: the lesson's own trick). The ring lesson
 // instead needs a cell that is no single yet.
 // Frame k (what the board lights): board, area, cells, scan, links, clear, place, then, set:rows, set:cols, set:both, tally.
+// see: lesson ids a frame links to (buttons under the words).
+// see: lesson ids a frame links to (link buttons under the board, games/sudoku/sudoku-learn-lesson.js).
 // Words in {} are filled from the move: d digit, digits, unit, unit2, cross (the other lines), lines, pv, x, ta, tb.
 (globalThis.SudokuLessons = {
   chapters: ['First steps', 'Lines and boxes', 'Pairs and groups', 'Fish and wings', 'Chains and colors', 'Big-picture tricks'],
@@ -106,6 +108,15 @@
         { k: 'clear', t: 'A cell that sees both far ends can not be {d}.' }],
       q: 'Find the kite. Which cells lose the {d}?', yes: 'Yes: that cell sees both far ends.',
       whyIn: 'This cell is part of the kite.', whyOut: 'This cell does not see both far ends.' },
+    { id: 'turbot', ch: 4, name: 'Turbot fish', trick: 'turbot', kind: 'clear', notes: true,
+      frames: [{ k: 'cells', t: 'A row, column or box with {d} in just two spots is a strong link.' },
+        { k: 'links', t: 'Here are two strong links on {d}. One end of each sees the other: a weak link.' },
+        { k: 'links', t: 'Strong, weak, strong. If one far end is not {d}, the other far end is.' },
+        { k: 'clear', t: 'So a cell that sees both far ends can not be {d}.' },
+        { k: 'links', t: 'Skyscraper and 2-String Kite are Turbot fish too. A longer chain is an X-Chain.',
+          see: ['skyscraper', 'kite', 'x-chain'] }],
+      q: 'Find the Turbot fish. Which cells lose the {d}?', yes: 'Yes: those cells see both far ends.',
+      whyIn: 'This cell is part of the Turbot fish.', whyOut: 'This cell does not see both far ends.' },
     { id: 'swordfish', ch: 4, name: 'Swordfish', trick: 'swordfish', kind: 'clear', notes: true,
       frames: [{ k: 'area', t: 'Three {lines} hold {d} in two or three spots each.' },
         { k: 'cells', t: 'All those spots sit in the same three {cross}.' },

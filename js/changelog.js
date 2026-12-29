@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.266.0', date: '2026-12-29', items: [
+      { g: ['sudoku'], h: 'New lesson: Turbot fish', t: 'Sudoku Learn: a new Turbot fish lesson after 2-String Kite, with links to Skyscraper, Kite and X-Chain. The Next trick hint now links to it. Your stars stay.' }
+    ] },
     { version: 'v1.265.0', date: '2026-12-29', items: [
       { g: ['pippicnic'], h: 'New game: Pip Picnic', t: 'Pip Picnic: tap an ant nest and its ants eat every pixel of their colour they can reach. Other colours are walls, and each nest sends one swarm. 5 levels to try.' }
     ] },
@@ -44,12 +47,6 @@
     ] },
     { version: 'v1.258.0', date: '2026-12-29', items: [
       { g: ['gomoku'], h: 'Fairer Renju rules', t: 'Gomoku: new Renju rules in New game, for a fairer game. Black may not make two open threes, two fours or six in a row. A small cross marks those points; tap one to see why. Free stays the default.' }
-    ] },
-    { version: 'v1.257.0', date: '2026-12-29', items: [
-      { g: ['app'], h: 'One win card', t: 'Win a game and one card shows all you got: the stamp, Pip Pennies, a sticker or a look. It says when your Pennies can build in Pip Town. Now in every game.' },
-      { g: ['app'], h: 'Stamps in one tap', t: 'Tap the coin on Home: your stamp book opens first. Passport and Pip Town share one bar: Stamps, Collection, Links, History, Town.' },
-      { g: ['app'], h: 'New: History', t: 'Passport, History: when you got each stamp, Town building, sticker, link and best time, newest first. Pick a game to see only its own. Things from before have their own group.' },
-      { g: ['app'], np: 1, h: 'Passport in dark mode', t: 'The Passport and History look right in dark mode too.' }
     ] },
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

@@ -64,6 +64,9 @@
 .l-dots span.on { background: var(--fg); }
 .l-btns { width: 100%; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .l-btns .btn { flex: 1; min-height: 48px; max-width: 200px; font-size: 1rem; }
+/* A frame's related lessons (Turbot fish: Skyscraper, 2-String Kite, X-Chain) */
+.l-see { width: 100%; display: flex; gap: 4px 14px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.l-see .tr-learn { min-height: 44px; padding: 4px 6px; }
 .l-pad { width: 100%; }
 .l-pad[hidden] { display: none; }
 .l-pad.l-notes .btn { font-family: inherit; font-size: 1.05rem; font-weight: 500; color: var(--pencil); }

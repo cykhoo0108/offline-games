@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   fs.mkdirSync(OUT, { recursive: true });
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [], outside = [];
   async function page(W, scheme) {
@@ -39,12 +39,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const ask = (p, id, i) => p.evaluate(([id, i]) => { const P = SudokuLearn.ready(SudokuLearn.position(id, i)); return { place: P.mv.place, clear: SudokuLearn.clearCells(P.mv), note: P.mv.note, then: P.pos.t }; }, [id, i]);
   const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-  for (const [W, scheme] of [[390, 'light'], [320, 'dark']]) {
+  for (const [W, scheme] of [[390, 'light'], [320, 'dark'], [390, 'dark'], [320, 'light']]) {
     const p = await page(W, scheme);
     // the list
     await p.click('#learn-btn');
     check(await p.isVisible('#l-list') && !(await p.isVisible('#board')), W + ': Learn opens the lesson list and covers the game');
-    check((await p.locator('.l-row').count()) === 27, W + ': 27 lessons in the list');
+    check((await p.locator('.l-row').count()) === 28, W + ': 28 lessons in the list');
     check(/Next up: 1 The rules/.test(await p.textContent('#l-next')), W + ': Next up is lesson 1');
     check(await wide(p), W + ': the list fits ' + W + ' wide');
     await p.screenshot({ path: `${OUT}/list-${W}-${scheme}.png`, fullPage: true });
@@ -121,6 +121,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.click('[data-a="hint"]'); await sleep(900);
     check(/^Yes|Now a single/.test(await card(p)), W + ': Hint 3 plays the move');
 
+    // Turbot fish (v1.263.0): lesson 17, chain links drawn, its last frame links Skyscraper, 2-String Kite, X-Chain
+    await p.evaluate(() => SudokuLearnUI.lesson('turbot'));
+    check((await p.textContent('#l-title')) === '17 \u00b7 Turbot fish', W + ': Turbot fish is lesson 17, after the kite');
+    check(await p.isHidden('#l-see'), W + ': frame 1 has no see-also links');
+    for (let f = 0; f < 4; f++) await p.click('[data-a="next"]');
+    check(/5\/5/.test(await p.textContent('#l-step')) && /X-Chain/.test(await card(p)), W + ': the last frame names the family');
+    check((await p.locator('#l-links line, #l-links path').count()) >= 3, W + ': the chain links are drawn');
+    check((await p.locator('#l-see [data-see]').allTextContents()).join('|') === 'Skyscraper|2-String Kite|X-Chain', W + ': three see-also links');
+    check(await wide(p), W + ': the Turbot fish lesson fits ' + W + ' wide');
+    await sleep(400);
+    await p.screenshot({ path: `${OUT}/turbot-${W}-${scheme}.png`, fullPage: true });
+    await p.click('#l-see [data-see="kite"]');
+    check((await p.textContent('#l-title')) === '16 \u00b7 2-String Kite' && await p.isHidden('#l-see'), W + ': a see-also link opens that lesson');
+    await p.evaluate(() => SudokuLearnUI.lesson('turbot', 'try'));
+    const tk = await ask(p, 'turbot', 1);
+    for (const x of tk.clear) await cell(p, x).click();
+    await p.click('[data-a="check"]'); await sleep(300);
+    check(/^Yes|Now a single/.test(await card(p)), W + ': the Turbot fish try takes the right cells');
+
     // Ring lesson: the tally strip
     await p.evaluate(() => SudokuLearnUI.lesson('ring', 'try'));
     check(await p.isVisible('#l-tally'), W + ': the ring lesson shows the corners and ring tally');
@@ -147,6 +166,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const st = await p.evaluate(() => JSON.parse(localStorage.getItem('og.sudoku.v1')));
     check(st.values.filter(Boolean).length === before + 1 || (st.tk || []).some(Boolean), W + ': tap 3 plays the move');
     check(st.assist === true && st.tricks === 3, W + ': each tap counts as Assist (tricks 3)');
+    // v1.263.0: on a Turbot fish move the hint's "Learn it" opens the Turbot fish lesson
+    await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('og.sudoku.learn')); delete s.l.turbot; localStorage.setItem('og.sudoku.learn', JSON.stringify(s));
+      const S = SudokuGame.state(), pos = SudokuLearn.grids('turbot').pos[0], P = SudokuLearn.position('turbot', 0), F = SudokuSteps.fresh(P.g).c;
+      S.puzzle = pos.g.split('').map(Number); S.values = Array.from(P.g); S.solution = Sudoku.solve(S.puzzle).solution;
+      S.tk = Array.from(F, (m, x) => P.g[x] ? 0 : m & ~P.c[x]);
+      SudokuGame.onMove(); SudokuGame.render();
+    });
+    await p.click('#trick');
+    check(/^Next: Turbot fish on \d/.test(await p.textContent('#tr-line')), W + ': the hint finds the Turbot fish');
+    await p.click('#tr-line .tr-learn');
+    check((await p.textContent('#l-title')) === '17 \u00b7 Turbot fish', W + ': its Learn it opens the Turbot fish lesson');
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await sleep(200);
     // a wrong digit is pointed out first
     const wr = await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('og.sudoku.v1')); const i = S.values.indexOf(0); return [i, S.solution[i] % 9 + 1]; });
     await p.locator('#board .cell').nth(wr[0]).click(); await p.click(`#pad [data-n="${wr[1]}"]`);
@@ -173,8 +205,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ck = await chalk(p);
   check(ck.open, 'Chalk board opens at 10 tricks');
   check(!(await p.evaluate(() => OGModeGate.state('sudoku.mode.cross').open)), 'Cross stays locked before chapter 4');
-  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('og.sudoku.learn')); SudokuLearn.chapter(s, 4).ids.forEach((k) => { s.l[k] = { t: 1, p: 0 }; }); localStorage.setItem('og.sudoku.learn', JSON.stringify(s)); });
-  check(await p.evaluate(() => OGModeGate.state('sudoku.mode.cross').open), 'every chapter 4 trick opens Cross');
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('og.sudoku.learn')); ['x-wing', 'skyscraper', 'kite', 'swordfish', 'xy-wing', 'xyz-wing', 'jellyfish'].forEach((k) => { s.l[k] = { t: 1, p: 0 }; }); localStorage.setItem('og.sudoku.learn', JSON.stringify(s)); });
+  check(await p.evaluate(() => OGModeGate.state('sudoku.mode.cross').open), 'the 7 chapter 4 tricks open Cross (Turbot fish not needed)');
   await p.evaluate(() => localStorage.setItem('og.sudoku.looks.v1', JSON.stringify({ paper: 'chalk' })));
   await p.goto(BASE + '?p=E-1'); await p.waitForSelector('#board .cell.given'); await sleep(200);
   check(await p.evaluate(() => document.documentElement.classList.contains('lk-paper-chalk')), 'the Chalk board look goes on');
