@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.251.6', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Taps land in a busy wave', t: 'Bug Path: taps on a square, a tower or Upgrade answer faster in a big wave. The screen does far less work while bugs die.' },
+      { g: ['bugpath'], np: 1, h: 'Live bug counter switch', t: 'Bug Path: pause, then tap Live bug counter to turn it off. Off, the bugs-left list shows between waves only. It stays as you set it.' }
+    ] },
     { version: 'v1.251.5', date: '2026-12-29', items: [
       { g: ['pipdefenders', 'pipparade', 'dice', 'bugpath'], np: 1, h: 'Bigger small buttons', t: 'Pip Defenders library tabs, Pip Parade errand and world buttons, Pip Climb Clear a foe die and Bug Path tower filter chips are full 44 px size now.' }
     ] },
@@ -50,11 +54,6 @@
       { g: ['chess'], h: 'Today\u2019s puzzle', t: 'Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
       { g: ['chess'], h: 'See why a move fails', t: 'Chess puzzles: a wrong move gets the computer\u2019s answer, then the board slides back. Hints light the piece. Up to 3 stars a puzzle.' },
       { g: ['chess'], h: 'Back to a game', t: 'Chess puzzles: Back on the list opens the New game box, ready for a friend or the computer. A solved puzzle stamps the Passport.' }
-    ] },
-    { version: 'v1.247.0', date: '2026-12-29', items: [
-      { g: ['app'], h: 'New: Explore games', t: 'Home: tap Explore games, next to All games, or find it in the menu. Pick what you like, and see 4 games you don\u2019t have yet.' },
-      { g: ['app'], h: '8 kinds of player', t: 'Explore games: 8 kinds of player, from Roguelike Lover and Number Puzzler to Play Together and Brain Training. Each has its own 15 games.' },
-      { g: ['app'], h: 'Add or play straight away', t: 'Explore games: tap Add to put a game on Home and the next one comes in, or tap Play. It keeps the last kind you picked, on this phone only.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

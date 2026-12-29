@@ -3,6 +3,8 @@
 // (many bugs, 12 towers of 10 kinds, a Candy Press, gold changing every 100 ms so buy buttons flip poor and back),
 // the CPU throttled 4x (CDP), 390 wide. Real taps (down, 90 ms, up): 20 x a build square, 20 x the ring's tower
 // twice (pick, then build), 20 x a tower, 20 x Upgrade. Every tap must land. Logs frame times (p95, max) and long tasks.
+// v1.251.6: also the tap-to-response time (p95 within TAP_MS, 400 ms), how often a quiet busy wave changes the DOM, and the
+// Live bug counter switch. CPU=6 (throttle), TOUCH=0 (mouse taps), SPEED=3, TRACE=1 or PROFILE=1 (where the time goes).
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] [E2E_PORTS=8700-8719] node tests/e2e-bugpath-taps.js [outDir]
 const path = require('path');
 const fs = require('fs');
@@ -13,7 +15,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'tests', 'out-bugpath-taps');
 const SUB = '/' + path.basename(ROOT) + '/';
-const N = +(process.env.TAPS || 20);
+const N = +(process.env.TAPS || 20), CPU = +(process.env.CPU || 4), TOUCH = process.env.TOUCH !== "0";
 let failures = 0, passes = 0;
 function check(ok, msg) { if (ok) passes++; else failures++; if (!ok || process.env.E2E_VERBOSE) console.log((ok ? 'PASS ' : 'FAIL ') + msg); }
 function free(port) { return new Promise((res) => { const s = net.createServer(); s.once('error', () => res(false)); s.listen(port, '127.0.0.1', () => s.close(() => res(true))); }); }
@@ -34,6 +36,7 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: 'light' });
     context.on('request', (r) => { const u = r.url(); if (!u.startsWith(ORIGIN) && !u.startsWith('data:')) outside.add(u); });
+    await context.addInitScript((sp) => { window.__speed = sp; }, +(process.env.SPEED || 1));
     await context.addInitScript(() => { if (localStorage.getItem('og.bugpath.v2')) return; const best = {}; for (let m = 1; m <= 30; m++) best[m] = { won: true, wave: 20, lives: 20 };
       localStorage.setItem('og.bugpath.v2', JSON.stringify({ v: 2, best, crumbs: 0, tree: {}, run: null, starBack: 1, mkBack: 1 })); });
     const page = await context.newPage();
@@ -47,7 +50,7 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
       const want = ['factory', 'pin', 'ink', 'glue', 'lamp', 'sling', 'tack', 'pepper', 'torch', 'rod', 'sling', 'pin'];
       let built = 0; want.forEach((k) => { const all = near.concat(far); for (let j = 0; j < all.length; j++) { const q = all[j]; const t = B.canBuild(s, q[0], q[1], null, k) && B.build(s, k, q[0], q[1]); if (t) { built++; if (k === 'factory') { B.upgrade(s, t); B.upgrade(s, t, 'b'); } else B.upgrade(s, t); break; } } });
       const spot = near.concat(far).reverse().find((q) => B.canBuild(s, q[0], q[1], null, 'pin'));
-      s.wave = Math.max(0, s.waves - 3); s.lives = 9999; U.speed = 1; U.start();
+      s.wave = Math.max(0, s.waves - 3); s.lives = 9999; U.speed = +window.__speed || 1; U.start();
       // a long wave (its queue 8 times over), so no wave end or Start closes a menu mid-test
       const q0 = s.queue.slice(), span = Math.max.apply(null, q0.map((q) => q.at)) + 2; for (let k = 1; k < 8; k++) q0.forEach((q) => s.queue.push(Object.assign({}, q, { at: q.at + k * span })));
       // busy: the next wave starts as soon as one ends; gold moves every 100 ms (as kills pay on a busy wave), across the
@@ -61,7 +64,7 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
     }, KIT);
     check(setup.built >= 11 && setup.spot, `a busy Roof wave: ${setup.built} towers, a free square ${setup.spot}`);
     const cdp = await context.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     // At least 5 s, then until 10 bugs are out (up to 15 s): since v1.250.0 the first open also caches the game's
     // files, which slows the first seconds on a 4x slower CPU (9 bugs at 5 s instead of 10+).
     await page.waitForTimeout(5000);
@@ -69,7 +72,11 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
     const bugs = await page.evaluate(() => BugPath.ui.s.bugs.length);
     check(bugs >= 10, `the wave is busy: ${bugs} bugs on the board`);
     // a real tap: down, 90 ms, up (a finger is on the glass for about that long)
-    async function tapAt(x, y) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up(); await page.waitForTimeout(260); }
+    async function tapAt(x, y) {
+      if (TOUCH) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await page.waitForTimeout(90); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+      else { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up(); }
+      await page.waitForTimeout(260);
+    }
     const sqXY = (c, r) => page.evaluate(([c, r]) => { const b = document.getElementById('board').getBoundingClientRect(), z = BugPath.ui.tile; return [b.left + 2 + (c + 0.5) * z, b.top + 2 + (r + 0.5) * z]; }, [c, r]);
     const elXY = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel);
     if (process.env.PROFILE) {   // PROFILE=1: 4 s of the busy wave, the top functions by self time
@@ -79,8 +86,34 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
       ids.forEach((id, i) => { const f = byId[id].callFrame, k = (f.functionName || '(anon)') + ' ' + f.url.split('/').slice(-2).join('/') + ':' + f.lineNumber; self[k] = (self[k] || 0) + (dt[i] || 0) / 1000; });
       Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 15).forEach(([k, v]) => console.log(`  ${Math.round(v)} ms  ${k}`));
     }
+    if (process.env.TRACE) {   // TRACE=1: 4 s of the busy wave, main-thread time by trace event
+      const evs = []; cdp.on('Tracing.dataCollected', (d) => evs.push(...d.value));
+      const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
+      await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline', transferMode: 'ReportEvents' });
+      await page.waitForTimeout(4000); await cdp.send('Tracing.end'); await done;
+      const main = evs.find((e) => e.name === 'thread_name' && e.args && e.args.name === 'CrRendererMain'), sum = {};
+      evs.filter((e) => main && e.tid === main.tid && e.ph === 'X' && e.dur).forEach((e) => { sum[e.name] = (sum[e.name] || 0) + e.dur / 1000; });
+      Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([k, v]) => console.log(`  ${Math.round(v)} ms  ${k}`));
+    }
+    // 3 s of the wave with no taps: how often the page's DOM changes (the HUD, the live bug list) and how long the JS
+    // of a frame takes
+    const quiet = await page.evaluate(async () => {
+      let n = 0, wr = 0; const mo = new MutationObserver((l) => { n += l.length; l.forEach((m) => { if (m.target.closest && m.target.closest('#nwl') || (m.target.parentNode && m.target.parentNode.closest && m.target.parentNode.closest('#nwl'))) wr++; }); });
+      mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+      await new Promise((r) => setTimeout(r, 3000)); mo.disconnect(); return { perS: Math.round(n / 3), listPerS: Math.round(wr / 3) };
+    });
+    console.log(`quiet wave: ${quiet.perS} DOM changes a second (${quiet.listPerS} in the live bug list)`);
+    check(quiet.perS <= 80, `a quiet busy wave changes the DOM at most 80 times a second (${quiet.perS}; it was 235-269 before v1.251.6)`);
     const [c0, r0] = setup.spot, miss = { square: 0, ring: 0, tower: 0, upgrade: 0 };
-    await page.evaluate(() => { window.__ft = []; window.__lt = []; window.__pg = window.BugPathUI.pageBgs; });
+    await page.evaluate(() => { window.__ft = []; window.__lt = []; window.__pg = window.BugPathUI.pageBgs;
+      // tap to response: from the finger up to the first frame after the click ran (the menu or level drawn), and
+      // the wait before pointerdown ran (input delay)
+      window.__lat = []; window.__dly = []; window.__mut = 0; window.__t0 = performance.now();
+      if (window.__mo) window.__mo.disconnect();
+      window.__mo = new MutationObserver((l) => { window.__mut += l.length; }); window.__mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+      document.addEventListener('pointerdown', (e) => window.__dly.push(performance.now() - e.timeStamp), true);
+      document.addEventListener('pointerup', (e) => { window.__pu = e.timeStamp; }, true);
+      document.addEventListener('click', () => { const t0 = window.__pu; requestAnimationFrame(() => window.__lat.push(performance.now() - t0)); }, true); });
     for (let i = 0; i < N; i++) {
       await page.evaluate(() => { const UI = window.BugPathUI; if (UI.sel) { UI.sel = null; UI.refresh(); } });
       const [x, y] = await sqXY(c0, r0);
@@ -104,7 +137,12 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
       await page.evaluate(([c, r]) => { const U = BugPath.ui, t = BugPath.towerAt(U.s, c, r); if (t) BugPath.sell(U.s, t); window.BugPathUI.sel = null; window.BugPathUI.refresh(); }, [c0, r0]);
     }
     const st = await page.evaluate(() => { const a = window.__ft.slice().sort((p, q) => p - q); return { n: a.length, p95: a.length ? Math.round(a[Math.floor(a.length * 0.95)]) : 0, max: a.length ? Math.round(a[a.length - 1]) : 0, lt: window.__lt.length, ltMax: window.__lt.reduce((m, e) => Math.max(m, e[1]), 0), lt50: window.__lt.filter((e) => e[1] > 50).length, pages: window.BugPathUI.pageBgs - window.__pg }; });
-    console.log(`frames at 4x CPU, 390: ${st.n} frames, p95 ${st.p95} ms, max ${st.max} ms; long tasks ${st.lt} (over 50 ms: ${st.lt50}, max ${st.ltMax} ms); page backdrop built ${st.pages} times`);
+    console.log(`frames at ${CPU}x CPU, 390: ${st.n} frames, p95 ${st.p95} ms, max ${st.max} ms; long tasks ${st.lt} (over 50 ms: ${st.lt50}, max ${st.ltMax} ms); page backdrop built ${st.pages} times`);
+    const lat = await page.evaluate(() => { const q = (a, f) => { a = a.slice().sort((x, y) => x - y); return a.length ? Math.round(a[Math.min(a.length - 1, Math.floor(a.length * f))]) : 0; }; return { n: window.__lat.length, p50: q(window.__lat, 0.5), p95: q(window.__lat, 0.95), max: q(window.__lat, 1), d95: q(window.__dly, 0.95), dmax: q(window.__dly, 1), mut: Math.round(window.__mut * 1000 / (performance.now() - window.__t0)) }; });
+    console.log(`DOM changes during the taps: ${lat.mut} a second`);
+    console.log(`tap to response at ${CPU}x CPU: ${lat.n} taps, p50 ${lat.p50} ms, p95 ${lat.p95} ms, max ${lat.max} ms; input delay p95 ${lat.d95} ms, max ${lat.dmax} ms`);
+    const LIMIT = +(process.env.TAP_MS || 400);
+    check(lat.n >= 4 * N && lat.p95 <= LIMIT, `a tap on a square, the ring, a tower or Upgrade answers within ${LIMIT} ms at ${CPU}x CPU (p95 ${lat.p95} ms of ${lat.n})`);
     console.log(`misses (${N} each): square ${miss.square}, ring ${miss.ring} (of ${2 * N}), tower ${miss.tower}, upgrade ${miss.upgrade}`);
     check(miss.square === 0, `build square: every tap opens the ring (${miss.square} missed)`);
     check(miss.ring === 0, `the ring's tower: every tap picks, then builds (${miss.ring} missed)`);
@@ -115,6 +153,51 @@ const KIT = ['pin', 'ink', 'glue', 'lamp', 'sling', 'factory', 'tack', 'pepper',
     check(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
     check(!outside.size, `0 outside requests (${[...outside].slice(0, 3).join(', ')})`);
     await context.close();
+
+    // ---- v1.251.6 the Live bug counter switch (pause menu, og.bugpath.settings live): on by default; off, the bugs-left
+    // list is gone during a wave (no change to it while bugs die) and back between waves; the choice stays after a reload
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'light' });
+    ctx2.on('request', (r) => { const u = r.url(); if (!u.startsWith(ORIGIN) && !u.startsWith('data:')) outside.add(u); });
+    await ctx2.addInitScript(() => { if (localStorage.getItem('og.bugpath.v2')) return; const best = {}; for (let m = 1; m <= 30; m++) best[m] = { won: true, wave: 20, lives: 20 };
+      localStorage.setItem('og.bugpath.v2', JSON.stringify({ v: 2, best, crumbs: 0, tree: {}, run: null, starBack: 1, mkBack: 1 })); });
+    const p2 = await ctx2.newPage();
+    p2.on('pageerror', (e) => errors.push(String(e)));
+    await p2.goto(GAME); await p2.waitForFunction(() => window.BugPath && BugPath.ui);
+    const run = (KIT) => p2.evaluate((KIT) => { const U = BugPath.ui, B = BugPath; U.setMode('pick'); U.begin(26, KIT); const s = U.s; s.gold = 99999;
+      for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) if (!s.pathTiles[c + ',' + r] && B.canBuild(s, c, r, null, 'pin')) { const t = B.build(s, 'pin', c, r); if (t) B.upgrade(s, t); }
+      s.lives = 9999; U.speed = 3; U.start(); return true; }, KIT);
+    const pauseState = () => p2.evaluate(() => { const U = window.BugPathUI; U.setMode('paused'); const b = document.getElementById('livecp'); return { shown: !b.hidden, pressed: b.getAttribute('aria-pressed'), text: b.textContent }; });
+    await run(KIT); await p2.waitForTimeout(1500);
+    const on0 = await p2.evaluate(() => ({ live: window.BugPathUI.liveCount, list: !document.getElementById('nwl').hidden, n: document.querySelector('#nwl .nw-hd b').textContent }));
+    check(on0.live && on0.list, `Live bug counter is on by default and the list shows during a wave (${JSON.stringify(on0)})`);
+    let ps = await pauseState();
+    check(ps.shown && ps.pressed === 'true' && /On$/.test(ps.text), `the pause menu has the switch, On (${JSON.stringify(ps)})`);
+    await p2.click('#livecp');
+    ps = await p2.evaluate(() => ({ pressed: document.getElementById('livecp').getAttribute('aria-pressed'), text: document.getElementById('livecp').textContent, set: JSON.parse(localStorage.getItem('og.bugpath.settings') || '{}') }));
+    check(ps.pressed === 'false' && /Off$/.test(ps.text) && ps.set.live === false, `a tap turns it Off and saves it (${JSON.stringify(ps)})`);
+    await p2.evaluate(() => window.BugPathUI.setMode('play'));
+    const off = await p2.evaluate(async () => {
+      const el = document.getElementById('nwl'), S = BugPath.ui.s, k0 = S.bugs.length + S.queue.length; let ch = 0;
+      const mo = new MutationObserver((l) => { ch += l.length; }); mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+      await new Promise((r) => setTimeout(r, 2500)); mo.disconnect();
+      return { hidden: el.hidden, changes: ch, running: S.running, gone: k0 - (S.bugs.length + S.queue.length) };
+    });
+    check(off.hidden && off.changes === 0 && off.running && off.gone > 0, `Off: mid-wave the list stays hidden and unchanged while ${off.gone} bugs go (${JSON.stringify(off)})`);
+    await p2.evaluate(() => { const S = BugPath.ui.s; S.queue.length = 0; S.bugs.length = 0; });
+    await p2.waitForFunction(() => !BugPath.ui.s.running, null, { timeout: 10000 });
+    await p2.waitForTimeout(300);
+    const between = await p2.evaluate(() => ({ list: !document.getElementById('nwl').hidden, live: document.getElementById('nwl').classList.contains('live') }));
+    check(between.list && !between.live, `Off: between waves the next wave list shows (${JSON.stringify(between)})`);
+    await p2.reload(); await p2.waitForFunction(() => window.BugPath && BugPath.ui);
+    await run(KIT); await p2.waitForTimeout(800);
+    ps = await pauseState();
+    const kept = await p2.evaluate(() => window.BugPathUI.liveCount);
+    check(kept === false && ps.pressed === 'false' && /Off$/.test(ps.text), `after a reload it is still Off (${JSON.stringify(ps)})`);
+    await p2.click('#livecp'); await p2.evaluate(() => window.BugPathUI.setMode('play')); await p2.waitForTimeout(600);
+    const on1 = await p2.evaluate(() => ({ live: window.BugPathUI.liveCount, list: !document.getElementById('nwl').hidden, set: JSON.parse(localStorage.getItem('og.bugpath.settings')) }));
+    check(on1.live && on1.list && on1.set.live === true && typeof on1.set.speed === 'number', `back On mid-wave: the list shows again, speed kept in the same save (${JSON.stringify(on1)})`);
+    check(!errors.length, `switch: no page errors (${errors.slice(0, 3).join(' | ')})`);
+    await ctx2.close();
   } catch (e) { failures++; console.log('FAIL ' + (e && e.stack || e)); }
   await browser.close(); server.kill();
   console.log(`e2e-bugpath-taps: ${passes} pass, ${failures} fail`);

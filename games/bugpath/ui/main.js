@@ -261,6 +261,13 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && UI.sel && UI.mode === 'play' && !UI.menuEl.hidden) { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
   }, true);
+  // v1.251.6 tap freeze: while a finger is down the live bug list and the kill coins add no new nodes, so the tap's
+  // target and what is round it stay as they were until the finger lifts (a phone browser can drop a tap when the page
+  // changes under it)
+  UI.finger = false;
+  UI.hands = function () { return UI.finger; };
+  document.addEventListener('pointerdown', function () { UI.finger = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, function () { UI.finger = false; }, true); });
   document.addEventListener('pointerdown', function (e) {
     if (!UI.sel || UI.mode !== 'play' || e.target === cv || UI.menuEl.contains(e.target)) return;
     closeMenu(false);
@@ -354,6 +361,10 @@
   // Home shows the worlds; the run you were in stays (the Continue card) until you pick a stage.
   againBtn.addEventListener('click', function () { if (UI.s && UI.s.endless && !UI.s.over && UI.mode === 'paused') UI.pantryEnd(); setMode('pick'); });   // v1.238.0 a Pantry Raid run left for Home ends (no Continue)
   $('libp').addEventListener('click', function () { if (window.BugPathLib) BugPathLib.open({}); });
+  // v1.251.6 Live bug counter (og.bugpath.settings live): on, the bugs-left list counts down during a wave; off, it
+  // shows between waves only (a slow phone's taps then never wait behind it)
+  UI.liveView = function () { var b = $('livecp'); b.setAttribute('aria-pressed', String(UI.liveCount)); b.textContent = 'Live bug counter: ' + (UI.liveCount ? 'On' : 'Off'); };
+  $('livecp').addEventListener('click', function () { UI.liveCount = !UI.liveCount; saveSet(); UI.liveView(); UI.nextList(); tell(UI.liveCount ? 'Live bug counter on: the list counts down during a wave.' : 'Live bug counter off: the list shows between waves only.'); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); });
   window.addEventListener('pagehide', pause);
   document.addEventListener('og:exit', pause);

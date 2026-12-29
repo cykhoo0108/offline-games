@@ -585,7 +585,7 @@
   // A coin flies from a kill to the Gold box (a DOM dot; 6 at most; none under reduced motion).
   function coinFly(x, y) {
     var to = $('gold-box');
-    if (reduced() || !to || !document.body.animate || UI.coins >= MAX_COINS) return;
+    if (reduced() || !to || !document.body.animate || UI.coins >= MAX_COINS || (UI.hands && UI.hands())) return;   // v1.251.6 none while a finger is down (ui/main.js)
     var a = cv.getBoundingClientRect(), b = to.getBoundingClientRect();
     var sx = a.left + 2 + x, sy = a.top + 2 + y, ex = b.left + b.width / 2, ey = b.top + b.height / 2;
     var mx = (sx + ex) / 2 + 20, my = Math.min(sy, ey) - 30;
