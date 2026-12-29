@@ -366,7 +366,7 @@ test('quest of the day: the bot can beat it on 60 dates in a row', () => {
 });
 
 test('save: versioned, migrates and cleans; a bad fight is dropped, never a crash', () => {
-  let s = P.load(null); assert.equal(s.v, 1); assert.deepEqual(Object.keys(s.prog.heroes), PS.START); assert.deepEqual(s.prog.team, PS.START); assert.equal(s.mode, 'timer');
+  let s = P.load(null); assert.equal(s.v, 1); assert.deepEqual(Object.keys(s.prog.heroes), PS.START); assert.deepEqual(s.prog.team, PS.START); assert.equal(s.mode, 'calm', 'a new save starts in Calm (SW-1)'); assert.equal(P.load({ v: 1, mode: 'timer' }).mode, 'timer', 'a saved pick stays');
   s = P.load({ v: 1 }); assert.deepEqual(s.prog.team, PS.START, 'a save without prog gets the start');
   s = P.load({ v: 99, prog: { sh: { E: 5 } } }); assert.equal(s.prog.sh.E, 0, 'a newer version than this game: start again');
   s = P.load({ v: 1, mode: 'calm', prog: { sh: { E: 5, W: -3, L: 'x', G: 1e12 }, cr: 2.7, heroes: { cinder: 2, ripple: 9, nobody: 3, glint: 1 }, team: ['glint', 'cinder'],

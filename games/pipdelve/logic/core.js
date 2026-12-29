@@ -68,9 +68,9 @@
   };
 
   // ---- modes ----
-  // Normal is the real rules. Easy: 25 health, and the two monster Aces stay out (42 cards). tools/pipdelve-sim.js
-  // picked it: the casual bot wins about 1 in 5 on Easy, about 1 in 100 on Normal (see the game README).
-  D.MODES = { normal: { hp: 20 }, easy: { hp: 25, drop: 14 } };
+  // Normal is the real rules. Easy: 28 health, and the monster Kings and Aces stay out (40 cards). tools/pipdelve-sim.js
+  // picked it (v1.272.0): the casual bot wins about half of Easy deals, about 1 in 250 on Normal (see the game README).
+  D.MODES = { normal: { hp: 20 }, easy: { hp: 28, drop: 13 } };
 
   // ---- a new game ----
   D.newGame = function (code, mode) {

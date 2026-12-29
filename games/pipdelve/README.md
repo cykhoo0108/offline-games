@@ -19,7 +19,10 @@ every word and every card drawing are this project's own. Design and mocks: `off
 - Potion: heals its value. Only the first potion of a room heals; a second is thrown away.
 - Win: score = health left, plus the last potion's value when health is full and the last card was a potion (30 at
   best). Loss: health (0 or less) minus every monster not yet slain.
-- **Easy**: 25 health, and the two monster Aces stay out (42 cards).
+- **Easy** (for new players): 28 health, and the monster Kings and Aces stay out (40 cards). The first deal ever asks
+  Easy or Normal; the pick is kept, and the **Mode** button in the info row switches it (a mid-deal switch counts from
+  the next deal). Daily deals are always Normal.
+- Best score is the best win: a loss records no score, so the end panel says "No win yet" instead of a minus best.
 
 ## Files
 
@@ -32,17 +35,19 @@ every word and every card drawing are this project's own. Design and mocks: `off
 | `css/base.css`, `css/cards.css`, `css/play.css` | Page and board, cards, room and weapon row |
 
 Save: `og.pipdelve.v1` = `{ code, mode, daily, moves, over, won, recorded, easy, row }`; the game is rebuilt by replay.
+No save means no deal was ever dealt: the page then asks Easy or Normal (`#mode-ov`) before the first deal.
 Links: `?p=D-01234` opens a deal, `?daily` today's deal.
 
 ## Balance (tools/pipdelve-sim.js, 500 deals)
 
 | Bot | Normal | Easy |
 |---|---|---|
-| beginner (rules of thumb, slips) | 0.0% | 1.2% |
-| casual (plans the room, slips 15%) | 0.4% | 12.4% |
-| careful (plans the room) | 2.4% | 40.4% |
+| beginner (rules of thumb, slips) | 0.0% | 16.4% |
+| casual (plans the room, slips 15%) | 0.4% | 51.0% |
+| careful (plans the room) | 2.4% | 86.0% |
 
-Normal is the real game, and it is hard. Easy gives a casual player about 1 win in 8.
+Normal is the real game, and it is hard. Easy gives a casual player about 1 win in 2 (v1.272.0; it was 25 health, no
+Aces: casual 12.4%, careful 40.4%).
 
 ## Tests
 

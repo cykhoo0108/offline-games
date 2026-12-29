@@ -1,5 +1,5 @@
 // Pip Delve screen: the room, the fight choice, the weapon row, health, run past, codes (Daily, Enter #, Share,
-// ?p= links), Easy, save after every card, stats, sounds and the end panel. Rules: logic/core.js (window.Delve).
+// ?p= links), Easy / Normal (asked before the first deal ever), save after every card, stats, sounds and the end panel. Rules: logic/core.js (window.Delve).
 (function () {
   'use strict';
   var D = window.Delve, A = window.DelveArt, F = window.DelveFx;
@@ -7,7 +7,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var roomEl = $('room'), choiceEl = $('choice'), hintEl = $('hint-line'), stackEl = $('stack'), metaEl = $('gear-meta');
   var hpEl = $('hp'), hpBar = hpEl.querySelector('.bar'), liveEl = $('live'), runBtn = $('run'), runWhy = $('run-why');
-  var overlay = $('overlay'), codeOv = $('code-ov'), codeInput = $('code-input'), codeErr = $('code-err'), statusEl = $('status');
+  var overlay = $('overlay'), modeOv = $('mode-ov'), codeOv = $('code-ov'), codeInput = $('code-input'), codeErr = $('code-err'), statusEl = $('status');
   var INTRO = 'Tap a card. Pick 3 of the 4; the last one stays.';
   var WHY = { twice: 'Not two rooms in a row', started: 'Already started', last: 'Last cards', over: 'Game over' };
 
@@ -41,7 +41,8 @@
     render(true);
     say('A new dungeon: ' + G.code + (mode === 'easy' ? ', Easy' : '') + '.', roomWords());
   }
-  function quit() { if (started() && window.Stats) Stats.record('pipdelve', { result: 'loss', level: S.mode, score: D.score(G) }); }
+  // A loss records no score: Best score is the best win (a loss score is 0 or less; review DELVE-3).
+  function quit() { if (started() && window.Stats) Stats.record('pipdelve', { result: 'loss', level: S.mode }); }
 
   // ---- words ----
   // The short news on screen; the same plus the room's cards for screen readers.
@@ -58,7 +59,6 @@
   function render(dealt) {
     $('code').textContent = S.code;
     $('daily-tag').hidden = !S.daily;
-    $('easy-tag').hidden = S.mode !== 'easy';
     $('room-n').textContent = String(G.rooms);
     $('mon-n').textContent = String(D.monstersLeft(G).length);
     $('deck-n').textContent = String(G.deck.length);
@@ -107,7 +107,13 @@
     runWhy.hidden = !why;
     runWhy.textContent = WHY[why] || '';
     runBtn.setAttribute('aria-label', 'Run past room' + (why ? ': ' + (WHY[why] || '') : ''));
-    $('opt-easy').setAttribute('aria-pressed', String(!!S.easy));
+    // Mode: the button says this deal's mode; a switch made mid-deal shows under it until the next deal.
+    var mb = $('opt-easy'), mn = $('mode-next'), easyNow = S.mode === 'easy';
+    mb.textContent = easyNow ? 'Easy' : 'Normal';
+    mb.setAttribute('aria-pressed', String(easyNow));
+    mb.setAttribute('aria-label', 'Mode: ' + mb.textContent + '. Tap to switch');
+    mn.hidden = !!S.easy === easyNow;
+    mn.textContent = mn.hidden ? '' : (S.easy ? 'Easy' : 'Normal') + ' next';
   }
   function cost(c) {
     var k = D.kind(c);
@@ -188,9 +194,9 @@
     var score = D.score(G), prev = null;
     if (!S.recorded && window.Stats) {
       var sum = Stats.summary('pipdelve'), b = sum.best && sum.best[S.mode];
-      prev = b && typeof b.score === 'number' ? b.score : null;
+      prev = b && typeof b.score === 'number' && b.score > 0 ? b.score : null;   // older builds kept loss scores
       S.row = G.won ? (S.row || 0) + 1 : 0;
-      Stats.record('pipdelve', { result: G.won ? 'win' : 'loss', level: S.mode, score: score, daily: !!S.daily && S.daily === D.dateKey(),
+      Stats.record('pipdelve', { result: G.won ? 'win' : 'loss', level: S.mode, score: G.won ? score : undefined, daily: !!S.daily && S.daily === D.dateKey(),
         extra: { rooms: G.rooms } });
     }
     S.recorded = true;
@@ -211,8 +217,8 @@
     $('ov-how').textContent = G.won ? G.hp + ' health' + (bonus ? ' + ' + bonus + ' for the last potion' : '')
       : Math.min(0, G.hp) + ' health \u2212 ' + (Math.min(0, G.hp) - score) + ' for ' + left.length + (left.length === 1 ? ' monster' : ' monsters') + ' left';
     $('ov-score').textContent = String(score);
-    var best = prev == null ? score : Math.max(prev, score);
-    $('ov-best').textContent = best + (prev != null && score > prev ? ' (new best!)' : '');
+    var best = G.won ? (prev == null ? score : Math.max(prev, score)) : prev;
+    $('ov-best').textContent = best == null ? 'No win yet' : best + (G.won && prev != null && score > prev ? ' (new best!)' : '');
     $('ov-streak').textContent = S.row + (S.row === 1 ? ' win' : ' wins') + ' in a row';
     $('ov-code').textContent = S.code + (S.mode === 'easy' ? ' Easy' : '');
     overlay.classList.add('show');
@@ -248,7 +254,7 @@
   }
   function setEasy() {
     S.easy = !S.easy;
-    if (!S.moves.length && !S.over && !S.daily) { start(S.code); toast(S.easy ? 'Easy: 25 health, no monster Aces.' : 'Normal: the real rules.'); }
+    if (!S.moves.length && !S.over && !S.daily) { start(S.code); toast(S.easy ? 'Easy: 28 health, no monster Kings or Aces.' : 'Normal: the real rules.'); }
     else { save(); render(); toast((S.easy ? 'Easy' : 'Normal') + ' from the next deal.'); }
   }
 
@@ -283,6 +289,7 @@
     if (codeOv.classList.contains('show')) { if (e.key === 'Escape') codeOv.classList.remove('show'); return; }
     if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (overlay.classList.contains('show')) { if (e.key === 'Escape') overlay.classList.remove('show'); return; }
+    if (modeOv.classList.contains('show')) return;
     var k = e.key.toLowerCase(), done = true;
     if (k >= '1' && k <= '4') tap(+k - 1);
     else if (k === 'w' && sel >= 0) act('p' + sel + 'w');
@@ -298,8 +305,18 @@
   S = load();
   var qs = new URLSearchParams(location.search), linked = D.parseCode(qs.get('p'));
   if (S) { render(false); say(S.over ? hintEl.textContent : 'Welcome back.', S.over ? '' : roomWords()); }
-  if (linked) {
-    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
-    if (!playCode(linked.code, null) && !S) start(D.randomCode());
-  } else if (!S) start(D.randomCode());
+  if (linked) try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+  if (!S) {
+    // The first deal ever: ask Easy or Normal first (review DELVE-2). No save yet means no deal was ever dealt.
+    var first = function (easy) {
+      modeOv.classList.remove('show');
+      S = { easy: easy, row: 0 };
+      start(linked ? linked.code : D.randomCode());
+      focusRoom();
+    };
+    $('mode-easy').addEventListener('click', function () { first(true); });
+    $('mode-normal').addEventListener('click', function () { first(false); });
+    modeOv.classList.add('show');
+    $('mode-easy').focus();
+  } else if (linked) playCode(linked.code, null);
 })();

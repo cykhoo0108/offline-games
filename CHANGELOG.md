@@ -9,6 +9,23 @@ in the menu footer):
 
 
 
+## v1.272.0
+
+- Pip Delve and Pip Swirl fixes from the gamer review (it_6dfb4a6b). Normal Pip Delve rules unchanged.
+  - DELVE-2 Pip Delve: the first deal ever asks Easy (marked New players) or Normal before any card is dealt (a
+    `?p=` link waits for the pick); the pick is saved. Easy moved out of More to a Mode button in the info row (44 px
+    hit box); a switch mid-deal shows 'Easy next' until the next deal. Daily stays Normal.
+  - DELVE-1 Pip Delve Easy: 28 health, monster Kings and Aces out (40 cards); was 25 health, Aces out. Bots, 500
+    deals (`tools/pipdelve-sim.js`): casual 12.4% -> 51.0%, careful 40.4% -> 86.0%, beginner 1.2% -> 16.4%; Normal
+    0.0 / 0.4 / 2.4% unchanged.
+  - DELVE-3 Pip Delve: a loss records no score in Stats, so Best score is the best win; with none the end panel says
+    'No win yet' (was e.g. -151). The loss breakdown still shows.
+  - SW-1 Pip Swirl: a new save starts in Calm (was Timer 5 s); a saved pick stays.
+  - SW-2 Pip Swirl: every fight control has a 44 px hit box (invisible `::after` into the gaps, never over the board):
+    Exit, Pause, Rush, hero cards, Timer / Calm / Tap, Undo, Go. Same look and layout height.
+  - Tests: logic-pipdelve (Easy casual 40-60% over 200 deals), logic-pipswirl (new save Calm), e2e-pipdelve (the ask,
+    remembered pick, Mode switch, No win yet), e2e-pipswirl (first fight Calm, 44 px boxes at 3 sizes, board edge free).
+
 ## v1.271.0
 
 - Small-game polish from the gamer review (it_1747d319). No rule changes.

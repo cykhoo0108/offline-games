@@ -37,3 +37,9 @@
 .pd-float { position: fixed; z-index: 75; transform: translate(-50%, -100%); font: 700 1.25rem/1 var(--font); color: var(--spot); pointer-events: none; animation: pd-up .95s ease-out forwards; }
 .pd-float.good { color: var(--ok); }
 @keyframes pd-up { 0% { opacity: 0; transform: translate(-50%, -60%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -260%); } }
+/* first-deal mode pick (v1.272.0, review DELVE-2) */
+.pd-mode { max-width: 340px; }
+.pd-mode .pick { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 64px; margin: 0 0 10px; padding: 10px 12px; }
+.pd-mode .pick b { font-size: 1.15rem; }
+.pd-mode .pick small { font-size: var(--fs-play); font-weight: 400; }
+.pd-mode .new { font: 700 var(--fs-play)/1.4 var(--font); text-transform: uppercase; letter-spacing: .04em; }

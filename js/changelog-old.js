@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.0', date: '2026-12-29', items: [
+      { g: ['bugpath'], h: 'New: 5 extra maps', t: 'Bug Path: 5 extra maps. Two Doors Down (Garden): two gates meet at a hole, then the stairs. Twin Spiral: In and Out (Kitchen): the same arms, walked both ways.' },
+      { g: ['bugpath'], h: 'Bridges and far walls', t: 'Bug Path: Over and Under (Attic) crosses on two bridges. Swap Lanes (Garage) comes up at the far wall. Each opens at stage 3 of its world, under the stage card.' }
+    ] },
     { version: 'v1.267.0', date: '2026-12-29', items: [
       { g: ['pipdelve'], h: 'New: Pip Delve', t: 'Pip Delve: a dungeon in one deck of cards. Each room is 4 cards: pick 3. Fight monsters, take weapons, drink potions, and get through the deck alive. Daily deal, deal codes and an Easy mode.' }
     ] },

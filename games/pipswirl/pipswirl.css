@@ -191,3 +191,17 @@ body[data-view="fight"] .bar h1 { font-size: 1.25rem; }
 .seg.path { display: flex; margin: 2px 0 6px; }
 .seg.path button { flex: 1; }
 .st .end .stp { color: #6b4b00; font-weight: 700; }
+/* v1.272.0 (review SW-2): every fight control gets a 44 px hit box. The look keeps its size (the fight is tight on a
+   phone); an invisible ::after grows the tap area into the gaps around it, never over the board. */
+body[data-view="fight"] .bar .btn, #v-fight .info .btn, #v-fight .hc, #mode-fight button, #modebar .btn { position: relative; }
+body[data-view="fight"] .bar .btn::after, #v-fight .info .btn::after, #v-fight .hc::after, #mode-fight button::after, #modebar .btn::after { content: ""; position: absolute; }
+body[data-view="fight"] .bar .btn::after { inset: -5px 0; }
+#v-fight .info .btn { min-width: 44px; }
+#v-fight .info .btn::after { inset: -10px 0 -6px; }   /* up over the health bar, not down onto the board */
+#v-fight .hc::after { inset: -3px 0; }
+#mode-fight { overflow: visible; }
+#mode-fight button { min-width: 44px; }
+#mode-fight button:first-child { border-radius: 17px 0 0 17px; }
+#mode-fight button:last-child { border-radius: 0 17px 17px 0; }
+#mode-fight button::after { inset: -6px 0 -10px; }   /* a 7 px gap above, to the board */
+#modebar .btn::after { inset: -5px 0 -9px; }

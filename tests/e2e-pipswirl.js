@@ -121,6 +121,23 @@ const PROG = { sh: { E: 26, W: 31, L: 40, G: 4 }, cr: 2, heroes: { cinder: 2, ri
     let st = (await fstate(page)).st;
     check(PS.sets(st.b).length === 0, `${W}x${H} the board has no ready line`);
     await shot(page, `fight-${W}`);
+    // SW-2: every fight control has a 44 px hit box (scanned with elementFromPoint), and the board keeps all its edge (past its round corners)
+    const hits = await page.evaluate(() => {
+      const bad = [], on = (e, x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)); };
+      document.querySelectorAll('body[data-view="fight"] .bar .btn, #v-fight button').forEach((e) => {
+        if (!e.offsetParent) return;
+        const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        let hh = 0, ww = 0;
+        for (let y = Math.floor(r.top - 25); y < r.bottom + 25; y++) if (y >= 0 && y < innerHeight && on(e, cx, y + 0.5)) hh++;
+        for (let x = Math.floor(r.left - 25); x < r.right + 25; x++) if (x >= 0 && x < innerWidth && on(e, x + 0.5, cy)) ww++;
+        const cut = r.bottom + 12 > innerHeight;   // the row is at the screen edge (landscape scrolls a little)
+        if (ww < 44 || (hh < 44 && !cut)) bad.push((e.id || e.dataset.mode || e.className) + ' ' + ww + 'x' + hh);
+      });
+      const b = document.getElementById('boardc'), q = b.getBoundingClientRect();
+      for (let x = q.left + 12; x < q.right - 12; x += 6) for (const y of [q.top + 0.5, q.bottom - 0.5]) if (!on(b, x, y)) bad.push('board edge ' + Math.round(x) + ',' + Math.round(y));
+      return bad;
+    });
+    check(hits.length === 0, `${W}x${H} fight: every control has a 44 px hit box, none over the board (${hits.slice(0, 4).join('; ')})`);
     const mv = findMove(st);
     await mouseDrag(page, mv); await idle(page);
     st = (await fstate(page)).st;
@@ -135,6 +152,7 @@ const PROG = { sh: { E: 26, W: 31, L: 40, G: 4 }, cr: 2, heroes: { cinder: 2, ri
   {
     const { cx, page } = await open({ motion: true, fast: true, prog: null });
     await page.evaluate(() => window.__ps.startFight('s1'));
+    check((await fstate(page)).mode === 'calm' && (await page.getAttribute('#mode-fight [data-mode="calm"]', 'aria-pressed')) === 'true', 'a new save: the very first fight is Calm (SW-1)');
     await page.evaluate(() => { const st = window.PSFight.state().st; st.foes.forEach((f) => { f.hp = 1; }); window.PSFight.redraw(); });
     let st = (await fstate(page)).st;
     await touchDrag(page, findMove(st)); await idle(page);
@@ -155,6 +173,11 @@ const PROG = { sh: { E: 26, W: 31, L: 40, G: 4 }, cr: 2, heroes: { cinder: 2, ri
     await page.evaluate((m) => window.PSFight.drag(m), findMove(st));
     await page.waitForSelector('#ov:not([hidden])');
     check(/Win again today: \+1/.test(await page.textContent('#ov-panel')), 'a second win today: +1');
+    await page.click('#ov [data-act="again"]');
+    await page.click('#mode-fight [data-mode="timer"]');
+    await page.reload();
+    await page.waitForFunction(() => window.__ps && window.PSFight);
+    check((await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY)).mode === 'timer', 'a later pick (Timer) is saved over a reload');
     await cx.close();
   }
 
