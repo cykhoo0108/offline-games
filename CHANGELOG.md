@@ -9,6 +9,18 @@ in the menu footer):
 
 
 
+## v1.252.0
+
+- First-visit welcome (it_627496f3): a new player (no localStorage key but theme, Effects and `og.welcome.v1`) gets one
+  full-screen question, "What do you like?" (the 8 Explore profiles, plus Skip), then the first 4 games of that
+  profile not on Home, each with + Home and Play, then Go to Home. Shown once (`og.welcome.v1` open / wait / done; a
+  closed tab shows it again; a first visit to a deep link waits for plain Home). Existing players never see it.
+  Configuration › Welcome › Show the welcome again replays it. Files: `js/menu/welcome.js` (pure, node-tested),
+  `js/menu/welcome-ui.js`, `js/menu/welcome-fx.js` (dot burst), `css/welcome.css`; loads before `js/menu/draw.js`,
+  Home redrawn by a hashchange event (draw.js unchanged). Off under `navigator.webdriver` unless open, so other
+  suites see plain Home. New `tests/logic-welcome.test.js`, `tests/e2e-welcome.js` (390 x 844 and 320 x 568, light
+  and dark, fit, 44 px, 12 px, offline, no outside requests).
+
 ## v1.251.1
 
 - Tests (it_a1602d7a; critic 2026-12-29, CTO point 3): every e2e suite green on main again, a smoke e2e for every

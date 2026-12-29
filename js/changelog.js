@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.252.0', date: '2026-12-29', items: [
+      { g: ['app'], np: 1, h: 'A quick hello', t: 'New here? The app now asks one question, what you like to play, and shows 4 games to start with. Add them to Home or play one. Seen it? Menu › Configuration › Show the welcome again.' }
+    ] },
     { version: 'v1.251.6', date: '2026-12-29', items: [
       { g: ['bugpath'], np: 1, h: 'Taps land in a busy wave', t: 'Bug Path: taps on a square, a tower or Upgrade answer faster in a big wave. The screen does far less work while bugs die.' },
       { g: ['bugpath'], np: 1, h: 'Live bug counter switch', t: 'Bug Path: pause, then tap Live bug counter to turn it off. Off, the bugs-left list shows between waves only. It stays as you set it.' }
@@ -47,13 +50,6 @@
       { g: ['porch'], h: 'Pick your categories', t: 'Pip Porch: every card has a category, like Childhood, Dreams or Culture & Travel. Turn off the ones you do not want. Your pick is kept.' },
       { g: ['porch'], h: '601 cards from all over', t: 'Pip Porch: 415 new cards, over 130 a level in each deck. Food, festivals and stories from many places, and many cards anyone can answer.' },
       { g: ['porch'], h: 'More for grown-ups', t: 'Pip Porch: the Adults deck adds Love & Romance and Intimacy: first kisses, love languages, trust. Kind and never graphic. Never in Family.' }
-    ] },
-    { version: 'v1.248.0', date: '2026-12-29', items: [
-      { g: ['chess'], h: 'New: Chess puzzles', t: 'Chess: pick Puzzles in the New game box. 230 puzzles: Mate in 1, 2, 3, 4-5, and Stop the mate, where you find the one safe move.' },
-      { g: ['chess'], h: 'Many kinds of mate', t: 'Chess puzzles: Mate in 1 mixes 14 kinds of mate, from back rank and smothered to promotion and double check. The card names each one.' },
-      { g: ['chess'], h: 'Today\u2019s puzzle', t: 'Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
-      { g: ['chess'], h: 'See why a move fails', t: 'Chess puzzles: a wrong move gets the computer\u2019s answer, then the board slides back. Hints light the piece. Up to 3 stars a puzzle.' },
-      { g: ['chess'], h: 'Back to a game', t: 'Chess puzzles: Back on the list opens the New game box, ready for a friend or the computer. A solved puzzle stamps the Passport.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
