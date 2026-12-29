@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.251.2', date: '2026-12-29', items: [
+      { g: ['codewords', 'nonogram', 'calcudoku', 'futoshiki', 'skyscrapers'], np: 1, h: 'Full-size keys again', t: 'Codewords, Nonogram, Calcudoku, Futoshiki and Skyscrapers: on a short phone the letter keys and the buttons under the board are full 44 px size again, and still fit with no scroll.' },
+      { g: ['pipparade'], np: 1, h: 'Full-size Back', t: 'Pip Parade: the Back button on a hero, foe or gear card is full 44 px size.' },
+      { g: ['app'], np: 1, h: 'Newest games up front', t: 'Recently updated on Home shows real new things again, like new puzzles and new cards, not small fixes.' }
+    ] },
     { version: 'v1.251.1', date: '2026-12-29', items: [
       { g: ['pipatlas', 'piphatchery', 'piprows', 'porch'], np: 1, h: 'No zoom by mistake', t: 'Pip Atlas, Pip Hatchery, Pip Rows and Pip Porch: a pinch or a double tap on the board no longer zooms the page.' },
       { g: ['app'], np: 1, h: 'Full-size top buttons', t: 'On a short phone, Exit and Back at the top keep their full 44 px size again, in every game.' },

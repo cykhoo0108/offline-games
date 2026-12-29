@@ -89,3 +89,25 @@ test('quests met, saved once, counted per map', () => {
   assert.deepEqual(R.questCount(rec, 'vale'), [0, 8]);
   assert.deepEqual(R.questCount(null, 'wilds'), [0, 8]);
 });
+
+// v1.255.1: a Night (B) map asks its own n where the casual bot met a quest far more or less often than on Day
+// (R.QUESTS_B); the ids, tiers, kinds and the shared record stay the world's.
+test('quests: a Night map reads its own numbers and words; Day and the record are unchanged', () => {
+  for (const w of R.MAP_IDS) {
+    const A = R.quests(w), B = R.quests(w + 'b'), nb = R.QUESTS_B[w] || {};
+    assert.deepEqual(B.map((q) => [q.id, q.k, q.tier]), A.map((q) => [q.id, q.k, q.tier]), w);
+    assert.deepEqual(A, R.QUESTS[w], w + ' Day is the table');
+    B.forEach((q, i) => {
+      if (!nb[q.id]) return assert.equal(q, A[i], w + 'b ' + q.id);
+      assert.ok(q.n > 0 && q.n !== A[i].n && q.text.includes(String(q.n)) && q.text.length < 90, w + 'b ' + q.id);
+    });
+    Object.keys(nb).forEach((id) => assert.ok(A.some((q) => q.id === id), w + 'b ' + id + ' is a quest'));
+  }
+  const S = game('wildsb', 9), st = R.questStats(S);
+  assert.deepEqual(R.questsMet(S).map((q) => q.id), R.quests('wildsb').filter((q) => st[q.k] >= q.n).map((q) => q.id));
+  assert.equal(R.quests('wildsb').find((q) => q.id === 's1').n, 157);
+  const rec = {};
+  R.questsAdd(rec, 'wildsb', R.quests('wildsb').slice(0, 2), 1);
+  assert.deepEqual(R.questCount(rec, 'wilds'), [2, 8], 'a Night quest ticks the world');
+  R.use('my');
+});

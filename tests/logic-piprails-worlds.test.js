@@ -281,7 +281,7 @@ test('B maps (v1.212.0): each world has a night map B with its own landmark, sta
     // a B sheet saves and loads on B; the world's quests and their record are shared
     const S = R.newSheet('blue', []);
     assert.equal(S.map, w + 'b'); assert.ok(R.sheetMapOk(S)); assert.ok(R.load(JSON.parse(JSON.stringify(S))));
-    assert.deepEqual(R.quests(w + 'b'), R.quests(w));
+    assert.deepEqual(R.quests(w + 'b').map((q) => q.id + q.k + q.tier), R.quests(w).map((q) => q.id + q.k + q.tier));   // v1.255.1: same quests, some Night numbers (R.QUESTS_B)
     const rec = {}; R.questsAdd(rec, w + 'b', R.quests(w).slice(0, 1), '2026-12-26');
     assert.deepEqual(R.questCount(rec, w), [1, 8]); assert.deepEqual(R.questCount(rec, w + 'b'), [1, 8]);
   }
