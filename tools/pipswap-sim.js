@@ -32,6 +32,7 @@ console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|--
 for (const def of APPLY ? [] : E.LEVELS) {
   const n = def.n;
   if (n < span[0] || n > span[1] || (onlyW >= 0 && E.worldOf(n) !== onlyW)) continue;
+  if (def.lay) continue;   // v1.264.0 a level on a new board: tools/pipswap-boards-sim.js tunes it for the casual bot
   if (def.boss) { boss(def); continue; }
   // Moves needed on 200 seeds (Infinity: lost, a bobbin ran out). A bobbin level that cannot reach its rate gets
   // longer bobbins (bob + 2, up to 40). m: the count whose win rate is nearest the tier's rate.

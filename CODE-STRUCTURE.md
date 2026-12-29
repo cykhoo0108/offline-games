@@ -133,6 +133,13 @@ How Pip Climb was split, and what is left (Phase 2), is in `offline-apps-design/
 - **Text**: never under 12 px. Use `var(--fs-min)`, `--fs-sm` or `--fs-play` (14 px, text you must read to play)
   **(test: `tests/logic-fontfloor.test.js`)**. SVG text in user units: `/* fs-ok: why */` on the line.
 
+## 7b. iPad sideways (v1.262.0)
+
+- `css/wide.css`, linked last: on a landscape screen at least 900 x 600, `<main class="... wide-2">` becomes a grid with
+  the `.wide-board` part on the left (size it from `--wide-board`, keep its ratio) and every other part in a
+  `--wide-panel` column. Phones never match. Add a game's own block there, not in its phone CSS
+  (`tests/e2e-ipad.js`).
+
 ## 8. Pages: CSP and script tags (v1.251.3)
 
 - **Every page** has the same `<meta http-equiv="Content-Security-Policy">` right after `<meta charset>`: scripts, pictures,

@@ -2806,7 +2806,7 @@ async function worker() {
       letters: '#keys', nonogram: '#board', seabattle: '#stage', skyscrapers: '#board', snake: '#wrap', stacktac: '#board', sudoku: '#board', tile: '#map', word: '#board', wordhunt: '#grid', xiangqi: '#board',
       // the games added since (their boards, all no-zoom)
       animalchess: '#board', bugpath: '#wrap', gomoku: '#board', carpark: '#board', chess: '#board', dotlanes: '#board', fence: '#board', golf: '#board', klondike: '#board', gin: '#table', mancala: '#board', pipfarm: '#field', rollbrick: '#wrap', spotdiff: '#wrap', spider: '#board', suitsort: '#board', eights: '#table', pipflip: '#rows', pipswap: '#board', tackwheel: '#wrap', target: '#tiles', tiptoe: '#board', barmodels: '#board', anglehunt: '#card-wrap', shapearea: '#fig', fractions: '#board', pipdefenders: '#v-game', pipparade: '#v-game', pipswirl: '#main', pipburrow: '#vb', piprails: '#mapbox',
-      pipatlas: '#mapbox', piphatchery: '#track', piprows: '#sheet-wrap', porch: '#table' };
+      pipatlas: '#mapbox', pipdelve: '#board', piphatchery: '#track', pippicnic: '#wrap', piprows: '#sheet-wrap', porch: '#table' };
     const games = fs.readdirSync(path.join(ROOT, 'games')).filter((g) => fs.existsSync(path.join(ROOT, 'games', g, 'index.html')));
     check(games.every((g) => BOARDS[g]), '#2 boards: every game has a board on the list: ' + games.filter((g) => !BOARDS[g]));
     const bad = [];
@@ -2871,8 +2871,8 @@ async function worker() {
     await p.reload();
     check(await p.getAttribute('#pz-short', 'aria-pressed') === 'true', '#2 Short text: still on after a reload');
     await p.click('#resume');
-    const shortP = await p.textContent(herb + ' p'), oneLine = await p.$eval(herb + ' p', (e) => getComputedStyle(e).whiteSpace);
-    check(/A 2nd die/.test(fullP) && shortP === 'Heal half of X, round up' && oneLine === 'nowrap', '#2 Short text: the card shows one line: \u2018' + shortP + '\u2019 (was \u2018' + fullP + '\u2019)');
+    const shortP = await p.textContent(herb + ' p'), oneLine = await p.$eval(herb + ' p', (e) => getComputedStyle(e).webkitLineClamp);   // v1.268.3: 2 lines at most, wrapped at a word (was one cut line)
+    check(/A 2nd die/.test(fullP) && shortP === 'Heal half of X, round up' && oneLine === '2', '#2 Short text: the card shows the short words, 2 lines at most: \u2018' + shortP + '\u2019 (was \u2018' + fullP + '\u2019)');
     await shot2('fight-short-390');
     // The artifact sheet: tap the bag in the fight (v1.75.0).
     await p.click('#me-bag');
@@ -2987,7 +2987,7 @@ async function worker() {
       const offR = await rw();
       await setShort(true);
       const onR = await rw();
-      check(onR[0][0] < offR[0][0] && onR[0][1] === 1 && onR[1][1] === 1 && onR[1][0] < offR[1][0], W + ' px #6 rewards and the replace grid: one line each, shorter: ' + JSON.stringify({ off: offR, on: onR }));
+      check(onR[0][0] < offR[0][0] && onR[0][1] <= 2 && onR[1][1] <= 3 && onR[1][0] < offR[1][0], W + ' px #6 rewards and the replace grid: shorter, each wraps in full (v1.268.3, was one cut line): ' + JSON.stringify({ off: offR, on: onR }));
       // The tree sheet: the box text is one line.
       await p.evaluate(() => localStorage.removeItem('og.dice.v2')); await p.goto(GAME); if (await p.isVisible('#pz-cover')) await tapc('#pz-cover');
       const tree = async () => { await tapc('#treebtn'); await p.waitForSelector('#tree.on'); await tapc('.tnode[data-node="haggle"]'); await p.waitForSelector('#tsheet:not([hidden])'); const r = sum(await lines('#tsh-text')); await tapc('#tsh-close'); return r; };

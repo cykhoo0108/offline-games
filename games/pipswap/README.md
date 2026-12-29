@@ -40,6 +40,31 @@ Light mode only, like Pip Climb and Bug Path (`<html data-theme-only="light">`):
 | `ps-attic-ui.js` | Trunks on screen (`window.PSAtticUI`, wraps `PSTypesUI`): the trunk art, goal chip and words, square words, World 8's card art |
 | `ui/attic.js` | World 8's lock: `E.gateOpen` adds the Passport (`js/mode-gate.js`), `ui.gateLine` the card's words |
 | `tools/pipswap-attic-sim.js` | (not shipped) casual and human bots on Worlds 6-8, a table a level and a band a tier; `--tune --write` sets World 8's moves |
+| `ps-turn.js`, `ps-gravity.js`, `ps-tape.js`, `ps-sleeve.js`, `ps-dust.js` | v1.264.0 boards (rules only, `(E, HK)` plug-ins; below): the Turntable and the Bobbin Core, the Tilt Table and the Seesaw, the Tape Feed, the Sleeve, Dust Sheets |
+| `ps-boards-ui.js`, `boards.css` | The boards on screen (wraps `window.PSBossUI`): the words over the board, the art, square words, step looks and words |
+| `ui/boards-tip.js` | A new board's one-screen tip, once a board (`og.pipswap.tips.v1`) |
+| `tools/pipswap-boards-sim.js` | (not shipped) the casual bot on the board levels (`lay`); `--tune --write` sets moves and star marks (a level 80%, a boss 55%) |
+
+## Boards (v1.264.0)
+
+Design and answers: `offline-apps-design/new-ideas/swap-layouts/` (NOTES.md, PICKS.md, BUILD.md). A level on a board has
+`lay` (its board's name: `spin`, `core`, `tilt`, `seam`, `tape`, `wrap`, `sheets`, `shape`); a game in play saved on the
+level's old board is dropped, stars by id stay. Tuned for the casual bot (`tools/pipswap-boards-sim.js`): levels 70-90%,
+bosses 40-70%; `tools/pipswap-sim.js` leaves them.
+
+| Board | Level key | Rule |
+|---|---|---|
+| The Turntable | `spin: { every: 3 }` | Every 3rd move the whole tin, every layer, turns a quarter right, (r, c) to (c, 7 - r). The shape must look the same after a turn (tested). |
+| The Bobbin Core | `core: { at: [r, c], n: 3 }` | After every move the block turns a quarter right with its pieces, lint and mildew; felt and cloth stay. A thread runs into a core square only on an even turn (`E.threadWait`). |
+| The Tilt Table | `tilt: { dir, every }` | Falls go the way the arrow points (0 down, 1 left, 2 up, 3 right), new buttons from the far edge; the arrow turns every `every` moves; thimbles leave by the down edge. |
+| The Seesaw | `seam: c` | Columns left of c fall down, the rest fall up (new buttons from the bottom, thimbles out at the top). |
+| The Tape Feed | `tape: { row }` | After every move the row slides right; the end piece is cut and counts (its colour, knots, a bobbin, a thimble); a new button comes in at the left. |
+| The Sleeve | `wrap: 1` | Column 8 and column 1 are side by side: swaps, lines, lint next to a match, needle steps. Blasts do not wrap. |
+| Dust Sheets | `sheets: [[r, c]]` | A sheet hides its square: no swap, line, hit or fall there. A match next to it or a blast lifts it (that hit does nothing else). Goal `sheet`. |
+| Shape pack | rows only | Crossed pins, diamond, crescent, bridge, spool. |
+
+Falls another way (`ps-gravity.js`): a frame maps the board onto a model where down is down, so `ps-fall.js` does every
+fall unchanged; engine hooks `fall`, `exits`, `grav`.
 
 ## Calm Swap (v1.234.0, Linked games Phase 7.1)
 
@@ -53,7 +78,7 @@ button shows a lock and its task, and starts nothing. Sim (3 seeds a level): the
 ## World 8 The Attic Trunk (v1.238.0, Linked games Phase 7.2)
 
 A gated world (`offline-apps-design/linked-games/phase7-2/attic/NOTES.md`): ids 155-174, bosses 175 The Locked Trunk and
-176 Moths in the Attic (shown 141-160, Boss 1, Boss 2). It opens by beating a World 7 boss (this save, Linked games off
+176 Dust Sheets (v1.264.0) (shown 141-160, Boss 1, Boss 2). It opens by beating a World 7 boss (this save, Linked games off
 too), not by level 10 of World 7, or once Attic Trunk is claimed or bought (60 Pennies) in the Passport Collection.
 Locked: the card shows a lock and "Beat a World 7 boss to open it. 0 of 1."; a tap opens nothing. Trunks ('0'-'5' in
 the rows, a trunk of that kind): a match of the trunk's colour next to it, or any blast on it, opens it; another colour
@@ -70,10 +95,9 @@ Shown numbers follow play order (world w, place p: level 20(w-1) + p). A v1 save
 level it had open (`open`), and gets a world's bosses when its old level 15 was won.
 
 Bosses (`boss: 1 | 2`, `fixed: <seed>`): the same board and the same drops every try (new buttons come from their own
-stream, `S.dr`, so the k-th drop is the same whatever the moves). Each has its own trick: The Spool Wheel (the outer
-ring turns), Moth Holes (two moths walk the heart), The Windmill (a turning ring carries thimbles past a hole), The
-Knotted Lid, The Mildew Moth, The Jar Lid, The Twisted Eyes (eyes that flip left to right), The Treadle (two rows turn
-like a belt), The Turning Hoop (knots ride across the thread), Two Hoops, The Needle Maze (with a moth in the hall), The
+stream, `S.dr`, so the k-th drop is the same whatever the moves). Each has its own trick: The Turntable (v1.264.0, the
+whole tin turns), Moth Holes (two moths walk the heart), The Tilt Table (v1.264.0), The
+Knotted Lid, The Mildew Moth, The Jar Lid, The Twisted Eyes (eyes that flip left to right), The Tape Feed (v1.264.0), The Bobbin Core (v1.264.0), Two Hoops, The Needle Maze (with a moth in the hall), The
 Merry-go-round (needles ride a ring), The Stirring Pot (two rings turn opposite ways), The Last Pot (two lids).
 
 | World | Ids | Kinds | New here | First level of each (id) |

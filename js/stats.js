@@ -113,11 +113,13 @@
     if (typeof r.score === 'number' && isFinite(r.score) && !(b.score >= r.score)) {
       out.newBestScore = r.score > 0;
       b.score = r.score;
+      if (result === 'win' && out.newBestScore) b.at = today;   // v1.252.0 History: the day of a best (older bests have none)
     }
     // A time only counts when the game was won (or has no wins at all).
     if (result !== 'loss' && r.timeMs > 0 && !(b.timeMs > 0 && b.timeMs <= r.timeMs)) {
       out.newBestTime = true;
       b.timeMs = r.timeMs;
+      if (result === 'win') b.at = today;
     }
     if (!Object.keys(b).length) delete g.best[lv];
     var ex = r.extra || {};
@@ -268,6 +270,13 @@
     sums: [{ key: 'stars', label: 'Stars won' }, { key: 'daily', label: 'Daily wins' }, { key: 'zips', label: 'Leftover Zips' }],
     dist: { key: 'stars', max: 3, label: 'Stars' }
   });
+  // Pip Picnic: one record per level cleared (getting stuck is not a loss); best = the highest level cleared.
+  register({
+    id: 'pippicnic', name: 'Pip Picnic', href: 'games/pippicnic/',
+    fields: [{ id: 'played', label: 'Levels cleared' }, 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'all', label: 'Highest level cleared' }],
+    sums: [{ key: 'taps', label: 'Nests tapped' }, { key: 'undos', label: 'Undos' }]
+  });
   // Roll Brick: one record per level cleared (a fall is not a loss); best = the highest level cleared.
   register({
     id: 'rollbrick', name: 'Roll Brick', href: 'games/rollbrick/',
@@ -324,7 +333,7 @@
     best: 'score', levels: [{ id: 'all', label: 'Longest game (moves)' }],
     sums: [{ key: 'p1', label: 'Player 1 wins' }, { key: 'p2', label: 'Player 2 wins' }, { key: 'draws', label: 'Draws' }]
   });
-  // Sea Battle: score = the winner's accuracy % (higher is better), per fleet.
+  // Sea Battle: score = the winner's accuracy % (higher is better), per fleet; vs computer only your wins set it.
   // Average shots to win = winShots / sinkWins (the game's end screen shows it; the Stats page has no averages).
   register({
     id: 'seabattle', name: 'Sea Battle', href: 'games/seabattle/',
@@ -333,6 +342,9 @@
       { id: 'tiny', label: 'Best accuracy %, 5 × 5 Classic' }],
     sums: [{ key: 'p1', label: 'Player 1 wins' }, { key: 'p2', label: 'Player 2 wins' },
       { key: 'sinkWins', label: 'Wins by sinking the fleet' }, { key: 'winShots', label: 'Shots in those wins' },
+      { key: 'cpuEasy', label: 'Games vs computer, Easy' }, { key: 'cpuEasyWin', label: 'Wins vs computer, Easy' },
+      { key: 'cpuFair', label: 'Games vs computer, Fair' }, { key: 'cpuFairWin', label: 'Wins vs computer, Fair' },
+      { key: 'cpuSharp', label: 'Games vs computer, Sharp' }, { key: 'cpuSharpWin', label: 'Wins vs computer, Sharp' },
       { key: 'special', label: 'Special weapons games' }, { key: 'tiny', label: '5 × 5 Classic games' }, { key: 'salvo', label: 'Salvo games' },
       { key: 'again', label: 'Hit = shoot again games' }, { key: 'pity', label: 'Pity games' },
       { key: 'air', label: 'Air strikes' }, { key: 'scout', label: 'Scout planes' }, { key: 'cross', label: 'Cross bombs' }, { key: 'gun', label: 'Big gun shots' },
@@ -400,6 +412,14 @@
     fields: ['played', 'streak', 'bestStreak'],
     best: 'score', levels: [{ id: 'all', label: 'Best score' }, { id: 'solo', label: 'Best solo score' }],
     sums: [{ key: 'junctions', label: 'Junctions built' }, { key: 'goals', label: 'Goals met' }]
+  });
+
+  // Pip Delve: a game = one dungeon; best score per mode (Normal, Easy); rooms seen.
+  register({
+    id: 'pipdelve', name: 'Pip Delve', href: 'games/pipdelve/',
+    fields: ['played', { id: 'won', label: 'Wins' }, 'winPct', 'streak', 'bestStreak'],
+    best: 'score', levels: [{ id: 'normal', label: 'Normal' }, { id: 'easy', label: 'Easy' }],
+    sums: [{ key: 'rooms', label: 'Rooms' }]
   });
 
   // Pip Atlas: a game = 4 seasons on this phone; a solo win = its target beaten; best per mode (a host scores nothing).
@@ -485,9 +505,9 @@
     levels: [{ id: 'l1', label: 'Level 1' }, { id: 'l2', label: 'Level 2' }, { id: 'l3', label: 'Level 3' }, { id: 'l4', label: 'Level 4' }],
     sums: [{ key: 'hints', label: 'Hints used' }]
   });
-  // FreeCell: best time; moves = moves made in won deals.
+  // Free Cells: best time; moves = moves made in won deals.
   register({
-    id: 'suitsort', name: 'FreeCell', href: 'games/suitsort/',
+    id: 'suitsort', name: 'Free Cells', href: 'games/suitsort/',
     fields: ['played', { id: 'won', label: 'Sorted' }, 'winPct', 'streak', 'bestStreak'],
     best: 'time', levels: [{ id: 'all', label: 'Best time' }]
   });
@@ -627,9 +647,9 @@
     sums: [{ key: 'pictures', label: 'Pictures collected' }, { key: 'random', label: 'Random patterns solved' }, { key: 'hard', label: 'Hard puzzles solved' }, { key: 'checks', label: 'Checks used' }]
   });
 
-  // Minesweeper (games/tiptoe/): best time per level and shape; a hazard stepped on is a loss.
+  // Mine Sweep (games/tiptoe/): best time per level and shape; a hazard stepped on is a loss.
   register({
-    id: 'tiptoe', name: 'Minesweeper', href: 'games/tiptoe/',
+    id: 'tiptoe', name: 'Mine Sweep', href: 'games/tiptoe/',
     fields: ['played', { id: 'won', label: 'Cleared' }, 'winPct', 'streak', 'bestStreak'],
     best: 'time', levels: [{ id: 'sE', label: 'Easy' }, { id: 'sM', label: 'Medium' }, { id: 'sH', label: 'Hard' },
       { id: 'hE', label: 'Easy Hex' }, { id: 'hM', label: 'Medium Hex' }, { id: 'hH', label: 'Hard Hex' }],

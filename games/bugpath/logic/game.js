@@ -25,14 +25,14 @@
   function newGame(mapId, opts) {
     opts = opts || {};
     var m = opts.ch && MAPS[mapId].chOld ? Object.assign({}, MAPS[mapId], MAPS[mapId].chOld) : MAPS[mapId], cols = m.cols || COLS, rows = m.rows || ROWS, tiles = {}, water = {};   // combo-balance: a Challenge on a split stage plays its old roads (chOld)
-    var paths = m.paths.map(function (p) { return buildPath(p, cols, rows, m); });
+    var paths = m.paths.map(function (p, i) { return buildPath(p, cols, rows, m, 0, i); });
     (m.water || []).forEach(function (q) { water[q[0] + ',' + q[1]] = 1; });
     var split = {}, laneQ = {}, lanes = [];
     (m.split || []).forEach(function (q) { split[q[0] + ',' + q[1]] = 1; });
     (m.lanes || []).forEach(function (L, i) { if (!L) return; var lp = buildLane(L, split); lp.road = i; lanes[i] = paths.length; paths.push(lp); for (var k in lp.quarters) laneQ[k] = 1; });
     paths.forEach(function (p) { for (var k in p.tiles) tiles[k] = 1; });
-    var air = [];   // flyers on a tunnel map: their own copy of each road (no tunnel, no bridge)
-    if (m.tunnels) m.paths.forEach(function (p, i) { var ap = buildPath(p, cols, rows, m, 1); ap.road = i; ap.air = 1; air[i] = paths.length; paths.push(ap); });
+    var air = [];   // flyers on a tunnel map: their own copy of each road (no tunnel, no bridge); m.tunAll (v1.268.0): none, flyers take the holes too
+    if (m.tunnels && !m.tunAll) m.paths.forEach(function (p, i) { var ap = buildPath(p, cols, rows, m, 1); ap.road = i; ap.air = 1; air[i] = paths.length; paths.push(ap); });
     var oil = {}; (m.oil || []).forEach(function (q) { var k = q[0] + ',' + q[1]; if (tiles[k]) oil[k] = 1; });   // oil only on the road
     // the Roof (v1.106.0): rain squares, and road squares next to the gutter row, are wet; the gutter takes no tower
     var wetSq = {}, gutter = {};
@@ -50,7 +50,7 @@
     var mods = treeMods(tree);
     var g = newState();
     var mk = (opts.mk | 0) & 31;
-    if (m.endless) { g.endless = 1; g.waves = Infinity; g.endSeed = (opts.seed >>> 0) || 1; g.endW = []; }   // v1.238.0 Pantry Raid (logic/pantry.js)
+    if (m.endless) { g.endless = 1; g.waves = Infinity; g.endSeed = (opts.seed >>> 0) || 1; g.endW = []; if (opts.pch) priv.pchApply(g, opts.pch); }   // v1.238.0 Pantry Raid (logic/pantry.js); v1.255.0 its challenges
     if (mk) { var MS = markSize(worldOf(mapId).id); g.mk = mk; g.mkS = MS; if (mk & 8) g.mkSp = 1 + MS.sp; if (mk & 16) g.mkGold = MS.gold; g.gAcc = 0; }
     return g;
     function newState() { return { map: mapId, dark: !!m.dark, oil: oil, wetSq: wetSq, gutter: gutter, tiers: m.tiers || null, theme: (DATA.THEMES && DATA.THEMES[mapId]) || [], rain: m.rain || null, tierCr: 0, routes: m.routes || null, paths: paths, pathTiles: tiles, water: water, split: split, laneQ: laneQ, lanes: lanes, air: m.tunnels ? air : null, swap: !!m.swap, roads: m.paths.length, cols: cols, rows: rows, waves: opts.waves || m.waves.length,
@@ -265,7 +265,7 @@
   // left that a swap can turn green. Each step takes the move with the fewest red chips, then the most chips answered,
   // then an add before a swap. Returns { pick, added, dropped } or null when nothing changes.
   function fillGaps(save, mapId, pick, mk) {
-    var own = save ? owned(save) : ORDER, bk = bansOf(save, mapId).map(function (b) { return b.k; }), req = required(worldOf(mapId).id, own);
+    var own = save ? owned(save) : ORDER, bk = bansOf(save, mapId).map(function (b) { return b.k; }), req = required(priv.kitWorld(mapId), own);   // (v1.255.0 Pantry Raid: no must-takes)
     var pool = own.filter(function (t) { return bk.indexOf(t) < 0 && req.indexOf(t) < 0; }), free = KIT - req.length;
     var x = { dig: mapId === 10, roof: worldOf(mapId).id === 6, smell: !!(save && treeMods(save.tree || {}).honSmell) };
     var rows = kitAid(save, mapId, [], mk), bases = save ? ownedBases(save) : BASE_ORDER;

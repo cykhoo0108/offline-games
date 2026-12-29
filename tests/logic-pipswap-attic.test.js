@@ -108,6 +108,7 @@ test('World 8: the casual bot wins every level sometimes and no level is a gift 
   for (const n of E.WORLDS[7].ids) {
     const lv = E.level(n); let w = 0;
     for (let s = 1; s <= 20; s++) if (E.botRun(lv, lv.boss ? s * 7919 : 31337 + s * 131 + n * 7, { human: 'casual' }).won) w++;
+    if (lv.lay) continue;   // v1.264.0 a level on a new board has its casual band in tests/logic-pipswap-boards.test.js
     assert.ok(lv.boss ? w <= 6 : w >= 1 && w <= 19, n + ': casual bot won ' + w + ' of 20');
   }
 });

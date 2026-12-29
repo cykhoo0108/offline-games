@@ -2,11 +2,11 @@
 (function (root) {
   'use strict';
   var priv = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.MenuParts;   // names shared between the menu parts
-  var DEFAULT_MINE = priv.DEFAULT_MINE, GAMES = priv.GAMES, GROUPS = priv.GROUPS, HIDE_KEY = priv.HIDE_KEY,
+  var DEFAULT_MINE = priv.DEFAULT_MINE, HOME_MAX = priv.HOME_MAX, GAMES = priv.GAMES, GROUPS = priv.GROUPS, HIDE_KEY = priv.HIDE_KEY,
       MINE_KEY = priv.MINE_KEY, RECENT_KEY = priv.RECENT_KEY;
   priv.addGame = addGame; priv.ago = ago; priv.byId = byId; priv.catsPrefs = catsPrefs; priv.chipGames = chipGames;
   priv.dailyDone = dailyDone; priv.get = get; priv.inProgress = inProgress; priv.isNew = isNew;
-  priv.markSeen = markSeen; priv.mine = mine; priv.moveGame = moveGame; priv.put = put;
+  priv.markSeen = markSeen; priv.mine = mine; priv.moreMine = moreMine; priv.moveGame = moveGame; priv.put = put;
   priv.recentGames = recentGames; priv.removeGame = removeGame; priv.score = score; priv.search = search;
   priv.setHidden = setHidden; priv.streak = streak;
   // ---- Categories v2 (v1.122.0): search, chips, list / grid, Recently played ----
@@ -144,21 +144,55 @@
     used.sort(function (a, b) { return b.t - a.t || a.i - b.i; });
     return clean(used.map(function (x) { return x.id; }).concat(DEFAULT_MINE));
   }
+  // v1.259.0: ids is Home (at most HOME_MAX, in the player's order); more is "Your other games" (the player's own,
+  // in order, shown first under More games). An older save with more than HOME_MAX keeps its first HOME_MAX on Home
+  // and the rest go to more, in order: nothing is lost.
+  function split(list, more) {
+    list = clean(list);
+    more = clean(list.slice(HOME_MAX).concat(clean(more)));
+    list = list.slice(0, HOME_MAX);
+    return { ids: list, more: more.filter(function (id) { return list.indexOf(id) < 0; }) };
+  }
   function mineData() {
-    var d = get(MINE_KEY);
-    if (d && typeof d === 'object' && Array.isArray(d.ids)) return { ids: clean(d.ids), seen: Array.isArray(d.seen) ? d.seen.slice() : [] };
-    d = { ids: firstList(), seen: ids() };
+    var d = get(MINE_KEY), s;
+    if (d && typeof d === 'object' && Array.isArray(d.ids)) {
+      s = split(d.ids, d.more);
+      var out = { ids: s.ids, more: s.more, seen: Array.isArray(d.seen) ? d.seen.slice() : [] };
+      if (d.ids.length > HOME_MAX || !Array.isArray(d.more)) put(MINE_KEY, out);
+      return out;
+    }
+    s = split(firstList(), []);
+    d = { ids: s.ids, more: s.more, seen: ids() };
     put(MINE_KEY, d);
     return d;
   }
   function mine() { return mineData().ids; }
-  function saveMine(list) { var d = mineData(); d.ids = clean(list); put(MINE_KEY, d); return d.ids; }
+  function moreMine() { return mineData().more; }
+  function saveMine(list, more) {
+    var d = mineData(), s = split(list, more == null ? d.more : more);
+    d.ids = s.ids; d.more = s.more; put(MINE_KEY, d);
+    return d.ids;
+  }
   function markSeen(id) {
     var d = mineData();
     if (d.seen.indexOf(id) < 0) { d.seen.push(id); put(MINE_KEY, d); }
   }
-  function addGame(id) { markSeen(id); var l = mine(); if (l.indexOf(id) < 0) l.push(id); return saveMine(l); }
-  function removeGame(id) { return saveMine(mine().filter(function (x) { return x !== id; })); }
+  // Pin to Home, at the end. A full Home takes it first instead, and moves its last game to the top of
+  // "Your other games" (so pins in a row never push out each other); priv.bumped names that game (or null).
+  function addGame(id) {
+    markSeen(id);
+    var l = mine(), more = moreMine().filter(function (x) { return x !== id; });
+    priv.bumped = null;
+    if (l.indexOf(id) >= 0) return l;
+    if (l.length >= HOME_MAX) { priv.bumped = l.pop(); more.unshift(priv.bumped); l.unshift(id); } else l.push(id);
+    return saveMine(l, more);
+  }
+  // Unpin: off Home, to the top of "Your other games".
+  function removeGame(id) {
+    var more = moreMine().filter(function (x) { return x !== id; });
+    if (mine().indexOf(id) >= 0) more.unshift(id);
+    return saveMine(mine().filter(function (x) { return x !== id; }), more);
+  }
   // Move one place up (dir -1) or down (+1).
   function moveGame(id, dir) {
     var l = mine(), i = l.indexOf(id), j = i + dir;

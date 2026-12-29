@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Minesweeper · Pip Games</title>
+  <title>Mine Sweep · Pip Games</title>
   <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <script src="../../js/theme.js"></script>
@@ -13,23 +13,25 @@
   <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="../../css/latin.css">
   <link rel="stylesheet" href="tiptoe.css">
   <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/looks6.css">
   <link rel="stylesheet" href="../../css/looks8.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <header class="bar">
     <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
-    <h1>Minesweeper</h1>
+    <h1>Mine Sweep</h1>
     <select id="level" class="btn end" aria-label="Level">
       <option value="E">Easy</option>
       <option value="M">Medium</option>
       <option value="H">Hard</option>
     </select>
   </header>
-  <main class="lgame tiptoe">
+  <main class="lgame tiptoe wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Board <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
@@ -45,7 +47,7 @@
         <button id="mode-flag" class="btn" type="button" aria-pressed="false" title="Tap puts a flag (F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 4.5 18 8.5 8 12.5z" fill="currentColor"/></svg> Flag</button>
       </div>
     </div>
-    <div class="board-wrap tt-wrap">
+    <div class="board-wrap tt-wrap wide-board">
       <div id="board" class="tt-board no-zoom" role="grid" aria-label="Field"></div>
       <div id="pause-ov" class="pause-ov" role="region" aria-labelledby="pause-title" hidden>
         <h2 id="pause-title">Paused</h2>
@@ -120,6 +122,7 @@
   <p id="status" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
   <script defer src="tiptoe.js"></script>
   <script defer src="tiptoe-ui.js"></script>
   <script defer src="../../js/more.js"></script>
@@ -130,8 +133,11 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
   <script defer src="../../js/collect-art.js"></script>
   <script defer src="../../js/collect-art6.js"></script>
   <script defer src="../../js/collect-art8.js"></script>

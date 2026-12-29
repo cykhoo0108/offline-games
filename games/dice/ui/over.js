@@ -17,7 +17,8 @@
   priv.tutHint = tutHint;
   // ---- run over ----
   function finish() {
-    var s = ui.S;
+    var s = ui.S, fresh = !s.recorded;
+    var big = null;
     if (s.echo && priv.echoFinish) priv.echoFinish(s);   // v1.234.0 the Echo Tower pays nothing: its week's best only (ui/echo.js)
     if (!s.recorded) {
       s.recorded = true;
@@ -47,6 +48,9 @@
       }
       if (o.won && !zen) {
         var lv = lvRead();
+        // v1.254.0 the big-win card (js/bigwin.js): every run won; 'New best!' at a level not won before. Not the Echo Tower.
+        if (!s.echo) big = { art: 'crown', title: o.deep === 'won' ? 'Deep win!' : s.level > lv.won ? 'New best!' : 'Run won!',
+          sub: typeof s.level === 'number' ? 'Level ' + s.level + ' beaten.' + (s.level > lv.won && s.level < D.TOP ? ' Level ' + (s.level + 1) + ' is open.' : '') : 'The ' + foeName('king') + ' is beaten.' };
         // v1.153.0 a first win at a level opens the next one: say it once (s.lvUp) and pick it on the cover.
         if (s.level > lv.won && s.level < D.TOP) { s.lvUp = s.level + 1; lv.pick = s.lvUp; }
         if (s.level > lv.won) lv.won = s.level;
@@ -64,6 +68,8 @@
     save();
     render();
     window.scrollTo(0, 0);
+    if (window.SFX && fresh) SFX.play(s.over.won ? 'win' : 'lose');   // v1.253.0 once, not on a reload
+    if (big && window.BigWin && BigWin.show(Object.assign(big, { calm: !!(window.PF && !PF.k()) }))) return;   // its own confetti
     if (window.FX) { if (s.over.won) FX.confetti && FX.confetti(); }
   }
   function renderOver() {

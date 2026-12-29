@@ -10,7 +10,7 @@
   var CHECK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3L13 4.5"/></svg>';
   var CROSS = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
   var TOWER_KEY = 'og.skyscrapers.tower.v1';
-  var clueEls = [], cellEls = [], active = null, lastValues = null, curP = null;
+  var clueEls = [], cellEls = [], active = null, lastValues = null, lastSim = false, curP = null;
   var readEl = document.getElementById('clue-read');
 
   function arrow(side) {
@@ -82,14 +82,15 @@
     if (!active) { readEl.innerHTML = ''; readEl.className = 'clue-read'; return; }
     var c = Skyscrapers.clueCount(curP, lastValues, active[0], active[1]);
     var txt = lineName(active[0], active[1]) + ': sees ' + c.seen + ' of ' + c.clue;
+    if (lastSim) { readEl.className = 'clue-read open'; readEl.innerHTML = txt + ' <span class="muted">(simulating)</span>'; return; }   // v1.263.0 the count only
     readEl.className = 'clue-read ' + c.state;
     if (c.state === 'open') readEl.innerHTML = txt + ' <span class="muted">(incomplete)</span>';
     else readEl.innerHTML = (c.state === 'ok' ? CHECK : CROSS) + ' <span class="t">' + txt + '</span>';
     if (c.state === 'ok') clueEls[active[0]][active[1]].classList.add('ok');
   }
 
-  function mark(P, values, broken) {
-    lastValues = values;
+  function mark(P, values, broken, sim) {
+    lastValues = values; lastSim = !!sim;
     clueEls.forEach(function (row, side) { row.forEach(function (el, k) { el.classList.toggle('bad', !!broken[side][k]); }); });
     cellEls.forEach(function (el, i) { setBars(el, values[i]); });
     showActive();

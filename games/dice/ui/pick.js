@@ -7,6 +7,7 @@
       metaRead = priv.metaRead, metaWrite = priv.metaWrite, notchChip = priv.notchChip, qToast = priv.qToast,
       recHook = priv.recHook, render = priv.render, save = priv.save, say = priv.say, shake = priv.shake,
       show = priv.show, toast = priv.toast, turnHello = priv.turnHello, tyMark = priv.tyMark, tyStrip = priv.tyStrip;
+  var fullRule = priv.fullRule, healAfter = priv.healAfter, hpLine = priv.hpLine, notchAfter = priv.notchAfter, upBeforeAfter = priv.upBeforeAfter;   // ui/offer.js (v1.268.3)
   function finish() { return priv.finish.apply(this, arguments); }   // in a later part
   priv.closeGear = closeGear; priv.cutNotch = cutNotch; priv.eventTap = eventTap; priv.gearAt = gearAt;
   priv.howtoLevels = howtoLevels; priv.howtoTraits = howtoTraits; priv.howtoTypes = howtoTypes;
@@ -34,7 +35,7 @@
       $('drop-list').innerHTML = D.gearOrder(s).map(function (i) {
         var g = s.gear[i], c = D.card(g, s), why = D.notchWhy(s, i, no.list[ui.pickSel]), on = i === ui.dropSel, full = D.cardText(g, null, s);
         return '<button type="button" class="eq gcard ty-' + c.types.join(' ty-') + (why ? ' nofit' : '') + '" data-drop="' + i + '" aria-pressed="' + on + '"' + (why ? ' aria-disabled="true"' : '') +
-          ' aria-label="' + esc(c.name + ': ' + (why || full)) + '">' + cardHead(s, i) + '<p>' + (why ? esc(why) : on ? esc(full) : bH(full)) + '</p>' + notchChip(g) + '</button>';
+          ' aria-label="' + esc(c.name + ': ' + (why || full)) + '">' + cardHead(s, i) + (on && !why ? notchAfter(s, g, no.list[ui.pickSel]) : '<p>' + (why ? esc(why) : bH(full)) + '</p>') + notchChip(g) + '</button>';
       }).join('');
     }
     $('pk-note').textContent = 'A notch stays on its card for the run. Drop the card and the notch goes with it.';
@@ -133,6 +134,7 @@
       if (w.heal) got.push('heal ' + w.heal);   // v1.35.0: an elite or a boss won heals
       if (w.quests) got.push('Quest done');   // v1.39.0
       if (w.art) got.push('+' + esc(D.ARTS[w.art].name) + ' (Bold Detour)');   // v1.63.0
+      if (w.bloomN) got.push('Notch ' + esc(D.NOTCHES[w.bloomN].name) + ' on your weapon (Slow Bloom)');   // v1.268.4
       if (w.quests && !w.qShown) { w.qShown = true; toast(w.quests.map(function (q) { return q.msg; }).join(' '), qToast(w.quests)); }
       b.innerHTML = (w.kind === 'elite' ? 'Elite ' : '') + esc(foeName(w.foe)) + ' beaten<small>' + w.turns + (w.turns === 1 ? ' turn' : ' turns') + '</small>' +
         '<span class="loot">' + got.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</span>' +
@@ -140,8 +142,8 @@
         (w.wup ? '<span class="wup" id="pk-wup">' + ic(D.CARDS[w.wup.id].icon, D.cardCls(w.wup.id)) + esc(w.wup.to) + (w.wup.pathName ? ' \u00b7 ' + esc(w.wup.pathName) : '') + ' !<span class="sr-only"> Your ' + esc(w.wup.from) + ' is now ' + esc(w.wup.to) + ': ' + esc(D.cardText(w.wup.g || { id: w.wup.id, up: w.wup.to.slice(-2) === '++' ? 2 : true })) + '.</span></span>' : '');
     } else if (locked) b.innerHTML = 'A locked chest<small>You need a key. Some foes carry one (the key mark on the map).</small>';
     else if (s.phase === 'chest') b.innerHTML = 'A chest<small>You used a key. Pick one thing from it.</small>';
-    else if (s.gc) { var gp = Math.floor(Mt.goldWon(s) / Mt.GOLD_PIP); b.innerHTML = 'Gold Camp<small>Buy as many as your gold pays for. No sleep here.</small><span class="loot"><span id="gc-left">Gold left: ' + s.gold + ' \u2192 ' + gp + (gp === 1 ? ' Pip' : ' Pips') + ' at the end</span></span>'; }   // floor 4
-    else b.innerHTML = 'A quiet camp<small>Pick one only. An upgrade costs ' + D.upCost(s) + ' gold. You have ' + s.gold + ' gold.</small>';
+    else if (s.gc) { var gp = Math.floor(Mt.goldWon(s) / Mt.GOLD_PIP); b.innerHTML = 'Gold Camp<small>Buy as many as your gold pays for. No sleep here.</small><span class="loot"><span class="pk-hp">' + hpLine(s) + '</span><span id="gc-left">Gold left: ' + s.gold + ' \u2192 ' + gp + (gp === 1 ? ' Pip' : ' Pips') + ' at the end</span></span>'; }   // floor 4
+    else b.innerHTML = 'A quiet camp<small>Pick one only. An upgrade costs ' + D.upCost(s) + ' gold. You have ' + s.gold + ' gold.</small><span class="loot"><span class="pk-hp">' + hpLine(s) + '</span></span>';   // v1.268.3 your health before you pick
     if (s.phase === 'path') { renderPaths(s); return; }
     $('picks').classList.remove('paths');
     $('pk-note').hidden = false; $('pk-bag').hidden = false; $('pass').hidden = false;
@@ -153,10 +155,14 @@
       // v1.77.0 a belt item (Shift Step, Sudden Grove): no type or die strip (it takes no die); a belt tag instead.
       var bt = o.t === 'item' || o.t === 'itemup';
       if (bt) hn = { html: '<span class="hints"><span class="hk">' + ic('leaf') + 'Belt: no slot, no die</span></span>', say: '' };
+      // v1.268.3 the whole rule (Magic Quiver's arrows, a quest), an upgrade's before / after, what a heal makes your HP.
+      var hi = o.t === 'up' ? heldAt(s, o.id) : -1, g0 = hi >= 0 ? s.gear[hi] : { id: o.id };
+      var ba = o.t === 'up' || o.t === 'itemup' ? upBeforeAfter(s, g0, Object.assign({}, g0, { up: true }), D.CARDS[o.id] ? D.CARDS[o.id].name + '+' : '') : '';
+      var more = (card && o.t === 'gear' ? fullRule(s, card) : '') + (/^(rest|meal|heart|train)$/.test(o.t) ? healAfter(s, i) : '');
       return '<button type="button" class="pick' + (no ? ' poor' : '') + (o.t === 'art' ? ' art' : '') + (card ? ' typed' : '') + '" data-i="' + i + '" aria-pressed="' + (i === ui.pickSel) + '"' + (no ? ' aria-disabled="true"' : '') +
         (card ? ' aria-label="' + esc(t.kind + ': ' + t.name + ' (' + D.typesText(card) + '). ' + (no || t.text) + (hn.say ? ' ' + hn.say : '')) + '"' : '') + '>' + (card ? tyStrip(D.cardTypes(card)) : '') + '<span class="kind">' + esc(t.kind) + '</span>' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"' + ((o.t === 'gear' || o.t === 'up' || bt) && D.cardCls(o.id) ? ' data-tint="' + D.cardCls(o.id) + '"' : '') + '><use href="#i-' + (o.t === 'up' ? D.CARDS[o.id].icon : t.icon) + '"/></svg>' +
-        '<span><b>' + esc(t.name) + (card ? tyMark(D.cardTypes(card)) : '') + '</b><span>' + (no ? esc(no) : i === ui.pickSel ? esc(t.text) : bH(t.text)) + '</span>' + (hn ? hn.html : '') + '</span></button>';
+        '<span><b>' + esc(t.name) + (card ? tyMark(D.cardTypes(card)) : '') + '</b>' + (ba && !no ? ba : '<span>' + (no ? esc(no) : i === ui.pickSel ? esc(t.text) : bH(t.text)) + '</span>') + more + (hn ? hn.html : '') + '</span></button>';
     }).join('');
     var needDrop = ui.pickSel >= 0 && D.needsDrop(s, ui.pickSel);
     $('drop').hidden = !needDrop;

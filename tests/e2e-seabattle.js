@@ -1,6 +1,6 @@
 // Browser test for Sea Battle (v1.11.0; v1.12.0 mode chooser, weapon draw, turn rules): two players
 // pass one phone. Dev-only, not shipped.
-// Run: NODE_PATH=<dir with node_modules/playwright> node tests/e2e-seabattle.js [outDir] [shotsDir] [weaponsShotsDir]
+// Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-seabattle.js [outDir] [shotsDir] [weaponsShotsDir]
 // Covers the New game screen (Special picked for a first game), Classic and Special weapons
 // (all 10 weapons with preview + confirm, the loadout at setup, enemy counts, a lost weapon),
 // Salvo, Pity, the cover, save/resume, stats, 320 px and offline.
@@ -71,7 +71,7 @@ async function serve(dir) {
   const GAME = BASE + 'games/seabattle/';
   console.log('serving a copy on ' + BASE + (app.patched ? ' (Sea Battle files added to its PRECACHE)' : ''));
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];
@@ -135,8 +135,8 @@ async function serve(dir) {
     'a first game opens on the New game screen with Special weapons picked, no board');
   check(await page.isChecked('#f-classic') && await page.isChecked('#t-normal') && await page.isChecked('#d-same') && !(await page.isChecked('#o-touch')),
     'defaults: 10 x 10, Turn rule Normal, Weapon draw Same for both, Ships may touch off');
-  check(await page.locator('.chooser .opt').count() === 13 && (await page.textContent('#chooser')).includes('Lose a ship, and your next turn has 2 shots'),
-    'every option has a one-line explanation (fleet, touch, 4 turn rules, 2 draws, 2 ship styles, Defenses on / off)');
+  check(await page.locator('.chooser .opt').count() === 18 && (await page.textContent('#chooser')).includes('Lose a ship, and your next turn has 2 shots'),
+    'every option has a one-line explanation (2 opponents, 3 computer levels (v1.256.0), fleet, touch, 4 turn rules, 2 draws, 2 ship styles, Defenses on / off)');
   check(await page.isChecked('#s-sketch') && await page.getAttribute('html', 'data-ships') === 'sketch', 'Ship style: Sketch by default');
   await page.click('label:has(#m-classic)');
   check(await page.isHidden('#drawset'), 'Classic hides the Weapon draw');

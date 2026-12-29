@@ -9,7 +9,7 @@
   var TIER = { 1: 'Easy', 2: 'Some tries', 3: 'Hard' };
   // The list of a world's quests: done ones ticked; fresh: the ids just done (their tick pops).
   U.questListHTML = function (map, fresh) {
-    var m = U.questRec()[map] || {};
+    var m = U.questRec()[R.worldOf(map)] || {};   // the record is a world's (A and B share it)
     return '<ul class="qlist">' + R.quests(map).map(function (q) {
       var done = !!m[q.id], isNew = fresh && fresh.indexOf(q.id) >= 0;
       return '<li class="q' + (done ? ' done' : '') + (isNew ? ' new' : '') + '" data-q="' + q.id + '"><span class="qt" aria-hidden="true">' + (done ? '&#10003;' : '') + '</span>' +
@@ -42,7 +42,8 @@
   };
   U.wireQuests = function () {
     var b = $('b-quests');
-    if (b) b.addEventListener('click', function () { U.openQuests(U.carMapId ? U.carMapId() : R.MAP_ID); });
+    // the side picked (Day / Night): a Night map has some numbers of its own (R.QUESTS_B)
+    if (b) b.addEventListener('click', function () { U.openQuests(U.carMapId ? R.mapOf(U.carMapId(), U.setupSide ? U.setupSide() : 'A') : R.MAP_ID); });
     $('quests-x').addEventListener('click', function () { U.close('quests'); });
     $('quests').addEventListener('click', function (e) { if (e.target === $('quests')) U.close('quests'); });
   };

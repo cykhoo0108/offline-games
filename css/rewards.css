@@ -58,6 +58,18 @@
 .ln-toast .lt-x { flex: none; width: 36px; height: 44px; border: 0; background: none; color: var(--fg); font-size: 1.2rem; cursor: pointer; }
 .ln-toast.lt-in { animation: lt-in .3s cubic-bezier(.16, 1, .3, 1); }
 @keyframes lt-in { from { transform: translate(-50%, 14px); opacity: 0; } }
+/* v1.252.0 the "You got" card (js/link-toast.js): every gain of a win in one card, then one button. */
+.ln-toast.lt-card { flex-direction: column; align-items: stretch; gap: 6px; width: min(380px, calc(100vw - 16px)); max-width: none; padding: 8px 10px 10px; }
+.lt-card .lt-top { display: flex; align-items: center; justify-content: space-between; }
+.lt-card .lt-h { font: 700 1rem var(--serif); }
+.lt-card .lt-x { width: 44px; margin-right: -6px; }
+.lt-card .lt-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lt-card .lt-rows li { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.lt-card .lt-t span { font-size: var(--fs-sm); }
+.lt-card .lt-spend { margin: 2px 0 0; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); font-size: var(--fs-sm); font-weight: 700; }
+.lt-card .lt-spend[hidden] { display: none; }
+.lt-card .lt-go { justify-content: center; }
+@media (max-height: 600px) { .lt-card .lt-t span { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ln-chip.ln-bump .ln-badge, .ln-chip.ln-tick .ln-n, .rw-go, .rw-go .rw-ic, .rw.rw-in, .ln-toast.lt-in { animation: none; }

@@ -92,6 +92,7 @@
   function stepDir(i, key) {
     var r = Math.floor(i / N), c = i % N, dr = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0, dc = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
     r += dr; c += dc;
+    if (ui.S && ui.S.wrap && (c < 0 || c >= N) && (ui.sel >= 0 || ui.down)) c = (c + N) % N;   // v1.264.0 The Sleeve: a swap goes round the join (moving the focus does not)
     return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1;
   }
   gridEl.addEventListener('keydown', function (e) {
@@ -154,7 +155,7 @@
     var i = d.i;
     if (IT.placeAt(i)) { ui.sel = -1; setFocus(i, false); labelAll(); draw(); return; }
     if (ui.sel === i) ui.sel = -1;
-    else if (ui.sel >= 0 && E.adjacent(ui.sel, i)) { var a = ui.sel; ui.sel = -1; trySwap(a, i); return; }
+    else if (ui.sel >= 0 && E.adjacent(ui.sel, i, ui.S)) { var a = ui.sel; ui.sel = -1; trySwap(a, i); return; }
     else if (ui.S.p[i] >= 0 && !E.knotted(ui.S.p[i])) ui.sel = i;
     else { ui.sel = -1; if (E.knotted(ui.S.p[i])) say('A knot cannot be swapped.'); }
     setFocus(i, false); labelAll(); draw();
@@ -198,6 +199,7 @@
       if (low.length) words.push('A bobbin has ' + Math.min.apply(null, low.map(function (i) { return E.bobN(ui.S.p[i]); })) + ' left!');
       ui.S.goals.forEach(function (q) { var l = E.goalLeft(ui.S, q); if (q.t !== 'score') words.push(l ? leftWords(q, l) + ' left.' : goalWords(q) + ': done.'); });
       words.push(ui.S.calm ? ui.S.used + (ui.S.used === 1 ? ' move' : ' moves') + ' used.' : ui.S.moves + (ui.S.moves === 1 ? ' move' : ' moves') + ' left.');
+      var nx = window.PSBossUI.next(ui.S); if (nx) words.push(nx);   // v1.264.0 what the board does next (ps-boards-ui.js)
     }
     if (shuffled) words.push('No swaps were left: the board shuffled.');
     return words.join(' ');

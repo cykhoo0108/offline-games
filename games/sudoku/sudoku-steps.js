@@ -552,7 +552,7 @@
     ['nakedTriple', 'Naked triple', 'naked-triple'], ['hiddenTriple', 'Hidden triple', 'hidden-triple'],
     ['nakedQuad', 'Naked quad', 'quads'], ['hiddenQuad', 'Hidden quad', 'quads'],
     ['xWing', 'X-Wing', 'x-wing'], ['skyscraper', 'Skyscraper', 'skyscraper'], ['kite', '2-String Kite', 'kite'],
-    ['turbot', 'Turbot fish', ''], ['swordfish', 'Swordfish', 'swordfish'], ['xyWing', 'XY-Wing', 'xy-wing'],
+    ['turbot', 'Turbot fish', 'turbot'], ['swordfish', 'Swordfish', 'swordfish'], ['xyWing', 'XY-Wing', 'xy-wing'],
     ['xyzWing', 'XYZ-Wing', 'xyz-wing'], ['jellyfish', 'Jellyfish', 'jellyfish'],
     ['simpleColoring', 'Simple coloring', 'coloring'], ['wWing', 'W-Wing', 'w-wing'], ['emptyRect', 'Empty rectangle', 'empty-rect'],
     ['xChain', 'X-Chain', 'x-chain'], ['xyChain', 'XY-Chain', 'xy-chain'], ['uniqueRect', 'Unique rectangle', 'unique-rect'],

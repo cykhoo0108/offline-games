@@ -97,7 +97,7 @@ async function pickPort() {
   await page.waitForFunction(() => (document.getElementById('offline-status') || { textContent: '' }).textContent.includes('Ready'), null, { timeout: 15000 });
   await page.goto(BASE + '#categories');   // v1.44.0: a new game's card is in Categories, not on the front page
   check(await page.isVisible('#g-cards a.card[href="games/suitsort/"]') && (await page.textContent('[data-group="cards"] .g-name')) === 'Card games',
-    'menu: FreeCell card in Categories, under Card games');
+    'menu: Free Cells card in Categories, under Card games');
   await page.click('a.card[href="games/suitsort/"]');
   await page.waitForSelector('.pc', { state: 'attached' });
   const first = await save();
@@ -233,13 +233,13 @@ async function pickPort() {
   await page.waitForTimeout(1100);
   await page.goto(BASE);
   await page.waitForSelector('#continue', { timeout: 5000 }).catch(() => {});
-  check((await page.textContent('#continue').catch(() => '')).includes('FreeCell'), 'menu Continue lists FreeCell');
+  check((await page.textContent('#continue').catch(() => '')).includes('Free Cells'), 'menu Continue lists Free Cells');
 
   // ---- stats page ----
   await page.goto(BASE + '#stats-suitsort');   // v1.211.0 stats are in the game's (i) sheet on the home page
   await page.waitForSelector('#stats-suitsort');
   const fv = (f) => page.textContent(`#stats-suitsort [data-field="${f}"] dd`);
-  check((await fv('won')) === '1', 'Stats page: FreeCell sorted 1');
+  check((await fv('won')) === '1', 'Stats page: Free Cells sorted 1');
 
   // ---- every file precached, no outside requests ----
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');

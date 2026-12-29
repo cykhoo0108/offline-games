@@ -96,7 +96,9 @@
   // shortcut: clue width is estimated from digit counts (0.62 em a digit), not measured; fine for system fonts.
   function fit(el, puz, mini) {
     var sz = puz.size, cl = puz.clues;
-    var avail = mini ? 130 : Math.min(sz > 15 ? 560 : 440, (mainEl.clientWidth || window.innerWidth) - 4);
+    // v1.262.0: iPad sideways (css/wide.css makes <main> a grid): the grid fills its left column and the height.
+    var side = !mini && getComputedStyle(mainEl).display === 'grid';
+    var avail = mini ? 130 : side ? Math.min(wrapEl.clientWidth, (window.innerHeight || 700) - 140) : Math.min(sz > 15 ? 560 : 440, (mainEl.clientWidth || window.innerWidth) - 4);
     var guess = (avail - 36) / sz;
     var font = mini ? 11 : Math.max(12, Math.min(17, Math.round(guess * 0.52)));
     var gap = Math.max(3, Math.round(font * 0.25));
@@ -113,7 +115,7 @@
     var rowClue = el.querySelector('.ng-row'), real = rowClue ? rowClue.getBoundingClientRect().width : 0;
     if (real > 0) wide = real - 6;
     var rw = Math.ceil(wide + 6), cell = Math.floor((avail - rw - 2) / sz);
-    cell = Math.max(mini ? 14 : 12, Math.min(mini ? 20 : 48, cell));
+    cell = Math.max(mini ? 14 : 12, Math.min(mini ? 20 : side ? 64 : 48, cell));
     if (!mini) {
       // Zoom (v1.13.0): when squares would be small, a Zoom button gives ZOOM_CELL squares
       // in a strip that pans (clues stay in view: they are sticky).

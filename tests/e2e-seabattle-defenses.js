@@ -71,7 +71,7 @@ function battle(load, defs, o = {}) {
   const GAME = BASE + 'games/seabattle/';
   console.log('serving a copy on ' + BASE);
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
   const errors = [];

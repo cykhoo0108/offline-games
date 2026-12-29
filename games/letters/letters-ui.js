@@ -4,7 +4,7 @@
   'use strict';
   var KEY = 'og.letters.v1';
   var SET_KEY = 'og.letters.settings';
-  var FX = window.FX || null;
+  var FX = window.FX || null, Sim = window.Simulate || null;   // v1.263.0 Simulate (js/simulate.js)
   var $ = function (id) { return document.getElementById(id); };
   var sheetEl = $('sheet'), keysEl = $('keys'), padEl = $('pad'), levelSel = $('level');
   var statusEl = $('status'), countsEl = $('counts'), hintEl = $('hint-text'), timerEl = $('timer');
@@ -50,13 +50,17 @@
       s.history = s.history || []; s.revealed = s.revealed || {};
       s.elapsed = +s.elapsed || 0; s.hints = +s.hints || 0; s.mistakes = +s.mistakes || 0;
       s.paused = !s.solved;   // reopening mid-game always starts paused
+      if (Sim) Sim.check(s, ['map'], function (r) {
+        return Letters.letters(g.puzzle).every(function (l) { return r.map[l] === null || (r.map[l] >= 0 && r.map[l] <= 9); });
+      });
       G = g;
       return s;
     } catch (e) { return null; }
   }
   function started() {
-    return S && !S.solved && (S.history.length > 0 || S.hints > 0 || S.elapsed >= 1000);
+    return S && !S.solved && ((Sim ? Sim.history(S) : S.history).length > 0 || S.hints > 0 || S.elapsed >= 1000);
   }
+  function sim() { return !!(Sim && Sim.on(S)); }
 
   function newGame(code, daily) {
     var g = Letters.fromCode(code);
@@ -171,17 +175,19 @@
   }
 
   function render() {
+    var sm = sim(), real = sm ? S.sim.real.map : null;
     LTR.forEach(function (l) {
-      var v = S.map[l], given = !!S.revealed[l];
+      var v = S.map[l], given = !!S.revealed[l], nw = sm && v != null && v !== real[l];
       (glyphs[l] || []).forEach(function (el) {
         el.classList.toggle('on', l === sel && !S.solved);
         var dEl = el.lastChild;
         dEl.textContent = v == null ? '' : String(v);
-        dEl.className = 'd' + (v == null ? '' : ' set') + (given ? ' given' : '');
+        dEl.className = 'd' + (v == null ? '' : ' set') + (given ? ' given' : '') + (nw ? ' sim-new' : '');
       });
       var k = keyBtns[l];
       k.lastChild.textContent = v == null ? '' : String(v);
       k.classList.toggle('given', given);
+      k.lastChild.classList.toggle('sim-new', nw);
       k.setAttribute('aria-pressed', String(l === sel));
       k.setAttribute('aria-label', l + ': ' + (v == null ? 'empty' : v + (given ? ' (revealed)' : '')));
       k.disabled = S.solved;
@@ -206,9 +212,11 @@
     twistBtn.setAttribute('aria-pressed', String(twist));
     var off = S.solved || S.paused;
     undoBtn.disabled = off || !S.history.length;
-    [clearBtn, hintBtn, revealBtn, checkBtn, nosolBtn].forEach(function (x) { x.disabled = off; });
+    clearBtn.disabled = off;
+    [hintBtn, revealBtn, checkBtn, nosolBtn].forEach(function (x) { x.disabled = off || sm; });   // Simulate: nothing checked or shown
     renderTime();
     renderPause();
+    if (simUI) simUI.refresh();
   }
 
   function renderPause() {
@@ -258,7 +266,7 @@
     if (h) S.map[h] = null;
     S.map[l] = d;
     if (d != null) sel = nextEmpty(l);
-    var done = d != null && allFilled() ? autoCheck() : false;
+    var done = d != null && allFilled() && !sim() ? autoCheck() : false;   // Simulate: no check
     save();
     render();
     if (!done && FX) {
@@ -301,7 +309,7 @@
   // With the twist the answer may not exist, so it counts columns that do not add
   // up instead, and only once every letter is filled. A wrong check is a mistake.
   function check() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.paused || sim()) return;
     var full = allFilled();
     if (full && Letters.checks(G.puzzle, S.map)) { win('solve'); save(); render(); return; }
     if (S.twist) {
@@ -319,7 +327,7 @@
   }
 
   function noSolution() {
-    if (!S || S.solved || S.paused || !S.twist) return;
+    if (!S || S.solved || S.paused || !S.twist || sim()) return;
     if (G.noSolution) { win('nosol'); save(); render(); return; }
     S.mistakes++;
     toast('It does have an answer. Keep going.');
@@ -328,7 +336,7 @@
   }
 
   function hint() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.paused || sim()) return;
     var h = Letters.hint(G.puzzle, S.map, G.solution);
     if (!h) return;
     if (h.text !== S.hintText) { S.hints++; S.hintText = h.text; }
@@ -339,7 +347,7 @@
 
   // Show one letter's digit. It is locked, and Undo cannot go back past it.
   function reveal() {
-    if (!S || S.solved || S.paused) return;
+    if (!S || S.solved || S.paused || sim()) return;
     if (!G.solution) {
       if (S.hintText.indexOf('no answer') < 0) S.hints++;
       S.hintText = 'No letter can be shown: this puzzle has no answer.';
@@ -523,6 +531,26 @@
   // ./?p=S2-01234 opens that puzzle (works offline: the service worker ignores the query).
   // v1.230.0 a missed daily from the Passport (?late=, js/link-late.js): that day's daily at the picked level.
   var late = null;
+  // ---- v1.263.0 Simulate: free tries on a clone; Submit puts them on the sum as if typed now (one Undo step) ----
+  function simSubmit() {
+    var ch = Sim.submit(S).filter(function (c) { return !S.revealed[c.at]; });
+    if (!ch.length) { save(); render(); return 'Nothing changed. Back to your sum.'; }
+    S.history.push(ch.map(function (c) { return [c.at, c.from]; }));
+    if (S.history.length > 300) S.history.shift();
+    ch.forEach(function (c) { S.map[c.at] = c.to; });
+    startClock();
+    var msg = 'Submitted ' + ch.length + (ch.length === 1 ? ' letter.' : ' letters.');
+    toast(msg);
+    if (allFilled()) autoCheck();
+    save(); render();
+    return msg;
+  }
+  var simUI = Sim && window.SimulateUI ? SimulateUI.mount({ main: mainEl, info: mainEl.querySelector('.info'), timer: timerEl,
+    can: function () { return !!S && !S.solved && !S.paused; }, active: sim,
+    enter: function () { Sim.enter(S, ['map']); save(); render(); },
+    reset: function () { Sim.reset(S); save(); render(); toast('Clone reset. Your sum is as it was.'); },
+    submit: simSubmit }) : null;
+
   function start() {
     late = window.OGLinkLate ? OGLinkLate.ticket('letters') : null;
     S = load();

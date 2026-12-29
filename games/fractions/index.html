@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="fractions.css">
   <link rel="stylesheet" href="../../css/rewards.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body class="fr-page">
   <header class="bar">
@@ -27,7 +28,7 @@
       <option value="C">Challenge</option>
     </select>
   </header>
-  <main class="fracs">
+  <main class="fracs wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Puzzle <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
@@ -42,7 +43,7 @@
       <button id="v-pizza" class="btn" type="button" aria-pressed="false">Pizza</button>
     </div>
     <div id="cuts" class="cuts" role="group" aria-label="Cut into" hidden></div>
-    <div class="play-wrap">
+    <div class="play-wrap wide-board">
       <div id="board" class="board no-zoom">
         <div id="art" class="art"></div>
         <div id="tray-wrap" class="tray-wrap" hidden><span class="tray-lbl">Pieces</span><div id="tray" class="tray" role="group" aria-label="Pieces"></div></div>
@@ -150,6 +151,7 @@
   <p id="status" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
   <script defer src="fractions.js"></script>
   <script defer src="fractions-ui.js"></script>
   <script defer src="../../js/more.js"></script>
@@ -160,6 +162,7 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
   <script defer src="../../js/link-ui.js"></script>

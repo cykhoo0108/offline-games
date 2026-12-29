@@ -13,15 +13,20 @@
   priv.towerIc = towerIc; priv.treeView = treeView;
   // ---- HUD and flow
   UI.shownGold = -1;
+  // v1.251.6 tap freeze: the HUD runs each frame of a wave, so it writes a value only when it changed (a write of the
+  // same text still marks the page for style and layout, which the next layout read in the frame then pays for)
+  var hudWas = {};
+  function put(id, v) { var el = $(id); v = String(v); if (el && el.textContent !== v) el.textContent = v; }
   function hud() {
-    $('lives').textContent = UI.s ? UI.s.lives : BP.LIVES;
-    $('gold').textContent = UI.s ? UI.s.gold : BP.GOLD;
-    $('wave').textContent = UI.s ? (UI.s.endless ? String(UI.s.wave) : UI.s.wave + '/' + UI.s.waves) : '0/20';   // v1.238.0 Pantry Raid: no end
+    put('lives', UI.s ? UI.s.lives : BP.LIVES);
+    put('gold', UI.s ? UI.s.gold : BP.GOLD);
+    put('wave', UI.s ? (UI.s.endless ? String(UI.s.wave) : UI.s.wave + '/' + UI.s.waves) : '0/20');   // v1.238.0 Pantry Raid: no end
     var mkn = UI.s ? BP.markCount(UI.s.mk) : 0, mh = $('mkhud');   // v1.129.0 the run's marks
-    if (mh) { mh.hidden = !mkn; mh.textContent = mkn ? '\u25c6' + mkn : ''; mh.setAttribute('aria-label', mkn + (mkn === 1 ? ' mark' : ' marks')); }
-    $('lives-box').classList.toggle('low', !!UI.s && UI.s.lives <= 5);
+    if (mh && hudWas.mk !== mkn) { hudWas.mk = mkn; mh.hidden = !mkn; mh.textContent = mkn ? '\u25c6' + mkn : ''; mh.setAttribute('aria-label', mkn + (mkn === 1 ? ' mark' : ' marks')); }
+    var lb = $('lives-box'), low = !!UI.s && UI.s.lives <= 5; if (lb.classList.contains('low') !== low) lb.classList.toggle('low', low);
     var cb = $('cap-box'), cap = UI.s && UI.s.ch && UI.s.cap;   // v1.144.1 a Challenge's tower limit: Towers 7/9
-    cb.hidden = !cap; if (cap) { $('caphud').textContent = BP.towerCount(UI.s) + '/' + cap; cb.classList.toggle('full', BP.atCap(UI.s)); cb.setAttribute('aria-label', 'Towers: ' + BP.towerCount(UI.s) + ' of ' + cap); }
+    if (cb.hidden !== !cap) cb.hidden = !cap;
+    if (cap) { var tc = BP.towerCount(UI.s), full = BP.atCap(UI.s); put('caphud', tc + '/' + cap); if (cb.classList.contains('full') !== full) cb.classList.toggle('full', full); if (hudWas.capL !== tc + '/' + cap) { hudWas.capL = tc + '/' + cap; cb.setAttribute('aria-label', 'Towers: ' + tc + ' of ' + cap); } }
   }
   // The Start button. Review fix 12: once a wave's last bug is out it calls the next wave early: 'Wave 8 +7' (the gold
   // left to get for calling now, after Lean Purse; it counts down each second). UI.egShown: the value on show (frame).
@@ -70,9 +75,9 @@
     var c = BP.COMBOS[i]; if (UI.addFx) UI.addFx('banner', 2.0, { title: c.name, sub: 'NEW COMBO' });
     toast('New combo: ' + c.name); tell('New combo: ' + c.name + '. ' + c.text);
   };
-  function toast(t) {
+  function toast(t, ms) {   // ms (v1.268.0): longer for an extra map's first-play tip
     toastEl.textContent = UI.tidy(t); clearTimeout(toast.h);
-    toast.h = setTimeout(function () { toastEl.textContent = ''; }, 2200);
+    toast.h = setTimeout(function () { toastEl.textContent = ''; }, ms || 2200);
   }
 
   // ---- the world select (bug-path-2/bp2-world mock): a card a world, its stages as chips with stars,
@@ -81,7 +86,7 @@
   function starRow(n) { return '<span class="stars" aria-hidden="true">' + [0, 1, 2].map(function (i) { return '<i' + (i < n ? ' class="on"' : '') + '>' + (i < n ? STAR : STAR0) + '</i>'; }).join('') + '</span>'; }
   function stageNote(m) {
     var b = UI.save.best[m], w = BP.worldOf(m), i = w.stages.indexOf(m), n = BP.starsOf(b), W = BP.MAPS[m].waves.length;
-    if (!BP.unlocked(UI.save, m)) return 'Win ' + BP.MAPS[w.stages[i - 1]].name + ' to open';
+    if (!BP.unlocked(UI.save, m)) return 'Win ' + BP.MAPS[i < 0 ? BP.MAPS[m].after : w.stages[i - 1]].name + ' to open';
     return b && b.won ? 'Won · ' + n + (n === 1 ? ' star' : ' stars') + ' · best ' + b.lives + ' lives' : b ? 'Best: ' + b.wave + ' of ' + W + ' waves' : BP.MAPS[m].about;
   }
   // v1.102.3: a locked world names the world before it and the stars so far: '10 Desk stars to open · 6/10'.

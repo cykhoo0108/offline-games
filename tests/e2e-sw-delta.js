@@ -1,7 +1,7 @@
 // Browser test of the v1.250.0 service worker: delta updates, lazy games, the "all games offline" button.
 // Serves a COPY of the app from a scratch folder with a tiny Node server (127.0.0.1 only) that logs every
 // request and its bytes, so the test can count exactly what the worker downloads.
-//  1. First install: the shell plus My games only (sudoku, dice, word for a new player), no folder duplicates.
+//  1. First install: the shell plus My games only (the 12 defaults for a new player, v1.259.0), no folder duplicates.
 //  2. A game opened online is cached whole and works offline after.
 //  3. Update: one file changes (and the version); the new worker downloads only that file (and sw files).
 //  4. Offline: Home, a My game and an opened game work; a game never opened shows "needs the internet once".
@@ -102,12 +102,12 @@ const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
     await sleep(300);
     const first = log.slice();
     const shell = LIST.filter((u) => P.isShell(u, man));
-    const mine = ['sudoku', 'dice', 'word'];
+    const mine = require('../js/menu/core.js').DEFAULT_MINE;   // v1.259.0 the 12 a new player starts with
     const mineFiles = [...new Set(mine.flatMap((id) => P.gameFiles(LIST, man, id)))];
     const keys = await cached(A.page);
     check(keys.every((k) => k.startsWith('offline-games-' + startVer + ' ')), 'one cache, offline-games-' + startVer);
     check((await has(A.page, shell)).length === 0, `first install: the whole shell is cached (${shell.length} files)`);
-    check((await has(A.page, mineFiles)).length === 0, 'first install: My games (sudoku, dice, word) are cached');
+    check((await has(A.page, mineFiles)).length === 0, 'first install: My games (the ' + mine.length + ' defaults) are cached');
     const other = LIST.filter((u) => P.gameOf(u) && !mineFiles.includes(u));
     check((await has(A.page, other)).length === other.length, 'first install: no other game is cached (' + other.length + ' files wait)');
     check(!keys.some((k) => /\/ $|\/$/.test(k)), 'no folder duplicates in the cache');
@@ -120,11 +120,11 @@ const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
     await A.page.screenshot({ path: path.join(OUT, 'home-first-install.png') });
 
     // ---- 2. a game opened online is cached whole ----
-    await A.page.goto(BASE + 'games/2048/');
-    await A.page.waitForSelector('.tile');
-    const g2048 = P.gameFiles(LIST, man, '2048');
+    await A.page.goto(BASE + 'games/snake/');
+    await A.page.waitForSelector('#board');
+    const g2048 = P.gameFiles(LIST, man, 'snake');
     for (let i = 0; i < 50 && (await has(A.page, g2048)).length; i++) await sleep(100);
-    check((await has(A.page, g2048)).length === 0, 'opening 2048 caches all its files');
+    check((await has(A.page, g2048)).length === 0, 'opening Snake (not on Home) caches all its files');
 
     // ---- 3. update: one file changes ----
     await A.page.goto(BASE);
@@ -146,7 +146,7 @@ const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
     await sleep(800);
     const names = await A.page.evaluate(() => caches.keys());
     check(JSON.stringify(names) === JSON.stringify(['offline-games-' + NEW]), 'after Reload only the new cache: ' + names);
-    check((await has(A.page, [...shell, ...mineFiles, ...g2048])).length === 0, 'the new cache has the shell, My games and 2048');
+    check((await has(A.page, [...shell, ...mineFiles, ...g2048])).length === 0, 'the new cache has the shell, My games and Snake');
     const sud = await A.page.evaluate(async () => (await (await caches.match('games/sudoku/index.html')).text()).includes('<h1>Sudoku!</h1>'));
     check(sud, 'the new cache holds the changed Sudoku page');
 
@@ -159,12 +159,12 @@ const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
     check(await A.page.waitForSelector('.cell.given', { timeout: 8000 }).then(() => true, () => false) && (await A.page.textContent('h1')) === 'Sudoku!', 'offline: Sudoku (a My game) plays, new version');
     await A.page.goto(BASE + 'games/dice/');
     check(await A.page.evaluate(() => !!window.Dice && !!document.querySelector('header')), 'offline: Pip Climb (a My game) loads');
-    await A.page.goto(BASE + 'games/2048/');
-    check(await A.page.waitForSelector('.tile', { timeout: 8000 }).then(() => true, () => false), 'offline: 2048 (opened once) plays');
-    await A.page.goto(BASE + 'games/chess/');
+    await A.page.goto(BASE + 'games/snake/');
+    check(await A.page.waitForSelector('#board', { timeout: 8000 }).then(() => true, () => false), 'offline: Snake (opened once) plays');
+    await A.page.goto(BASE + 'games/gomoku/');
     await A.page.waitForSelector('#off1', { timeout: 8000 }).catch(() => {});
-    check(/needs the internet once/.test(await A.page.textContent('body')) && /offline\.html\?game=chess/.test(A.page.url()), 'offline: a game never opened shows "needs the internet once"');
-    check(await A.page.getAttribute('#off1-try', 'href') === 'games/chess/', 'its Try again goes back to the game');
+    check(/needs the internet once/.test(await A.page.textContent('body')) && /offline\.html\?game=gomoku/.test(A.page.url()), 'offline: a game never opened shows "needs the internet once"');
+    check(await A.page.getAttribute('#off1-try', 'href') === 'games/gomoku/', 'its Try again goes back to the game');
     await A.page.screenshot({ path: path.join(OUT, 'offline-not-cached.png') });
     await A.context.setOffline(false);
     await A.context.close();
@@ -178,10 +178,10 @@ const sum = (rows, i) => rows.reduce((n, r) => n + r[i], 0);
     await ready(B.page);
     await B.page.click('#menu-open');
     await B.page.click('#m-cfg');
-    await B.page.waitForFunction(() => /^3 of \d+ games work offline/.test(document.getElementById('off-help').textContent), null, { timeout: 5000 }).catch(() => {});
+    await B.page.waitForFunction(() => /^12 of \d+ games work offline/.test(document.getElementById('off-help').textContent), null, { timeout: 5000 }).catch(() => {});
     const help = await B.page.textContent('#off-help');
     const all = P.allGames(LIST).length;
-    check(new RegExp('^3 of ' + all + ' games work offline .*about [\\d.]+ MB to download\\.$').test(help), 'Configuration says how many games work offline and the size of the rest: ' + help);
+    check(new RegExp('^12 of ' + all + ' games work offline .*about [\\d.]+ MB to download\\.$').test(help), 'Configuration says how many games work offline and the size of the rest: ' + help);
     await B.page.screenshot({ path: path.join(OUT, 'cfg-offline-390.png') });
     log = [];
     await B.page.click('#off-all');

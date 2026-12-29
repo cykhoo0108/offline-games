@@ -1,0 +1,19 @@
+/* v1.252.0 the hub bar (offline-apps-design/new-ideas/reward-loop/DESIGN.md): Stamps | Collection | Links | History | Town,
+   one row on the Pip Passport (tabs, css/collect.css .pp-top) and on Pip Town (links, .hub-tw). 44 px taps, 14 px text,
+   fits 320 wide. Passport follows the app theme; Town is light only, so .hub-tw uses Town's own colours. */
+.hub { display: flex; align-items: stretch; margin: 4px 0 12px; border-bottom: 2px solid var(--fg); }
+.hub .pp-top { flex: 1 1 auto; margin: 0; border-bottom: 0; min-width: 0; }
+.hub .pp-top button, .hub-t, .hub-town { min-height: 44px; padding: 0 4px; font: 700 .875rem var(--font); white-space: nowrap; }
+.hub .pp-top button { gap: 4px; }
+.hub-t, .hub-town { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 2px; color: var(--muted); text-decoration: none;
+  border-bottom: 4px solid transparent; margin-bottom: -2px; }
+.hub-town { flex: 0 0 auto; padding: 0 8px; border-left: 1px solid var(--line); }
+.hub-t[aria-current="page"], .hub-town[aria-current="page"] { color: var(--fg); border-bottom-color: var(--pencil); }
+.hub-t:focus-visible, .hub-town:focus-visible { outline: 3px solid var(--pencil); outline-offset: -3px; }
+.hub .pp-top .dot { min-width: 18px; height: 18px; padding: 0 5px; }
+@media (max-width: 340px) { .hub .pp-top button, .hub-t, .hub-town { padding: 0 3px; font-size: .8125rem; } .hub-town { padding: 0 6px; } }
+/* Pip Town (light only) */
+.hub-tw { margin: 8px 0 12px; border-bottom-color: #3a3326; }
+.hub-tw .hub-t, .hub-tw .hub-town { color: #5c5340; }
+.hub-tw .hub-town { border-left-color: #c9bfa6; }
+.hub-tw [aria-current="page"] { color: #3a3326; border-bottom-color: #2f5d9a; }

@@ -93,6 +93,7 @@
       save.run = null; ui.write(KEY, save);
       if (window.Stats) Stats.record('pipparade', { result: won ? 'win' : 'loss', level: (g ? 'g' + (S.gk + 1) : 'h' + PQWorlds.code(st)), extra: won && !g ? { stars: S.stars } : {} });
       if (won && window.FX && FX.confetti) FX.confetti(30);
+      if (won && window.SFX) SFX.play('win');   // v1.253.0
     }
     var head, body, btns;
     if (g) {

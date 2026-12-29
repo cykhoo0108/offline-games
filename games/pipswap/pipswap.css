@@ -67,7 +67,7 @@ body { overflow-x: hidden; }
 .lcard .row { display: flex; gap: 8px; margin-top: 6px; }
 .lcard .row .btn { flex: 1; height: 44px; }
 .inworld .mtop, .inworld .mset, .cardon .mplay { display: none; }
-.mset { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+.mset { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
 .mplay { position: sticky; bottom: 0; display: flex; justify-content: center; padding: 8px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
 .mplay .btn { min-width: 220px; height: 50px; border-radius: 25px; font-weight: 700; font-size: 1.05rem; }
 

@@ -27,6 +27,7 @@
         { id: 'pipburrow', why: 'Map a pencil maze, roll to beat foes.' },
         { id: 'tile', why: 'Eight hex floors, one careful step a turn.' },
         { id: 'pipparade', why: 'Lead a party through boss fights.' },
+        { id: 'pipdelve', why: 'Fight, arm and heal through a deck of rooms.' },
         { id: 'pipswirl', why: 'Orb combos power your heroes.' },
         { id: 'pipdefenders', why: 'A deck of heroes against a villain.' },
         { id: 'bugpath', why: 'Towers, upgrades and wave after wave.' },
@@ -36,8 +37,7 @@
         { id: 'piprows', why: 'Push-your-luck dice, beat the bots.' },
         { id: 'pipflip', why: 'Flip or stay: one bust ends it.' },
         { id: 'tiptoe', why: 'One wrong tap and the run is over.' },
-        { id: 'fence', why: 'Trap the runner before it slips out.' },
-        { id: 'spider', why: 'Long hard deals with a big payoff.' }
+        { id: 'fence', why: 'Trap the runner before it slips out.' }
       ] },
     { id: 'numbers', name: 'Number Puzzler', blurb: 'Sudoku and other pure logic grids.',
       icon: svg('<rect x="34" y="6" width="26" height="26" rx="2" fill="#fff"' + SW + '/><path d="M42.7 6v26M51.3 6v26M34 14.7h26M34 23.3h26" stroke="' + K + '" stroke-width="1" fill="none"/>' +
@@ -47,7 +47,7 @@
         { id: 'calcudoku', why: 'Sudoku with sums in every cage.' },
         { id: 'futoshiki', why: 'Fill the grid by the < and > signs.' },
         { id: 'skyscrapers', why: 'Edge clues count the towers you see.' },
-        { id: 'tiptoe', why: 'Minesweeper with no guessing, ever.' },
+        { id: 'tiptoe', why: 'Mine Sweep with no guessing, ever.' },
         { id: 'nonogram', why: 'Number clues paint a hidden picture.' },
         { id: 'letters', why: 'Crack which digit hides behind each letter.' },
         { id: 'dotlanes', why: 'One clean path for every pair.' },
@@ -56,7 +56,7 @@
         { id: 'codewords', why: 'A crossword where numbers are letters.' },
         { id: 'carpark', why: 'Slide the cars in the fewest moves.' },
         { id: 'rollbrick', why: 'Plan each tip of the brick.' },
-        { id: 'suitsort', why: 'FreeCell: almost every deal can be won.' },
+        { id: 'suitsort', why: 'Free Cells: almost every deal can be won.' },
         { id: '2048', why: 'Merge numbers all the way to 2048.' }
       ] },
     { id: 'quick', name: '3-Minute Break', blurb: 'One short game a day, then go.',
@@ -76,7 +76,7 @@
         { id: 'stacktac', why: 'Tic-tac-toe with cups, fast.' },
         { id: 'pipflip', why: 'A round of flip or stay is quick.' },
         { id: 'hive', why: 'Find a few words, come back later.' },
-        { id: 'sudoku', why: 'Easy daily Sudoku fits a coffee.' }
+        { id: 'pippicnic', why: 'Five short picture puzzles, no timer.' }
       ] },
     { id: 'board', name: 'Boardgamer', blurb: 'Strategy, maps and roll-and-write.',
       icon: svg('<rect x="36" y="34" width="24" height="24" fill="#fff"' + SW + '/><path d="M36 46h24M48 34v24" stroke="' + K + '" stroke-width="1"/><rect x="36" y="34" width="12" height="12" fill="#cfc6b2"/><rect x="48" y="46" width="12" height="12" fill="#cfc6b2"/>' +
@@ -104,19 +104,19 @@
       games: [
         { id: 'klondike', why: 'Classic patience: turn the stock, build down.' },
         { id: 'spider', why: 'One, two or four suits, as hard as you like.' },
-        { id: 'suitsort', why: 'FreeCell: think it through, win the deal.' },
+        { id: 'suitsort', why: 'Free Cells: think it through, win the deal.' },
         { id: 'gin', why: 'Gin Rummy against the computer or a friend.' },
         { id: 'golf', why: 'Up or down one rank, clear the columns.' },
         { id: 'eights', why: 'Crazy Eights: match suit or rank.' },
         { id: 'pipdefenders', why: 'Hero cards against a villain deck.' },
         { id: 'pipflip', why: 'Flip cards, push your luck.' },
+        { id: 'pipdelve', why: 'A solo dungeon crawl with one deck.' },
         { id: 'fivemoves', why: 'A duel of five cards each.' },
         { id: 'pipatlas', why: 'Flip a card, draw its shape on your map.' },
         { id: 'piprails', why: 'Flip a card, draw a rail line.' },
         { id: 'porch', why: 'Talk cards for a night with friends.' },
         { id: 'pipswap', why: 'A calm match 3 between deals.' },
-        { id: 'codewords', why: 'A slow puzzle for card-table patience.' },
-        { id: 'mancala', why: 'A table game with seeds, not cards.' }
+        { id: 'codewords', why: 'A slow puzzle for card-table patience.' }
       ] },
     { id: 'words', name: 'Word Lover', blurb: 'Letters, clues and hidden words.',
       icon: svg('<g' + SW + '><rect x="36" y="8" width="20" height="20" rx="2.5" fill="#d9a521"/><rect x="42" y="32" width="18" height="18" rx="2.5" fill="#1d6b3c"/></g>' +

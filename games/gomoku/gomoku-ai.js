@@ -5,9 +5,18 @@
 //   medium: always takes a five and blocks a four; blocks an open three 80%; small noise.
 //   hard:   five, block four, open four, block open three (the block that helps it most),
 //           a four-chain search (VCF) for itself and against you, then a 3-ply search. No noise.
+// Renju (st.rule 'renju', v1.258.0): as Black it never plays a forbidden point and does not count one as a
+// threat; as White it does not block a point Black may not play, and (Medium and Hard, Easy half the
+// time) it likes a four whose only block is forbidden for Black: that four wins.
 (function (root) {
   'use strict';
   var G = root.Gomoku || (typeof require === 'function' ? require('./gomoku.js') : null);
+  var R = root.Renju || (typeof require === 'function' ? require('./renju.js') : null);
+  // The rule of the game being thought about (set by think and score; one thought at a time).
+  var RJ = false;
+  // Is point i forbidden for side v? Only Black under Renju, and only a point worth a double threat
+  // or more (sh: its shapes) can be: anything less skips the full check.
+  function ban(board, i, v, w) { return RJ && v === 1 && w >= 8000 && !!R.forbidden(board, i); }
   var S = G.SHAPE, N = G.N;
   var A = {};
   // What one point is worth to a side, from its 4 line shapes.
@@ -31,12 +40,28 @@
   function best(sh) { return Math.max(sh[0], sh[1], sh[2], sh[3]); }
 
   // Every candidate point with its worth for each side: [{ i, me, op, meMax, opMax }].
+  // Renju: Black's forbidden points leave the list when Black moves, and are worth nothing to Black
+  // when White moves (no need to block them).
   function scan(board, mv, ov) {
-    return G.near(board, 2).map(function (i) {
-      var a = G.shapes(board, i, mv), b = G.shapes(board, i, ov);
-      return { i: i, me: worth(a), op: worth(b), meMax: best(a), opMax: best(b), meFours: a.filter(function (x) { return x === S.four || x === S.open4; }).length };
+    var out = [];
+    G.near(board, 2).forEach(function (i) {
+      var a = G.shapes(board, i, mv), b = G.shapes(board, i, ov), me = worth(a), op = worth(b);
+      if (ban(board, i, mv, me)) return;
+      var c = { i: i, me: me, op: op, meMax: best(a), opMax: best(b), meFours: a.filter(function (x) { return x === S.four || x === S.open4; }).length };
+      if (ban(board, i, ov, op)) { c.op = 0; c.opMax = 0; }
+      out.push(c);
     });
+    return out;
   }
+  // Renju, White to move: does a four on point i leave Black only forbidden blocks? Then it wins.
+  function trap(board, i) {
+    board[i] = 2;
+    var pts = G.near(board, 1).filter(function (j) { return !board[j] && best(G.shapes(board, j, 2)) === S.five; });
+    var won = pts.length > 0 && pts.every(function (j) { return !!R.forbidden(board, j); });
+    board[i] = 0;
+    return won;
+  }
+  A.trap = function (board, i) { return trap(board.slice(), i); };
   // Order: attack plus most of the defence; ties to the centre, then by point (stable).
   function rank(list, def) {
     return list.map(function (c) {
@@ -53,23 +78,25 @@
     var o = 3 - v, list = G.near(board, 2), k, i, j;
     for (k = 0; k < list.length; k++) {
       i = list[k];
-      var sh = G.shapes(board, i, v), m = best(sh);
+      var sh = G.shapes(board, i, v), m = best(sh), wv = worth(sh);
       ctx.nodes++;
+      if (ban(board, i, v, wv)) continue;
       if (m === S.five || m === S.open4) return i;
-      if (worth(sh) >= 50000) return i;
+      if (wv >= 50000) return i;
     }
     // The other side's five points come first: if it can win, a four of ours that does not
     // also stop it is no use. Keep it simple: give up when the other side has a five point.
-    for (k = 0; k < list.length; k++) if (best(G.shapes(board, list[k], o)) === S.five) return -1;
+    for (k = 0; k < list.length; k++) if (best(G.shapes(board, list[k], o)) === S.five && !ban(board, list[k], o, 1000000)) return -1;
     for (k = 0; k < list.length; k++) {
       i = list[k];
-      if (best(G.shapes(board, i, v)) !== S.four) continue;
+      if (best(G.shapes(board, i, v)) !== S.four || ban(board, i, v, worth(G.shapes(board, i, v)))) continue;
       board[i] = v;
       // The one point that makes our five: the other side must take it.
       var blk = -1, l2 = G.near(board, 1);
       for (j = 0; j < l2.length; j++) if (best(G.shapes(board, l2[j], v)) === S.five) { blk = l2[j]; break; }
       var ok = false;
-      if (blk >= 0) {
+      if (blk >= 0 && ban(board, blk, o, 1000000)) ok = true;   // Renju: Black may not block there
+      else if (blk >= 0) {
         board[blk] = o;
         // Our four was blocked; if that block made the other side a five, stop this line.
         ok = !G.fiveAt(board, blk) && vcf(board, v, depth - 1, ctx) >= 0;
@@ -89,6 +116,8 @@
     for (k = 0; k < list.length; k++) {
       ctx.nodes++;
       var a = worth(G.shapes(board, list[k], v)), b = worth(G.shapes(board, list[k], o));
+      if (ban(board, list[k], v, a)) a = 0;
+      if (ban(board, list[k], o, b)) b = 0;
       if (a > bm) bm = a;
       if (b > bo) bo = b;
       so += b;
@@ -134,11 +163,23 @@
     opts = opts || {};
     var L = A.LEVELS[opts.level] || A.LEVELS.medium, rand = opts.rand || Math.random;
     if (st.result) return null;
+    RJ = st.rule === 'renju';
     var board = st.board.slice(), v = G.SIDE[st.turn], o = 3 - v, ctx = { nodes: 0, max: 40000 };
-    var out = function (i, why) { return { i: i, why: why, nodes: ctx.nodes }; };
+    var out = function (i, why) {
+      // Last guard: Black never answers with a forbidden point (the best allowed one instead).
+      if (RJ && v === 1 && R.forbidden(board, i)) {
+        var alt = rank(scan(board, v, o), L.def).filter(function (c) { return !R.forbidden(board, c.i); })[0];
+        if (alt) { i = alt.i; why = 'allowed'; }
+      }
+      return { i: i, why: why, nodes: ctx.nodes };
+    };
     if (!st.moves.length) return out(G.at(7, 7), 'open');
     var list = scan(board, v, o);
     if (!list.length) return null;
+    // Renju, White: a four Black may not block wins like an open four (Easy sees it half the time).
+    if (RJ && v === 2 && (L.vcf || L.block4 >= 1 || rand() < 0.5)) {
+      list.forEach(function (c) { if (c.meMax === S.four && c.me < 60000 && trap(board, c.i)) { c.me = 60000; c.meMax = S.open4; } });
+    }
     var ranked = rank(list.slice(), L.def);
     var mine5 = list.filter(function (c) { return c.meMax === S.five; });
     var their5 = list.filter(function (c) { return c.opMax === S.five; });
@@ -198,6 +239,7 @@
 
   // Score for side s (draw offers): positive is good for s.
   A.score = function (st, s) {
+    RJ = st.rule === 'renju';
     var board = st.board, v = G.SIDE[s];
     var a = evalBoard(board, v, { nodes: 0 }), b = evalBoard(board, 3 - v, { nodes: 0 });
     return (a - b) / 2;

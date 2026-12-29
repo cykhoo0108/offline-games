@@ -67,17 +67,18 @@ function check(ok, msg) {
   }
   await page.waitForFunction(() => (document.getElementById('offline-status') || { textContent: '' }).textContent.includes('Ready'), null, { timeout: 15000 });
 
-  // ---- menu: a new game is in Categories, not in My games ----
+  // ---- menu: a game in Categories, not in My games (v1.259.0 it is one of a new player's 12: start from Sudoku only) ----
+  await page.evaluate(() => localStorage.setItem('og.mygames.v1', JSON.stringify({ ids: ['sudoku'], seen: [] })));
   const card = 'a.card[href="games/tiptoe/"]';
   await page.goto(BASE + '#categories');
   check(await page.locator('#g-grids ' + card).count() === 1 &&
-    (await page.evaluate((s) => { const h = document.querySelector(s); return h ? h.firstChild.textContent.trim() : null; }, card + ' h3')) === 'Minesweeper' &&
-    (await page.textContent(card + ' p')).includes('No guessing'), 'menu: Minesweeper card in Number grids (Categories)');
+    (await page.evaluate((s) => { const h = document.querySelector(s); return h ? h.firstChild.textContent.trim() : null; }, card + ' h3')) === 'Mine Sweep' &&
+    (await page.textContent(card + ' p')).includes('No guessing'), 'menu: Mine Sweep card in Number grids (Categories)');
   check(await page.locator(card + ' > svg').count() === 1, 'menu: the card has its icon');
-  check(!(await page.evaluate(() => Menu.mine().includes('tiptoe'))), 'menu: not in My games for a new player');
+  check(!(await page.evaluate(() => Menu.mine().includes('tiptoe'))), 'menu: not in My games');
   await page.click('button.c-add[data-game="tiptoe"]');
   await page.goto(BASE);
-  check(await page.locator('#mine-list a.game-card[href="games/tiptoe/"]').count() === 1, 'menu: after Add, My games has a Minesweeper card');
+  check(await page.locator('#mine-list a.game-card[href="games/tiptoe/"]').count() === 1, 'menu: after Add, My games has a Mine Sweep card');
   await page.click('a.game-card[href="games/tiptoe/"]');
   await page.waitForSelector('#board .tc', { state: 'attached' });
   let s = await save();
@@ -263,7 +264,7 @@ function check(ok, msg) {
   await page.waitForSelector('#mine');
   s = await save();
   check(s.paused && s.moves > 0, 'Exit saves and pauses');
-  check((await page.textContent('#continue')).includes('Minesweeper'), 'the menu Continue lists Minesweeper');
+  check((await page.textContent('#continue')).includes('Mine Sweep'), 'the menu Continue lists Mine Sweep');
 
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const precache = [...sw.matchAll(/'\.\/([^']*)'/g)].map((m) => BASE + m[1]);

@@ -447,6 +447,24 @@
   }
 
   // What die d on card c would do now, in short words ('4 \u00d72, Weak \u22121 each = 6'), or ''.
+  // v1.268.3 Dull cut this die (a 1): the same place with no Dull, and what it took, in the preview ('heal 1 − 1 Dull = 0').
+  // A line that says the number already gets ' (Dull −1)'.
+  function dullWords(s, d, c, ev, out) {
+    function sum(es) {
+      var o = { Deal: 0, block: 0, heal: 0, Mana: 0 };
+      es.forEach(function (e) { if (e.k === 'dmg') o.Deal += e.n; else if (e.k === 'block') o.block += e.n; else if (e.k === 'heal') o.heal += e.n; else if (e.k === 'mana') o.Mana += e.n; });
+      return o;
+    }
+    var u = JSON.parse(JSON.stringify(s));
+    u.fight.block = 0; u.fight.traits = u.fight.traits.filter(function (id) { return id !== 'dull'; });
+    var a = sum(ev), b = sum(D.place(u, d, c).ev);
+    Object.keys(a).forEach(function (k) {
+      var cut = b[k] - a[k], pre = k === 'Mana' ? 'Mana +' : k + ' ';
+      if (cut <= 0) return;
+      for (var i = 0; i < out.length; i++) if (out[i].indexOf(pre + a[k]) === 0) { out[i] += ' (Dull \u2212' + cut + ')'; return; }
+      out.push(pre + b[k] + ' \u2212 ' + cut + ' Dull = ' + a[k]);
+    });
+  }
   D.preview = function (s, d, c) {
     if (D.why(s, d, c)) return '';
     if (arms(s) && s.gear[c].box != null && !D.fits(D.needOf(s, c), s.fight.dice[d].v)) return 'Misfire: deal ' + D.ARMS.misfire;   // v1.94.0
@@ -540,6 +558,7 @@
       r.ev.forEach(function (e) { if (e.k === 'ripe') gx = e; else if (e.k === 'grove' && !gr) gr = e; else if (e.k === 'transform') tf = e; });
       if (gr) out.unshift('Grove: add ' + v + (gx ? ' \u00d72 = ' + gr.n : '') + (tf ? '. At ' + gr.need + ': the ' + D.weapon(t.weapon).name : gr.rest ? ' (it opens soon)' : ', ' + gr.total + ' of ' + gr.need));
     }
+    if (r.ev.some(function (e) { return e.k === 'trait' && e.id === 'dull'; })) dullWords(s, d, c, r.ev, out);   // v1.268.3
     notchWords(r.ev, out);   // v1.62.0
     if (pc.cool && pc.duo && !r.wait && out.length) out.push('then rests ' + pc.rest + (pc.rest === 1 ? ' turn' : ' turns'));   // v1.73.0 (#15) Dead Eight
     return out.join(', ');

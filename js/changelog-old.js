@@ -5,6 +5,129 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.263.0', date: '2026-12-29', items: [
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'New: Simulate your tries', t: 'Sudoku and 5 maths games: tap Simulate by the timer to copy your board. Try any digit free: no mistakes, nothing checked.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'Reset or Submit', t: 'Reset the clone puts your board back. Submit to board puts your tries on it, judged as if typed now. One Undo takes it back.' },
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers'], h: 'One tap fills notes', t: 'In Simulate, More > Fill notes notes every digit each empty square can still take: row, column and, in Sudoku, box.' },
+      { g: ['app'], h: 'Not a hint', t: 'Simulate and Fill notes are not hints. A win after them gets the same stars, stamps, Pennies, best times and streaks.' }
+    ] },
+    { version: 'v1.262.1', date: '2026-12-29', items: [
+      { g: ['chess', 'gomoku', 'bugpath', 'seabattle'], np: 1, h: 'Steadier tests', t: 'Chess, Gomoku, Bug Path and Sea Battle: steadier tests for the iPad side panel and the Bug Path world cards. No change to play.' }
+    ] },
+    { version: 'v1.262.0', date: '2026-12-29', items: [
+      { g: ['sudoku', 'chess'], np: 1, h: 'Big boards on an iPad', t: 'Sudoku, Chess and 28 more games: on an iPad held sideways the board fills the screen height, with the keys and buttons in a panel beside it. No more small board in a thin strip.' },
+      { g: ['codewords', 'word', 'wordhunt'], np: 1, h: 'Keys beside the grid', t: 'Codewords, Word, Word Hunt and the maths games: on an iPad held sideways the letter or number keys sit next to the grid, so nothing needs a scroll.' }
+    ] },
+    { version: 'v1.261.0', date: '2026-12-29', items: [
+      { g: ['pipparade'], h: 'New: Pip Parade garlands', t: 'Pip Parade: pick a garland under Keepsakes. Paper Bunting, Fairy Lights or Paper Stars hang over every fight. Win fights to open them. Looks only.' },
+      { g: ['pipfarm'], h: 'New: Pip Farm fields', t: 'Pip Farm: pick a field at the bottom. Orchard, Paddy Field and Seaside open as you replant. Looks only.' },
+      { g: ['pipswap'], h: 'New: Pip Swap button sets', t: 'Pip Swap: pick Wood Toggles, Seashell or Sweet Shop buttons under the map. Same colours and shapes, a new shine. Looks only.' },
+      { g: ['bugpath'], h: 'New: Bug Path tower boxes', t: 'Bug Path: pick a tower box on Home: Picnic Cloth, Paper Crane or Pale Stone. Win worlds to open them. Looks only.' },
+      { g: ['pipparade', 'pipfarm', 'pipswap', 'bugpath', 'app'], h: 'Festival prizes in 4 more games', t: 'Kite Week gives a Kite String garland, New Year a Mandarin Grove field, Rain Week Raindrop buttons, Snow Week a Frost tower box. Did Snow Week 2026? Claim your Frost box now.' }
+    ] },
+    { version: 'v1.260.0', date: '2026-12-29', items: [
+      { g: ['dice'], h: 'Dice tumble in 3D', t: 'Pip Climb: rolled dice now fall and tumble in 3D, then land on their number. Tap to skip it. Speed Off or reduced motion shows the numbers at once.' },
+      { g: ['app'], h: 'Pennies spill', t: 'A win that pays Pip Pennies spills the coins, and they fly into a Penny counter that counts up. Reduced motion shows the count only.' }
+    ] },
+    { version: 'v1.259.0', date: '2026-12-29', items: [
+      { g: ['app'], h: '12 games on Home', t: 'Home now holds your 12 main games. A new player starts with 12 good picks. Pin and Unpin in More games to choose your own, and Edit to set the order.' },
+      { g: ['app'], h: 'One More games button', t: 'Every other game is under More games. If you had more than 12, the first 12 stay on Home and the rest wait at the top of More games, in Your other games.' },
+      { g: ['app'], h: 'Cards spring in', t: 'Home cards ripple in with a small bounce when you open the app. Off with Effects or the phone’s reduce motion setting.' }
+    ] },
+    { version: 'v1.258.0', date: '2026-12-29', items: [
+      { g: ['gomoku'], h: 'Fairer Renju rules', t: 'Gomoku: new Renju rules in New game, for a fairer game. Black may not make two open threes, two fours or six in a row. A small cross marks those points; tap one to see why. Free stays the default.' }
+    ] },
+    { version: 'v1.257.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'One win card', t: 'Win a game and one card shows all you got: the stamp, Pip Pennies, a sticker or a look. It says when your Pennies can build in Pip Town. Now in every game.' },
+      { g: ['app'], h: 'Stamps in one tap', t: 'Tap the coin on Home: your stamp book opens first. Passport and Pip Town share one bar: Stamps, Collection, Links, History, Town.' },
+      { g: ['app'], h: 'New: History', t: 'Passport, History: when you got each stamp, Town building, sticker, link and best time, newest first. Pick a game to see only its own. Things from before have their own group.' },
+      { g: ['app'], np: 1, h: 'Passport in dark mode', t: 'The Passport and History look right in dark mode too.' }
+    ] },
+    { version: 'v1.256.0', date: '2026-12-29', items: [
+      { g: ['seabattle'], h: 'Play Sea Battle vs the computer', t: 'Sea Battle: on New game, pick Play against: The computer. You place your ships, it hides its own, and you fire first. No phone to pass.' },
+      { g: ['seabattle'], h: '3 computer levels', t: 'Sea Battle: Easy shoots at random, Fair hunts after a hit, Sharp thinks ahead. Each one still makes mistakes, like a person.' },
+      { g: ['seabattle'], h: 'Wins per level', t: 'Sea Battle: Stats count your games and wins vs Easy, Fair and Sharp. Two-player games work as before.' }
+    ] },
+    { version: 'v1.255.1', date: '2026-12-29', items: [
+      { g: ['pipswap'], np: 1, h: 'Fairer levels 7 and 81', t: 'Pip Swap: level 7 (Spool it) now also asks for a small felt patch, and level 81 (First thread) has 3 lint on the thread, not 2. Both fit their worlds better.' },
+      { g: ['piprails'], np: 1, h: 'Fairer Night quests', t: 'Pip Rails: some Night map quests ask a new number, so each is about as hard on Night as on Day. The list shows the Night number when you pick Night.' }
+    ] },
+    { version: 'v1.255.0', date: '2026-12-29', items: [
+      { g: ['bugpath'], h: 'Pick any towers', t: 'Bug Path: Pantry Raid has no must-take towers now. Pick any 6.' },
+      { g: ['bugpath'], h: 'Pantry Raid challenges', t: 'Bug Path: 5 Pantry Raid challenges: Rush Hour, Small Shelf, Thin Purse, One Jar and Boss Rush. Each has a goal and its own best. Hold the goal to win its jar for your Pantry card.' }
+    ] },
+    { version: 'v1.254.0', date: '2026-12-29', items: [
+      { g: ['dice', 'pipparade'], h: 'Big wins get a moment', t: 'A short big-win card (tap to skip) for a Pip Climb run won or new best level, and a Pip Parade world cleared or first 3 stars. The free Pip Town stage toast shows there too.' }
+    ] },
+    { version: 'v1.253.1', date: '2026-12-29', items: [
+      { g: ['tiptoe', 'suitsort'], np: 1, h: 'New names', t: 'Minesweeper is now called Mine Sweep, and FreeCell is now Free Cells. Your saves, wins and best times stay.' },
+      { g: ['piprows'], np: 1, h: 'Slim mode switch', t: 'Pip Rows: pick At a table, Vs computer or Pass phone on one slim bar at the top, so Start sits higher.' }
+    ] },
+    { version: 'v1.253.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'New: sound effects', t: 'Sound effects, made by the app itself with no sound files. Turn them off or set the volume in the menu, Configuration. The iPhone silent switch mutes them.' },
+      { g: ['dice', 'bugpath', 'pipswap', 'pipparade', 'sudoku', 'klondike'], h: 'Now with sound', t: 'Pip Climb, Bug Path, Pip Swap, Pip Parade, Sudoku and Klondike have sound: dice, hits, tower shots, combos that ring higher, card flips and a win tune.' }
+    ] },
+    { version: 'v1.252.0', date: '2026-12-29', items: [
+      { g: ['app'], np: 1, h: 'A quick hello', t: 'New here? The app now asks one question, what you like to play, and shows 4 games to start with. Add them to Home or play one. Seen it? Menu › Configuration › Show the welcome again.' }
+    ] },
+    { version: 'v1.251.6', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Taps land in a busy wave', t: 'Bug Path: taps on a square, a tower or Upgrade answer faster in a big wave. The screen does far less work while bugs die.' },
+      { g: ['bugpath'], np: 1, h: 'Live bug counter switch', t: 'Bug Path: pause, then tap Live bug counter to turn it off. Off, the bugs-left list shows between waves only. It stays as you set it.' }
+    ] },
+    { version: 'v1.251.5', date: '2026-12-29', items: [
+      { g: ['pipdefenders', 'pipparade', 'dice', 'bugpath'], np: 1, h: 'Bigger small buttons', t: 'Pip Defenders library tabs, Pip Parade errand and world buttons, Pip Climb Clear a foe die and Bug Path tower filter chips are full 44 px size now.' }
+    ] },
+    { version: 'v1.251.4', date: '2026-12-29', items: [
+      { g: ['fractions'], np: 1, h: 'Steadier pad test', t: 'Fraction Pieces: the short-phone test now opens a puzzle that uses the number pad, so it checks the pad every time. No change to play.' }
+    ] },
+    { version: 'v1.251.3', date: '2026-12-29', items: [
+      { g: ['app'], np: 1, h: 'Games open sooner', t: 'Games open sooner on a slow phone: each game loads its own files first, then the Passport, stamps and Collection.' },
+      { g: ['app'], np: 1, h: 'Safer pages', t: 'Safer pages: every page now blocks any script or picture from outside the app, so a pasted backup code cannot run code.' }
+    ] },
+    { version: 'v1.251.2', date: '2026-12-29', items: [
+      { g: ['codewords', 'nonogram', 'calcudoku', 'futoshiki', 'skyscrapers'], np: 1, h: 'Full-size keys again', t: 'Codewords, Nonogram, Calcudoku, Futoshiki and Skyscrapers: on a short phone the letter keys and the buttons under the board are full 44 px size again, and still fit with no scroll.' },
+      { g: ['pipparade'], np: 1, h: 'Full-size Back', t: 'Pip Parade: the Back button on a hero, foe or gear card is full 44 px size.' },
+      { g: ['app'], np: 1, h: 'Newest games up front', t: 'Recently updated on Home shows real new things again, like new puzzles and new cards, not small fixes.' }
+    ] },
+    { version: 'v1.251.1', date: '2026-12-29', items: [
+      { g: ['pipatlas', 'piphatchery', 'piprows', 'porch'], np: 1, h: 'No zoom by mistake', t: 'Pip Atlas, Pip Hatchery, Pip Rows and Pip Porch: a pinch or a double tap on the board no longer zooms the page.' },
+      { g: ['app'], np: 1, h: 'Full-size top buttons', t: 'On a short phone, Exit and Back at the top keep their full 44 px size again, in every game.' },
+      { g: ['pipparade'], np: 1, h: 'Pip Parade fits again', t: 'Pip Parade: with the bigger small text, the Tool and Trinket names, TRICK and the Home buttons fit on screen again.' },
+      { g: ['bugpath'], np: 1, h: 'Tower card fits', t: 'Bug Path: on a 320 px phone the tower card fits beside the tower again, off the next-wave list.' }
+    ] },
+    { version: 'v1.251.0', date: '2026-12-29', items: [
+      { g: ['sudoku', 'codewords'], h: 'Fits a small phone', t: 'Sudoku, Codewords and 20 more grid and keypad games: on a small phone the board and its keys now fit on one screen. No more scrolling every move.' },
+      { g: ['app'], h: 'One More button', t: 'Under the board: at most 4 buttons. Daily, Enter #, Share, Effects and the rest are in one More sheet, in the same order in every game.' },
+      { g: ['app'], h: 'Bigger small text', t: 'No text in the app is under 12 px now. Labels, counts and tags are easier to read.' },
+      { g: ['app'], h: 'Keys stay in reach', t: 'Sum and maths games: on a short phone the number pad stays at the bottom while a tall sum scrolls under it.' }
+    ] },
+    { version: 'v1.250.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'Much smaller updates', t: 'Updates now download only the files that changed, not the whole app again. A small fix costs a few KB instead of about 4 MB.' },
+      { g: ['app'], h: 'Faster first visit', t: 'The first visit saves Home and your My games for offline play. Every other game is saved the first time you open it.' },
+      { g: ['app'], h: 'All games offline', t: 'Configuration: Make all games work offline saves every game now, with a progress bar and the download size.' }
+    ] },
+    { version: 'v1.249.0', date: '2026-12-29', items: [
+      { g: ['porch'], h: 'Group play: one reads, all answer', t: 'Pip Porch: new Play style. In Group, one reads a card and everyone answers in turn round the table, then the phone moves on. Pairs is the old way.' },
+      { g: ['porch'], h: 'Pick your categories', t: 'Pip Porch: every card has a category, like Childhood, Dreams or Culture & Travel. Turn off the ones you do not want. Your pick is kept.' },
+      { g: ['porch'], h: '601 cards from all over', t: 'Pip Porch: 415 new cards, over 130 a level in each deck. Food, festivals and stories from many places, and many cards anyone can answer.' },
+      { g: ['porch'], h: 'More for grown-ups', t: 'Pip Porch: the Adults deck adds Love & Romance and Intimacy: first kisses, love languages, trust. Kind and never graphic. Never in Family.' }
+    ] },
+    { version: 'v1.248.0', date: '2026-12-29', items: [
+      { g: ['chess'], h: 'New: Chess puzzles', t: 'Chess: pick Puzzles in the New game box. 230 puzzles: Mate in 1, 2, 3, 4-5, and Stop the mate, where you find the one safe move.' },
+      { g: ['chess'], h: 'Many kinds of mate', t: 'Chess puzzles: Mate in 1 mixes 14 kinds of mate, from back rank and smothered to promotion and double check. The card names each one.' },
+      { g: ['chess'], h: 'Today\u2019s puzzle', t: 'Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
+      { g: ['chess'], h: 'See why a move fails', t: 'Chess puzzles: a wrong move gets the computer\u2019s answer, then the board slides back. Hints light the piece. Up to 3 stars a puzzle.' },
+      { g: ['chess'], h: 'Back to a game', t: 'Chess puzzles: Back on the list opens the New game box, ready for a friend or the computer. A solved puzzle stamps the Passport.' }
+    ] },
+    { version: 'v1.247.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'New: Explore games', t: 'Home: tap Explore games, next to All games, or find it in the menu. Pick what you like, and see 4 games you don\u2019t have yet.' },
+      { g: ['app'], h: '8 kinds of player', t: 'Explore games: 8 kinds of player, from Roguelike Lover and Number Puzzler to Play Together and Brain Training. Each has its own 15 games.' },
+      { g: ['app'], h: 'Add or play straight away', t: 'Explore games: tap Add to put a game on Home and the next one comes in, or tap Play. It keeps the last kind you picked, on this phone only.' }
+    ] },
+    { version: 'v1.246.1', date: '2026-12-29', items: [
+      { g: ['xiangqi'], h: 'More kinds of Mate in 1', t: 'Chinese Chess puzzles: Mate in 1 now mixes chariot, horse, cannon and soldier mates, with fewer near-copies. 11 new puzzles.' },
+      { g: ['xiangqi'], h: 'Back from puzzles', t: 'Chinese Chess puzzles: the list now has Back at the top. It takes you to the New game box, ready for Two players or vs computer.' }
+    ] },
     { version: 'v1.246.0', date: '2026-12-28', items: [
       { g: ['xiangqi'], h: 'New: Chinese Chess puzzles', t: 'Chinese Chess: pick Puzzles in the New game box. 186 puzzles: Mate in 1, 2, 3, 4-5, and Defend, where you stop their mate.' },
       { g: ['xiangqi'], h: 'Today\u2019s puzzle', t: 'Chinese Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },

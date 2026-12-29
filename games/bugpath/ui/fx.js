@@ -501,8 +501,10 @@
 
   // Engine events -> UI effects. Each engine event is read once (seenFx); nothing is written back.
   var seedN = 0;
+  var SHOTS = { point: 1, fly: 1, bolt: 1, flame: 1, spark: 1, spray: 1, silk: 1, wind: 1 };   // a tower fires (one sound)
   function fromEngine(f) {
     var x = P(f.x), y = P(f.y), fc = Math.floor(f.fx), fr = Math.floor(f.fy);
+    if (window.SFX) { if (SHOTS[f.k] && !f.land) SFX.play('shoot'); else if (f.k === 'pop') SFX.play('squish'); }   // v1.253.0 js/sfx.js rate-limits them
     var tw = f.fx != null ? BP.towerAt(UI.s, fc, fr, UI.s.split[fc + ',' + fr] ? (f.fx - fc >= 0.5 ? 1 : 0) + (f.fy - fr >= 0.5 ? 2 : 0) : null) : null;
     if (f.k === 'fly') { addFx('fly', f.t, { x: x, y: y, fx: P(f.fx), fy: P(f.fy), id: f.id, kind: f.kind }); return; }   // v1.145.1 a thrown shot on its way
     if (f.land) return landFx(f, x, y, tw);
@@ -585,7 +587,7 @@
   // A coin flies from a kill to the Gold box (a DOM dot; 6 at most; none under reduced motion).
   function coinFly(x, y) {
     var to = $('gold-box');
-    if (reduced() || !to || !document.body.animate || UI.coins >= MAX_COINS) return;
+    if (reduced() || !to || !document.body.animate || UI.coins >= MAX_COINS || (UI.hands && UI.hands())) return;   // v1.251.6 none while a finger is down (ui/main.js)
     var a = cv.getBoundingClientRect(), b = to.getBoundingClientRect();
     var sx = a.left + 2 + x, sy = a.top + 2 + y, ex = b.left + b.width / 2, ey = b.top + b.height / 2;
     var mx = (sx + ex) / 2 + 20, my = Math.min(sy, ey) - 30;

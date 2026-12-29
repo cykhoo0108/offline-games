@@ -46,8 +46,10 @@
   // Between waves only: a run in a wave keeps the save from before it.
   // v1.140.0 a challenge run is never saved (no Continue)
   function saveRun() { if (UI.s && !UI.s.running && !UI.s.over && !UI.s.ch && !UI.s.endless) { UI.save.run = BP.snap(UI.s); write(); } }
-  try { var sp = JSON.parse(localStorage.getItem(SET_KEY)).speed; UI.speed = sp === 2 || sp === 3 ? sp : 1; } catch (e) { UI.speed = 1; }   // review fix 3: 1x, 2x or 3x
-  function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify({ speed: UI.speed })); } catch (e) { /* ignore */ } }
+  // v1.251.6 liveCount: the live bug list counts down during a wave (on by default); off, it shows between waves only
+  UI.liveCount = true;
+  try { var st0 = JSON.parse(localStorage.getItem(SET_KEY)) || {}, sp = st0.speed; UI.speed = sp === 2 || sp === 3 ? sp : 1; UI.liveCount = st0.live !== false; } catch (e) { UI.speed = 1; }   // review fix 3: 1x, 2x or 3x
+  function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify({ speed: UI.speed, live: UI.liveCount })); } catch (e) { /* ignore */ } }
 
   // v1.102.1: numbers on screen. num: up to 2 decimals, no trailing zeros (2.3, 0.75, 1.5); a tree sum like
   // 2.2 + 0.1 = 2.3000000000000003 shows as 2.3. shown: a copy of a stats object with its numbers so; tidy: any

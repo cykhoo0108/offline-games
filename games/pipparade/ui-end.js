@@ -46,6 +46,10 @@
       U.loot = PQGear.award(save.gear, ui.S.stage, won, ui.S.stars, PQ.xpGain(ui.S), PQGear.isBoss(ui.S.stage), Math.random, PQGear.today());
       var gain = U.loot.xp;
       U.newCharm = won && !save.stars[ui.S.stage] ? Object.keys(PQ.CHARMS).filter(function (k) { return PQ.CHARMS[k].from === ui.S.stage; })[0] || null : null; // v1.190.0
+      // v1.254.0 the big-win card (js/bigwin.js): a world's boss won the first time, or a stage's first 3 stars.
+      var was = save.stars[ui.S.stage] || 0, wd = PQ.WORLDS[ST[ui.S.stage].w];
+      U.big = !won ? null : PQGear.isBoss(ui.S.stage) && !was ? { art: 'crown', title: 'World ' + (ST[ui.S.stage].w + 1) + ' cleared!', sub: wd ? wd.name : '' }
+        : ui.S.stars === 3 && was < 3 ? { art: 'stars', stars: 3, title: '3 stars!', sub: stName(ui.S.stage) } : null;
       if (won) save.stars[ui.S.stage] = Math.max(save.stars[ui.S.stage] || 0, ui.S.stars);
       U.gain = ui.S.party.map(function (id) { var l0 = lvOf(id); save.heroes[id].xp += gain; return { id: id, xp: gain, up: lvOf(id) > l0 ? lvOf(id) : 0 }; });
       // v1.175.0: open heroes on the bench get PQ.BENCH of it, so a new party for the next world is not far behind
@@ -58,7 +62,9 @@
       if (window.Stats) Stats.record('pipparade', { result: won ? 'win' : 'loss', level: 's' + PQWorlds.code(ui.S.stage), extra: ex });
       // v1.226.0 Linked games milestone: a boss stage won pays +3 Pennies once (js/link.js).
       if (won && PQGear.isBoss(ui.S.stage) && window.Stats && Stats.link) Stats.link('pipparade', 'boss.s' + ui.S.stage);
-      if (won && window.FX && FX.confetti) FX.confetti(40);
+      if (won && !(U.big && window.BigWin && BigWin.show(U.big)) && window.FX && FX.confetti) FX.confetti(40);   // the card has its own
+      U.big = null;
+      if (won && window.SFX) SFX.play('win');   // v1.253.0
     }
     var next = won && ui.S.stage + 1 < ST.length;
     $('ov-panel').innerHTML = '<h2 id="ov-h">' + (won ? esc(stName(ui.S.stage)) + ' cleared!' : 'The party fell') + '</h2>' +

@@ -103,8 +103,9 @@ test('bosses: each has a winning line within its own moves (1 star or more, no i
   }
 });
 
+// v1.264.0 a boss on a new board (lay) is tuned for the casual bot (40-70%): tests/logic-pipswap-boards.test.js
 test('bosses: hard for the human-like bot (about 15-30%: 7-40% of 60 runs), never shut to a first-time player (200 runs)', () => {
-  for (const lv of E.LEVELS.filter((l) => l.boss)) {
+  for (const lv of E.LEVELS.filter((l) => l.boss && !l.lay)) {
     let h = 0, c = 0;
     for (let s = 1; s <= 60; s++) if (E.botRun(lv, s * 7919, { human: true }).won) h++;
     for (let s = 1; s <= 200 && !c; s++) if (E.botRun(lv, s * 7919, { human: 'casual' }).won) c++;

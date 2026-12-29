@@ -19,3 +19,25 @@
 .wc-pt .ptline { margin: 4px 0 0; font-size: .85rem; }
 .home .wdots i[data-w="7"] { font-size: .8rem; }
 .maps.ptbox .ptnote { margin: 8px 0 0; font-size: .85rem; text-align: center; opacity: .8; }
+/* v1.255.0 Pantry challenges (ui/pantry.js): the Run list on the Pantry loadout, the jars on the card, the end jar. */
+.maps.kit .ptruns { display: grid; gap: 6px; margin: 0 0 6px; }
+.maps.kit .ptruns .run { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; text-align: left; background: #fbf6ea; border-radius: 12px; width: 100%; }
+.maps.kit .ptruns .run[aria-checked="true"] { border-width: 2.5px; border-color: var(--pencil); background: #fff; box-shadow: 2px 2px 0 rgba(0, 0, 0, .12); }
+.maps.kit .ptruns .run:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.ptruns .rt b { display: block; font-family: var(--serif); font-size: 1rem; color: #6a4320; }
+.ptruns .rt span { display: block; font-size: .8rem; }
+.ptruns .rg { text-align: right; font-size: .75rem; line-height: 1.2; white-space: nowrap; }
+.ptruns .rg b { display: block; font-size: .95rem; }
+.ptruns .rt b .ptn { display: inline-block; min-width: 16px; font-size: .75rem; opacity: .7; font-family: system-ui, sans-serif; }
+.ptruns .ptinf { font-size: 1.3rem; text-align: center; color: #6a4320; }
+.ptruns .ptj { display: block; }
+.maps.kit .ptnote2 { margin: 0 0 8px; font-size: .8rem; opacity: .85; }
+.wc-pt .ptjr { display: flex; align-items: center; gap: 4px; margin: 6px 0 0; }
+.wc-pt .ptjars { display: flex; gap: 3px; }
+.wc-pt .ptjars svg { display: block; }
+.wc-pt .ptjn { margin-left: 4px; font-size: .75rem; opacity: .8; }
+.maps.ptbox .ptwon { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0; }
+.maps.ptbox .ptwon p { margin: 0; font-size: .9rem; }
+.maps.ptbox .ptwon .ptj.on { animation: ptJar .5s ease-out both; }
+@keyframes ptJar { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .maps.ptbox .ptwon .ptj.on { animation: none; } }

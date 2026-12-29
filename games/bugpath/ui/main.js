@@ -33,7 +33,7 @@
     }
   };
   // The next stage of the same world, or 0.
-  function nextStage(m) { var w = BP.worldOf(m), i = w.stages.indexOf(m); return w.stages[i + 1] || 0; }
+  function nextStage(m) { var w = BP.worldOf(m), i = w.stages.indexOf(m); return i < 0 ? (UI.extrasAfter ? UI.extrasAfter(m)[0] || 0 : 0) : w.stages[i + 1] || 0; }   // v1.268.0 an extra map: the extra it opens
   function hasRun() { return !!(UI.s && !UI.s.over && UI.save.run); }
   // Leaving a run that was under way: its best still counts, Stats gets a loss, and its Crumbs are paid.
   function abandon() {
@@ -48,20 +48,25 @@
     if (PT ? !(UI.pantryOpen && UI.pantryOpen()) : !BP.unlocked(UI.save, m)) return;
     var own = BP.owned(UI.save), wid = BP.worldOf(m).id, mo = !PT && BP.marksOpen(UI.save, wid);
     if (!kit && (own.length > BP.KIT || mo)) {
-      UI.kitFor = m; UI.kitPick = BP.kitOf(own, UI.save.kit, wid, BP.bansOf(UI.save, m)); UI.mkPick = mo ? (UI.save.mkOn && UI.save.mkOn[wid]) || 0 : 0; setMode('kit'); return;
+      UI.kitFor = m; UI.kitPick = BP.kitOf(own, UI.save.kit, BP.kitWorld(m), BP.bansOf(UI.save, m)); UI.ptFull = null;
+      if (PT && UI.kitPick.length > BP.pchKit(UI.ptCh)) { UI.ptFull = UI.kitPick.slice(); UI.kitPick = UI.kitPick.slice(0, BP.pchKit(UI.ptCh)); }   // v1.255.0 One Jar
+      UI.mkPick = mo ? (UI.save.mkOn && UI.save.mkOn[wid]) || 0 : 0; setMode('kit'); return;
     }
     mk = mo ? (mk | 0) & 31 : 0;
     if (mo && kit) { UI.save.mkOn = UI.save.mkOn || {}; if (mk) UI.save.mkOn[wid] = mk; else delete UI.save.mkOn[wid]; }
     abandon();
-    var bans = BP.bansOf(UI.save, m), k = BP.kitOf(own, kit || UI.save.kit, BP.worldOf(m).id, bans);   // v1.143.0 the stage's bans
-    if (kit) UI.save.kit = BP.keepBanned(k, UI.save.kit, bans);
+    var bans = BP.bansOf(UI.save, m), k = BP.kitOf(own, kit || UI.save.kit, BP.kitWorld(m), bans);   // v1.143.0 the stage's bans
+    if (kit && !(PT && BP.pchKit(UI.ptCh) < BP.KIT)) UI.save.kit = BP.keepBanned(k, UI.save.kit, bans);   // (v1.255.0 a One Jar pick is not kept)
     var grid = UI.s ? UI.s.cols : 0;
-    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: PT ? UI.pantrySeed() : 0 }); UI.sel = null; UI.cursor = null; UI.acc = 0;
+    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: PT ? UI.pantrySeed() : 0, pch: PT ? UI.ptCh : '' }); UI.sel = null; UI.cursor = null; UI.acc = 0;
     if (UI.s.cols !== grid) fit();   // a 9 x 13 Garden map after a 7 x 11 Desk map, or back
     saveRun();
     setMode('play');
-    toast(PT ? 'Pantry Raid. The waves never stop: how far can you go?' : BP.MAPS[m].name + '. Tap a square by the path to build.');
-    UI.placeNew();   // v1.148.0 floor tips
+    var PC = PT && BP.pchOf(UI.ptCh);
+    var tip = !PT && BP.MAPS[m].tip && !UI.save.best[m] ? BP.MAPS[m].tip : '';   // v1.268.0 an extra map's tip, on its first play
+    toast(PC ? PC.name + ': ' + PC.rule.toLowerCase() + '. Hold ' + PC.goal + ' waves for the jar.' : PT ? 'Pantry Raid. The waves never stop: how far can you go?' : BP.MAPS[m].name + '. ' + (tip || 'Tap a square by the path to build.'), tip ? 5000 : 0);
+    if (tip) UI.tell(BP.MAPS[m].name + '. ' + tip);
+    UI.firstTip = tip; UI.placeNew(); UI.firstTip = '';   // v1.148.0 floor tips (the tip goes in their card when it shows)
   }
   // v1.140.0 Challenge mode (challenge.js, ui/challenge.js): the set kit, tree off, 180 gold; never saved for Continue.
   function beginChallenge(m) {
@@ -135,7 +140,7 @@
     var m = UI.s.map, k = UI.s.kit.slice(), mk = UI.s.mk || 0;
     var cr = 0; if (UI.s.endless) UI.pantryEnd(); else if (UI.s.wave > 0 && !UI.s.over) { BP.noteBest(UI.save, UI.s); record(false); cr = BP.payCrumbs(UI.save, UI.s); }
     UI.s.paid = 1; UI.save.run = null; write();
-    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: UI.s.endless ? UI.pantrySeed() : 0 }); UI.sel = null; UI.cursor = null; UI.acc = 0; UI.last = 0;
+    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: UI.s.endless ? UI.pantrySeed() : 0, pch: UI.s.pch || '' }); UI.sel = null; UI.cursor = null; UI.acc = 0; UI.last = 0;
     saveRun();
     setMode('play');
     var crS = cr ? ' +' + cr + ' crumbs.' : '';
@@ -166,13 +171,15 @@
     }
     if (UI.s.won) {
       var nx = nextStage(UI.s.map), had = nx && BP.unlocked(UI.save, nx);
+      var xs = (UI.extrasAfter ? UI.extrasAfter(UI.s.map) : []).filter(function (x) { return x !== nx && !BP.unlocked(UI.save, x); });   // v1.268.0 extra maps this win opens
       var st = BP.payStars(UI.save, UI.s);   // v1.123.0: before noteBest (it reads the old best)
       var mb = BP.payMarks(UI.save, UI.s);   // review fix 6: new best mark levels (before noteBest too)
       BP.noteBest(UI.save, UI.s); record(true);
       var cr = BP.payCrumbs(UI.save, UI.s);
       UI.save.run = null; write();
-      setMode('over', { opened: nx && !had && BP.unlocked(UI.save, nx), crumbs: cr, star: st, mark: mb });
+      setMode('over', { opened: nx && !had && BP.unlocked(UI.save, nx), crumbs: cr, star: st, mark: mb, xopen: xs.filter(function (x) { return BP.unlocked(UI.save, x); }).map(function (x) { return BP.MAPS[x].name; }).join(', ') });
       if (window.FX) FX.confetti(70);
+      if (window.SFX) SFX.play('win');
     } else if (UI.s.over) {
       BP.noteBest(UI.save, UI.s); record(false);
       var cl = BP.payCrumbs(UI.save, UI.s);
@@ -180,6 +187,7 @@
       setMode('over', { crumbs: cl });
     } else {
       saveRun();
+      if (window.SFX) SFX.play('clear');   // v1.253.0 a wave held
       toast('Wave ' + w + ' held: +' + Math.floor(BP.waveGold(UI.s, w) * (1 - (UI.s.mkGold || 0))) + ' gold');
       if (window.FX) FX.confetti(24);   // a short shower; js/fx.js has its own off switch and reduced motion
       var hn = UI.honeyNote ? 'Honey Pot paid out. Sell it?' : ''; UI.honeyNote = 0; if (hn) toast(hn);   // v1.159.0 a pot that paid out this wave
@@ -261,6 +269,13 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && UI.sel && UI.mode === 'play' && !UI.menuEl.hidden) { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
   }, true);
+  // v1.251.6 tap freeze: while a finger is down the live bug list and the kill coins add no new nodes, so the tap's
+  // target and what is round it stay as they were until the finger lifts (a phone browser can drop a tap when the page
+  // changes under it)
+  UI.finger = false;
+  UI.hands = function () { return UI.finger; };
+  document.addEventListener('pointerdown', function () { UI.finger = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, function () { UI.finger = false; }, true); });
   document.addEventListener('pointerdown', function (e) {
     if (!UI.sel || UI.mode !== 'play' || e.target === cv || UI.menuEl.contains(e.target)) return;
     closeMenu(false);
@@ -354,6 +369,10 @@
   // Home shows the worlds; the run you were in stays (the Continue card) until you pick a stage.
   againBtn.addEventListener('click', function () { if (UI.s && UI.s.endless && !UI.s.over && UI.mode === 'paused') UI.pantryEnd(); setMode('pick'); });   // v1.238.0 a Pantry Raid run left for Home ends (no Continue)
   $('libp').addEventListener('click', function () { if (window.BugPathLib) BugPathLib.open({}); });
+  // v1.251.6 Live bug counter (og.bugpath.settings live): on, the bugs-left list counts down during a wave; off, it
+  // shows between waves only (a slow phone's taps then never wait behind it)
+  UI.liveView = function () { var b = $('livecp'); b.setAttribute('aria-pressed', String(UI.liveCount)); b.textContent = 'Live bug counter: ' + (UI.liveCount ? 'On' : 'Off'); };
+  $('livecp').addEventListener('click', function () { UI.liveCount = !UI.liveCount; saveSet(); UI.liveView(); UI.nextList(); tell(UI.liveCount ? 'Live bug counter on: the list counts down during a wave.' : 'Live bug counter off: the list shows between waves only.'); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); });
   window.addEventListener('pagehide', pause);
   document.addEventListener('og:exit', pause);

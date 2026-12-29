@@ -62,8 +62,8 @@ test('Kite Week: 5 wins in 3 different groups; a win that would leave the groups
   win(st, 'word', d);
   const r = win(st, 'klondike', d);
   assert.ok(r && r.season && r.season.done, 'done on the 5th');
-  assert.deepStrictEqual(r.season.got.sort(), ['avatar.hat.kite', 'cards.back.kite', 'season.fest.kite']);
-  assert.deepStrictEqual(own(st), ['avatar.hat.kite', 'cards.back.kite', 'season.fest.kite']);
+  assert.deepStrictEqual(r.season.got.sort(), ['avatar.hat.kite', 'cards.back.kite', 'pipparade.garland.kite', 'season.fest.kite']);
+  assert.deepStrictEqual(own(st), ['avatar.hat.kite', 'cards.back.kite', 'pipparade.garland.kite', 'season.fest.kite']);
   assert.strictEqual(L.read(st).fy.kite, 2027);
   assert.ok(item(st, 'cards.back.kite', d).open);
   assert.strictEqual(L.festSeason(st, at(d)).now.done, true);

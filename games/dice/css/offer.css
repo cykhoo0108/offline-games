@@ -1,0 +1,19 @@
+/* Pip Climb styles: offers say all they do (v1.268.3, ui/offer.js; offline-apps-design/pip-ux/fix-v1.268.3).
+   A card's whole rule under its text, an upgrade's Now / Then lines (changed words marked), your HP at a camp and
+   what a heal makes it; card lines on the pick screens wrap at a word, never cut. */
+.pick .ofull { display: block; margin-top: 2px; font-size: .85rem; line-height: 1.3; color: var(--fg); white-space: normal; }
+.pick .orows > span, #picks .pick .oba > span, #picks .pick .orows > span { display: block; }
+.pick .onum { font-weight: 700; color: var(--fg); font-size: inherit; }
+.pick .oba { display: grid; gap: 2px; margin-top: 2px; font-size: .85rem; line-height: 1.3; white-space: normal; }
+.pick .oba i, .gcard .oba i { font-style: normal; font-weight: 700; font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 4px; }
+.pick .oba .ob { color: var(--muted); }
+.pick mark, .gcard .oba mark { background: color-mix(in srgb, var(--gift, #2f7d5b) 22%, var(--card)); color: var(--fg); font-weight: 700; padding: 0 2px; border-radius: 2px; }
+.gcard .oba { display: grid; gap: 2px; font-size: .8rem; line-height: 1.25; text-align: left; }
+.gcard .oba .ob { color: var(--muted); }
+.pick .ohp { display: block; margin-top: 2px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.banner .loot .pk-hp { font-variant-numeric: tabular-nums; }
+/* Short text on the pick screens: the offer and the cards to drop wrap to the full rule (the page scrolls). */
+.dd.short #picks .pick > span > span:not(.hints), .dd.short #drop-list .eq p { white-space: normal; overflow: visible; text-overflow: clip; }
+.dd.short #drop-list .eq .words .wl, .dd.short #drop-list .mq.split li, .dd.short #drop-list .mq.split li span { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Gifts: the downside on its own line (Short text hides the line breaks). */
+.alist li .gdown { display: block; }

@@ -1,6 +1,6 @@
 // Browser test for v1.251.0 small screens: on a 320 x 568 and a 390 x 664 phone, every grid or keypad game
 // shows its board keys with no scroll (the play keys and the row of at most 4 tools); at most 4 buttons sit in
-// the tools row; v1.251.2: shrunk keys back at the 44 px tap floor; Codewords' number keys are 24 px or wider at 320; Pip Rails' "New game" stays on one line.
+// the tools row; v1.251.2: shrunk keys back at the 44 px tap floor; v1.251.5: older small taps (Defenders tabs, Parade errands + world row, Climb Clear, Bug Path chips) too; Codewords' number keys are 24 px or wider at 320; Pip Rails' "New game" stays on one line.
 // The shared More sheet (js/more.js) is checked in light and dark: same order, opens, closes, keeps focus.
 // Dev-only, not shipped. Run: NODE_PATH=<dir with node_modules/playwright> node tests/e2e-smallscreen.js [outDir]
 const path = require('path');
@@ -192,6 +192,39 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const v = b.getBoundingClientRect().height; b.remove(); return v;
     });
     check(ch >= 44, `pipparade ${w}x${h}: back button 44 px or taller (${ch.toFixed(1)})`);
+    passes++;
+    await ctx.close();
+  }
+
+  // 4c. v1.251.5 Tap floor for older small taps. Pip Defenders' library tabs are measured on the real library;
+  // the rest sit on screens a fresh save does not reach, so each is measured on a stand-in inside its own class chain
+  // (the game e2e suites check those screens still fit). [game, w, h, wrapper classes outer -> inner, button class, label]
+  for (const [w, h] of SIZES) {
+    const { p, ctx } = await open('pipdefenders', w, h);
+    await p.click('#b-menu'); await p.click('#sheet [data-o]:nth-child(2)');
+    const hs = await p.$$eval('#lib-tabs [data-tab]', (es) => es.map((e) => e.getBoundingClientRect().height));
+    check(hs.length === 7 && Math.min(...hs) >= 44, `pipdefenders ${w}x${h}: library tabs 44 px or taller (min ${hs.length ? Math.min(...hs).toFixed(1) : 'none'})`);
+    passes++;
+    await ctx.close();
+  }
+  const STAND = [];
+  for (const [w, h] of SIZES) {
+    STAND.push(['pipparade', w, h, ['pq', 'errs', 'err'], 'gb sm', 'Take']);   // Errands card button
+    STAND.push(['dice', w, h, ['khand', 'kzone', 'kzh'], 'kzclr', 'Clear a foe die']);   // Pip Climb Magician zone
+    STAND.push(['bugpath', w, h, ['tfl', 'tfr'], 'btn tfc', 'Flyers']);   // Pick your towers tag filter chip
+  }
+  // Pip Parade's world row and Start on the smallest turned phone (568 x 320): Library / Gear row and the hub's play button.
+  STAND.push(['pipparade', 568, 320, ['pq', 'wpick', 'row2 hl'], 'gb', 'Library']);
+  STAND.push(['pipparade', 568, 320, ['pq', 'hub'], 'gb play', 'Start']);
+  for (const [game, w, h, wraps, cls, label] of STAND) {
+    const { p, ctx } = await open(game, w, h);
+    const v = await p.evaluate(([wraps, cls, label]) => {
+      const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:0;top:0;width:100%;z-index:99'; document.body.appendChild(top); let host = top;
+      for (const c of wraps) { const d = document.createElement('div'); d.className = c; host.appendChild(d); host = d; }
+      const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; host.appendChild(b);
+      const r = b.getBoundingClientRect(); top.remove(); return r.height;
+    }, [wraps, cls, label]);
+    check(v >= 44, `${game} ${w}x${h}: .${cls.split(' ').pop()} 44 px or taller (${v.toFixed(1)})`);
     passes++;
     await ctx.close();
   }

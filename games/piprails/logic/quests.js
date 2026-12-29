@@ -101,8 +101,27 @@
       Q('hd', 'noWildTotal', 125, 3, 'No shortcuts', 'Score 125 or more and never use a Sea Breeze.')
     ]
   };
-  // A world's 2 maps (A day, B night) share its 8 quests and their record (v1.212.0).
-  R.quests = function (id) { return R.QUESTS[R.worldOf(id || R.MAP_ID)] || []; };
+  // v1.255.1 Night (B) numbers: where the casual bot met a quest far more or less often on Night than on Day, the B map
+  // asks its own n (and says it), so each side meets it about as often (offline-apps-design/next-station/quests/night/).
+  var B = function (n, text, name) { var o = { n: n, text: text }; if (name) o.name = name; return o; };
+  R.QUESTS_B = {
+    wilds: { s1: B(157, 'Score 157 or more in one game.'), s2: B(177, 'Score 177 or more in one game.'),
+      hd: B(136, 'Score 136 or more and never use a Lucky Map.') },
+    shores: { s1: B(146, 'Score 146 or more in one game.'), s2: B(159, 'Score 159 or more in one game.'),
+      fl: B(4, 'Use both ways of 4 flyovers.') },
+    realms: { lm: B(6, 'Visit 6 landmarks in one game.'), fl: B(5, 'Use both ways of 5 flyovers.'),
+      hd: B(111, 'Score 111 or more and never use a Royal Pass.') },
+    vale: { lm: B(7, 'Visit 7 landmarks in one game.', 'Sightseer') },
+    kite: { s1: B(143, 'Score 143 or more in one game.'), s2: B(165, 'Score 165 or more in one game.'),
+      wd: B(5, 'Draw 5 squares of track along the wind lanes in one game.'), fl: B(4, 'Use both ways of 4 flyovers.'),
+      mr: B(5, 'One line runs 5 squares along the wind lanes.'), hd: B(130, 'Score 130 or more and never use a Sea Breeze.') }
+  };
+  // A world's 2 maps (A day, B night) share its 8 quests and their record (v1.212.0); a B map reads its own numbers.
+  R.quests = function (id) {
+    id = id || R.MAP_ID;
+    var w = R.worldOf(id), qs = R.QUESTS[w] || [], nb = R.MAPS[id] && R.MAPS[id].side === 'B' && R.QUESTS_B[w];
+    return nb ? qs.map(function (q) { return nb[q.id] ? Object.assign({}, q, nb[q.id]) : q; }) : qs;
+  };
   // The quests a finished Solo sheet meets, on the map in play: [quest].
   R.questsMet = function (S) {
     var st = R.questStats(S);

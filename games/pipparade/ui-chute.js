@@ -43,6 +43,7 @@
       save.run = null; ui.write(KEY, save);
       if (window.Stats) Stats.record('pipparade', { result: won ? 'win' : 'loss', level: 'c' + (f + 1), extra: {} });
       if (won && window.FX && FX.confetti) FX.confetti(30);
+      if (won && window.SFX) SFX.play('win');   // v1.253.0
     }
     var next = won && f + 1 < PQ.CHUTE_RULES.floors && f + 1 === c.done, nb = next ? clash(f + 1) : [];
     $('ov-panel').innerHTML = '<h2 id="ov-h">' + (won ? 'Floor ' + (f + 1) + ' cleared!' : 'The party fell') + '</h2>' +

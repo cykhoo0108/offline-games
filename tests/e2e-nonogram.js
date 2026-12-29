@@ -29,7 +29,7 @@ function check(ok, msg) {
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1',
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: `http://127.0.0.1:${PORT}` });
@@ -68,7 +68,9 @@ function check(ok, msg) {
   await page.goto(BASE + '#categories');   // v1.44.0: every game's card is in Categories
   check((await page.evaluate((s) => { const h = document.querySelector(s); return h ? h.firstChild.textContent.trim() : null; }, '#g-pics a.card[href="games/nonogram/"] h3')) === 'Nonogram' &&
     (await page.textContent('a.card[href="games/nonogram/"] p')).includes('Paint the hidden picture'), 'menu: Nonogram card in Picture puzzles, "Paint the hidden picture."');
-  // Add Nonogram to My games (v1.44.0; Today went in v1.204.0).
+  // Add Nonogram to My games (v1.44.0; Today went in v1.204.0). v1.259.0 it is one of a new player's 12: start from Sudoku only.
+  await page.evaluate(() => localStorage.setItem('og.mygames.v1', JSON.stringify({ ids: ['sudoku'], seen: [] })));
+  await page.goto(BASE + '#categories');
   await page.click('button.c-add[data-game="nonogram"]');
   await page.goto(BASE);
   check(await page.locator('#mine-list a.game-card[href="games/nonogram/"]').count() === 1, 'menu: after Add, My games has a Nonogram card');

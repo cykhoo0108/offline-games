@@ -87,7 +87,7 @@ test('every lesson position: one answer, right digits and notes, nothing easier 
 });
 
 test('lesson words: every frame, question and yes line fits 90 characters on every position', () => {
-  assert.equal(L.LESSONS.length, 27);
+  assert.equal(L.LESSONS.length, 28);
   L.LESSONS.forEach((les) => {
     assert.ok(les.frames.length >= 3 && les.frames.length <= 5, les.id + ' has 3-5 frames');
     L.grids(les.id).pos.forEach((p, i) => {
@@ -142,6 +142,51 @@ test('progress save: clean, marks, next up, chapters', () => {
   assert.equal(s.at, 'x-wing');
   assert.equal(L.learned(s), 2);
   const c4 = L.chapter(s, 4);
-  assert.equal(c4.n, 7); assert.equal(c4.t, 1);
-  assert.deepEqual(c4.ids, ['x-wing', 'skyscraper', 'kite', 'swordfish', 'xy-wing', 'xyz-wing', 'jellyfish']);
+  assert.equal(c4.n, 8); assert.equal(c4.t, 1);
+  assert.deepEqual(c4.ids, ['x-wing', 'skyscraper', 'kite', 'turbot', 'swordfish', 'xy-wing', 'xyz-wing', 'jellyfish']);
+});
+
+test('Turbot fish lesson (v1.263.0): each position is a real 4-cell Turbot fish, after 2-String Kite, hint links it', () => {
+  const les = L.BY.turbot, gr = L.grids('turbot');
+  assert.ok(les, 'the lesson exists');
+  assert.equal(L.LESSONS[L.LESSONS.indexOf(L.BY.kite) + 1].id, 'turbot', 'right after 2-String Kite');
+  assert.equal(St.LESSON.turbot, 'turbot', 'the hint tool links Turbot fish to the lesson');
+  Object.keys(St.LESSON).forEach((t) => { if (St.LESSON[t]) assert.ok(L.BY[St.LESSON[t]], t + ' links a real lesson'); });
+  assert.deepEqual(les.frames[les.frames.length - 1].see, ['skyscraper', 'kite', 'x-chain']);
+  const strong = (g, c, d, a, b) => [St.ROW[a], 9 + St.COL[a], 18 + St.BOX[a]].some((u) =>
+    St.UNITS[u].indexOf(b) >= 0 && St.UNITS[u].filter((y) => !g[y] && (c[y] & (1 << d))).length === 2);
+  gr.pos.forEach((p, i) => {
+    const P = L.position('turbot', i), mv = P.mv, d = mv.digit, ch = mv.chain, bit = 1 << d;
+    const sol = Su.solve(p.g.split('').map(Number)).solution;
+    assert.equal(mv.trick, 'turbot', 'turbot #' + i);
+    assert.equal(ch.length, 4, 'turbot #' + i + ' four cells');
+    ch.forEach((x) => assert.ok(P.c[x] & bit, 'turbot #' + i + ' chain cells hold the digit'));
+    assert.ok(strong(P.g, P.c, d, ch[0], ch[1]) && strong(P.g, P.c, d, ch[2], ch[3]), 'turbot #' + i + ' strong, _, strong');
+    assert.ok(St.SEES[ch[1]][ch[2]], 'turbot #' + i + ' weak link in the middle');
+    assert.ok(mv.clear.length > 0, 'turbot #' + i + ' clears');
+    mv.clear.forEach(([x, m]) => {
+      assert.equal(m, bit, 'turbot #' + i + ' clears only the digit');
+      assert.ok(St.SEES[x][ch[0]] && St.SEES[x][ch[3]], 'turbot #' + i + ' cleared cell sees both far ends');
+      assert.notEqual(sol[x], d, 'turbot #' + i + ' the cleared digit is wrong there');
+    });
+    assert.equal(St.find('skyscraper', P.g, P.c), null, 'turbot #' + i + ' not just a Skyscraper');
+    assert.equal(St.find('kite', P.g, P.c), null, 'turbot #' + i + ' not just a Kite');
+  });
+});
+
+test('a save from before the Turbot fish lesson keeps its progress', () => {
+  const old = { v: 1, l: { kite: { t: 1, p: 3 }, 'x-chain': { t: 1, p: 0 }, swordfish: { t: 1, p: 3 } }, at: 'swordfish' };
+  const s = L.clean(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(s.l, old.l); assert.equal(s.at, 'swordfish');
+  assert.equal(L.mark(s, 'kite'), 'star'); assert.equal(L.mark(s, 'turbot'), 'none');
+});
+
+test('Cross\'s Learn route: the 7 v1.244.0 chapter 4 lessons, not Turbot fish, and its task says 7', () => {
+  const CD = require('../js/collect-data.js');
+  const r = CD.ITEMS.find((x) => x.id === 'sudoku.mode.cross').routes.find((x) => x.learnAll);
+  assert.deepEqual(r.learnAll, ['x-wing', 'skyscraper', 'kite', 'swordfish', 'xy-wing', 'xyz-wing', 'jellyfish']);
+  r.learnAll.forEach((id) => assert.equal(L.BY[id].ch, 4, id + ' is a chapter 4 lesson'));
+  assert.ok(L.BY.turbot.ch === 4 && r.learnAll.indexOf('turbot') < 0, 'Turbot fish is chapter 4 but not needed');
+  assert.equal(r.task, 'Learn 7 chapter 4 tricks in Sudoku Learn');
+  assert.ok(new RegExp('\\b' + r.learnAll.length + '\\b').test(r.task) && !/every/i.test(r.task), 'the task names the count');
 });

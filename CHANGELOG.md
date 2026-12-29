@@ -9,6 +9,450 @@ in the menu footer):
 
 
 
+## v1.268.5
+
+- Bug Path fix: Stamp tree box **Wind Up** now does what its text says (it_239466f3). `logic/step.js` `windUp(t)`:
+  `t.quiet` counts time with no bug the Stamp could hit in its range (flyers too with Swatter) and resets while one is
+  in range; after 3 s quiet the Stamp is wound (`t.wound`) and its next stamp hits x1.5, once. Before, it checked 3 s
+  since the last stamp, and every Stamp gap is 3.2 s or more, so every stamp was x1.5. Box text: "After 3 s with no bug
+  in range, the next stamp hits x1.5".
+- DPS (offline-apps-design/bug-path-2/tower-dps/dps.js, full tree, still dummies that never leave range), before ->
+  after: Stamp 7.1 -> 4.7, Heavy Stamp 11.8 -> 7.9 (crowd 94.5 -> 63.0), Quake 21.1 -> 14.1 (crowd 168.8 -> 112.5),
+  Big Boot 13.8 -> 9.2 (crowd 110.2 -> 73.5); best row 4 is now Kick there.
+- Sims (casual bot, 200 runs, 36 maps): bot trees full and max take Kick, so their bands are unchanged (full maps 1-5
+  identical). A max tree with Wind Up: mean 80.1% -> 79.0% (Kick tree 77.4%), so Wind Up stays the better row-4 pick;
+  biggest drops map 9 70.5 -> 60.5, 14 82 -> 76, 24 76.5 -> 65.5. No buff.
+- Tests: `tests/logic-bugpath-trees2.test.js` (3 s quiet: x1.5; 2.5 s: not; a bug that stays: only the first stamp).
+
+## v1.268.4
+
+- Pip Climb Slow Bloom (Trail Gift, floor 2; it_0b80d04a; issue: "my weapon was already ++ ... serves no purpose"):
+  - Offered only while the starting weapon is plain or - (`bloomOk` in `logic/rewards.js`): at + or ++ the boss's
+    steps were ones XP pays anyway, so the floor draws another gift. `D.takeGift` refuses it there too.
+  - Now: the weapon goes 1 step down (plain -> -; - stays -). The floor 2 boss: `D.BLOOM_STEPS` = 3 steps up (was 2).
+  - A step past ++ (`D.bloomOver`): the first is a free notch on the weapon (the first plain notch that fits, in
+    `D.NOTCH_IDS` order; counts toward `D.NOTCH_MAX`); a step no notch can take (one a card, none left, a code with
+    no notches) is `D.NOTCH_GOLD` (25) gold. The boss win screen says the notch (`ui/pick.js`); gold adds to the loot.
+  - Fix: a path weapon that the boss lifts past + in one go (- or plain -> ++) still gets its path pick
+    (`logic/quests.js`). Before, it reached ++ with no path, which made Slow Bloom a trap for the Druid.
+  - Gift text: 'Now: weapon 1 step down.' / 'Floor 2 boss: 3 steps up; any step past ++ is a free notch.'; the Trail
+    Gifts how-to updated.
+  - Casual bot, level 3, full tree, 200 codes, first weapon of each class, win % with no Slow Bloom / Slow Bloom
+    forced when offered (before, main): warrior 45/44.5, archer 29/18.5, mage 40/46.5, guardian 24/20.5,
+    druid 67.5/44.5. After: warrior 44.5/45.5, archer 29/27, mage 39.5/41.5, guardian 23/22.5, druid 67/67.
+    The codes that took it (31-54 of 200), wins none -> forced: warrior 15 -> 17, mage 16 -> 20, druid 19 -> 19,
+    archer 9 -> 5 (an honest choice: the weak floor 2 costs the Archer).
+  - `tests/logic-dicegifts.test.js`.
+
+## v1.268.3
+
+- Pip Climb fight and pick screens, UI only (no rule change: the bot sims match main;
+  offline-apps-design/pip-ux/fix-v1.268.3 has before / after shots at 320, 362, 390 and 844 x 390; it_029cf424):
+  - Foe head (`css/foehead.css`, `.foe-main` in `index.html`): the portrait on the left; beside it one wrapping row:
+    the name (one line, ... at the end) with its health, the marks (guard, traits) in a row, the statuses in their own
+    row, the bar, the Next line (`h2` and `.hpline` are `display: contents`). Elite / Floor stay inside the portrait's
+    width. The old fit3 grid that put the health beside the name and let the name and the marks spill over the
+    portrait is gone (`css/extras.css`). Worst case Cairn Mother (5 marks, 3 statuses, -10): head 214 -> 148 px.
+  - Foe bar: deep red with a pale red trail (was black); its guard on the bar is 8 px at least (was a sliver).
+  - Short text: a fight card's line wraps to 2 lines at a word, with ... only at the end (was cut mid-word:
+    'Acid Bow- ... (round dowr'). On the pick screens (offers, Drop one card) lines wrap in full (`css/offer.css`).
+  - Dull: a 1 it cuts says so. The card preview: 'heal 1 − 1 Dull = 0' (hit, block, mana: '(Dull −1)'); the log:
+    'Dull: your 1 lost 1.' The rules are as before: `logic/hits.js` marks the cut (`f.dullC`, `f.dullU`, cleared
+    after each die, never saved), `D.place` and the Magician's hand add a `trait` event, `D.preview` replays the die
+    with no Dull to say what it took. The Dull tag: 'A die showing 1 gives 1 less.'
+  - Offers (`ui/offer.js`, `D.fullText` and `D.magicText` in `logic/card-text.js`): a card offer shows its whole rule:
+    Magic Quiver(+) its 3 arrows with the + in them (deal 6 through Guard / half +3, burn 2 / deal 3, Corrode +2), a
+    quest item its quest. An upgrade (camp, shop, belt item) shows Now and Then, the changed words marked. A notch
+    shows the picked card Now and Then. Camps (a quiet camp, Gold Camp) show HP now; Sleep, Hot meal, +5 health and
+    Train show what HP becomes (played on a copy of the run).
+  - Artifact and gift sheet: Short text made every span in a row a block, so each icon took its own line (Oiled
+    Edge: 'Sword or bow / +1 / (Fire Sword / +1 / )'); only the row is a block now (`css/screens.css`). A gift's But:
+    has its own line. Icon text: Warm Coal 'can't be [frozen] Frozen', Restless Die 'A re-rolled die [reroll] never
+    lands on the same number' (`tools/dice-words.txt`).
+  - `tools/dice-glossary.js` runs again (a weapon with no card or paths: the Magician's hands). The glossary
+    (generated, not shipped) had stale die ranges; rebuilt from `logic/cards.js`: Smoke Bomb 1–2 / + 1–3 (was 5+ /
+    4+), Torch 5+ (was 6), Lucky Coin 1–4 / + 1–5 (was 1–3 / 1–4), Net 4+ / + 3+ (was 5+ / 4+), Mark 4+ / + 3+ (was
+    any), Hide Coat odd (was 4+ / 3+).
+  - Tests: `tests/logic-dicedull.test.js`; `tests/e2e-dice-ux.js` (the foe head at 4 sizes for an elite and a boss,
+    Dull preview and log, the bag sheet has no line of only an icon or ')', camp HP, Sleep, an upgrade's Now / Then,
+    Magic Quiver's arrows, no cut card line). Known: at 320 x 568 4 dice and Aim still take 2 rows, so that short
+    screen scrolls a little (73 px for the boss, was 102), as before.
+
+## v1.268.2
+
+- Release-gate fixes for v1.251.5..v1.268.1 (release-check-v1.268.1.md):
+  - Bug Path page backdrop (v1.251.6 regression, 468f7b77): the `ResizeObserver` that rebuilds the page SVG watched
+    `#bp`'s content box, but the foot that grows after the first build is `#bp`'s `padding-bottom` (the tower bar's
+    height, `ui/board.js`). So on a phone held sideways (844 x 390, Garden) the backdrop stopped 57 px short of the
+    page's foot. It now watches the border box (`games/bugpath/ui/board-draw.js`). e2e-bugpath-bg green.
+  - Pip Delve (v1.267.0): its board (`#board`) gets `.no-zoom`, so a pinch or double tap on the cards does not zoom
+    the page, as on every other game board; `tests/e2e-dice.js` lists its board.
+  - `tests/e2e-xiangqi.js` tablet check knows the v1.262.0 side panel (`css/wide.css`), as v1.262.1 did for chess and
+    gomoku: board >= 90% of min(width left of the panel x 10/9, height under its top), board and buttons on screen.
+  - `tests/e2e.js`: since v1.259.0 a new player's My games (`DEFAULT_MINE`, 12 games) holds 2048, so Home has a
+    2048 card in My games (hidden while Categories shows) and one in Categories. Not a Home bug: one card a view.
+    The test clicks the Categories card.
+  - Every e2e suite honors `E2E_CHROME` (17 suites called `chromium.launch()` bare and wanted Playwright's own
+    Chromium build).
+  - e2e-bugpath (`.aimb[data-aim="s"]` timeout) and e2e-pipatlas (`#b-start` flow): not reproduced on be92c604 or
+    on this commit (normal, and bugpath pinned to one CPU); no game change since v1.251.4 explains them.
+
+## v1.268.1
+
+- Pip Swap Replay new boards (it_3bff7da1): v1.264.0 kept old stars on the 20 levels it put on a new board. A
+  "Replay new boards" button by Hints and Effects (Worlds screen, 44 px, light only as the game) shows while one of
+  them has stars; a sheet lists them and asks (Esc, No or a tap off it: nothing changes). `E.replayNew` (`ps-tiers.js`)
+  clears `best` for those ids only. Since what is open is read from wins, every level open before goes in `sv.open`,
+  so next levels, worlds and bosses stay open. `sv.was` keeps the ids that were won, and `js/link-collect.js` `swapOf`
+  counts it, so Collection boss routes (Wood Toggles: World 1 boss 141; Calm Swap: World 2 boss 143) never re-lock,
+  claimed or not. A win again pays as any replay: boss milestones (`js/link.js` marks) and stamps are once a key.
+  Other stars, Daily days, bag, map, boss tries, the game in play, Pennies, stamps and History are untouched.
+  `ui/replay.js`; `tests/logic-pipswap-replay.test.js`, `tests/e2e-pipswap-replay.js` (390 x 844, 320 x 568).
+
+## v1.268.0
+
+- Bug Path extra maps (it_8d08cc63; design offline-apps-design/new-ideas/bugpath-maps, the one-file mock
+  bugpath-maps-single.html): 5 new maps, ids 32-36 in `games/bugpath/data/extra.js`. Each sits in a world
+  (`world`: its look, rules, health x, Crumbs x, must-take towers) but in none of its 5 stages, so world stars, the
+  world map, Swarm totals and Challenges do not change. `after`: the map whose win opens it. `tip`: one line on the
+  first play (the start toast for 5 s, or inside the floor tips card when that shows).
+  - Two Doors Down (Garden, after Pond Edge): the user's map on the 9-wide board. Gates A1 and A9 meet at A5, hole
+    A5 -> M1, up to G1, hole G1 -> G4, stairs H4 H5 I5 I6 J6 J7 K7 K8 K9.
+  - Twin Spiral: In (Kitchen, after Stove): 2 outer gates, 1 store in the middle. Twin Spiral: Out (after In): the same
+    arms reversed, 1 gate in the middle, 2 outer stores. Two map entries, so each has its own stars.
+  - Over and Under (Attic, after Old Rug): 2 roads cross twice. A bridge `[c, r, i]` hides road i only (logic/core.js
+    buildPath; an old `[c, r]` bridge still hides the first pass of every road).
+  - Swap Lanes (Garage, after Car Bay): each hole comes up at the far wall (F4 -> H9, F6 -> H1), the user's change.
+  - Flyers: `tunAll` on Two Doors Down and Swap Lanes. Flyers go through the holes like every bug (no straight
+    flight over the board), so there is one road to build for. Older tunnel maps keep their flyer copy.
+- Home: an Extra maps row under the stage card on a world's map (`ui/extra.js`, `css/xmaps.css`): name, stars, one
+  line, or what opens it (a locked tap says so). A win that opens one says so on the end panel; Next goes from In
+  to Out. The next-wave list keeps clear of an extra map's tunnel holes.
+- Saves: `save.js` keeps best and marks for the extra maps (`EXTRA_IDS`); old saves load as before.
+- Tuning (casual bot, 200 runs, `CASUAL=1 tools/bugpath-sim.js`), full tree / empty tree: Two Doors Down 77.5 / 3,
+  Twin Spiral: In 73 / 1, Twin Spiral: Out 73.5 / 0, Over and Under 66 / 3, Swap Lanes 28.5 / 0 (the world's own
+  stages 3-4: Garden 23-82 / 0-1.5, Kitchen 34-99 / 0-15, Attic 45-84 / 0-1.5, Garage 0.5-34 / 0).
+- Tests: `tests/logic-bugpath-extra.test.js` (roads whole, holes, bridges, unlocks, saves, flyers),
+  `tests/e2e-bugpath-extra.js` (the row at 390, 320 and iPad sideways, each map plays, the tip, a win opens Out).
+
+## v1.267.0
+
+- New game: **Pip Delve** (`games/pipdelve`, Card games, Daily; it_b30a5ac4). A solo dungeon in one 44-card deck, on the
+  rules of Scoundrel by Zach Gage and Kurt Bieg (credited on the credits page; our own name, words and drawings).
+  Rooms of 4, pick 3, the 4th carries on; monsters bare-handed or with a weapon that only fights lower than its last
+  kill; one potion a room heals; run past a room, never two in a row. Score as the rules give it (30 best; a loss is
+  health minus the monsters left). Daily deal, deal codes (`D-01234`, `?p=`), Share, Easy (25 health, no monster Aces).
+- Files: `logic/core.js` (pure), `ui/art.js` (cards drawn in code), `ui/fx.js`, `ui/play.js`, `css/base|cards|play.css`.
+  Follows the app theme, light and dark; a stone-brick board with two torches.
+- Balance (`tools/pipdelve-bot.js`, `tools/pipdelve-sim.js`, 500 deals): Normal casual 0.4%, careful 2.4%; Easy casual
+  12.4%, careful 40.4%.
+- Sounds: a new soft `heal` in `js/sfx.js`. A win with a new best shows the big-win card.
+- App hooks: menu (Card games, daily, icon, tags), Stats `pipdelve` (best per mode), Passport stamp and Card vest,
+  Explore (Card Table, Roguelike Lover), What's new, poster, credits, README rows.
+- Tests: `tests/logic-pipdelve.test.js`, `tests/e2e-pipdelve.js`; card-game lists in logic, logic-cats and e2e-menu.
+- Design and mocks: `offline-apps-design/new-ideas/dungeon-deck/` (DESIGN.md, static and animated single-file mocks).
+
+## v1.266.0
+
+- Sudoku Learn: a Turbot fish lesson (lesson 17, chapter 4, right after 2-String Kite; the lessons after it move up
+  one number). Show: a strong link (a row, column or box with the digit in just two spots), two of them joined by a
+  weak link (the inner ends see each other), so one far end is the digit and cells that see both far ends lose it.
+  The last frame says Skyscraper and 2-String Kite are Turbot fish too and an X-Chain is the longer form, with link
+  buttons to those 3 lessons (`see` on a frame in `games/sudoku/data/lesson-text.js`, `#l-see`, `sudoku-learn-lesson.js`).
+- 5 positions (Show, Try it, 3 practice) from `tools/sudoku-tutorial/build.js`, real puzzle K-0009. All 5 use a box
+  link, so no Skyscraper or Kite moves there. The other lessons' positions are unchanged byte for byte.
+- The Next trick hint's "Turbot fish" now has "Learn it" (`St.LESSON.turbot`).
+- Progress saves (`og.sudoku.learn`) are kept by lesson id: old stars stay. Cross's chapter 4 route keeps its
+  v1.244.0 list of 7 lessons, so an open Cross stays open. Its task now reads "Learn 7 chapter 4 tricks in Sudoku
+  Learn" (was "every trick", no longer true) (`js/collect-data.js`).
+- Tests: `tests/logic-sudoku-learn.test.js` checks each Turbot position (4 cells, strong + weak + strong on one digit,
+  every cleared cell sees both far ends and is not the answer, no Skyscraper or Kite there) and an old save;
+  `tests/e2e-sudoku-learn.js` runs 390 and 320 in light and dark, opens the lesson, its see-also links and the hint's
+  Learn it. `tests/e2e-sudoku.js` and `tests/e2e-sudoku-learn.js` use `E2E_CHROME`.
+
+## v1.265.0
+
+- New game: Pip Picnic (`games/pippicnic`, Picture puzzles; it_410886dc; design and mocks in
+  `offline-apps-design/new-ideas/picnic/`). Tap an ant nest: its ants walk from the nest along the cloth, through
+  empty cells and their own colour, and eat every pixel of that colour they can reach. One swarm a nest; a tap that
+  reaches nothing is refused for free; crumbs left walled in strand the board (Stuck, with Undo and Retry). Hint gives
+  the first tap of a winning order. No timer. Light only.
+- 5 test levels, pictures from Nonogram coloured by part: Ice cream (N10-0020), Toadstool (N10-0007), Cherries
+  (N10-0019), Big toadstool (N15-0010), Cupcake (N15-0011). The solver (`P.solve`) wins every level; levels 1-2
+  cannot be lost; 3-5 have losing orders (a random tapper wins 52%, 33%, 26%).
+- Files: `logic/picnic.js` (pure), `data/levels.js`, `ui/{art,fx,play}.js`, `css/{base,board}.css`. Ants follow the
+  real path the rules found; Effects off or reduced motion eat at once.
+- App hooks: menu (Picture puzzles, icon, tags, Continue), Stats `pippicnic`, Passport stamp (link-data GAMES),
+  Explore (3-Minute Break), What's new (v1.256.0 moved to changelog-old), README rows.
+- Tests: `tests/logic-pippicnic.test.js`, `tests/e2e-pippicnic.js`.
+
+## v1.264.0
+
+- Pip Swap boards (it_04e27ec7; design, mocks and answers: `offline-apps-design/new-ideas/swap-layouts/` NOTES.md,
+  PICKS.md, BUILD.md): 7 board rules and a shape pack, used on 20 levels in place of the plain grid. Level ids,
+  numbers, stars and progress stay; a game in play saved on a level's old board is dropped (`lay`, ps-tiers.js).
+  - Rules, each its own plug-in (`(E, HK)`, node-tested in `tests/logic-pipswap-boards.test.js`): `ps-turn.js` The
+    Turntable (the whole tin turns a quarter right every 3 moves) and The Bobbin Core (the middle 3 x 3 turns every move;
+    the thread waits while the stitch stands up); `ps-gravity.js` The Tilt Table (falls follow the arrow, which turns every
+    3 moves; thimbles leave by the down edge) and The Seesaw (left half down, right half up), both by a frame that maps the
+    board so `ps-fall.js` falls unchanged; `ps-tape.js` The Tape Feed (a row slides right to the shears, what is cut
+    counts); `ps-sleeve.js` The Sleeve (column 8 joins column 1: swaps, lines, neighbours, needles); `ps-dust.js` Dust
+    Sheets (hide a square; a match next to it or a blast lifts it; goal `sheet`). Engine hooks: `fall`, `exits`, `grav`,
+    `runs`, `cover`, `coverNear`; `adjacent(a, b, S)`.
+  - Levels: World 1 Boss 1 The Turntable (was The Spool Wheel), World 2 Boss 1 The Tilt Table (was The Windmill), World 4
+    Boss 2 The Tape Feed (was The Treadle), World 5 Boss 1 The Bobbin Core (was The Turning Hoop), World 8 Boss 2 Dust
+    Sheets (was Moths in the Attic); 33 Bridge, 53 The Seesaw, 54 Crescent, 58 Seesaw thimbles, 73 Spool, 76 Tape run,
+    93 The core, 114 The Sleeve, 118 Round the sleeve, 133 Pouring pot (tilt), 137 Stirring tin (turntable), 152 Dust
+    sheets, 157 Under the sheets, World 1 12 Crossed pins and 14 Diamond. World 1 levels 1-11 stay plain.
+  - Tuned for the casual bot (`tools/pipswap-boards-sim.js`, 200 runs): levels 80-86%, bosses 55-58%; boss lines from
+    `tools/pipswap-boss.js` in `tests/data/pipswap-boss-lines.json`.
+  - Screen (`ps-boards-ui.js`, `boards.css`): the words over the board (Turns in 2, Falls left, 6 sheets left), the
+    board's art (core frame, seam, tape and shears, joined edges, sheets), the Turntable turns the drawing 0.8 s, the core
+    turns its pieces on an arc, falls and exits follow the way down; reduced motion and Effects off land each step at
+    once. A new board's one-screen tip the first time (`ui/boards-tip.js`, kept in `og.pipswap.tips.v1`). How to play:
+    Boards that move. Square words: under a dust sheet, on the tape, falls up, joins column 1.
+  - Tests: `tests/logic-pipswap-boards.test.js`, `tests/e2e-pipswap-boards.js`; the human-bot band tests skip `lay` levels.
+
+
+## v1.263.0
+
+- Simulate (it_3d0662de) in Sudoku (every level, Daily, Challenge, Cross), CalcuDoku, Futoshiki, Skyscrapers, Hidden Sums
+  and Letter Sums. Design, static and animated mocks: `offline-apps-design/new-ideas/simulate/` (DESIGN.md,
+  static.html, animated.html, shots/). Left out: Fraction Pieces, Target Sums, Bar Models, Angle Hunt, Shape Area (no
+  digit grid to copy), Codewords (letters), Sudoku Learn (a lesson).
+- A Simulate button left of the timer copies the board (entries and notes). The info row turns into a violet
+  Simulating bar with Reset the clone and Submit to board; the board gets a dashed violet edge; digits the clone
+  changed are violet italic. In Simulate: any digit anywhere (Sudoku's Erase-first rule and Assist locks off), no
+  mistakes, no red, no clash, broken-cage, sign or Skyscrapers clue marks, no Assist shading, no win, no effects or
+  sounds for right digits; Check, Hint, Reveal, No solution, Pip hint and Next trick are off. Undo works on the clone.
+- Reset the clone: the real board and its Undo steps come back. Submit to board: every changed box goes on the board
+  as if typed now (Sudoku and the Latin games count a mistake for each wrong new digit and a Challenge can end; Hidden
+  Sums and Letter Sums run their normal full-board check; a full right board wins), as one Undo step. Assist keeps a
+  locked right Sudoku digit.
+- The clone and the real board are saved with the game (`S.sim`); a reload opens paused, still simulating.
+- Fill notes (user scope add): in Simulate, More > Fill notes gives every empty square of the clone every digit not
+  yet in its row and column (and its 3 x 3 box in Sudoku). Plain elimination, no cage, sign or clue logic. One Undo
+  step; Submit keeps the notes, Reset drops them. Hidden Sums and Letter Sums have no notes, so no button.
+- Not cheating (user ruling): Simulate and Fill notes never mark a game as Assist or hinted. A win after them records
+  and pays the same as a plain win (tested).
+- Files: `js/simulate.js` (pure: enter, reset, submit changes, save check, fillNotes), `js/simulate-ui.js` (button,
+  bar, Fill notes), `css/simulate.css` (light and dark, 320 short labels), hooks in `js/latin-ui.js`,
+  `games/sudoku/sudoku-ui.js`, `games/hidden/hidden-ui.js`, `games/letters/letters-ui.js`,
+  `games/skyscrapers/skyscrapers-ui.js`. Tests: `tests/logic-simulate.test.js`, `tests/e2e-simulate.js`.
+## v1.262.1
+
+- Release-gate fixes for the v1.251.5 .. v1.262.0 batch (offline-apps-design/reviews/release-check-v1.262.0.md).
+- `tests/e2e-gomoku.js`, `tests/e2e-chess.js`: the v1.218.1 tablet check knows the v1.262.0 side panel. When the
+  buttons sit right of the board (1180 x 820, 1024 x 768), the board must take 90% of the smaller of the height under
+  its top and the width left of the panel, and stay on screen. The game was right (board fully visible, buttons on
+  screen, no scroll); the old formula assumed the buttons sit under the board.
+- `tests/e2e-bugpath.js`: the 390 x 844 world rules check waits for Home's slide-in (`hIn`, .32 s) before it measures.
+  Mid-move the summary box reads 43.99994 px, so `>= 44` failed when the machine was busy. No app change.
+- `tests/e2e-seabattle.js`, `tests/e2e-seabattle-defenses.js`: use `E2E_CHROME` like the other suites.
+- CHANGELOG.md: add the missing v1.255.1, v1.251.6 and v1.251.5 sections.
+
+## v1.262.0
+
+- iPad sideways (it_4583c765): new `css/wide.css`, linked last on 30 game pages. On a landscape screen at least
+  900 x 600 the page becomes two columns: the board on the left at the size the height allows (its own ratio), the
+  rest in a side panel; the top bar widens to match. Phones (320 x 568, 390 x 664, 568 x 320) and portrait iPads keep
+  the one-column page. Opt-in per game: `wide-2` on `<main>`, `wide-board` on the board part, a block in wide.css.
+- Mine Sweep, Dot Lanes and Nonogram size their cells from the board column when `<main>` is that grid.
+- Mancala stays one column and grows to 860 px wide.
+- New `tests/e2e-ipad.js`: 19 key boards at 1024 x 768, 1180 x 820, 1366 x 1024 keep their ratio, sit on screen,
+  beat the 440 px column, keep their keys on screen; phones keep the one-column page.
+- Review: `offline-apps-design/reviews/ipad-landscape.md` (before / after shots of every game; the welcome, big-win
+  and Bug Path Pantry loadout screens checked at iPad sizes, no change).
+
+## v1.261.0
+
+- Looks rows for Pip Parade, Pip Farm, Pip Swap and Bug Path (it_c271a83e; the job Phase 8 left). Design, mock and shots:
+  `offline-apps-design/new-ideas/looks-4/` (NOTES.md, static-390/320.png, build/). Cosmetic only, drawn in code.
+- Pip Parade Garland (on Home, under Keepsakes; light and dark): None, Paper Bunting (5 wins, 15 Pennies), Fairy Lights
+  (20, 20), Paper Stars (40, 25), Kite String (Kite Week). It hangs across the top of the fight scene, after the floor
+  and before the units (`games/pipparade/looks.js`).
+- Pip Farm Field (light only, `css/looks9.css`): Meadow, Orchard (2 replants, 15), Paddy Field (5 replants or Pip Rails 8
+  quests on Malaysia, 20), Seaside (8 replants, 25), Mandarin Grove (Chinese New Year). Grass, the farm edge and the
+  headland only: soil levels, weeds and warnings look the same. New route `{ played: game, n }` (Stats games: a replant).
+- Pip Swap Buttons (light only, under the map): Classic, Wood Toggles (World 1 boss, 15), Seashell (40 wins, 20), Sweet
+  Shop (World 3 boss, 25), Raindrops (Rain Week). Each set keeps the 6 hues and shapes, so names and shape play stay
+  true; `ps-art.js` reads the set from `<html>` and draws grain, pearl, stripe or a raindrop shine (`ui/looks.js` redraws).
+- Bug Path Towers (light only, on Home): Card, Picnic Cloth (world 1, 15), Paper Crane (world 3, 20), Pale Stone (40
+  wins, 25), Frost (Snow Week). Only the box under each tower changes (`ui/looks.js`, one call in `ui/board-draw.js`).
+- Festivals: Kite, Rain, Snow and Chinese New Year get a 3rd piece. A festival done before (Snow Week 2026) makes its
+  new piece Ready to claim; nothing owned changes. Lantern Week keeps 2 pieces.
+- Data: `js/collect-looks.js` (loads right after `js/collect-data.js` on all 60 pages, in the OGLink unit of
+  `tools/defer-meta.js`; node: collect-data.js adds it). Art and tables: `js/collect-art9.js`. `js/looks-auto.js` sends
+  `oglook` after a pick. The Collection lists the 4 games under Looks (no places there) and says "a light-only game".
+- Tests: `tests/logic-looks4.test.js`, `tests/e2e-looks4.js` (row, claim, wear, saved, reload, drawn, Frost claim,
+  Collection buy, 390 and 320); route, festival and kind lists updated in logic-link5, link8, link9, linkbook.
+
+## v1.260.0
+
+- Pip Climb dice tumble (it_4eab1c85): `games/dice/dice-roll3d.js` drops rolled dice as 3D cubes on a plain canvas;
+  they fall, turn and land on their real face in about 0.5 s (half at Fast). A tap or key ends it. Speed Off,
+  Effects off or reduced motion show the plain face; the Mage's triangle d4 keeps its CSS drop. It reads the tray,
+  never the rules.
+- Penny spill: `js/penny-fx.js` on every Penny-paying page. A win that pays Pip Pennies spills coins that fly into the
+  Pennies row of the You got card (`js/link-toast.js`), whose You have N counts up to the Passport total (no card: a
+  small chip). Reduced motion: the count only. It waits for the big-win card; the coin sound plays as the first coin
+  lands (`js/sfx.js` leaves its own out).
+- New `tests/e2e-roll3d.js`: timings, skip, calm modes, frame cost at 4x CPU, sound and big-win order.
+
+## v1.259.0
+
+- Home holds 12 games (it_7382f1a3; critic 2026-12-29 product 1). `og.mygames.v1.ids` is Home, at most `HOME_MAX` 12, in
+  the player's order; new `more` is "Your other games" (the player's own, in order). An older list over 12 keeps its
+  first 12 on Home and moves the rest to `more`, nothing lost. A new player starts with 12 (Sudoku, Pip Climb, Word,
+  Klondike, Chess, 2048, Mine Sweep, Nonogram, Mancala, Pip Flip, Bug Path, Hidden Sums) after any game already
+  played; first install caches about 1.1 MB gzip of games (was 0.6 MB). Pin goes last; on a full Home it goes first
+  and the 12th moves to the top of `more` (a toast says so). Unpin (Edit cross, Categories, the info sheet) moves a
+  game to the top of `more`. Categories buttons say Pin / Unpin; the info star says Pin to Home / On Home.
+- Home: "My games 8 of 12" and one More games button with the count of the rest (was All games). More games is
+  Categories with "Your other games" on top of All. Explore and the welcome leave out Home and Your other games.
+- Home cards ripple in once a page load (`js/menu/ripple.js`): WAAPI, a spring sampled into CSS `linear()`, 600 ms,
+  delay by grid distance from the top middle (at most 330 ms), `fill: backwards`. Off under reduced motion and with
+  Effects off. Mocks: `offline-apps-design/new-ideas/home-12/`.
+- Tests: logic.test (pin, unpin, More, migration), e2e-menu (migration of 15, pin when full, unpin, reload, More list,
+  ripple on / reduced motion / Effects off, taps during the ripple), e2e-explore, e2e-sw-delta (12 cached on first
+  install), e2e-chess, e2e-tiptoe, e2e-nonogram.
+
+
+## v1.258.0
+
+- Gomoku Renju rules (it_2d4bdc51): a Rules row in New game, Free (default, as before) or Renju. Under Renju Black may
+  not make a double three, a double four or six in a row (five first, 4-3 allowed, false threes left out); White has
+  no limits and White's six wins. New pure `games/gomoku/renju.js`; a small grey cross on each forbidden point, a tap
+  gives a one-line reason. The computer keeps to Renju as Black and uses forbidden blocks a little as White.
+  New `tests/logic-renju.test.js` (23 known positions and computer checks); `tests/e2e-gomoku.js` covers the Rules
+  row, marks, tap reason, the computer as Black, and the New game box at 320 x 568 (now below the top bar).
+
+## v1.257.0
+
+- One reward loop (it_140867c6; design and mocks in `offline-apps-design/new-ideas/reward-loop/`; critic 2026-12-29
+  product 2): win -> one card -> Pennies -> spend in Pip Town -> History.
+- The "You got" card (`js/link-toast.js`, rewritten): one card after a win lists every gain, at most 4 rows (stamp,
+  full page, Pennies and the balance, Snap / Spool, a link opened, Tour task, look, missed daily, free Town stage,
+  festival sticker, red packet; more: "+N more"). A spend line when the balance pays for a Pip Town stage ("Enough to
+  build Word's lot (30)"). One button, to the same places the old toast went, else Build in Town, See stamp or See
+  History. Now on all 57 game pages that load the Passport files (29 had no toast: `link-ui.js`, `link-toast.js`,
+  `css/rewards.css` added; `tools/defer-meta.js` order).
+- Hub bar (`css/hub.css`): Stamps | Collection | Links | History | Town on the Passport (tabs) and on Pip Town
+  (links, light only). 44 px, one row at 320.
+- Stamps in 1 tap: Home's coin chip opens `passport/#stamps`; the stamp book now sits right under the bar, before
+  Weekly Tour, Day streak and Missed dailies.
+- History tab (`js/history.js` pure logic, `js/history-ui.js`, `css/history.css`): dated rows newest first by day, a
+  game filter, Before history. Days from og.link.v1 `stamps`, `pages`, `own`, `looks`, `open`, `fs`, the Link Book's
+  `f`, og.stats.v1 `best[level].at` (new: written on a new best on a win) and two new og.link.v1 fields:
+  `hx` (Town builds and stages, Tour all done, 7-day streak, late win, free stage, festival, early buy; 300 kept) and
+  `hm` (Pennies earned 50-10000 and spent 50-5000). Migration on the first read: milestones already passed are 'b'
+  (Before history), the old 40-line log's builds copy into `hx` with their day; stamps, Pennies and items untouched.
+- Dark mode: the Passport's gold notes, History and the card follow the theme (Town stays light only).
+- Tests: `tests/logic-history.test.js` (old save migrated with nothing lost, run twice, new days, bad fields, the
+  timeline and filter, pages), `tests/e2e-history.js` (chip -> stamp book on screen at 320 x 568, hub bars, History,
+  Town -> History, Klondike win card with spend line; 390 / 320, light / dark, 0 outside requests);
+  `tests/e2e-link10.js` now expects 4 tabs. The card waits until a big-win moment (`js/bigwin.js`) has gone, so it
+  is never under that tap; `tests/e2e-bigwin.js` waits for the Big win row, since an earlier win's card may be up.
+## v1.256.0
+
+- Sea Battle vs computer (it_f2c60137): New game has Play against (A friend, default; The computer) and three
+  levels, Easy / Fair / Sharp, each a casual player with habits (`games/seabattle/seabattle-bot.js`, pure, node
+  tested). Classic shots only (Classic + 5 × 5, all four turn rules; Special greyed out). The computer hides a random
+  legal fleet on Ready, thinks 0.65-1.5 s a shot, sees only what a person would. No cover between turns. New
+  screen part `seabattle-ui-cpu.js`. `cfg.cpu` (save v4 unchanged). Stats sums `cpuEasy`/`cpuEasyWin`, Fair, Sharp.
+- `tools/seabattle-sim.js`: 1000 games, 10 × 10, casual person firing first wins 76% vs Easy (65.9 shots),
+  51% vs Fair (54.7), 32% vs Sharp (47.2). New `tests/logic-seabattle-bot.test.js`, `tests/e2e-seabattle-cpu.js`.
+
+## v1.255.1
+
+- Pip Swap retunes, set by `tools/pipswap-sim.js` (it_cec8182a): level 7 (id 9, Spool it) also asks a 2 x 2 felt
+  goal, 16 moves (casual bot 94.6% -> 88.6%); level 81 (First thread) has 3 lint, 7 moves (human bot 96.4% -> 92.4%,
+  casual 86.6% -> 74.2%).
+- Pip Rails Night (B) maps ask their own numbers on 17 quests (`R.QUESTS_B`, `logic/quests.js`), so the casual bot
+  meets each about as often as on Day. The Quests list shows the side picked and ticks Night games (record keyed by
+  world). Logic and e2e tests (`tests/logic-piprails-quests.test.js`, `tests/e2e-piprails-quests.js`).
+
+## v1.255.0
+
+- Bug Path Pantry Raid (it_59b9561b; design `offline-apps-design/new-ideas/pantry-raid/`): no must-take towers. Map 31
+  had `world: 3`, so the Kitchen's Tack and Pepper were pinned to its loadout; it now has `freeKit: 1` and
+  `BP.kitWorld(31)` is 0 for every loadout caller (kitOf, required, Fill gaps). Stages unchanged.
+- 5 Pantry challenges (data/pantry.js `PANTRY_CH`, logic/pantry.js `pchApply`): Rush Hour (bugs x1.3 speed, goal 14),
+  Small Shelf (max 7 towers, 14), Thin Purse (half gold, 13), One Jar (1 tower kind, 9), Boss Rush (a boss every 2
+  waves, 14). A Run list on the Pantry loadout; each has its own best and runs in `og.bugpath.pantry.v1` `ch`, and a jar
+  (a look on the Pantry card) once its goal is held. No Crumbs, no Pennies, no power.
+- Casual bot (tools/bugpath-pantry-sim.js `PCH=<id>`, 100 runs, full tree) goal held: 91 / 85 / 72 / 43 / 20 percent.
+
+## v1.254.0
+
+- Big-win moment (it_f40721de; design offline-apps-design/new-ideas/big-win): new shared `js/bigwin.js` +
+  `css/bigwin.css` (`BigWin.show({ title, sub, art, stars, calm })`): a ~1.9 s card over the win panel (springs in,
+  gold rays, a crown or 3 stars pop, FX confetti over it), tap / Esc / Enter / Space skips (the tap never reaches a
+  button under it), reduced motion or Pip Climb Speed Off: no movement, Effects off: none; aria-hidden (the panel says
+  it). Pip Climb (`ui/over.js`): every run won ('Run won!', 'New best!' at a level not won before, 'Deep win!'), not
+  the Echo Tower; boss beats keep 'Boss down!'. Pip Parade (`ui-end.js`): a world's boss won the first time ('World N
+  cleared!') and a stage's first 3 stars. Both pages now load `js/link-ui.js` + `js/link-toast.js` + `css/rewards.css`,
+  so the shared 5.1 'Big win! A free Town stage' toast shows there. No change to rewards or balance. New
+  `tests/e2e-bigwin.js` (390 / 320, Pip Parade light + dark).
+
+## v1.253.1
+
+- Renames (it_6fdd33d5): Minesweeper is now **Mine Sweep** and FreeCell is now **Free Cells** wherever a player
+  sees them (menu cards, Explore, Stats, Passport and Collection tasks, page title and h1, share text). Ids
+  (`tiptoe`, `suitsort`), URLs and save keys are unchanged. Search still finds `minesweeper` and `freecell`;
+  `tools/changelog-tag.js` takes the old names as aliases. Older What's new lines keep the old words.
+- Pip Rows setup: the three mode boxes are now one slim switch on top (At a table / Vs computer / Pass phone,
+  44 px taps, `#pick-*` ids kept); only the picked mode's box shows. Start moves from 853 px to 388 px down at
+  390 x 844. Screenshots: `offline-apps-design/new-ideas/rows/banner/`.
+
+## v1.253.0
+
+- Sound effects (it_98bd6236; mock in `offline-apps-design/new-ideas/sound/`): new `js/sfx.js`, made by code with the
+  Web Audio API (oscillators, one noise buffer, gain envelopes, a compressor). No audio files, no library, 9 KB.
+  `SFX.play(name, { delay, combo })` never throws; false when off, hidden, not yet unlocked, rate-limited or unknown.
+  Sounds: tap, error, coin, win, lose, clear, flip, place, match (combo 1-5 up a pentatonic scale), dice, hit, crit,
+  block, shoot, squish. Busy ones are rate-limited (shoot 90 ms, squish 60, hit 50, place/flip 40, dice 120).
+- Setting `og.sfx.v1` `{ on, vol }`, on by default at 0.7. Configuration: Sound effects switch and Volume slider
+  (`data-sfx-toggle`, `data-sfx-vol`, 44 px). No AudioContext until the first tap or key with sound on, none at all
+  while off; suspended while the page is hidden; `navigator.audioSession.type = 'ambient'` (iPhone silent switch).
+  The 'oglink' event with coins plays the coin.
+- Wired: Pip Climb (dice roll and re-roll, hit / crit at 20+, block, win / lose once), Bug Path (tower shot, bug
+  squish, wave held, stage won), Pip Swap (each cascade step a note higher, win), Pip Parade (hit, crit on a big hit,
+  win in all three modes), Sudoku (place, wrong digit and refused entry, win), Klondike (stock flip, place, face-up
+  flip, win). `js/sfx.js` loads on Home and those 6 pages and is precached with the shell.
+- Tests: `tests/logic-sfx.test.js` (switch persists, off = no AudioContext and no audio calls, no AudioContext in the
+  browser, hidden page, rate limit, Penny coin, size), `tests/e2e-sfx.js` (Configuration at 390 / 320, light / dark,
+  saved; off in a game; each game starts sound on its first tap; a Bug Path wave; Klondike stock; no errors, no
+  outside requests).
+
+## v1.252.0
+
+- First-visit welcome (it_627496f3): a new player (no localStorage key but theme, Effects and `og.welcome.v1`) gets one
+  full-screen question, "What do you like?" (the 8 Explore profiles, plus Skip), then the first 4 games of that
+  profile not on Home, each with + Home and Play, then Go to Home. Shown once (`og.welcome.v1` open / wait / done; a
+  closed tab shows it again; a first visit to a deep link waits for plain Home). Existing players never see it.
+  Configuration › Welcome › Show the welcome again replays it. Files: `js/menu/welcome.js` (pure, node-tested),
+  `js/menu/welcome-ui.js`, `js/menu/welcome-fx.js` (dot burst), `css/welcome.css`; loads before `js/menu/draw.js`,
+  Home redrawn by a hashchange event (draw.js unchanged). Off under `navigator.webdriver` unless open, so other
+  suites see plain Home. New `tests/logic-welcome.test.js`, `tests/e2e-welcome.js` (390 x 844 and 320 x 568, light
+  and dark, fit, 44 px, 12 px, offline, no outside requests).
+
+## v1.251.6
+
+- Bug Path tap freeze (it_93268cb3): the HUD writes only changed values and reads no layout each frame (page
+  background `clientWidth` and the page foot now update on resize). The live bugs-left list updates at most 4 times a
+  second and never while a finger is down; its Hide button is never rebuilt; no kill coins appear under a finger. A
+  quiet busy wave went from 333 to 30 DOM changes a second.
+- Live bug counter switch in the pause menu (`og.bugpath.settings` `live`, on by default). Off: the bugs-left list
+  shows between waves only.
+- `tests/e2e-bugpath-taps.js` measures tap-to-response, DOM churn and the switch.
+
+## v1.251.5
+
+- Tap floor at 44 px (it_e5dea6d5; critic 2026-12-29 UX 4): Pip Defenders library tabs (were 38 px), Pip Parade
+  errand buttons (36 px) and the 568 x 320 world row and Start (40 px), Pip Climb Clear a foe die (32 px), Bug Path
+  tower filter chips (34-36 px). `tests/e2e-smallscreen.js` measures them.
+
 ## v1.251.1
 
 - Tests (it_a1602d7a; critic 2026-12-29, CTO point 3): every e2e suite green on main again, a smoke e2e for every

@@ -6,56 +6,43 @@
 (function (root) {
   'use strict';
   var C = [
-    { version: 'v1.251.4', date: '2026-12-29', items: [
-      { g: ['fractions'], np: 1, h: 'Steadier pad test', t: 'Fraction Pieces: the short-phone test now opens a puzzle that uses the number pad, so it checks the pad every time. No change to play.' }
+    { version: 'v1.268.5', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Wind Up fixed', t: 'Bug Path: the Stamp Wind Up box now works as it says. After 3 s with no bug in range, the next stamp hits x1.5. Before, every stamp got it.' }
     ] },
-    { version: 'v1.251.3', date: '2026-12-29', items: [
-      { g: ['app'], np: 1, h: 'Games open sooner', t: 'Games open sooner on a slow phone: each game loads its own files first, then the Passport, stamps and Collection.' },
-      { g: ['app'], np: 1, h: 'Safer pages', t: 'Safer pages: every page now blocks any script or picture from outside the app, so a pasted backup code cannot run code.' }
+    { version: 'v1.268.4', date: '2026-12-29', items: [
+      { g: ['dice'], np: 1, h: 'Slow Bloom pays off', t: 'Pip Climb: Slow Bloom comes only while your weapon is plain or \u2212. The floor 2 boss lifts it 3 steps; a step past ++ is a free notch.' },
+      { g: ['dice'], np: 1, h: 'Path pick kept', t: 'Pip Climb: a weapon that jumps past + at a boss still gets its path pick.' }
     ] },
-    { version: 'v1.251.2', date: '2026-12-29', items: [
-      { g: ['codewords', 'nonogram', 'calcudoku', 'futoshiki', 'skyscrapers'], np: 1, h: 'Full-size keys again', t: 'Codewords, Nonogram, Calcudoku, Futoshiki and Skyscrapers: on a short phone the letter keys and the buttons under the board are full 44 px size again, and still fit with no scroll.' },
-      { g: ['pipparade'], np: 1, h: 'Full-size Back', t: 'Pip Parade: the Back button on a hero, foe or gear card is full 44 px size.' },
-      { g: ['app'], np: 1, h: 'Newest games up front', t: 'Recently updated on Home shows real new things again, like new puzzles and new cards, not small fixes.' }
+    { version: 'v1.268.3', date: '2026-12-29', items: [
+      { g: ['dice'], np: 1, h: 'A clear foe header', t: 'Pip Climb: the foe\u2019s name, marks and statuses no longer sit on each other. The name keeps one line, marks and statuses get a row each, and the health bar is red.' },
+      { g: ['dice'], np: 1, h: 'Card lines wrap', t: 'Pip Climb: with Short text a card line wraps to 2 lines instead of stopping mid-word, in a fight and when you pick or drop a card.' },
+      { g: ['dice'], np: 1, h: 'Dull says why', t: 'Pip Climb: when Dull cuts a 1, the card says so (heal 1 \u2212 1 Dull = 0) and so does the log.' },
+      { g: ['dice'], np: 1, h: 'Offers say it all', t: 'Pip Climb: a card offer shows its whole rule (Magic Quiver\u2019s 3 arrows, a quest). Upgrades show Now and Then. Camps show your HP and what Sleep makes it.' },
+      { g: ['dice'], np: 1, h: 'Icons stay in the line', t: 'Pip Climb: artifact and gift texts keep their icons inside the sentence, and a gift\u2019s But: has its own line.' }
     ] },
-    { version: 'v1.251.1', date: '2026-12-29', items: [
-      { g: ['pipatlas', 'piphatchery', 'piprows', 'porch'], np: 1, h: 'No zoom by mistake', t: 'Pip Atlas, Pip Hatchery, Pip Rows and Pip Porch: a pinch or a double tap on the board no longer zooms the page.' },
-      { g: ['app'], np: 1, h: 'Full-size top buttons', t: 'On a short phone, Exit and Back at the top keep their full 44 px size again, in every game.' },
-      { g: ['pipparade'], np: 1, h: 'Pip Parade fits again', t: 'Pip Parade: with the bigger small text, the Tool and Trinket names, TRICK and the Home buttons fit on screen again.' },
-      { g: ['bugpath'], np: 1, h: 'Tower card fits', t: 'Bug Path: on a 320 px phone the tower card fits beside the tower again, off the next-wave list.' }
+    { version: 'v1.268.2', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Garden fills the page', t: 'Bug Path: on a phone held sideways the garden backdrop now reaches the bottom of the page, under the tower bar.' },
+      { g: ['pipdelve'], np: 1, h: 'No zoom on the cards', t: 'Pip Delve: a pinch or a double tap on the cards no longer zooms the page, as in the other games.' }
     ] },
-    { version: 'v1.251.0', date: '2026-12-29', items: [
-      { g: ['sudoku', 'codewords'], h: 'Fits a small phone', t: 'Sudoku, Codewords and 20 more grid and keypad games: on a small phone the board and its keys now fit on one screen. No more scrolling every move.' },
-      { g: ['app'], h: 'One More button', t: 'Under the board: at most 4 buttons. Daily, Enter #, Share, Effects and the rest are in one More sheet, in the same order in every game.' },
-      { g: ['app'], h: 'Bigger small text', t: 'No text in the app is under 12 px now. Labels, counts and tags are easier to read.' },
-      { g: ['app'], h: 'Keys stay in reach', t: 'Sum and maths games: on a short phone the number pad stays at the bottom while a tall sum scrolls under it.' }
+    { version: 'v1.268.1', date: '2026-12-29', items: [
+      { g: ['pipswap'], h: 'Replay the new boards', t: 'Pip Swap: Replay new boards, on the Worlds screen, clears old stars on the 20 new-board levels to win them fresh. They stay open; all else stays.' }
     ] },
-    { version: 'v1.250.0', date: '2026-12-29', items: [
-      { g: ['app'], h: 'Much smaller updates', t: 'Updates now download only the files that changed, not the whole app again. A small fix costs a few KB instead of about 4 MB.' },
-      { g: ['app'], h: 'Faster first visit', t: 'The first visit saves Home and your My games for offline play. Every other game is saved the first time you open it.' },
-      { g: ['app'], h: 'All games offline', t: 'Configuration: Make all games work offline saves every game now, with a progress bar and the download size.' }
+    { version: 'v1.268.0', date: '2026-12-29', items: [
+      { g: ['bugpath'], h: 'New: 5 extra maps', t: 'Bug Path: 5 extra maps. Two Doors Down (Garden): two gates meet at a hole, then the stairs. Twin Spiral: In and Out (Kitchen): the same arms, walked both ways.' },
+      { g: ['bugpath'], h: 'Bridges and far walls', t: 'Bug Path: Over and Under (Attic) crosses on two bridges. Swap Lanes (Garage) comes up at the far wall. Each opens at stage 3 of its world, under the stage card.' }
     ] },
-    { version: 'v1.249.0', date: '2026-12-29', items: [
-      { g: ['porch'], h: 'Group play: one reads, all answer', t: 'Pip Porch: new Play style. In Group, one reads a card and everyone answers in turn round the table, then the phone moves on. Pairs is the old way.' },
-      { g: ['porch'], h: 'Pick your categories', t: 'Pip Porch: every card has a category, like Childhood, Dreams or Culture & Travel. Turn off the ones you do not want. Your pick is kept.' },
-      { g: ['porch'], h: '601 cards from all over', t: 'Pip Porch: 415 new cards, over 130 a level in each deck. Food, festivals and stories from many places, and many cards anyone can answer.' },
-      { g: ['porch'], h: 'More for grown-ups', t: 'Pip Porch: the Adults deck adds Love & Romance and Intimacy: first kisses, love languages, trust. Kind and never graphic. Never in Family.' }
+    { version: 'v1.267.0', date: '2026-12-29', items: [
+      { g: ['pipdelve'], h: 'New: Pip Delve', t: 'Pip Delve: a dungeon in one deck of cards. Each room is 4 cards: pick 3. Fight monsters, take weapons, drink potions, and get through the deck alive. Daily deal, deal codes and an Easy mode.' }
     ] },
-    { version: 'v1.248.0', date: '2026-12-29', items: [
-      { g: ['chess'], h: 'New: Chess puzzles', t: 'Chess: pick Puzzles in the New game box. 230 puzzles: Mate in 1, 2, 3, 4-5, and Stop the mate, where you find the one safe move.' },
-      { g: ['chess'], h: 'Many kinds of mate', t: 'Chess puzzles: Mate in 1 mixes 14 kinds of mate, from back rank and smothered to promotion and double check. The card names each one.' },
-      { g: ['chess'], h: 'Today\u2019s puzzle', t: 'Chess: a daily puzzle, the same on every phone, easy on Monday and hard at the weekend. Solve it each day for a streak.' },
-      { g: ['chess'], h: 'See why a move fails', t: 'Chess puzzles: a wrong move gets the computer\u2019s answer, then the board slides back. Hints light the piece. Up to 3 stars a puzzle.' },
-      { g: ['chess'], h: 'Back to a game', t: 'Chess puzzles: Back on the list opens the New game box, ready for a friend or the computer. A solved puzzle stamps the Passport.' }
+    { version: 'v1.266.0', date: '2026-12-29', items: [
+      { g: ['sudoku'], h: 'New lesson: Turbot fish', t: 'Sudoku Learn: a new Turbot fish lesson after 2-String Kite, with links to Skyscraper, Kite and X-Chain. The Next trick hint now links to it. Your stars stay.' }
     ] },
-    { version: 'v1.247.0', date: '2026-12-29', items: [
-      { g: ['app'], h: 'New: Explore games', t: 'Home: tap Explore games, next to All games, or find it in the menu. Pick what you like, and see 4 games you don\u2019t have yet.' },
-      { g: ['app'], h: '8 kinds of player', t: 'Explore games: 8 kinds of player, from Roguelike Lover and Number Puzzler to Play Together and Brain Training. Each has its own 15 games.' },
-      { g: ['app'], h: 'Add or play straight away', t: 'Explore games: tap Add to put a game on Home and the next one comes in, or tap Play. It keeps the last kind you picked, on this phone only.' }
+    { version: 'v1.265.0', date: '2026-12-29', items: [
+      { g: ['pippicnic'], h: 'New game: Pip Picnic', t: 'Pip Picnic: tap an ant nest and its ants eat every pixel of their colour they can reach. Other colours are walls, and each nest sends one swarm. 5 levels to try.' }
     ] },
-    { version: 'v1.246.1', date: '2026-12-29', items: [
-      { g: ['xiangqi'], h: 'More kinds of Mate in 1', t: 'Chinese Chess puzzles: Mate in 1 now mixes chariot, horse, cannon and soldier mates, with fewer near-copies. 11 new puzzles.' },
-      { g: ['xiangqi'], h: 'Back from puzzles', t: 'Chinese Chess puzzles: the list now has Back at the top. It takes you to the New game box, ready for Two players or vs computer.' }
+    { version: 'v1.264.0', date: '2026-12-29', items: [
+      { g: ['pipswap'], h: 'Pip Swap: boards that move', t: 'Pip Swap: 7 new boards. A tin that turns, a table that tips, a seesaw, a tape to the shears, a spinning core, a sleeve with joined edges and dust sheets.' },
+      { g: ['pipswap'], h: 'New shapes and bosses', t: 'Pip Swap: 5 new board shapes and 5 new bosses across the worlds. A new board shows a one-screen tip the first time. Your stars and cleared levels stay.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

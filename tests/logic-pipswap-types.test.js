@@ -147,9 +147,10 @@ test('combo orders: a special + special swap counts (any, or one kind); a lone s
 });
 
 test('levels 81-140: paths run edge to edge over open squares; needles have a cushion; teach levels first', () => {
-  const edge = (q) => q[0] === 0 || q[0] === 7 || q[1] === 0 || q[1] === 7;
   for (const lv of E.LEVELS.filter((l) => l.n > 80)) {
     const L = E.parse(lv);
+    // the edge: a square with the board's side or a hole next to it (v1.264.0 The Bobbin Core is 7 wide)
+    const edge = (q) => [[-1, 0], [1, 0], [0, -1], [0, 1]].some((d) => { const r = q[0] + d[0], c = q[1] + d[1]; return r < 0 || r > 7 || c < 0 || c > 7 || !L.mask[at(r, c)]; });
     (lv.thread || []).forEach((P) => {
       assert.ok(edge(P[0]) && edge(P[P.length - 1]), lv.n + ': a path starts and ends at the edge');
       P.forEach((q, j) => {

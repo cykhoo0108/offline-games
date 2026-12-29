@@ -1,0 +1,39 @@
+/* Pip Delve: the room, the fight choice, the weapon and its slain monsters, the end panel. */
+.pd .room { display: flex; justify-content: center; gap: 8px; min-height: calc(var(--cw) * 1.4 + 8px); padding-top: 8px; }
+.pd .room .dc { transition: transform .18s ease-out, box-shadow .18s ease-out; }
+.pd .choice { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0 0; min-height: 52px; }
+.pd .choice[hidden] { display: none; }
+.pd .choice .btn { flex: 1 1 0; min-width: 0; max-width: 150px; min-height: 52px; padding: 6px 8px; flex-direction: column; justify-content: center; font-weight: 700; line-height: 1.15; }
+.pd .choice .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.pd .choice .btn small { display: block; font-weight: 400; font-size: var(--fs-min); }
+.pd .ask { margin: 10px 0 0; text-align: center; font-size: var(--fs-play); }
+.pd .ask[hidden] { display: none; }
+.pd .hint-line { margin: 10px 0 0; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: var(--fs-play); }
+.pd .hint-line[hidden] { display: none; }
+/* weapon row */
+.pd .gear { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+.pd .gear .stack { display: flex; align-items: flex-start; min-height: calc(var(--cw) * 1.2); }
+.pd .gear .stack .dc { width: calc(var(--cw) * .82); }
+.pd .gear .stack .dc + .dc { margin-left: calc(var(--cw) * -.5); }
+.pd .gear .stack .dc.mon { transform: translateY(6px); }
+.pd .gear .stack .dc.mon .mk { opacity: .55; }
+.pd .gear .meta { flex: 1; min-width: 0; font-size: var(--fs-play); }
+.pd .gear .meta b { display: block; font-size: var(--fs-play); }
+.pd .chip { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 99px; border: 1.5px solid var(--wpn, var(--pencil)); color: var(--pencil); font: 700 var(--fs-min)/1.4 var(--font); }
+.pd .chip.dull { border-color: var(--muted); color: var(--muted); }
+.pd .deck { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 var(--fs-min)/1 var(--font); color: var(--muted); }
+.pd .deck .dc { width: calc(var(--cw) * .62); }
+/* end panel */
+.pd-end .big { font: 700 2.4rem/1 var(--serif); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.pd-end .how { color: var(--muted); font-size: var(--fs-play); }
+.pd-end dl { display: grid; grid-template-columns: auto auto; gap: 4px 16px; justify-content: center; margin: 12px 0; }
+.pd-end dt { color: var(--muted); } .pd-end dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-height: 700px) {
+  .pd .board { padding-top: 12px; padding-bottom: 8px; } .pd .sec { margin-bottom: 4px; }
+  .pd .gear { margin-top: 6px; padding-top: 6px; } .pd .hint-line, .pd .choice { min-height: 44px; margin-top: 6px; }
+  .pd .choice .btn { min-height: 44px; } main.pd { gap: 6px; padding-top: 6px; }
+}
+/* the floating -6 / +5 (ui/fx.js) */
+.pd-float { position: fixed; z-index: 75; transform: translate(-50%, -100%); font: 700 1.25rem/1 var(--font); color: var(--spot); pointer-events: none; animation: pd-up .95s ease-out forwards; }
+.pd-float.good { color: var(--ok); }
+@keyframes pd-up { 0% { opacity: 0; transform: translate(-50%, -60%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -260%); } }

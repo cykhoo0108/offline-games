@@ -8,7 +8,7 @@
   var U = root.SudokuLearnUI;
   var doc = root.document, $ = function (id) { return doc.getElementById(id); };
   var listEl = $('l-list'), lessonEl = $('l-lesson'), cardEl = $('l-card'), titleEl = $('l-title'), stepEl = $('l-step');
-  var dotsEl = $('l-dots'), btnsEl = $('l-btns'), padEl = $('l-pad'), boardEl = $('l-board');
+  var dotsEl = $('l-dots'), btnsEl = $('l-btns'), padEl = $('l-pad'), boardEl = $('l-board'), seeEl = $('l-see');
   var A = null;   // the open lesson: { les, step: show|try|prac|end, k (practice number), frame, P, ... }
 
   for (var n = 1; n <= 9; n++) {
@@ -61,6 +61,7 @@
       tryMarks(o);
       say(A.phase === 'right' ? w(les.yes) : A.phase === 'wrong' ? A.why : A.phase === 'then' ? A.why || 'Now a single shows up. Place it.' : w(les.q));
     }
+    see(A.step === 'show' ? les.frames[A.frame].see : null);
     U.draw(P, o);
     lessonEl.classList.toggle('l-right', A.phase === 'right' && A.step !== 'show');
     dots();
@@ -83,6 +84,18 @@
     if (mv.note) add(mv.note[0], 'l-pat');
   }
   function say(t) { cardEl.textContent = t; }
+  // A frame's related lessons (frame.see): one link button each, it opens that lesson.
+  function see(ids) {
+    seeEl.innerHTML = '';
+    (ids || []).forEach(function (id) {
+      var x = LN.BY[id];
+      if (!x) return;
+      var b = doc.createElement('button');
+      b.type = 'button'; b.className = 'tr-learn'; b.dataset.see = id; b.textContent = x.name;
+      seeEl.appendChild(b);
+    });
+    seeEl.hidden = !seeEl.firstChild;
+  }
   function dots() {
     var s = '';
     if (A.step === 'show') A.les.frames.forEach(function (f, i) { s += '<span class="' + (i <= A.frame ? 'on' : '') + '"></span>'; });
@@ -216,6 +229,7 @@
       if (G.playCode && /^[A-Z]-/.test(r)) G.playCode(r); else if (G.newRandom) G.newRandom(r);
     }
   });
+  seeEl.addEventListener('click', function (e) { var t = e.target.closest('[data-see]'); if (t) U.lesson(t.dataset.see); });
   boardEl.addEventListener('click', function (e) { var t = e.target.closest('.cell'); if (t && A) tapCell(+t.dataset.i); });
   padEl.addEventListener('click', function (e) { var t = e.target.closest('[data-n]'); if (t && A) placeDigit(+t.dataset.n); });
   $('l-up').addEventListener('click', function () { U.list(); });

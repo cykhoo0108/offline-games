@@ -6,16 +6,17 @@
   // Hidden search words (Categories search only, never shown).
   var TWO = '2 players two players friend pass and play';
   var TAGS = {
-    sudoku: 'numbers logic', calcudoku: 'numbers maths cages', futoshiki: 'numbers logic', skyscrapers: 'numbers logic towers', tiptoe: 'mines logic',
-    nonogram: 'picture logic paint', dotlanes: 'lines pairs paths', spotdiff: 'differences picture find',
+    sudoku: 'numbers logic', calcudoku: 'numbers maths cages', futoshiki: 'numbers logic', skyscrapers: 'numbers logic towers', tiptoe: 'mines minesweeper logic',
+    nonogram: 'picture logic paint', dotlanes: 'lines pairs paths', spotdiff: 'differences picture find', pippicnic: 'ants colours colors pixel picture food order levels',
     hidden: 'maths math division multiplication long division', letters: 'maths math addition cryptarithm alphametic',
     target: 'maths math arithmetic countdown add subtract multiply divide', barmodels: 'maths math word problems model',
     anglehunt: 'maths math angles geometry triangle', shapearea: 'maths math area perimeter geometry shapes',
     fractions: 'maths math fractions halves quarters',
     word: 'letters guess five', hive: 'letters spelling', codewords: 'crossword cipher letters', wordhunt: 'word search letters',
-    suitsort: 'solitaire patience cards', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
+    suitsort: 'solitaire patience cards freecell', golf: 'solitaire patience cards', spider: 'solitaire patience cards', klondike: 'solitaire patience cards',
     eights: 'cards wild', gin: 'rummy cards ' + TWO, pipdefenders: 'card game cards solo strategy heroes deck deckbuilder villain', pipflip: 'cards push your luck bots ' + TWO, piprails: 'trains rail map malaysia flip write ' + TWO,
     pipatlas: 'map drawing flip write shapes seasons ' + TWO,
+    pipdelve: 'cards solo dungeon roguelike monsters weapons potions crawl',
     '2048': 'numbers slide merge', snake: 'arcade', fence: 'trap cat', tackwheel: 'arcade timing', carpark: 'sliding puzzle cars traffic', rollbrick: 'block roll puzzle', pipswap: 'match 3 swap buttons sewing levels puzzle',
     pipfarm: 'idle clicker dice farm', piprows: 'dice roll and write cross bots ' + TWO,
     piphatchery: 'dice roll write draft park beasts ' + TWO,
@@ -30,7 +31,7 @@
     { id: 'calcudoku', name: 'CalcuDoku', sub: 'Cages add up to their target.', group: 'grids', daily: true, open: timed('og.calcudoku.v1') },
     { id: 'futoshiki', name: 'Futoshiki', sub: 'Numbers with < and > signs.', group: 'grids', daily: true, open: timed('og.futoshiki.v1') },
     { id: 'skyscrapers', name: 'Skyscrapers', sub: 'Edge clues count the towers.', group: 'grids', daily: true, open: timed('og.skyscrapers.v1') },
-    { id: 'tiptoe', name: 'Minesweeper', sub: 'Find the hidden hazards. No guessing.', group: 'grids', daily: true,
+    { id: 'tiptoe', name: 'Mine Sweep', sub: 'Find the hidden hazards. No guessing.', group: 'grids', daily: true,
       open: function (get) {
         var s = get('og.tiptoe.v1');
         return s && s.code && !s.over && s.moves > 0 ? { code: s.code, time: mmss(s.elapsed) } : null;
@@ -47,6 +48,11 @@
         if (!c || typeof c.code !== 'string' || !((c.found && c.found.length) || c.t >= 1000)) return null;
         var m = /^([a-z]+)-(\d{4})$/.exec(c.code);
         return { code: c.day ? 'Daily' : m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + (+m[2]) : c.code, time: mmss(c.t) };
+      } },
+    { id: 'pippicnic', name: 'Pip Picnic', sub: 'Tap ant nests in the right order to eat a pixel picnic.', group: 'pics',
+      open: function (get) {
+        var s = get('og.pippicnic.v1');
+        return s && s.taps && s.taps.length ? { code: 'Level ' + s.cur, time: s.taps.length + (s.taps.length === 1 ? ' tap' : ' taps') } : null;
       } },
     { id: 'hidden', name: 'Hidden Sums', sub: 'Fill in the long division or multiplication.', group: 'maths', daily: true,
       stats: ['hidden-div', 'hidden-mul'],
@@ -78,7 +84,7 @@
         var s = get('og.wordhunt.v1');
         return s && !s.over && s.code && s.found && s.found.length ? { code: s.code, time: s.found.length + (s.found.length === 1 ? ' word' : ' words') } : null;
       } },
-    { id: 'suitsort', name: 'FreeCell', sub: 'Sort a deck home with four spare cells.', group: 'cards', daily: true, open: function (get) {
+    { id: 'suitsort', name: 'Free Cells', sub: 'Sort a deck home with four spare cells.', group: 'cards', daily: true, open: function (get) {
       var s = get('og.suitsort.v1');
       return s && s.code && !s.won && s.moves && s.moves.length ? { code: s.code, time: mmss(s.elapsed) } : null;
     } },
@@ -121,6 +127,10 @@
     { id: 'pipatlas', name: 'Pip Atlas', sub: 'Flip a card, draw its shape on your map. 4 seasons, 1 or more phones.', group: 'cards', daily: true, open: function (get) {
       var s = get('og.pipatlas.v1'), who = { solo: 'Solo', pass: 'Pass the phone', host: 'Host', player: 'Player' }, sn = ['Spring', 'Summer', 'Autumn', 'Winter'];
       return s && s.v === 1 && s.phase !== 'over' && who[s.mode] && sn[s.si] ? { code: who[s.mode], time: sn[s.si] } : null;
+    } },
+    { id: 'pipdelve', name: 'Pip Delve', sub: 'A dungeon in one deck: fight, arm, heal, get out alive.', group: 'cards', daily: true, open: function (get) {
+      var s = get('og.pipdelve.v1');
+      return s && s.code && !s.over && s.moves && s.moves.length ? { code: s.code, time: s.moves.length + (s.moves.length === 1 ? ' card' : ' cards') } : null;
     } },
     { id: '2048', name: '2048', sub: 'Slide and merge to 2048.', group: 'quick',
       open: function (get) {

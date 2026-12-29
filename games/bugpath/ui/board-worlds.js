@@ -265,7 +265,7 @@
   }
   // Routes v2: a tunnel's 2 holes (the same colour and number, an arrow in or out) and the hose or dotted pipe between;
   // a bridge's planks across its second pass. Colour is never the only sign: number + arrow + the joining line.
-  var TUN = { hose: '#2f8f4e', drain: '#2f6fa8', flue: '#c0582b' };
+  var TUN = { hose: '#2f8f4e', drain: '#2f6fa8', flue: '#c0582b', burrow: '#8a5a2b', pipe: '#6a4fa0' };   // burrow, pipe: v1.268.0 Two Doors Down
   function tunnelArt(g, z) {
     var m = BP.MAPS[UI.s.map];
     (m.tunnels || []).forEach(function (t, n) {
@@ -276,7 +276,8 @@
       [[ax, ay, 1], [bx, by, 0]].forEach(function (h) { drawPlace(g, 'hole', h[0] - z / 2, h[1] - z / 2, z, { col: col, n: n + 1, into: h[2] }); });
     });
     (m.bridges || []).forEach(function (q) {
-      var p = UI.s.paths[0], h = p.hide && p.hide[p.hide.length - 1], vert = 1;
+      var p = UI.s.paths[q.length > 2 ? q[2] : 0], h = p.hide && p.hide[p.hide.length - 1], vert = 1;   // v1.268.0 [c, r, i]: road i is under
+      if (q.length > 2 && p.hide) p.hide.forEach(function (x) { var c = BP.posAt(p, (x[0] + x[1]) / 2); if (Math.floor(c[0]) === q[0] && Math.floor(c[1]) === q[1]) h = x; });
       if (h) { var a = BP.posAt(p, h[0]), b = BP.posAt(p, h[1]); vert = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]) ? 1 : 0; }   // planks run across the pass below
       drawPlace(g, 'bridge', q[0] * z, q[1] * z, z, { vert: vert });
     });

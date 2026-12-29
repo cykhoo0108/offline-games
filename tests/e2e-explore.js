@@ -49,7 +49,7 @@ function check(ok, msg) {
       const shown = () => page.$$eval('#ex-list .ex-row', (rs) => rs.map((r) => r.dataset.game));
       const noScroll = async (what) => check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tag + 'no side scroll: ' + what);
 
-      // Open from the Home button (next to All games).
+      // Open from the Home button (next to More games).
       check(await page.isVisible('#explore-go'), tag + 'Explore games button on Home');
       await noScroll('home');
       await shot('home');
@@ -82,7 +82,7 @@ function check(ok, msg) {
       await page.waitForFunction((id) => !document.querySelector('#ex-list .ex-row[data-game="' + id + '"]'), rogue[0]);
       check((await mine()).includes(rogue[0]), tag + 'Add puts it in My games');
       check(JSON.stringify(await shown()) === JSON.stringify(rogue.slice(1, 5)), tag + 'refreshed 4: ' + (await shown()).join(','));
-      check(/Added Pip Burrow to My games/.test(await page.textContent('#ex-say')), tag + 'status line says it');
+      check(/^Pinned Pip Burrow to Home$/.test(await page.textContent('#ex-say')), tag + 'status line says it');
       check(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('ex-add') &&
         document.activeElement.closest('.ex-row') === document.querySelector('#ex-list .ex-row')), tag + 'focus on the Add in the same slot');
       await shot('added');
@@ -97,19 +97,19 @@ function check(ok, msg) {
       check(JSON.stringify(await shown()) === JSON.stringify(nums.slice(0, 4)), tag + 'Number Puzzler: Sudoku on Home drops out');
       check(await page.getAttribute('[data-profile="rogue"]', 'aria-pressed') === 'false', tag + 'old tile no longer pressed');
 
-      // Few left: all but 2 of Card Table on Home.
+      // Few left: all but 2 of Card Table in the player's games (v1.259.0: 12 on Home, 1 in Your other games).
       const cards = list('cards');
-      await page.evaluate((ids) => localStorage.setItem('og.mygames.v1', JSON.stringify({ ids: ids, seen: [] })), cards.slice(0, 13));
+      await page.evaluate((ids) => localStorage.setItem('og.mygames.v1', JSON.stringify({ ids: ids.slice(0, 12), more: ids.slice(12), seen: [] })), cards.slice(0, 13));
       await page.click('[data-profile="cards"]');
       check(JSON.stringify(await shown()) === JSON.stringify(cards.slice(13)), tag + 'two left: both shown');
-      check(/last of them/.test(await page.textContent('#ex-more')) && /other 13 on Home/.test(await page.textContent('#ex-more')), tag + 'few left note');
+      check(/last of them/.test(await page.textContent('#ex-more')) && /other 13 in your games/.test(await page.textContent('#ex-more')), tag + 'few left note');
       await shot('few');
       // Add the last two: the "you have them all" note.
       await page.click('#ex-list .ex-row:first-child .ex-add');
       await page.waitForFunction(() => document.querySelectorAll('#ex-list .ex-row').length === 1);
       await page.click('#ex-list .ex-row:first-child .ex-add');
       await page.waitForFunction(() => document.querySelectorAll('#ex-list .ex-row').length === 0);
-      check(await page.isVisible('#ex-all') && /all 15 on Home/.test(await page.textContent('#ex-all')), tag + 'all on Home note');
+      check(await page.isVisible('#ex-all') && /all 15 in your games/.test(await page.textContent('#ex-all')), tag + 'all on Home note');
       check(await page.isHidden('#ex-more'), tag + 'no more note when none left');
       await noScroll('all');
       await shot('all');
@@ -118,7 +118,7 @@ function check(ok, msg) {
       await page.click('#home-btn');
       await page.waitForSelector('#view-mine:not([hidden])');
       const cardsOnHome = await page.$$eval('#mine-list a.game-card', (as) => as.map((a) => a.dataset.game));
-      check(cards.every((id) => cardsOnHome.includes(id)), tag + 'Home lists every added game');
+      check(cards.slice(13).every((id) => cardsOnHome.includes(id)) && cardsOnHome.length === 12, tag + 'Home lists the pinned games, 12 at most');
       await page.click('#menu-open');
       await page.click('#m-explore');
       await page.waitForSelector('#view-explore:not([hidden])');

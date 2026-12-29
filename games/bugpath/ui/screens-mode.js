@@ -27,6 +27,7 @@
     if (!paused) $('restart').hidden = true;
     if (m !== 'play' && UI.placeNewClose) UI.placeNewClose(false);   // v1.148.0
     $('helpp').hidden = !paused;  // v1.103.0: How to play from the pause menu
+    $('livecp').hidden = !paused; if (UI.liveView) UI.liveView();   // v1.251.6 the Live bug counter switch
     goBtn.disabled = false;
     mapsEl.innerHTML = ''; mapsEl.className = 'maps';
     if (m === 'pick') {
@@ -64,7 +65,7 @@
       pnTitle.textContent = UI.s.won ? 'Stage held' : 'The bugs got in';
       var nx = UI.nextStage(UI.s.map), n = BP.starsOf({ won: UI.s.won, lives: UI.s.lives }), cr = opts.crumbs ? ' +' + opts.crumbs + ' crumbs.' : '';
       var wm = BP.markCount(UI.s.mk);   // v1.129.0
-      pnText.textContent = UI.s.won ? 'All ' + UI.s.waves + ' waves held with ' + UI.s.lives + ' lives left: ' + n + (n === 1 ? ' star.' : ' stars.') + (wm ? ' ' + wm + (wm === 1 ? ' mark' : ' marks') + ' on: Crumbs x' + UI.num(1 + BP.MARK_CR * wm) + '.' : '') + (opts.opened && nx ? ' ' + BP.MAPS[nx].name + ' is open.' : '') + (UI.s.map === BP.worldOf(UI.s.map).stages[4] && wm === 0 ? ' Swarm marks are open in ' + BP.worldOf(UI.s.map).name + ': pick them before a stage.' : '')
+      pnText.textContent = UI.s.won ? 'All ' + UI.s.waves + ' waves held with ' + UI.s.lives + ' lives left: ' + n + (n === 1 ? ' star.' : ' stars.') + (wm ? ' ' + wm + (wm === 1 ? ' mark' : ' marks') + ' on: Crumbs x' + UI.num(1 + BP.MARK_CR * wm) + '.' : '') + (opts.opened && nx ? ' ' + BP.MAPS[nx].name + ' is open.' : '') + (opts.xopen ? ' New extra map: ' + opts.xopen + '.' : '') + (UI.s.map === BP.worldOf(UI.s.map).stages[4] && wm === 0 ? ' Swarm marks are open in ' + BP.worldOf(UI.s.map).name + ': pick them before a stage.' : '')
         : 'You held ' + Math.max(0, UI.s.wave - 1) + ' of ' + UI.s.waves + ' waves on ' + BP.MAPS[UI.s.map].name + '.' + cr;
       if (UI.s.won) winBox(n, opts.crumbs || 0, opts.star || { n: 0, crumbs: 0 }, opts.mark);
       else lossBox();
@@ -132,10 +133,11 @@
   function spotOf(s, wT, hT) {
     var ends = [];
     s.paths.forEach(function (p) { [0, p.len].forEach(function (d) { var q = BP.posAt(p, d); ends.push([Math.max(0, Math.min(s.cols - 1, Math.floor(q[0]))), Math.max(0, Math.min(s.rows - 1, Math.floor(q[1])))]); }); });
+    if (BP.MAPS[s.map].extra) (BP.MAPS[s.map].tunnels || []).forEach(function (t) { ends.push(t.a, t.b); });   // v1.268.0 tunnel holes too (Two Doors Down comes up at M1); shortcut: extra maps only, so older maps keep their tested spots
     return window.BugPathPlace.listSpot(s.cols, s.rows, ends, wT, hT);
   }
   UI.nwSpot = spotOf;
-  var nwEl = null, nwKey = '', nwPrev = {};
+  var nwEl = null, nwKey = '', nwPrev = {}, nwAt = 0, NW_EVERY = 0.25;
   UI.nwMin = false;
   function nextList() {
     var s = UI.s, on = UI.mode === 'play' && s && !s.over && (s.running || s.wave < s.waves);
@@ -145,19 +147,35 @@
       nwEl = document.createElement('div'); nwEl.id = 'nwl'; nwEl.className = 'nwl'; nwEl.setAttribute('role', 'list'); nwEl.hidden = true;
       $('wrap').appendChild(nwEl);
     }
+    if (L && L.live && !UI.liveCount) L = null;   // v1.251.6 Live bug counter off: the list shows between waves only
     if (!L) { if (nwKey) { nwEl.hidden = true; nwEl.innerHTML = ''; nwKey = ''; nwPrev = {}; } return; }
     var key = L.live + ':' + L.w + ':' + UI.nwMin + ':' + JSON.stringify(L.rows) + JSON.stringify(L.gates);
     if (key === nwKey) return;
     var fresh = !nwKey || nwKey.split(':')[0] !== String(L.live) || nwKey.split(':')[1] !== String(L.w);
-    nwKey = key;
+    // v1.251.6 tap freeze: during a wave the counts change with each kill; the list follows at most 4 times a second
+    // (0.25 s of play time a speed step; each frame calls this, so the last count still shows), never while a finger is
+    // down, and its Hide button is never rebuilt, so a tap never lands on a node that is gone by the time it lifts
+    var now = s.time || 0;
+    if (!fresh && L.live && (Math.abs(now - nwAt) < NW_EVERY * UI.speed || (UI.hands && UI.hands())) && nwKey.split(':')[2] === String(UI.nwMin)) return;
+    nwAt = now; nwKey = key;
     nwEl.hidden = false;
     nwEl.classList.toggle('live', L.live);
     nwEl.classList.toggle('min', UI.nwMin);
     nwEl.setAttribute('aria-label', listSay(L));
-    nwEl.innerHTML = '<div class="nw-hd"><b>' + (L.gates.length ? L.gates.map(function (g) { return '<i class="nw-g">' + g.g + '</i>' + g.n; }).join(' ') : L.n) +
-      '</b><button class="nw-x" type="button" aria-expanded="' + !UI.nwMin + '" aria-label="' + (UI.nwMin ? 'Show' : 'Hide') + ' the next wave list"><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true">' + (UI.nwMin ? NW_SVG.up : NW_SVG.down) + '</svg></span></button></div>' +
-      L.rows.map(nwRow).join('');
-    nwEl.querySelector('.nw-x').onclick = function () { UI.nwMin = !UI.nwMin; nextList(); };
+    var hd = nwEl.querySelector('.nw-hd'), x;
+    if (!hd) {
+      nwEl.innerHTML = '<div class="nw-hd"><b></b><button class="nw-x" type="button"><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></span></button></div>';
+      hd = nwEl.firstChild; hd.querySelector('.nw-x').onclick = function () { UI.nwMin = !UI.nwMin; nextList(); };
+    }
+    var head = L.gates.length ? L.gates.map(function (g) { return '<i class="nw-g">' + g.g + '</i>' + g.n; }).join(' ') : String(L.n);
+    if (hd.firstChild.innerHTML !== head) hd.firstChild.innerHTML = head;
+    x = hd.querySelector('.nw-x');
+    if (x.getAttribute('aria-expanded') !== String(!UI.nwMin)) {
+      x.setAttribute('aria-expanded', String(!UI.nwMin)); x.setAttribute('aria-label', (UI.nwMin ? 'Show' : 'Hide') + ' the next wave list');
+      x.querySelector('svg').innerHTML = UI.nwMin ? NW_SVG.up : NW_SVG.down;
+    }
+    [].slice.call(nwEl.querySelectorAll('.nw-row')).forEach(function (el) { el.remove(); });
+    nwEl.insertAdjacentHTML('beforeend', L.rows.map(nwRow).join(''));
     nwEl.querySelectorAll('canvas[data-k]').forEach(function (c) { if (window.BugPathLib && BugPathLib.icon) BugPathLib.icon(c, 'bug', c.dataset.k); });
     // a row whose count went down flashes once (no flash under reduced motion: the CSS turns it off)
     if (!fresh) nwEl.querySelectorAll('.nw-row').forEach(function (el) { if (nwPrev[el.dataset.k + ':' + el.dataset.h + el.dataset.c] > +el.dataset.n) el.classList.add('drop'); });

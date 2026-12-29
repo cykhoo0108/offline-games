@@ -79,7 +79,7 @@ const LINK = (x) => JSON.stringify(Object.assign({ v: 1, on: 1, coins: 120, life
       check(/Kite Week/.test(await c.page.textContent('#fsn-n')), tag + ' banner names Kite Week');
       check(/0 of 5/.test(await c.page.textContent('#fsn-s')) && /5 days left/.test(await c.page.textContent('#fsn-s')), tag + ' banner: 0 of 5, 5 days left');
       check(await c.page.isVisible('#fsd') && (await c.page.$$('#fsd svg g')).length >= 2, tag + ' top-bar drawing');
-      check(await c.page.$$eval('#fsn-g i', (a) => a.length) === 3, tag + ' banner shows 3 pieces');
+      check(await c.page.$$eval('#fsn-g i', (a) => a.length) === 4, tag + ' banner shows 4 pieces');   // v1.261.0 + the Pip Parade Kite String
       await c.noScroll(tag + ' Home in season');
       await shot(c.page, 'home-kite-' + W);
       // 5 wins in 3 groups (Stats records through OGLink)

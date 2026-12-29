@@ -1,9 +1,9 @@
-// Sea Battle screens, part 2 of 5: New game (mode) and setup (placing a fleet).
+// Sea Battle screens, part 2 of 6: New game (mode) and setup (placing a fleet).
 (function () {
   'use strict';
   var priv = window.SeaBattleUI;   // names shared between the screen parts (CODE-STRUCTURE.md)
   var sb = priv.st;
-  var $ = priv.$, P = priv.P, SB = priv.SB, SK = priv.SK, arrows = priv.arrows, cellFromPoint = priv.cellFromPoint,
+  var $ = priv.$, P = priv.P, Ps = priv.Ps, cpu = priv.cpu, SB = priv.SB, SK = priv.SK, arrows = priv.arrows, cellFromPoint = priv.cellFromPoint,
       defIcon = priv.defIcon, esc = priv.esc, msg = priv.msg, named = priv.named, newSeed = priv.newSeed,
       nm = priv.nm, paint = priv.paint, readRaw = priv.readRaw, save = priv.save, saveSet = priv.saveSet,
       sea = priv.sea, setBand = priv.setBand, setStyle = priv.setStyle, shipName = priv.shipName, size = priv.size,
@@ -36,20 +36,34 @@
   function mcIcon(w) {
     return '<svg class="mc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + sb.ICONS[w] + '</svg>';
   }
+  // Vs computer: the three levels, each with one line (seabattle-bot.js has how each plays).
+  var CPU_TEXT = {
+    easy: ['Easy', 'Shoots at random. Follows up a hit now and then.'],
+    fair: ['Fair', 'Hunts after a hit. Sometimes forgets.'],
+    sharp: ['Sharp', 'Hunts and thinks ahead. Still slips up.']
+  };
   function showChooser() {
     sb.screen = 'mode'; sb.viewer = 0; sb.targetSea = sb.ownSea = sb.setupSea = null;
     choice = readRaw();
     setBand(0, 'New game');
-    var c = SB.config(choice), sp = c.mode === 'special', tiny = choice.mode === 'tiny', dc = defCounts(choice);
+    var c = SB.config(choice), sp = c.mode === 'special', tiny = choice.mode === 'tiny', dc = defCounts(choice), vc = choice.opp === 'cpu';
     stage.innerHTML = '<div class="chooser" id="chooser">' +
+      '<fieldset class="opts" id="oppset"><legend>Play against</legend>' +
+        radio('opp', 'two', !vc, 'A friend', 'Two players pass one phone.') +
+        radio('opp', 'cpu', vc, 'The computer', 'You against the computer. Classic shots only.') +
+      '</fieldset>' +
+      '<fieldset class="opts" id="cpuset"' + (vc ? '' : ' hidden') + '><legend>Computer</legend>' +
+        SB.CPU.map(function (l) { return radio('cpu', l, choice.cpu === l, CPU_TEXT[l][0], CPU_TEXT[l][1]); }).join('') +
+      '</fieldset>' +
       '<fieldset class="modes"><legend class="sr-only">Mode</legend>' +
       '<label class="modecard"><input type="radio" name="mode" value="classic" id="m-classic"' + (sp || tiny ? '' : ' checked') + '>' + mcIcon('shot') +
         '<b>Classic</b><span>One square a shot. The game you know.</span></label>' +
-      '<label class="modecard"><input type="radio" name="mode" value="special" id="m-special"' + (sp ? ' checked' : '') + '>' + mcIcon('cross') +
+      '<label class="modecard" id="mc-special"><input type="radio" name="mode" value="special" id="m-special"' + (sp ? ' checked' : '') + (vc ? ' disabled' : '') + '>' + mcIcon('cross') +
         '<b>Special weapons</b><span>Each ship carries a weapon, drawn at random.</span></label>' +
       '<label class="modecard mc-wide"><input type="radio" name="mode" value="tiny" id="m-tiny"' + (tiny ? ' checked' : '') + '>' + TINY_IC +
         '<b>5 × 5 Classic</b><span>A quick game: 3 ships, one shot a turn, no weapons.</span></label>' +
       '</fieldset>' +
+      '<p class="tiny-line" id="cpuline"' + (vc ? '' : ' hidden') + '>The computer plays Classic and 5 × 5 Classic.</p>' +
       '<p class="tiny-line" id="tinyline"' + (tiny ? '' : ' hidden') + '>' + TINY_TEXT + '</p>' +
       '<fieldset class="opts" id="fleetset"' + (tiny ? ' hidden' : '') + '><legend>Fleet</legend>' +
         radio('fleet', 'classic', c.fleet === 'classic', '10 × 10', '5 ships: Carrier 5, Battleship 4, Cruiser 3, Submarine 3, Destroyer 2.') +
@@ -84,6 +98,12 @@
       else if (t.name === 'draw') o.draw = t.value;
       else if (t.name === 'def') o.defenses = t.value === 'on';
       else if (t.id === 'o-touch') o.touch = t.checked;
+      else if (t.name === 'opp') {
+        o.opp = t.value;
+        if (o.opp === 'cpu' && o.mode === 'special') { o.mode = 'classic'; $('m-classic').checked = true; }
+      } else if (t.name === 'cpu') o.cpu = t.value;
+      $('cpuset').hidden = $('cpuline').hidden = o.opp !== 'cpu';
+      $('m-special').disabled = o.opp === 'cpu';
       $('drawset').hidden = $('defset').hidden = o.mode !== 'special';
       $('fleetset').hidden = $('ruleset').hidden = o.mode === 'tiny';
       $('tinyline').hidden = o.mode !== 'tiny';
@@ -130,7 +150,7 @@
     var keep = sb.draft.slice(), old = sb.st.cfg;
     var dc = defCounts(choice);
     sb.st = SB.create(gameOpts({ fleet: choice.fleet, touch: choice.touch, mode: choice.mode, rule: choice.rule, draw: choice.draw, seed: newSeed(),
-      defenses: choice.defenses, mines: dc.mines, aa: dc.aa }));
+      defenses: choice.defenses, mines: dc.mines, aa: dc.aa, opp: choice.opp, cpu: choice.cpu }));
     sb.draft = old.fleet === sb.st.cfg.fleet && !keep.some(function (x) { return SB.check(keep, x, sb.st.cfg); }) ? keep : [];
     sb.ddraft = [];
     sb.sel = null; sb.rec = false;
@@ -139,6 +159,10 @@
     window.scrollTo(0, 0);
   }
   function rulesText(c) {
+    var vs = c.cpu ? 'Vs computer, ' + CPU_TEXT[c.cpu][0] + '. ' : '';
+    return vs + rulesBase(c);
+  }
+  function rulesBase(c) {
     if (c.fleet === 'tiny') return TINY_TEXT;
     var t = (c.fleet === 'small' ? 'Small fleet, 8 × 8' : '10 × 10') + '. ' + (c.mode === 'special' ? 'Special weapons' : 'Classic');
     t += c.touch ? '. Ships may touch' : '';
@@ -152,9 +176,9 @@
     sb.screen = 'setup'; sb.viewer = p; sb.aim = -1; sb.ghost = null; sb.drag = null;
     if (sb.sel && !SB.shipDef(sb.st.cfg, sb.sel)) sb.sel = null;
     if (!sb.sel) sb.sel = nextUnplaced();
-    setBand(p, P(p) + ', place your ships');
+    setBand(p, cpu() ? 'Place your ships' : P(p) + ', place your ships');
     stage.innerHTML = '<p class="msg" id="msg" role="status" aria-live="polite"></p>';
-    sb.setupSea = sea('own', P(p) + '\u2019s sea. Pick a ship, then tap where its front goes.');
+    sb.setupSea = sea('own', Ps(p) + ' sea. Pick a ship, then tap where its front goes.');
     stage.appendChild(sb.setupSea);
     var tray = document.createElement('div');
     tray.className = 'fleet-tray'; tray.id = 'tray';
@@ -193,7 +217,7 @@
     stage.appendChild(tools);
     var ready = document.createElement('button');
     ready.id = 'ready'; ready.type = 'button'; ready.className = 'btn primary ready';
-    ready.innerHTML = 'Ready: hide my ships';
+    ready.innerHTML = cpu() ? 'Ready: start the battle' : 'Ready: hide my ships';
     stage.appendChild(ready);
     if (special()) stage.insertBefore(loadoutEl(p), tools);
     var rl = document.createElement('p');
@@ -460,6 +484,7 @@
     if (!SB.setFleet(sb.st, p, sb.draft, defs)) { msg(sb.st.cfg.defenses ? 'Place every ship and defense first.' : 'Place every ship first.', 'bad'); return; }
     sb.draft = []; sb.ddraft = []; sb.sel = null; sb.vert = false;
     save();
+    if (cpu()) { priv.cpuStart(); return; }
     if (p === 0) showCover(1, 'pass', 'Player 1\u2019s ships are hidden. Player 2 places ships next.');
     else showCover(0, 'pass', 'Both fleets are hidden. Player 1 fires first.');
   }

@@ -341,6 +341,7 @@
     if (e.id === 'sting') return 'Sting: ' + e.n + (e.n === 1 ? ' die' : ' dice') + ' left, you lose ' + e.n + '.';
     if (e.id === 'greedy') return 'Greedy: ' + foe + ' steals ' + e.n + ' gold.';
     if (e.id === 'hextouch') return 'Hex Touch: you are Weak 1.';
+    if (e.id === 'dull') return 'Dull: your 1 lost ' + e.n + '.';   // v1.268.3
     if (e.id === 'hungry') return 'Hungry: ' + foe + ' heals ' + e.n + '.';
     if (e.id === 'grows') return 'Grows: its hits deal 1 more.';
     if (e.id === 'rage') return 'Rage: its hits deal ' + e.n + ' more.';

@@ -1,4 +1,4 @@
-// Minesweeper play screen. Boards, solver and codes live in tiptoe.js.
+// Mine Sweep play screen. Boards, solver and codes live in tiptoe.js.
 // A cell is 0 hidden, 1 open, 2 flagged. Tap opens (or flags in Flag mode); hold a
 // cell (or right-click) to flag; tap an open number with all its flags to open the rest.
 // The first tap goes on the ringed start cell, always a 0. Saves in og.tiptoe.v1,
@@ -18,7 +18,7 @@
   var overlay = $('overlay'), codeOv = $('code-ov'), codeInput = $('code-input'), codeErr = $('code-err');
   var codeEl = $('code'), dailyTag = $('daily-tag'), timerEl = $('timer'), captionEl = $('caption');
   var pauseBtn = $('pause'), pauseOv = $('pause-ov'), resumeBtn = $('resume'), liveEl = $('pause-live');
-  var mainEl = document.querySelector('main');
+  var mainEl = document.querySelector('main'), wrapEl = document.querySelector('.tt-wrap');
 
   var S = null, B = null, cells = [], cur = 0;
   var runningSince = 0, lastSaved = 0, toastTimer = 0, press = null;
@@ -41,15 +41,18 @@
   // The field fits the screen width (and most of its height): no zoom, no pan.
   function fit() {
     var w = B.w, h = B.h;
-    var availW = Math.min(520, (mainEl.clientWidth || window.innerWidth) - 8);
-    var availH = Math.max(300, (window.innerHeight || 700) - 210);
+    // v1.262.0: on an iPad held sideways css/wide.css makes <main> a grid with the field in a left column
+    // (.wide-board, stretched to the column); the field then fills that column and the height, with bigger cells.
+    var wide = getComputedStyle(mainEl).display === 'grid';
+    var availW = wide ? wrapEl.clientWidth - 8 : Math.min(520, (mainEl.clientWidth || window.innerWidth) - 8);
+    var availH = wide ? (window.innerHeight || 700) - 140 : Math.max(300, (window.innerHeight || 700) - 210);
     var cell;
     if (B.hex) {
       cell = Math.min(availW / (w + 0.5), availH / ((h - 1) * 0.866 + 1.155));
     } else {
       cell = Math.min(availW / w, availH / h);
     }
-    cell = Math.max(20, Math.min(44, Math.floor(cell)));
+    cell = Math.max(20, Math.min(wide ? 72 : 44, Math.floor(cell)));
     boardEl.style.setProperty('--cell', cell + 'px');
     if (B.hex) {
       var hh = cell * 1.1547, step = hh * 0.75;
@@ -364,7 +367,7 @@
   function share(text) {
     var url = new URL('./?p=' + S.code, location.href).href;
     if (navigator.share) {
-      navigator.share({ title: 'Minesweeper ' + S.code, text: text, url: url }).catch(function () { /* cancelled */ });
+      navigator.share({ title: 'Mine Sweep ' + S.code, text: text, url: url }).catch(function () { /* cancelled */ });
       return;
     }
     var all = text + ' ' + url;
@@ -401,9 +404,9 @@
   $('ov-again').addEventListener('click', function () { newGame(S.code, S.daily); });
   $('ov-close').addEventListener('click', hideOverlay);
   $('ov-share').addEventListener('click', function () {
-    share('I cleared Minesweeper ' + S.code + ' (' + levelName(B) + ') in ' + fmt(S.elapsed) + '. Can you beat it?');
+    share('I cleared Mine Sweep ' + S.code + ' (' + levelName(B) + ') in ' + fmt(S.elapsed) + '. Can you beat it?');
   });
-  $('share').addEventListener('click', function () { share('Play Minesweeper board ' + S.code + ' with me.'); });
+  $('share').addEventListener('click', function () { share('Play Mine Sweep board ' + S.code + ' with me.'); });
   $('daily').addEventListener('click', function () {
     var now = new Date();
     playCode(T.dailyCode(curLevel(), curHex(), now), T.dateKey(now));

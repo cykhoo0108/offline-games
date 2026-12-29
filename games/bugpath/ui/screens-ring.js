@@ -105,7 +105,7 @@
     if (!pnEl) { pnEl = document.createElement('div'); pnEl.id = 'pnew'; pnEl.className = 'pnew'; pnEl.setAttribute('role', 'note'); pnEl.setAttribute('aria-labelledby', 'pnew-h'); $('wrap').appendChild(pnEl); }
     pnEl.innerHTML = '<h3 id="pnew-h">New on this stage</h3>' + nw.map(function (p) {
       return '<p class="pnr" data-k="' + p.id + '"><canvas width="60" height="60" data-place="' + p.id + '" aria-hidden="true"></canvas><span><b>' + esc(p.name) + '</b>' + esc(p.tip()) + '</span></p>'; }).join('') +
-      '<p class="pnx">It goes at your first tap or wave.</p>';
+      (UI.firstTip ? '<p class="pnt">' + esc(UI.firstTip) + '</p>' : '') + '<p class="pnx">It goes at your first tap or wave.</p>';   // v1.268.0 an extra map's first-play tip
     pnEl.hidden = false; UI.bugNewClose();   // review fix 1: this card goes first (the wave's tips stay in the list and for screen readers)
     pnEl.querySelectorAll('canvas[data-place]').forEach(function (c) { if (window.BugPathLib && BugPathLib.icon) BugPathLib.icon(c, 'place', c.dataset.place); });
     // top or bottom of the board: the first that misses the next-wave list (and the toast at the top)

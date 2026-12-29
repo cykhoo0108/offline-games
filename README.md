@@ -23,10 +23,11 @@ The home shows the player's own list, **My games**. **Categories** lists every g
 | CalcuDoku | Number grids | [games/calcudoku/README.md](games/calcudoku/README.md) | Cages with a target and + − × ÷; 4 × 4 to 7 × 7 with notes, codes, daily, timer and pause. |
 | Futoshiki | Number grids | [games/futoshiki/README.md](games/futoshiki/README.md) | < and > signs; 4 × 4 to 7 × 7 with notes, codes, daily, timer and pause. |
 | Skyscrapers | Number grids | [games/skyscrapers/README.md](games/skyscrapers/README.md) | Edge clues count the towers you see; 4 × 4 to 7 × 7 with notes, codes, daily, timer and pause. |
-| Minesweeper | Number grids | [games/tiptoe/README.md](games/tiptoe/README.md) | Find the hidden hazards by the numbers; every board is no-guess; square or hex, three levels, codes, daily. |
+| Mine Sweep | Number grids | [games/tiptoe/README.md](games/tiptoe/README.md) | Find the hidden hazards by the numbers; every board is no-guess; square or hex, three levels, codes, daily. |
 | Nonogram | Picture puzzles | [games/nonogram/README.md](games/nonogram/README.md) | Paint the hidden picture from row and column clues; 80 of our own pictures plus endless random patterns, 5 × 5 to 15 × 15. |
 | Dot Lanes | Picture puzzles | [games/dotlanes/README.md](games/dotlanes/README.md) | Join each pair of matching dots; lanes never cross and fill every cell; 50 levels 5 × 5 to 9 × 9, one answer each, a Daily, Undo, Hint. |
 | Spot the Difference | Picture puzzles | [games/spotdiff/README.md](games/spotdiff/README.md) | Find what changed between two drawn pictures; 8 themes in two looks (Ink Sketch, Halftone Line), picture codes, a Daily, Hint. |
+| Pip Picnic | Picture puzzles | [games/pippicnic/README.md](games/pippicnic/README.md) | Ant-swarm colour order puzzle: tap a nest and its ants eat every pixel of their colour they can reach (other colours are walls); one swarm a nest, so a half-hidden colour strands crumbs; 5 test levels from Nonogram pictures, Undo, Retry, Hint; light only. |
 | Hidden Sums | Maths puzzles | [games/hidden/README.md](games/hidden/README.md) | Fill in a long division or multiplication. |
 | Letter Sums | Maths puzzles | [games/letters/README.md](games/letters/README.md) | Crack the digits of a letter addition; four levels, hints, codes, daily, an optional no-solution twist. |
 | Target Sums | Maths puzzles | [games/target/README.md](games/target/README.md) | Six numbers, one target: combine them with + − × ÷ to hit it exactly; Easy and Hard, codes, daily, show answer. |
@@ -38,7 +39,7 @@ The home shows the player's own list, **My games**. **Categories** lists every g
 | Middle Letter | Word games | [games/hive/README.md](games/hive/README.md) | Make words from seven letters, always using the centre one; ranks, hints. |
 | Codewords | Word games | [games/codewords/README.md](games/codewords/README.md) | A crossword with no clues: each number is one letter; 9 × 9 to 13 × 13. |
 | Word Hunt | Word games | [games/wordhunt/README.md](games/wordhunt/README.md) | Trace words on a 4 × 4 or 5 × 5 letter grid; 2 or 3 minutes, or relaxed. |
-| FreeCell | Card games | [games/suitsort/README.md](games/suitsort/README.md) | 52 cards, 8 columns, 4 spare cells: sort each suit home A to K; tap or drag, undo, deal codes, daily, every deal winnable. |
+| Free Cells | Card games | [games/suitsort/README.md](games/suitsort/README.md) | 52 cards, 8 columns, 4 spare cells: sort each suit home A to K; tap or drag, undo, deal codes, daily, every deal winnable. |
 | Crazy Eights | Card games | [games/eights/README.md](games/eights/README.md) | Match suit or rank, 8s are wild and name a suit; vs 1-3 computers (Easy, Medium, Hard) or 2 players on one phone with a pass screen; to 100 or one round. |
 | Golf | Card games | [games/golf/README.md](games/golf/README.md) | Clear 7 columns of 5 by playing cards one rank up or down onto the waste; draw from 16; lowest score wins; hint, daily, 9 holes, every deal can be cleared. |
 | Spider | Card games | [games/spider/README.md](games/spider/README.md) | 104 cards, 10 columns: build K to A runs of one suit; 1, 2 or 4 suits, tap or drag, deal, hint, undo, score, deal codes, a daily per level. |
@@ -48,6 +49,7 @@ The home shows the player's own list, **My games**. **Categories** lists every g
 | Pip Flip | Card games | [games/pipflip/README.md](games/pipflip/README.md) | Push your luck: flip or stay, a second number is a bust, seven different numbers end the round; 62-card deck with Spare, Gust, Nap, Peek and bonus cards; Thorny mode (v1.216.0) adds 11 mean cards (Pinch, Knock, Nudge, Thorns, Sweep 7, Twin 12); 2-4 players on one phone, each a person or an Easy / Medium / Hard bot; to 100, 150 or 200. |
 | Pip Rails | Card games | [games/piprails/README.md](games/piprails/README.md) | Flip and draw (v1.206.0: 5 maps, banner setup): 4 rail lines on one of 5 maps: our own Peninsular Malaysia (13 districts, 1-stop corners, gaps the track runs through, KL Sentral, 8 landmarks, flyovers) or 4 worlds of our own with a new rule each (arena runs, bridges with a toll, two gates, moving stairs), Paris-style scoring; tap a score row to see it on the map; a Library of every icon; Solo, or many phones with no link: a host flips (Flip only or Flip + play) and players tap the card; Normal or Quick Click; 2 shared goals. Light only. |
 | Pip Atlas | Card games | [games/pipatlas/README.md](games/pipatlas/README.md) | Flip and draw a map: each card is a shape to draw on your own 11 x 11 map (2 maps, Green Vale and Misty Isles); 4 seasons score 2 of 4 goal cards each, coins and moles; Solo (beat the target), Pass the phone, or a Host phone and Player phones with one code; Today's map. Light only. |
+| Pip Delve | Card games | [games/pipdelve/README.md](games/pipdelve/README.md) | A solo dungeon in one 44-card deck (the rules of Scoundrel by Zach Gage and Kurt Bieg; our own name, words and art): rooms of 4, pick 3, fight monsters bare-handed or with a weapon that dulls, one potion a room heals, run past a room (not twice in a row). Daily deal, deal codes, Easy (25 health, no monster Aces). |
 | 2048 | Quick play | [games/2048/README.md](games/2048/README.md) | Swipe or arrow keys, best score, undo once. |
 | Snake | Quick play | [games/snake/README.md](games/snake/README.md) | Swipe or keys, three speeds, walls or wrap, pause. |
 | Hem In | Quick play | [games/fence/README.md](games/fence/README.md) | Fence the runner in on a hex board before it gets out; board codes, daily, Easy and Hard, one Undo. |
@@ -129,6 +131,7 @@ tools/pipflip-sim.js    Pip Flip deck check: our number table vs n copies of n (
 tools/piprails-starts.js Pip Rails start-area audit (every map and start; startfix.js and startpick.js fix and pick starts) (not shipped)
 tools/piprails-sim.js    Pip Rails balance: a careful greedy solo bot plays seeded games (--map <id> [--stairs random] --games 200 --jobs 2 [--goals]): mean, bands, first pencil, best-line routes, the map rule (not shipped)
 tools/pipatlas-sim.js    Pip Atlas solo targets: the casual bot (tools/pipatlas-bot.js) on every goal set of both maps (200 --jobs 2 [--write] [--skill careful]) (not shipped)
+tools/pipdelve-sim.js    Pip Delve win % for the beginner, casual and careful bots (tools/pipdelve-bot.js) on Normal and Easy (500 [--slip 0.15]) (not shipped)
 tools/piphatch-sim.js   Pip Hatchery balance: casual and careful bots (tools/piphatch-bot.js) on both maps and the starter deal; solo targets (300 [--write] [--seats]) (not shipped)
 tools/pipparade-sim.js   Pip Parade balance: the bot (tools/pipparade-bot.js) plays each stage with each charm (not shipped)
 tools/pipparade-casual-sim.js  Pip Parade v1.187.0: a casual first-time bot (tools/pipparade-casual.js), careers, set search (not shipped)
@@ -333,7 +336,7 @@ opens today's puzzle.)
 **Categories v2 (v1.122.0).** At the top, a sticky row: a search box (`Search 43 games`) and a list / grid
 switch. Typing searches **every** game (a chosen chip goes back to All): name starts first, then word starts
 in the name, then the sub line, the Chinese name and a short hidden tag list (`TAGS` in `js/menu/games.js`, e.g.
-`patience` for Klondike, Spider, FreeCell, Golf; `chess`; maths topics; `2 players`). No case, no accents.
+`patience` for Klondike, Spider, Free Cells, Golf; `chess`; maths topics; `2 players`). No case, no accents.
 `/` jumps to the box, Esc or the × clears it, Enter with one match opens it, no match shows "No games for
 …" and **Clear search**. Under it, chips (`All 43`, then the groups with counts, `Menu.CHIPS`) in one row
 that slides sideways; tapping one clears the search. **Recently played** (All, empty search only) shows the

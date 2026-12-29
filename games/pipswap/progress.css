@@ -42,3 +42,5 @@
 .pmenu .panel .col[hidden] { display: none; }
 .pmenu .panel .col .btn { width: 100%; }
 .pmenu .panel p { margin: 6px 0 0; }
+/* v1.268.1 Replay new boards: the confirm sheet (ui/replay.js), the Menu's panel look */
+.rpl .panel .sm { margin-top: 8px; }

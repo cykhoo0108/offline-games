@@ -13,9 +13,11 @@
   <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="klondike.css">
   <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/card-backs.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -28,13 +30,13 @@
     <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
     <h1>Klondike</h1>
   </header>
-  <main class="klondike">
+  <main class="klondike wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Deal <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="counts" class="counts">Moves 0 &middot; Score 0</span>
     </div>
-    <div class="play-wrap">
+    <div class="play-wrap wide-board">
       <div id="board" class="board no-zoom" aria-label="Cards">
         <div class="top">
           <div class="slot stock" data-pile="7" role="button" tabindex="0" aria-label="Stock"><svg class="mark redeal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
@@ -124,6 +126,8 @@
   <p id="status" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
+  <script defer src="../../js/sfx.js"></script>
   <script defer src="klondike.js"></script>
   <script defer src="klondike-ui.js"></script>
   <script defer src="../../js/more.js"></script>
@@ -134,8 +138,11 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
   <script defer src="../../js/collect-art.js"></script>
   <script defer src="../../js/collect-art6.js"></script>
   <script defer src="../../js/look-row.js"></script>

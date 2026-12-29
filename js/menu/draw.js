@@ -9,7 +9,8 @@
       chipGames = priv.chipGames, dailyDone = priv.dailyDone, get = priv.get, inProgress = priv.inProgress,
       isNew = priv.isNew, markSeen = priv.markSeen, mine = priv.mine, moveGame = priv.moveGame, put = priv.put,
       recentGames = priv.recentGames, removeGame = priv.removeGame, score = priv.score, search = priv.search,
-      setHidden = priv.setHidden, streak = priv.streak, OWN = priv.OWN, infoBtn = priv.infoBtn;
+      setHidden = priv.setHidden, streak = priv.streak, OWN = priv.OWN, infoBtn = priv.infoBtn,
+      HOME_MAX = priv.HOME_MAX, moreMine = priv.moreMine;
   // ---- drawing (index.html only) ----
   var ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CROSS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -42,8 +43,10 @@
     return t;
   }
 
-  // My games: two cards a row. Edit turns them into rows with up, down and Remove.
-  var editing = false;
+  // My games: two cards a row. Edit turns them into rows with up, down and Move to More.
+  // v1.259.0: at most HOME_MAX, with "N of 12" by the title; the More games button counts the rest.
+  // The first Home draw of a page load plays the ripple (js/menu/ripple.js).
+  var editing = false, rippled = false;
   function drawMine(doc, focus) {
     var host = doc.getElementById('mine-list'), edit = doc.getElementById('mine-edit');
     if (!host) return;
@@ -56,8 +59,10 @@
       edit.textContent = editing ? 'Done' : 'Edit';
       edit.setAttribute('aria-pressed', String(editing));
     }
-    var empty = doc.getElementById('mine-empty');
+    var empty = doc.getElementById('mine-empty'), cnt = doc.getElementById('mine-n'), mn = doc.getElementById('more-n');
     if (empty) empty.hidden = !!list.length;
+    if (cnt) cnt.textContent = list.length + ' of ' + HOME_MAX;
+    if (mn) mn.textContent = String(GAMES.length - list.length);
     list.forEach(function (id, i) {
       var g = byId(id), li = el(doc, 'li');
       li.setAttribute('data-game', id);
@@ -79,7 +84,7 @@
         li.insertAdjacentHTML('beforeend', g.icon);
         li.appendChild(el(doc, 'span', 'm-name', g.name));
         var up = btn(doc, 'm-btn m-up', 'Move ' + g.name + ' up', UP), down = btn(doc, 'm-btn m-down', 'Move ' + g.name + ' down', DOWN);
-        var rm = btn(doc, 'm-btn m-rm', 'Remove ' + g.name + ' from My games', CROSS);
+        var rm = btn(doc, 'm-btn m-rm', 'Move ' + g.name + ' to More games', CROSS);
         up.disabled = i === 0;
         down.disabled = i === list.length - 1;
         up.addEventListener('click', function () { moveGame(id, -1); drawMine(doc, { id: id, act: 'm-up' }); });
@@ -106,6 +111,11 @@
     }
     drawStreaks(doc);
     if (priv.drawUpdates) priv.drawUpdates(doc);
+    var vm = doc.getElementById('view-mine');
+    if (!rippled && !editing && list.length && vm && !vm.hidden) {
+      rippled = true;
+      if (priv.ripple) priv.ripple(host.children);
+    }
   }
 
   // Categories (v1.122.0): a sticky search row with the list / grid switch, group chips with counts,
@@ -119,7 +129,7 @@
   var TICK3 = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   // Where a long one-word name may break in a 3-across tile (a soft hyphen).
   var BRK = { skyscrapers: 'Sky\u00ADscrapers', calcudoku: 'Calcu\u00ADDoku', futoshiki: 'Futo\u00ADshiki', nonogram: 'Nono\u00ADgram',
-    klondike: 'Klon\u00ADdike', codewords: 'Code\u00ADwords', tiptoe: 'Mine\u00ADsweeper', spotdiff: 'Spot the Differ\u00ADence' };
+    klondike: 'Klon\u00ADdike', codewords: 'Code\u00ADwords', spotdiff: 'Spot the Differ\u00ADence' };
   function calm() { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
   function plural(n) { return n === 1 ? '1 game' : n + ' games'; }
 
@@ -235,7 +245,7 @@
     a.setAttribute('data-game', g.id);
     a.insertAdjacentHTML('beforeend', g.icon);
     a.addEventListener('click', function () { markSeen(g.id); });
-    var label = (have ? 'Remove ' + g.name + ' from' : 'Add ' + g.name + ' to') + ' My games', b;
+    var label = (have ? 'Unpin ' + g.name + ' from' : 'Pin ' + g.name + ' to') + ' Home', b;
     if (grid) {
       a.appendChild(el(doc, 'span', 'cv-name', BRK[g.id] || g.name));
       if (nw || day) {
@@ -250,7 +260,7 @@
       if (day) { var h = t.querySelector('h3'); h.insertAdjacentHTML('beforeend', ' ' + DAY); h.appendChild(el(doc, 'span', 'vh', ', daily not done today')); }
       a.appendChild(t);
       b = btn(doc, 'c-add' + (have ? ' on' : ''), label, have ? '' : PLUS);
-      b.appendChild(el(doc, 'span', null, have ? 'Remove' : 'Add'));
+      b.appendChild(el(doc, 'span', null, have ? 'Unpin' : 'Pin'));
     }
     var info = grid ? null : infoBtn(doc, g, function () { drawCats(doc); });
     b.setAttribute('data-game', g.id);
@@ -258,7 +268,8 @@
     b.addEventListener('click', function () {
       var on = mine().indexOf(g.id) < 0;
       if (on) addGame(g.id); else removeGame(g.id);
-      catsToast(doc, on ? 'Added ' + g.name + ' to My games' : 'Removed ' + g.name + ' from My games');
+      var bm = on && priv.bumped ? byId(priv.bumped) : null;
+      catsToast(doc, on ? 'Pinned ' + g.name + ' to Home' + (bm ? '. ' + bm.name + ' moved to More' : '') : 'Moved ' + g.name + ' to More');
       drawCats(doc, g.id);
     });
     li.appendChild(a);
@@ -355,10 +366,13 @@
       else {
         var oe = el(doc, 'div', 'cv-empty');
         oe.appendChild(el(doc, 'p', 'cv-e1', cv.chip === 'mine' ? 'No games in My games yet' : 'No games played yet'));
-        oe.appendChild(el(doc, 'p', 'cv-e2', cv.chip === 'mine' ? 'Tap Add, or the star in a game’s info, to keep it here.' : 'Games you open show here, latest first.'));
+        oe.appendChild(el(doc, 'p', 'cv-e2', cv.chip === 'mine' ? 'Tap Pin, or the star in a game’s info, to keep up to 12 on Home.' : 'Games you open show here, latest first.'));
         host.appendChild(oe);
       }
     } else {
+      // v1.259.0 More games: the player's own other games first (All, no search).
+      var kept = cv.chip === 'all' ? moreMine().map(byId) : [];
+      if (kept.length) host.appendChild(catBlock(doc, 'kept', 'Your other games', kept.length, kept, list));
       GROUPS.forEach(function (gr) {
         if (cv.chip !== 'all' && cv.chip !== gr.id) return;
         var games = chipGames(gr.id);
@@ -569,7 +583,7 @@
 
   var Menu = { GROUPS: GROUPS, GAMES: GAMES, RECENT_KEY: RECENT_KEY, MINE_KEY: MINE_KEY, DEFAULT_MINE: DEFAULT_MINE,
     CATS_KEY: CATS_KEY, CHIPS: CHIPS, OWN: OWN, TAGS: TAGS, search: search, score: score, chipGames: chipGames, recentGames: recentGames, ago: ago, catsPrefs: catsPrefs,
-    mine: mine, addGame: addGame, removeGame: removeGame, moveGame: moveGame, isNew: isNew, markSeen: markSeen, HIDE_KEY: HIDE_KEY, inProgress: inProgress, setHidden: setHidden };
+    mine: mine, moreMine: moreMine, HOME_MAX: HOME_MAX, bumped: function () { return priv.bumped || null; }, addGame: addGame, removeGame: removeGame, moveGame: moveGame, isNew: isNew, markSeen: markSeen, HIDE_KEY: HIDE_KEY, inProgress: inProgress, setHidden: setHidden };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Menu;
   else {

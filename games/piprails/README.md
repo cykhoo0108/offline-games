@@ -136,6 +136,9 @@ Realms B (Ketupat 9 of 11 in the east) with 4 shape swaps each (`ver: 2`).
 shortcuts": a score without the wild card). The world chooser shows them in the world's Solo progress and a button opens the list; the final score
 ticks the met ones (a pop on new ones). Logic `logic/quests.js`, UI `ui/quests.js`; tuned with
 `tools/piprails-sim.js --casual [--nowild]`. Rates and the list: `offline-apps-design/next-station/quests/README.md`.
+v1.255.1: a Night map asks its own number on 17 quests (`R.QUESTS_B`; `R.quests('<id>b')` gives them, words too), where
+the casual bot met it far more or less often on Night than on Day; the record stays the world's. The Quests button
+shows the side picked. Rates before and after: `offline-apps-design/next-station/quests/night/README.md`.
 
 ## Solo progress (v1.225.0)
 

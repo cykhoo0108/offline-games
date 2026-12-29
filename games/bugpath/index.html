@@ -13,12 +13,16 @@
   <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/menus.css">
   <link rel="stylesheet" href="css/extras.css">
   <link rel="stylesheet" href="css/progress.css">
   <link rel="stylesheet" href="css/pantry.css">
+  <link rel="stylesheet" href="css/xmaps.css">
+  <link rel="stylesheet" href="../../css/look-row.css">
+  <link rel="stylesheet" href="../../css/looks9.css">
 </head>
 <body>
   <!-- v1.103.0 Home (design bug-path-2/home): its own page. The stage page (header.bar, main.bp) is hidden here. -->
@@ -36,6 +40,7 @@
       </div>
     </div>
     <div class="hbody" id="home-body"></div>
+    <div class="looks lk-page" data-look-game="bugpath" data-look-key="og.bugpath.looks.v1" data-look-rec="bugpath"></div>
     <p id="home-toast" class="htoast" role="status"></p>
   </section>
   <!-- How to play + keys: the ? on Home and in the pause menu (v1.103.0). -->
@@ -113,6 +118,7 @@
           <button id="restartp" class="btn" type="button" hidden>Restart stage</button>
           <button id="libp" class="btn" type="button" hidden>Library</button>
           <button id="helpp" class="btn" type="button" hidden>How to play</button>
+          <button id="livecp" class="btn" type="button" hidden aria-pressed="true" title="The bugs-left list counts down during a wave. Off: it shows between waves only.">Live bug counter: On</button>
         </div>
       </div>
       <p id="toast" class="toast bp-toast" role="status"></p>
@@ -136,16 +142,20 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
   <script defer src="../../js/mode-gate.js"></script>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
+  <script defer src="../../js/sfx.js"></script>
   <script defer src="data/towers.js"></script>
   <script defer src="data/effects.js"></script>
   <script defer src="data/bugs.js"></script>
   <script defer src="data/worlds.js"></script>
   <script defer src="data/pantry.js"></script>
+  <script defer src="data/extra.js"></script>
   <script defer src="data/themes.js"></script>
   <script defer src="data/tree.js"></script>
   <script defer src="logic/core.js"></script>
@@ -180,12 +190,20 @@
   <script defer src="ui/challenge.js"></script>
   <script defer src="ui/progress.js"></script>
   <script defer src="ui/pantry.js"></script>
+  <script defer src="ui/extra.js"></script>
   <script defer src="ui/home.js"></script>
   <script defer src="ui/main.js"></script>
   <script defer src="ui/library.js"></script>
   <script defer src="ui/library-tabs.js"></script>
   <script defer src="ui/library-cards.js"></script>
   <script defer src="ui/library-anim.js"></script>
+  <script defer src="ui/looks.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
+  <script defer src="../../js/collect-art.js"></script>
+  <script defer src="../../js/collect-art9.js"></script>
+  <script defer src="../../js/look-row.js"></script>
+  <script defer src="../../js/looks-auto.js"></script>
 </body>
 </html>

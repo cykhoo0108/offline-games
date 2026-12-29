@@ -84,10 +84,18 @@ function saveOf(won) {   // stages 1..won all won with 20 lives
       await p.click('.wcar .ptw'); await sleep(300);
       const K = await p.evaluate(() => ({ mode: BugPath.ui.mode, marks: !!document.querySelector('.mkg'), wide: document.documentElement.scrollWidth <= innerWidth }));
       check(K.mode === 'kit' && !K.marks, `${tag}: a tap opens the loadout, no Swarm marks (${K.mode})`);
+      const KR = await p.evaluate(() => ({ req: document.querySelectorAll('.kitb.req').length, must: /Must take/.test(document.getElementById('maps').textContent),
+        runs: [...document.querySelectorAll('.ptruns .run')].map((b) => b.dataset.ch + ':' + b.getAttribute('aria-checked')),
+        small: [...document.querySelectorAll('.ptruns .run')].filter((b) => b.getBoundingClientRect().height < 44 || b.getBoundingClientRect().width < 44).length,
+        tiny: [...document.querySelectorAll('.ptruns *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length }));
+      check(!KR.req && !KR.must, `${tag}: no Must take row on the Pantry loadout (${KR.req})`);
+      check(KR.runs.join() === ':true,rush:false,shelf:false,purse:false,one:false,boss:false', `${tag}: the Run list: Raid picked, 5 challenges (${KR.runs})`);
+      check(!KR.small && !KR.tiny, `${tag}: run rows 44 px, text 12 px or more (${KR.small} ${KR.tiny})`);
+      await shot(p, 'after-kit-' + W);
       await p.click('#go'); await sleep(300);
       const P = await p.evaluate(() => { const s = BugPath.ui.s; return { mode: BugPath.ui.mode, map: s.map, endless: s.endless, waves: s.waves === Infinity, kit: s.kit.slice(), wave: document.getElementById('wave').textContent, start: document.getElementById('start').textContent, wide: document.documentElement.scrollWidth <= innerWidth }; });
       check(P.mode === 'play' && P.map === 31 && P.endless && P.waves, `${tag}: Start plays Pantry Raid, endless (${P.mode} ${P.map})`);
-      check(P.kit.indexOf('tack') >= 0 && P.kit.indexOf('pepper') >= 0, `${tag}: the Kitchen's Tack and Pepper come (${P.kit})`);
+      check(P.kit.length === 6 && !(P.kit.indexOf('tack') >= 0 && P.kit.indexOf('pepper') >= 0) && !P.req, `${tag}: v1.255.0 no must-take towers: a free pick of 6 (${P.kit})`);
       check(P.wave === '0' && !/ of /.test(P.start), `${tag}: HUD has no wave end (${P.wave} / ${P.start})`);
       check(P.wide, `${tag}: play: no sideways scroll`);
       // 3 waves held, then a loss
@@ -125,6 +133,29 @@ function saveOf(won) {   // stages 1..won all won with 20 lives
       await p.click('#again'); await sleep(400); await toWorlds(p);
       C = await card(p);
       check(C && /wave 3/.test(C.best) && /2 runs/.test(C.best), `${tag}: the card shows best wave 3, 2 runs (${C && C.best})`);
+      // ---- v1.255.0 a challenge: One Jar (1 tower), its goal held, the jar
+      await p.click('.wcar .ptw'); await sleep(300);
+      await p.click('.ptruns .run[data-ch="one"]'); await sleep(200);
+      const J = await p.evaluate(() => ({ pick: document.querySelectorAll('#kitg-pick .kitb[aria-pressed="true"]').length, go: document.getElementById('go').textContent, on: document.querySelector('.ptruns .run[aria-checked="true"]').dataset.ch, wide: document.documentElement.scrollWidth <= innerWidth }));
+      check(J.pick === 1 && J.go === 'Start \u00b7 One Jar' && J.on === 'one' && J.wide, `${tag}: One Jar: the pick trims to 1, Start names it (${J.pick} ${J.go})`);
+      await shot(p, 'after-one-' + W);
+      await p.click('#go'); await sleep(300);
+      const J2 = await p.evaluate(() => {
+        const ui = BugPath.ui, s = ui.s, out = { pch: s.pch, kit: s.kit.length, map: s.map, text: '' };
+        s.lives = 999; ui.start(); for (let i = 0; i < 400 && ui.s.running; i++) ui.step(200);
+        ui.s.wave = BugPath.pchOf('one').goal; ui.start(); ui.s.lives = 1; for (let i = 0; i < 400 && ui.mode === 'play'; i++) ui.step(200);
+        out.goal = BugPath.pchOf('one').goal; out.mode = ui.mode; out.rec = JSON.parse(localStorage.getItem('og.bugpath.pantry.v1')); out.text = document.getElementById('maps').textContent;
+        out.jar = !!document.querySelector('.ptwon .ptj.on'); out.wide = document.documentElement.scrollWidth <= innerWidth;
+        return out;
+      });
+      check(J2.pch === 'one' && J2.kit === 1 && J2.map === 31, `${tag}: the run is One Jar with 1 tower (${J2.pch} ${J2.kit})`);
+      check(J2.mode === 'over' && J2.rec.ch.one && J2.rec.ch.one.jar === 1 && J2.rec.ch.one.best === J2.goal && J2.rec.best === 3 && J2.rec.runs === 2, `${tag}: goal held: the jar, its own best; the Raid's best unchanged (${JSON.stringify(J2.rec)})`);
+      check(/Goal held/.test(J2.text) && J2.jar && J2.wide, `${tag}: the end panel shows the jar`);
+      await shot(p, 'after-jar-' + W);
+      await p.click('#again'); await sleep(400); await toWorlds(p);
+      const JC = await p.evaluate(() => ({ n: (document.querySelector('.wcar .ptw .ptjn') || {}).textContent, on: document.querySelectorAll('.wcar .ptw .ptjars .ptj.on').length }));
+      check(JC.n === 'Jars 1 of 5' && JC.on === 1, `${tag}: the card shows 1 jar (${JC.n})`);
+      await shot(p, 'after-card-jar-' + W);
       await c.close();
     }
   } catch (e) { failures++; console.log('FAIL exception ' + (e && e.stack || e)); }

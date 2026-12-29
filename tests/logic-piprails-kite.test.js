@@ -44,7 +44,7 @@ test('wind lanes: a link along a lane row scores +2 a square; across a lane, off
 
 test('Kite Coast quests: 8, two easy, five some tries, one hard; the lane stats count squares', () => {
   const q = R.quests('kite');
-  assert.equal(q.length, 8); assert.deepEqual(R.quests('kiteb'), q);
+  assert.equal(q.length, 8); assert.deepEqual(R.quests('kiteb').map((x) => x.id + x.k + x.tier), q.map((x) => x.id + x.k + x.tier));   // v1.255.1: Night has some numbers of its own
   assert.deepEqual(q.map((x) => x.tier).sort().join(''), '11222223');
   assert.ok(q.some((x) => x.k === 'lanes') && q.some((x) => x.k === 'laneLine'));
   R.use('kite');

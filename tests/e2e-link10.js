@@ -71,7 +71,7 @@ const LINK = (x) => JSON.stringify(Object.assign({ v: 1, on: 1, coins: 40, life:
         await c.put({ 'og.link.v1': LINK() });
         await c.go(BASE + 'passport/'); await sleep(400);
         const tabs = await c.page.$$eval('#pp-top [role="tab"]', (b) => b.map((x) => x.textContent.trim()));
-        check(JSON.stringify(tabs.map((x) => x.replace(/\s*\d*$/, ''))) === '["Stamps","Collection","Links"]', tag + ': 3 tabs Stamps, Collection, Links: ' + tabs);
+        check(JSON.stringify(tabs.map((x) => x.replace(/\s*\d*$/, ''))) === '["Stamps","Collection","Links","History"]', tag + ': 4 tabs Stamps, Collection, Links, History (v1.252.0): ' + tabs);
         await c.page.click('#pp-tab-l'); await sleep(300);
         check(await c.page.isVisible('#lb') && !(await c.page.isVisible('#cl')) && !(await c.page.isVisible('#pp-page')), tag + ': Links shows alone');
         check(/#links$/.test(c.page.url()), tag + ': #links in the address');
@@ -86,7 +86,7 @@ const LINK = (x) => JSON.stringify(Object.assign({ v: 1, on: 1, coins: 40, life:
         if (W === 390 && theme === 'light') { await shot(c.page, 'links-new-' + W + '-' + theme); }
         // arrows on the top tabs
         await c.page.focus('#pp-tab-l'); await c.page.keyboard.press('ArrowRight'); await sleep(200);
-        check(await c.page.evaluate(() => document.activeElement.id === 'pp-tab-s' && !document.getElementById('lb').offsetParent), tag + ': ArrowRight from Links goes to Stamps');
+        check(await c.page.evaluate(() => document.activeElement.id === 'pp-tab-h' && !document.getElementById('lb').offsetParent), tag + ': ArrowRight from Links goes to History (v1.252.0)');
         await c.page.keyboard.press('ArrowLeft'); await sleep(200);
         check(await c.page.evaluate(() => document.activeElement.id === 'pp-tab-l'), tag + ': ArrowLeft back to Links');
 

@@ -33,9 +33,13 @@
 
   <main class="pr" id="v-setup" hidden>
     <p class="cap">Roll, pick a sum, cross a box</p>
+    <div class="modes" role="group" aria-label="How you play">
+      <button type="button" id="pick-table" aria-pressed="false" aria-controls="m-table"><span class="die c leaf mini-die" aria-hidden="true"><i style="left:28%;top:28%"></i><i style="left:72%;top:28%"></i><i style="left:28%;top:72%"></i><i style="left:72%;top:72%"></i></span><span class="lb">At a table</span></button>
+      <button type="button" id="pick-solo" aria-pressed="true" aria-controls="m-solo"><span class="die mini-die" aria-hidden="true"><i style="left:26%;top:26%"></i><i style="left:74%;top:26%"></i><i style="left:50%;top:50%"></i><i style="left:26%;top:74%"></i><i style="left:74%;top:74%"></i></span><span class="lb">Vs computer</span></button>
+      <button type="button" id="pick-pass" aria-pressed="false" aria-controls="m-pass"><span class="die c sky mini-die" aria-hidden="true"><i style="left:26%;top:26%"></i><i style="left:50%;top:50%"></i><i style="left:74%;top:74%"></i></span><span class="lb">Pass phone</span></button>
+    </div>
     <section class="mode table" id="m-table" data-mode="table">
-      <h2><button type="button" id="pick-table" aria-pressed="false"><span class="die c leaf mini-die" aria-hidden="true"><i style="left:28%;top:28%"></i><i style="left:72%;top:28%"></i><i style="left:28%;top:72%"></i><i style="left:72%;top:72%"></i></span> At a table</button></h2>
-      <p>Everyone plays on their own phone. One phone shows the dice.</p>
+      <p><b>At a table.</b> Everyone plays on their own phone. One phone shows the dice.</p>
       <div class="phones" role="group" aria-label="This phone is">
         <button class="btn" type="button" data-ph="host"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><rect x="9" y="8" width="6" height="6" rx="1"/></svg>Host only</button>
         <button class="btn" type="button" data-ph="hostplay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Host + Play</button>
@@ -54,8 +58,7 @@
       </div>
     </section>
     <section class="mode" id="m-solo" data-mode="solo">
-      <h2><button type="button" id="pick-solo" aria-pressed="true"><span class="die mini-die" aria-hidden="true"><i style="left:26%;top:26%"></i><i style="left:74%;top:26%"></i><i style="left:50%;top:50%"></i><i style="left:26%;top:74%"></i><i style="left:74%;top:74%"></i></span> Solo vs computer</button></h2>
-      <p>You and 1 to 3 Pip bots. Each has its own sheet.</p>
+      <p><b>Solo vs computer.</b> You and 1 to 3 Pip bots. Each has its own sheet.</p>
       <div><p class="cap" id="l-bots">Bots</p><div class="seg" role="group" aria-labelledby="l-bots">
         <button class="btn" type="button" data-k="bots" data-v="1">1</button><button class="btn" type="button" data-k="bots" data-v="2">2</button><button class="btn" type="button" data-k="bots" data-v="3">3</button>
       </div></div>
@@ -64,8 +67,7 @@
       </div></div>
     </section>
     <section class="mode" id="m-pass" data-mode="pass">
-      <h2><button type="button" id="pick-pass" aria-pressed="false"><span class="die c sky mini-die" aria-hidden="true"><i style="left:26%;top:26%"></i><i style="left:50%;top:50%"></i><i style="left:74%;top:74%"></i></span> Pass the phone</button></h2>
-      <p>2 to 5 people, one phone. Hand it on when it says so.</p>
+      <p><b>Pass the phone.</b> 2 to 5 people, one phone. Hand it on when it says so.</p>
       <div class="names" id="names"></div>
     </section>
     <button id="start" class="btn primary wide" type="button">Start</button>
@@ -188,6 +190,7 @@
 
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
   <script defer src="piprows.js"></script>
   <script defer src="piprows-table.js"></script>
   <script defer src="piprows-bot.js"></script>
@@ -206,6 +209,7 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
   <script defer src="../../js/link-ui.js"></script>

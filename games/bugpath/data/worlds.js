@@ -290,6 +290,7 @@
   // proven plan's board; bugpath.js newGame takes them when opts.ch)
   function graphMap(o) { var r = roadsOf(o.roads); o.paths = r.paths; o.routes = r.routes; if (o.chOld && o.chOld.roads) { var c = roadsOf(o.chOld.roads); o.chOld.paths = c.paths; o.chOld.routes = c.routes; delete o.chOld.roads; } return o; }
   DATA.roadsOf = roadsOf;
+  DATA.wavesOf = waves;   // v1.268.0 data/extra.js builds its waves from the world sets below
 
   // Maps: one or more paths of waypoints (tile coords; off-board ends are the gates).
   // v1.155.0 retune (anti-air: Desk bot on Triple Shot, empty tree, first play): 1 x0.83, 4 x0.725 (its last wave, the Moth Mother), 5 x0.96 (was 0.82326747, 0.73453926, 0.83481601).
@@ -403,6 +404,7 @@
           roads: { nodes: { A: [-1, 1], B: [9, 1], J: [4, 4], K: [4, 7], X: [3, 13], Y: [5, 13] }, edges: [['A', 'J', [[3, 1], [3, 4]]], ['B', 'J', [[5, 1], [5, 4]]], ['J', 'K'], ['K', 'X', [[1, 7], [1, 10], [3, 10]]], ['K', 'Y', [[7, 7], [7, 10], [5, 10]]]] },
           rain: [[3, 5, 3, 2], [0, 8, 2, 2], [7, 8, 2, 2]], tiers: { from: 6, per20: [4, 4] } })
   };
+  DATA.WAVESETS = { G12: G12, K12: K12, A12: A12, X12: X12 };   // v1.268.0 (data/extra.js)
   var MAP_IDS = DATA.MAP_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
   // Worlds. Only The Desk has its stages today; the others show locked ('Coming soon').
   // A world opens with STARS_TO_OPEN stars from the world before it. mult: Crumbs and (later) bug health.

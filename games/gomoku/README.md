@@ -12,10 +12,21 @@ The shared two-player look is in the [main README](../../README.md#two-player-ga
 
 ## How to play and rules
 
-Black moves first; players take turns putting one stone on an empty point; stones never move. **Freestyle**: five
-or more in a row (row, column or either slant) wins, so six in a row wins too. A full board is a draw, as is an
-accepted draw offer. Renju's ban on double threes (and fours and long rows) for Black is **not** used: a correct
-forbidden-point check is not small, and freestyle is the common casual rule. No opening rule (Swap, Swap2).
+Black moves first; players take turns putting one stone on an empty point; stones never move. **Free** (default):
+five or more in a row (row, column or either slant) wins, so six in a row wins too. A full board is a draw, as is an
+accepted draw offer. No opening rule (Swap, Swap2).
+
+**Renju** (v1.258.0, the **Rules** row in New game; kept in `og.gomoku.settings` as `rule` and in the save): a fairer
+game, as Black's first move is an edge. Black only may not play a point that makes a **double three** (two open
+threes at once), a **double four**, or **six or more** in a row. Exactly five always wins first, and a four plus a
+three is allowed. A three only counts when one more stone makes a straight four and that stone is itself allowed
+(so "false threes" are left out, checked again inside, up to 6 deep). White has no limits; White's six wins. Such
+points get a small grey cross on Black's turn (a person's turn only); a tap on one shows a one-line toast with the
+reason and places nothing, and its label says "Black may not play here". Rules in `renju.js`
+(`Renju.forbidden(board, i)`, `Renju.all(board)`), used by `G.move` (refuses), `G.banned` and `G.spots`.
+The computer under Renju: as Black it never plays a forbidden point (and a last check swaps one for the best allowed
+point); as White it does not block Black's forbidden points, and likes a four whose only block is forbidden for Black
+(Medium, Hard; Easy half the time). Bot matches: Hard vs Hard Black wins 6/6 in Free and 0/6 in Renju.
 
 **Placing:** a point is only about 20 px wide on a 320 px phone, so the first tap puts a see-through **ghost** stone
 there with a cross-hair; tap the same point again to place it (tap another point to move the ghost, Esc drops it).
@@ -68,7 +79,7 @@ wins against the computer per level. A game left with **New** is not counted.
 ## Files
 
 ```
-games/gomoku/   index.html (markup), gomoku.css, gomoku.js (rules, no DOM), gomoku-ai.js (computer, no DOM),
+games/gomoku/   index.html (markup), gomoku.css, renju.js (Renju forbidden points, no DOM), gomoku.js (rules, no DOM), gomoku-ai.js (computer, no DOM),
                 gomoku-fx.js (effects), gomoku-ui.js (board, setup, save), gomoku-worker.js
 ```
 
@@ -79,5 +90,6 @@ Run from the repo root.
 ```sh
 node --test tests/logic-gomoku.test.js   # fives in rows, columns, both slants, edges, six; full board; undo; replay;
                                          # shapes; spots; the computer takes five, blocks fours and open threes; levels
+node --test tests/logic-renju.test.js    # Renju: double three, split three, false threes, 4-3, double fours, overline, five first, the computer
 NODE_PATH=/path/to/node_modules node tests/e2e-gomoku.js $KIROCREW_SCRATCH/gomoku-shots   # screens, 390 + 320, dark, offline
 ```

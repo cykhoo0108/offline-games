@@ -142,6 +142,7 @@
     say(intro.trim());
     save(); armHint();
     ui.focusI = firstOpen(); setFocus(ui.focusI, false);
+    if (!resumed && window.PSBoardsTip) PSBoardsTip.maybe(ui.S);   // v1.264.0 a new board's one-screen tip (ui/boards-tip.js)
   }
   function newIdea() {
     if (ui.S.id === 'daily') return '';

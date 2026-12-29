@@ -21,6 +21,7 @@
   D.GIFT_EDGE_HP = 8;      // Sharp Mood: max health -8
   D.GIFT_LOAD_HP = 0.1;    // Laden Pack: foes +10% health
   D.GIFT_ROAD_HIT = 1;     // Bold Detour: elites hit +1
+  D.BLOOM_STEPS = 3;       // Slow Bloom: steps up at the floor 2 boss
   D.GIFTS = {
     cloak:  { kind: 'safe', name: 'Thick Shawl', icon: 'cloak', up: '+' + D.GIFT_HP + ' max health, and heal ' + D.GIFT_HP + '.', down: '' },
     pouch:  { kind: 'safe', name: 'Spare Pouch', icon: 'leaf', up: 'Herbs: 1 more use each floor (this floor too).', down: '' },
@@ -31,7 +32,7 @@
     blood:  { kind: 'strong', name: 'Grim Purse', icon: 'gold', up: 'Battles give double gold.', down: 'Camp sleep heals half.' },
     road:   { kind: 'strong', name: 'Bold Detour', icon: 'skull', up: 'Each elite you beat also gives an artifact.', down: 'One more elite on this floor, and elites hit 1 harder.' },
     flip:   { kind: 'odd', name: 'Flip Coin', icon: 'coin', up: 'Turn one die over (7 minus it; a d4: 5 minus it; a d10: 11 minus it). Then it rests 1 turn.', down: '' },
-    bloom:  { kind: 'odd', name: 'Slow Bloom', icon: 'up', floors: [2], up: 'At the next boss your weapon goes up 2 more steps.', down: 'Now your weapon goes 1 step down (- stays -).' },
+    bloom:  { kind: 'odd', name: 'Slow Bloom', icon: 'up', floors: [2], up: 'Floor 2 boss: ' + D.BLOOM_STEPS + ' steps up; any step past ++ is a free notch.', down: 'Now: weapon 1 step down.' },
     thin:   { kind: 'odd', name: 'Thin Pack', icon: 'quiver', up: 'Your starting weapon gets a free notch now.', down: 'You carry 5 cards at most, not 6.' },
     fog:    { kind: 'odd', name: 'Fog Path', icon: 'smoke', up: '+1 key, and this floor\u2019s first chest needs no key.', down: 'This floor\u2019s rooms show as ? until you stand next to them.' }
   };
@@ -45,7 +46,7 @@
   D.giftDraw = function (s) {
     if (!D.giftsOn(s) || D.GIFT_FLOORS.indexOf(s.floor) < 0) return [];
     var r = stream(mix(s.seed, 18, s.floor)), out = [];
-    var ok = function (id) { var g = D.GIFTS[id]; return out.indexOf(id) < 0 && !G(s, id) && !(g.key && P(s, g.key)) && !(g.floors && g.floors.indexOf(s.floor) < 0) && !(id === 'thin' && !thinNotch(s)) && !(s.cls === 'magician' && id === 'load') && !(noGain(s) && (id === 'load' || (id === 'steady' && L(s) >= 5))) && !(P(s, 'noHerb') && id === 'pouch'); };   // v1.85.0 Packrat: no Spare Pouch   // Sentry Oath: no gift that is a die   // v1.70.0: Laden Pack's die is no use to the Magician
+    var ok = function (id) { var g = D.GIFTS[id]; return out.indexOf(id) < 0 && !G(s, id) && !(g.key && P(s, g.key)) && !(g.floors && g.floors.indexOf(s.floor) < 0) && !(id === 'thin' && !thinNotch(s)) && !(id === 'bloom' && !bloomOk(s)) && !(s.cls === 'magician' && id === 'load') && !(noGain(s) && (id === 'load' || (id === 'steady' && L(s) >= 5))) && !(P(s, 'noHerb') && id === 'pouch'); };   // v1.85.0 Packrat: no Spare Pouch   // Sentry Oath: no gift that is a die   // v1.70.0: Laden Pack's die is no use to the Magician
     var pick = function (kinds) {
       var a = D.GIFT_IDS.filter(function (id) { return kinds.indexOf(D.GIFTS[id].kind) >= 0 && ok(id); });
       var x = r();
@@ -63,6 +64,21 @@
     return null;
   }
   D.thinNotch = thinNotch;
+  // v1.268.4 Slow Bloom: only for a locked weapon at - or plain (at + or ++ the boss's steps are ones XP pays anyway).
+  function bloomOk(s) { return D.locked(s, 0) && !s.gear[0].up; }
+  D.bloomOk = bloomOk;
+  // v1.268.4 Slow Bloom at the boss: n steps past ++ (or past the top). The first is a free notch on the weapon (the first
+  // plain notch that fits, in D.NOTCH_IDS order; counts toward D.NOTCH_MAX); a step no notch can take is D.NOTCH_GOLD gold
+  // (a camp notch's price). Returns { notch, gold }.
+  D.bloomOver = function (s, n) {
+    var g = s.gear[0], out = { notch: null, gold: 0 };
+    for (var k = 0; k < n; k++) {
+      var id = null;
+      if (!out.notch && D.notchOn(s) && D.notchLeft(s) && !g.n) for (var i = 0; i < D.NOTCH_IDS.length && !id; i++) if (!D.notchWhy(s, 0, D.NOTCH_IDS[i])) id = D.NOTCH_IDS[i];
+      if (id) { g.n = id; s.notchN = (s.notchN || 0) + 1; out.notch = id; } else { out.gold += D.NOTCH_GOLD; s.gold += D.NOTCH_GOLD; }
+    }
+    return out;
+  };
   // Cards you can carry (v1.63.0 Thin Pack: 5).
   D.maxGear = function (s) { return G(s, 'thin') ? 5 : D.MAX_GEAR; };
   // Take gift i of the offer (s.giftOffer). Then the floor's map.
@@ -71,6 +87,7 @@
     var id = s.giftOffer[i];
     s.gifts = s.gifts || [];
     if (id === 'thin' && !thinNotch(s)) return false;
+    if (id === 'bloom' && !bloomOk(s)) return false;
     s.gifts.push(id);
     if (id === 'cloak') { s.maxHp += D.GIFT_HP; heal(s, D.GIFT_HP); }
     else if (id === 'pouch') s.herbs = D.herbLeft(s) + 1;
@@ -82,7 +99,7 @@
     else if (id === 'fog') { s.keys += 1; s.fogFloor = s.floor; s.freeChest = s.floor; }
     else if (id === 'bloom') {
       var g = D.locked(s, 0) ? s.gear[0] : null;
-      if (g) { if (g.up === 2) g.up = true; else if (g.up) g.up = false; else g.dn = true; }
+      if (g) g.dn = true;   // bloomOk: plain -> -, and - stays -
       s.bloom = 1;
     }
     s.giftOffer = null;

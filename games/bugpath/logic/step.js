@@ -249,6 +249,7 @@
       if (t.k === 'honey' && s.mods && s.mods.honGuard) beeGuard(s, t, dt);   // v1.144.0 Bee Guard
       if (t.k === 'factory') { facTick(s, t, dt); return; }
       if (t.k === 'mirror' || t.k === 'sugar' || t.k === 'candle' || t.k === 'honey') return;   // a Mirror only bounces Lamp sparks (v1.128.0: a cube, a candle, a pot: no shot)
+      if (t.k === 'stamp' && s.mods && s.mods.stampWind) windUp(t);   // v1.268.5 Wind Up: time with no bug in range
       t.cd -= dt;
       if (t.k === 'flytrap' && t.ate && s.mods && s.mods.ftSpit) { if (t.cd > CD_EPS) spit(s, t, dt); else t.ate = 0; }   // v1.144.0 Spit while it digests
       if (t.flying) return;                    // v1.145.1 its shot is on the way: it rearms when the shot lands
@@ -270,8 +271,7 @@
       var tg = cands[0];
       if (st.kind === 'sling') tg = cands.slice().sort(function (a, b) { return (flies(b) ? 1 : 0) - (flies(a) ? 1 : 0); })[0];   // (its own pick: flyers first)
       if (st.kind === 'blast' && M.inkAim && (t.n + 1) % M.inkAim === 0) { var bb = cands.filter(function (b) { return BUGS[b.t].boss; })[0] || cands.slice().sort(function (a, b) { return b.hp - a.hp; })[0]; if (bb) { tg = bb; mark(s, bb, 'aim'); } }   // v1.144.0 Boss Blot
-      if (t.k === 'stamp' && M.stampWind && s.time - (t.lastAt != null ? t.lastAt : -1e9) >= STAMP_REST) { st.dmg *= M.stampWind; mark(s, tg, 'x' + M.stampWind); }   // v1.144.0 Wind Up
-      if (t.k === 'stamp') t.lastAt = s.time;
+      if (t.k === 'stamp' && M.stampWind && t.wound) { st.dmg *= M.stampWind; mark(s, tg, 'x' + M.stampWind); t.wound = 0; }   // v1.144.0 Wind Up (v1.268.5: once, after 3 s quiet)
       // v1.145.1 (user report: "the bug is damaged, then the ink flies out"): a thrown shot (Ink Pot, Pin, Tack,
       // Slingshot, Pepper Shaker) hits when it lands, FLY_T s later at most; the shot follows its bug.
       // It throws its flight time before it is ready, so the shot lands (and hits) when the old instant shot did and
@@ -285,6 +285,14 @@
         t.flying = 1; return;
       }
       return fire(t, st, tp, M, air, cands, tg, null);
+    }
+    // v1.268.5 Wind Up: t.quiet counts time with no bug the Stamp could hit in range; a bug in range resets it.
+    // After STAMP_REST quiet seconds the Stamp is wound: its next stamp hits x1.5 (then it must rest again).
+    function windUp(t) {
+      var st = runStats(s, t), tp = towerPos(t), air = t.k === 'stamp' && s.mods.stampSwat;
+      var near = s.bugs.some(function (b) { return b.hp > 0 && b.d >= 0 && !gone(b) && (!flies(b) || air) && dist(b.pos, tp) <= st.range && seen(s, b, st.see); });
+      t.quiet = near ? 0 : (t.quiet || 0) + dt;
+      if (t.quiet >= STAMP_REST) t.wound = 1;
     }
     // The landing: the bug if it lives (out of range or not), else (a blot, a cloud) a stand-in where it was.
     function land(t, sh) {
@@ -599,7 +607,7 @@
     FLY_SP: FLY_SP, PIN_AIR: PIN_AIR, STOP_CAP: STOP_CAP, GRACE: GRACE, stopTower: stopTower, canStop: canStop, stopCap: stopCap, nStopped: nStopped, stinkAt: stinkAt, ridesOf: ridesOf, lv: lv, disNum: disNum, ELITE_DIS: DATA.ELITE_DIS, DIS_AID: DIS_AID, DIS_WORLD: DATA.DIS_WORLD, RIDE_N: DATA.RIDE_N, FLY_T: FLY_T, WELL: WELL, WELL_MAX: WELL_MAX, keeperAt: keeperAt, lensAt: lensAt, quarterXY: quarterXY, towerPos: towerPos, runStats: runStats, lit: lit, litAt: litAt, DARK_CUT: DARK_CUT, WEB_T: WEB_T, COLS: COLS, ROWS: ROWS, HOP_D: HOP_D, PUSH_MAX: PUSH_MAX, DIG_T: DIG_T, DIG_D: DIG_D, DIG_END: DIG_END, WATER_SLOW: WATER_SLOW, canBuildOn: canBuild, onWater: onWater, LIVES: LIVES, GOLD: GOLD, TOWERS: TOWERS, FORKS: FORKS, FORK_TODAY: FORK_TODAY, LAMP_BIG: LAMP_BIG, glowAt: glowAt, hit: hit, addBug: addBug, tierPlan: tierPlan, roadsOf: DATA.roadsOf, flies: flies, AIMED: AIMED, setAim: setAim, TIER_HP: TIER_HP, TIER_GOLD: TIER_GOLD, TIER_CR: TIER_CR, AURA: AURA, AURA_R: AURA_R, STATUS: STATUS, COMBO: COMBO, COMBOS: DATA.COMBOS, HITS: DATA.HITS, TRAITS: DATA.TRAITS, TRAIT_NAME: DATA.TRAIT_NAME, BIG_X: BIG_X, NEEDLE_HIT: NEEDLE_HIT, NEEDLE_RATE: NEEDLE_RATE, NEEDLE_AIR: NEEDLE_AIR, ORDER: ORDER, BUGS: BUGS, MAPS: MAPS, MAP_IDS: MAP_IDS,
     SELL: SELL, HP_STEP: HP_STEP,
     WORLDS: WORLDS, TREE: TREE, BRANCHES: BRANCHES, ROW_COST: ROW_COST, ROW_COSTS: DATA.ROW_COSTS, rowCost: rowCost, treeSideOk: treeSideOk, RESPEC: RESPEC, STARS_TO_OPEN: STARS_TO_OPEN,
-    TOWER_WORLD: TOWER_WORLD, KIT: KIT, REQUIRED: REQUIRED, required: required,
+    TOWER_WORLD: TOWER_WORLD, KIT: KIT, REQUIRED: REQUIRED, required: required, kitWorld: priv.kitWorld,
     wavesOf: wavesOf, canCall: canCall, earlyGold: earlyGold, callEarly: callEarly, EARLY_T: EARLY_T, EARLY_MAX: EARLY_MAX, worldOf: worldOf, worldOpen: worldOpen, worldStars: worldStars, starsOf: starsOf, crumbsOf: crumbsOf, heldWaves: heldWaves,
     STAR_CR: STAR_CR, starCr: starCr, newStars: newStars, worldStarCrLeft: worldStarCrLeft, starBackPay: starBackPay, MARK_BEST_CR: MARK_BEST_CR, markBest: markBest, newMarks: newMarks, markBackPay: markBackPay,
     treeMods: treeMods, treeSpent: treeSpent, treeKey: treeKey, canBuyRow: canBuyRow, buyRow: buyRow, boxOpen: priv.boxOpen, LINKS: DATA.LINKS, LINK_GO: DATA.LINK_GO,

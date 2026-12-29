@@ -17,7 +17,8 @@
       (S.thr || []).forEach(function (P, k) {
         if (P.done) return;
         for (var j = 0; j <= P.front; j++) if (!open(S, P.cells[j])) { out.back.push(P.cells[j]); S.back = (S.back || 0) + 1; P.front = j - 1; break; }
-        while (P.front + 1 < P.cells.length && open(S, P.cells[P.front + 1])) { P.front++; out.reached.push(P.cells[P.front]); }
+        // v1.264.0 The Bobbin Core (ps-turn.js): the thread waits at a core stitch that stands up (E.threadWait)
+        while (P.front + 1 < P.cells.length && open(S, P.cells[P.front + 1]) && !(E.threadWait && E.threadWait(S, P.cells[P.front + 1]))) { P.front++; out.reached.push(P.cells[P.front]); }
         if (P.front === P.cells.length - 1) { P.done = 1; out.done.push(k); var g = E.goalOf(S, 'thread'); if (g) g.got++; }
       });
       return out;

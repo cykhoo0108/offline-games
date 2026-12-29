@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="hidden.css">
   <link rel="stylesheet" href="../../css/rewards.css">
+  <link rel="stylesheet" href="../../css/simulate.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <header class="bar">
@@ -27,7 +29,7 @@
       <option value="4">Level 4</option>
     </select>
   </header>
-  <main class="hidden-sums">
+  <main class="hidden-sums wide-2">
     <div class="tabs" role="tablist" aria-label="Kind of sum">
       <button id="tab-D" class="tab" type="button" role="tab" data-mode="D" aria-selected="true" aria-controls="sheet-wrap">Division</button>
       <button id="tab-M" class="tab" type="button" role="tab" data-mode="M" aria-selected="false" aria-controls="sheet-wrap">Multiplication</button>
@@ -37,7 +39,7 @@
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="counts" class="counts">Hints: 0 · Mistakes: 0</span>
     </div>
-    <div id="sheet-wrap" class="sheet-wrap no-zoom" role="tabpanel">
+    <div id="sheet-wrap" class="sheet-wrap no-zoom wide-board" role="tabpanel">
       <div id="sheet" class="sheet" role="grid" aria-label="Sum"></div>
       <div id="pause-ov" class="pause-ov" role="region" aria-labelledby="pause-title" hidden>
         <h2 id="pause-title">Paused</h2>
@@ -107,7 +109,10 @@
   <p id="status" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
   <script defer src="hidden.js"></script>
+  <script defer src="../../js/simulate.js"></script>
+  <script defer src="../../js/simulate-ui.js"></script>
   <script defer src="hidden-ui.js"></script>
   <script defer src="../../js/more.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
@@ -117,6 +122,7 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
   <script defer src="../../js/link-ui.js"></script>

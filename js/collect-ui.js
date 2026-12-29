@@ -12,6 +12,7 @@
   try { L.backPay(U.store()); } catch (e) { /* never breaks the page */ }
   var st = U.store(), C = L.COLLECT, esc = U.esc, filt = 'all', sheetId = '', lastFocus = null;
   var GAMES = ['xiangqi', 'chess', 'gomoku', 'animalchess', 'mancala', 'cards', 'word', 'tiptoe', 'sudoku'];   // v1.232.0 + card backs and 3 UI looks
+  if (C.LOOKS4) GAMES = GAMES.concat(C.LOOKS4.games);   // v1.261.0 Pip Parade, Pip Farm, Pip Swap, Bug Path (js/collect-looks.js)
   var FILTERS = [['all', 'All'], ['looks', 'Looks'], ['places', 'Places'], ['modes', 'Modes'], ['climb', 'Pip Climb'], ['festival', 'Festival'], ['wardrobe', 'Wardrobe'], ['sets', 'Sets']];
   var ROOT = '../';
   function gname(g) { return g === 'cards' ? 'Card games' : g === 'passport' ? 'Passport' : g === 'piprails' ? 'Pip Rails' : L.BY_ID[g] ? L.BY_ID[g].name : g; }
@@ -22,10 +23,11 @@
   function seg(n, of) { var s = '<span class="seg" aria-hidden="true">'; for (var i = 0; i < Math.min(of, 10); i++) s += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return s + '</span>'; }
 
   // ---- Top tabs: Stamps | Collection | Links (v1.243.0 the Link Book, js/link-book-ui.js draws it on 'lb-show')
-  var stampsPart = [], TABS = [['stamps', 'pp-tab-s', ''], ['collection', 'pp-tab-c', 'cl'], ['links', 'pp-tab-l', 'lb']];
+  // | History (v1.252.0, js/history-ui.js draws it on 'hx-show'). They sit in the hub bar (#hub) with the Town link.
+  var stampsPart = [], TABS = [['stamps', 'pp-tab-s', ''], ['collection', 'pp-tab-c', 'cl'], ['links', 'pp-tab-l', 'lb'], ['history', 'pp-tab-h', 'hx']];
   (function () {
-    var top = $('pp-top'), n = top.nextElementSibling;
-    while (n) { if (n.id !== 'cl' && n.id !== 'lb' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
+    var top = $('hub') || $('pp-top'), n = top.nextElementSibling;
+    while (n) { if (n.id !== 'cl' && n.id !== 'lb' && n.id !== 'hx' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
   })();
   function showTab(which, focus) {
     TABS.forEach(function (t) {
@@ -39,6 +41,7 @@
     stampsPart.forEach(function (el) { el.style.display = which === 'stamps' ? '' : 'none'; });
     if (which === 'collection') draw();
     if (which === 'links') doc.dispatchEvent(new root.CustomEvent('lb-show'));
+    if (which === 'history') doc.dispatchEvent(new root.CustomEvent('hx-show'));
     try { root.history.replaceState(null, '', root.location.pathname + root.location.search + (which === 'stamps' ? '' : '#' + which)); } catch (e) { /* old browsers */ }
   }
   TABS.forEach(function (t) { var b = $(t[1]); if (b) b.addEventListener('click', function () { showTab(t[0]); }); });
@@ -84,7 +87,7 @@
       '<p class="cl-empty">Linked games is off: festival weeks, link tasks and the shop wait. Looks your games open still open.</p>';
     $('cl-filt').innerHTML = FILTERS.map(function (x) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (x[0] === filt) + '">' + x[1] + '</button>'; }).join('');
     function gameBlock(g) {
-      var xs = all.filter(function (x) { return x.game === g && x.kind !== 'mode'; });   // v1.233.0 modes sit under Modes
+      var xs = all.filter(function (x) { return x.game === g && x.kind !== 'mode' && (g === 'piprails' || x.kind !== 'map'); });   // v1.233.0 modes sit under Modes; v1.261.0 places too
       return block(gname(g), xs.map(function (x) { return tile(x, { pin: pin === x.id }); }), xs.filter(function (x) { return x.open; }).length, xs.length);
     }
     if (filt === 'all' || filt === 'looks') GAMES.forEach(function (g) { out += gameBlock(g); });
@@ -173,7 +176,7 @@
       var kind = x.kind === 'sticker' ? 'Week sticker' : (gname(x.game) + ' &middot; ' + esc(C.KINDS[x.kind] || ''));
       var climb = x.game === 'dice' && x.kind !== 'mode';   // v1.234.0 (the Echo Tower is a mode); v1.231.0 a Pip Climb Mastery piece: its name says what it is; it stands in Pip Town
       h = '<span class="cl-big">' + (x.secret && root.OGMasteryArt ? root.OGMasteryArt[x.kind === 'flag' ? 'pennant' : 'trophy']('secret') : A.of(id)) + '</span><h2 id="cl-sh">' + esc(x.secret ? 'Secret weapon' : x.name) + (climb || x.kind === 'map' || x.kind === 'mode' || x.kind === 'sticker' ? '' : ' ' + esc((C.KINDS[x.kind] || '').toLowerCase())) + '</h2>' +
-        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'mode' ? ' &middot; a mode, new rules' : x.kind === 'sticker' || x.kind === 'fest' ? '' : ' &middot; a look, light and dark') + '</p>' +
+        '<p class="cl-meta">' + kind + (climb ? ' &middot; a Pip Town piece' : x.kind === 'frame' ? ' &middot; a ring around your Pip' : x.kind === 'map' ? ' &middot; a place' : x.kind === 'mode' ? ' &middot; a mode, new rules' : x.kind === 'sticker' || x.kind === 'fest' ? '' : C.LOOKS4 && C.LOOKS4.light.indexOf(x.game) >= 0 ? ' &middot; a look (a light-only game)' : ' &middot; a look, light and dark') + '</p>' +
         '<span class="cl-st' + (x.ready ? ' ready' : x.open ? ' own' : '') + '">' + (x.ready ? 'Ready' : x.starter ? 'Starter' : x.open ? 'Owned' : 'Locked') + '</span>';
       var rows = x.routes.map(function (r, i) {
         if (x.secret) return '<li><span>A secret: open it in Pip Climb first.</span></li>';
@@ -241,4 +244,5 @@
   dot();
   if (root.location.hash === '#collection') showTab('collection');
   else if (root.location.hash === '#links' && $('pp-tab-l')) showTab('links');
+  else if (root.location.hash === '#history' && $('pp-tab-h')) showTab('history');
 })(typeof window !== 'undefined' ? window : globalThis);

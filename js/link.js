@@ -39,7 +39,8 @@
       cf: {}, bp: 0, pin: '', title: '', fw: { wk: '', n: 0, d: '', dn: 0 }, fs: {},   // v1.229.0 Phase 5 (js/link-collect.js)
       frame: '',   // v1.232.0 Phase 6: the worn frame (js/link-collect.js wearFrame)
       early: {}, tried: { day: '', id: '', done: 0 }, tf: { g: '', d: '', wk: '' },   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
-      fz: { id: '', y: 0, n: 0, g: [], d: '', dn: 0 }, fy: {} };   // v1.239.0 Phase 8 seasonal festivals (js/link-fest.js)   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
+      fz: { id: '', y: 0, n: 0, g: [], d: '', dn: 0 }, fy: {},
+      hx: [], hm: {} };   // v1.252.0 History (js/history.js): dated Town builds and other firsts the log forgets, Penny milestones   // v1.239.0 Phase 8 seasonal festivals (js/link-fest.js)   // v1.230.0 Phase 5.1 (js/link-collect.js, js/link-town.js)
   }
   // v1.227.0: later parts of OGLink (js/link-week.js, v1.228.0 js/link-town.js) hook into clean, note and mark here:
   // { clean(o, s), note(s, statsId, r, d, out, res), mark(s, d, out) }.
@@ -73,11 +74,44 @@
       return x;
     }).slice(-D.LOG_MAX);
     EXT.forEach(function (x) { if (x.clean) x.clean(o, s); });
+    cleanHistory(o, s);
     return s;
+  }
+  // ---- v1.252.0 History (offline-apps-design/new-ideas/reward-loop/DESIGN.md). hx: [{ d, k, g, n }] for the kinds in
+  // HX_KINDS (n: the Town stage for a build, else the Pennies), newest last, HX_MAX kept. hm: { e100: day | 'b', s50: ... }
+  // Pennies earned (life) and spent (life - coins) milestones; 'b' = passed before History came (no day kept then).
+  var HX_KINDS = ['build', 'tourall', 'streak', 'late', 'tfree', 'season', 'early'], HX_MAX = 300;
+  var EARN = [50, 100, 250, 500, 1000, 2500, 5000, 10000], SPEND = [50, 100, 250, 500, 1000, 2500, 5000];
+  function cleanHistory(o, s) {
+    if (Array.isArray(o.hx)) s.hx = o.hx.filter(function (e) {
+      return e && typeof e === 'object' && DAY.test(e.d) && HX_KINDS.indexOf(e.k) >= 0 && typeof e.g === 'string' && /^[a-z0-9-]{1,16}$/.test(e.g) && isFinite(+e.n);
+    }).map(function (e) { return { d: e.d, k: e.k, g: e.g, n: Math.round(+e.n) }; }).slice(-HX_MAX);
+    var hm = o.hm && typeof o.hm === 'object' && !Array.isArray(o.hm) ? o.hm : null;
+    if (!hm) {
+      // The first read after the update: what the old 40-line log still has goes into hx with its day; milestones
+      // already passed are 'b'. Stamps, Pennies and items are not touched.
+      s.log.forEach(function (e) { if (HX_KINDS.indexOf(e.k) >= 0 && e.g) s.hx.push({ d: e.d, k: e.k, g: e.g, n: e.k === 'build' ? 0 : e.n }); });
+      milestones(s, 'b');
+      return;
+    }
+    Object.keys(hm).forEach(function (k) { if (/^[es]\d{1,6}$/.test(k) && (hm[k] === 'b' || DAY.test(hm[k]))) s.hm[k] = hm[k]; });
+  }
+  function milestones(s, d) {
+    var spent = Math.max(0, s.life - s.coins);
+    EARN.forEach(function (n) { if (s.life >= n && !s.hm['e' + n]) s.hm['e' + n] = d; });
+    SPEND.forEach(function (n) { if (spent >= n && !s.hm['s' + n]) s.hm['s' + n] = d; });
   }
   function read(store) { var o = null; try { o = JSON.parse(store.getItem(KEY)); } catch (e) { o = null; } return clean(o); }
   function write(store, s) { try { store.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
-  function log(s, e) { s.seq++; e.s = s.seq; s.log.push(e); if (s.log.length > D.LOG_MAX) s.log = s.log.slice(-D.LOG_MAX); return e; }
+  function log(s, e) {
+    s.seq++; e.s = s.seq; s.log.push(e); if (s.log.length > D.LOG_MAX) s.log = s.log.slice(-D.LOG_MAX);
+    // v1.252.0 History: every Penny change is logged, so milestones get their day here.
+    if (DAY.test(e.d)) {
+      if (HX_KINDS.indexOf(e.k) >= 0 && e.g) { s.hx.push({ d: e.d, k: e.k, g: e.g, n: e.k === 'build' ? (s.town && s.town[e.g]) || 0 : e.n }); if (s.hx.length > HX_MAX) s.hx = s.hx.slice(-HX_MAX); }
+      milestones(s, e.d);
+    }
+    return e;
+  }
   // Moves the tally to day d. False when the clock is behind the latest day seen (nothing pays).
   function roll(s, d) {
     if (s.hi && d < s.hi) return false;
@@ -288,7 +322,8 @@
 
   var OGLink = { KEY: KEY, DATA: D, BY_ID: BY_ID, BY_STATS: BY_STATS, PAGE_OF: PAGE_OF, ITEM: ITEM, today: today, fresh: fresh, clean: clean,
     read: read, write: write, note: note, waiting: waiting, cardShown: cardShown, hide: hide, claim: claim, markSeen: markSeen, rows: rows,
-    buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf, mark: mark, isOpen: isOpen, openKeys: openKeys, opensOf: opensOf, OPEN: OPEN, LOOK: LOOK };
+    buy: buy, setOn: setOn, isOn: isOn, todayOf: todayOf, mark: mark, isOpen: isOpen, openKeys: openKeys, opensOf: opensOf, OPEN: OPEN, LOOK: LOOK,
+    HX: { KINDS: HX_KINDS, MAX: HX_MAX, EARN: EARN, SPEND: SPEND } };
   // Shared with later parts only (not enumerable, so Object.keys(OGLink) does not change).
   var P = { EXT: EXT, num: num, obj: obj, roll: roll, pay: pay, log: log, BY_STATS: BY_STATS };
   Object.defineProperty(OGLink, '_p', { value: P });

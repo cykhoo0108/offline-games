@@ -41,7 +41,7 @@ function watchFx() {
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1',
     '--directory', path.dirname(ROOT)], { stdio: 'ignore' });
   await sleep(800);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const errors = [];
   const requested = new Set();

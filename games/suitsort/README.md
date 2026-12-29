@@ -1,4 +1,4 @@
-# FreeCell
+# Free Cells (games/suitsort/, was FreeCell until v1.251)
 
 52 cards, 8 columns, 4 spare cells: sort each suit home from A to K. Tap or drag, undo, deal codes, daily.
 

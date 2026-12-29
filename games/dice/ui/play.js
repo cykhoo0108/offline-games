@@ -289,8 +289,12 @@
     if (ui.T) ui.tutStep++;
     save();
     renderFight();
-    out.forEach(function (o) {
-      var el = document.querySelector('#tray .die[data-d="' + o.d + '"]');
+    if (window.SFX) SFX.play('dice');
+    // v1.260.0 the dice rolled again tumble as cubes (dice-roll3d.js); a triangle d4 keeps its spin.
+    var els = out.map(function (o) { return document.querySelector('#tray .die[data-d="' + o.d + '"]'); }).filter(Boolean);
+    if (window.DiceRoll3D) DiceRoll3D.play(els);
+    els.forEach(function (el) {
+      if (el.classList.contains('d3-done')) return;
       move(el, [{ transform: 'translateY(-18px) rotate(-120deg)', opacity: 0.3 }, { transform: 'translateY(2px) rotate(8deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }], 320);
     });
     if (ui.T) tutHint();

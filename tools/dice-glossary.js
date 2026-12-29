@@ -46,7 +46,7 @@ function uses(id, up) {
   if (c.cool) t.push('rests ' + c.rest + (c.rest === 1 ? ' turn' : ' turns'));
   return t.join(', ');
 }
-function name(id) { return '<span class="nm">' + ic(C[id].icon) + esc(C[id].name) + '</span>'; }
+function name(id) { return C[id] ? '<span class="nm">' + ic(C[id].icon) + esc(C[id].name) + '</span>' : esc(id); }   // v1.268.3: a weapon with no card (the Magician's hands)
 // Card types (v1.24.0): the game's tag shapes and colours, then the words; the + when it differs.
 // v1.25.0: the game's 12px coloured mark, no box.
 function tyOne(t) { used.add('i-ty-' + t); return '<i class="ty ty-' + t + '"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#i-ty-' + t + '"/></svg></i>'; }
@@ -81,7 +81,7 @@ section('classes', 'Classes', table(['Class', 'Health', 'Opens', 'Kit', 'Weapons
 let wb = '';
 D.CLASSES.forEach((k) => {
   // v1.56.0: the + step is a pick of two paths (D.PATHS); each cell: the path, its + and its ++.
-  const pathCell = (id, k) => { const P = D.PATHS[id][k], one = (up) => { const g = { id, up, path: k }; return '<div class="sub">' + (up === 2 ? '++' : '+') + ' ' + esc(D.costText(g)) + ': ' + esc(D.cardText(g).slice(P.name.length + 2)) + '</div>'; };
+  const pathCell = (id, k) => { if (!D.PATHS[id]) return '\u2014'; const P = D.PATHS[id][k], one = (up) => { const g = { id, up, path: k }; return '<div class="sub">' + (up === 2 ? '++' : '+') + ' ' + esc(D.costText(g)) + ': ' + esc(D.cardText(g).slice(P.name.length + 2)) + '</div>'; };
     return '<b>' + esc(P.name) + '</b> <span class="tag">' + esc(require(path.join(ROOT, 'games/dice/dice-meta.js')).branchName(id, k)) + '</span>' + one(true) + one(2); };
   wb += '<h3>' + ic('cls-' + k.id) + esc(k.name) + '</h3>' + table(['Weapon', 'Letter', 'Type', 'Takes', 'Does', 'Uses', 'Path A (+, ++)', 'Path B (+, ++)', 'Opens'],
     k.weapons.map((w) => [name(w.id) + '<div class="sub">' + esc(w.rule) + '</div>', '<code>' + esc(w.ch) + '</code>', tyCell(w.id),

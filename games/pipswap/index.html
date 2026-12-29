@@ -13,12 +13,16 @@
   <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="pipswap.css">
   <link rel="stylesheet" href="items.css">
   <link rel="stylesheet" href="tiers.css">
   <link rel="stylesheet" href="map.css">
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="calm.css">
+  <link rel="stylesheet" href="boards.css">
+  <link rel="stylesheet" href="../../css/look-row.css">
+  <link rel="stylesheet" href="../../css/looks9.css">
 </head>
 <body>
   <div class="deco" id="deco" aria-hidden="true"></div>
@@ -46,8 +50,10 @@
     <div class="mset" role="group" aria-label="Settings">
       <button class="btn" id="b-hint" type="button" aria-pressed="true" title="After 5 seconds with no swap, one swap glows">Hints</button>
       <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button class="btn" id="b-replay" type="button" aria-haspopup="dialog" hidden>Replay new boards</button>
     </div>
     <div class="mplay"><button class="btn primary" id="play-next" type="button">Play level 1</button></div>
+    <div class="looks lk-page" data-look-game="pipswap" data-look-key="og.pipswap.looks.v1" data-look-rec="pipswap"></div>
   </main>
 
   <main class="ps play" id="v-play" hidden>
@@ -61,7 +67,7 @@
       <div class="score">
         <div class="srow"><span>Score <b id="score">0</b></span><span id="stline"></span></div>
       </div>
-      <p class="tagline" aria-hidden="true"><i id="tag"></i></p>
+      <p class="tagline" aria-hidden="true"><b class="trick" id="trick" hidden></b><i id="tag"></i></p>
     </div>
     <div class="board no-zoom" id="board">
       <canvas id="cv" aria-hidden="true"></canvas>
@@ -117,6 +123,17 @@
       <tr><th scope="row">Moth</th><td>A hole that walks. After every move it steps along its path; nothing falls past it and nothing under it can be hit. A mildew moth leaves mildew behind.</td></tr>
       <tr><th scope="row">Glass lid</th><td>The felt, lint, mildew, knots and cloth under it cannot be hit until its goal is met. Then it lifts.</td></tr>
     </table>
+    <h3>Boards that move</h3>
+    <p>Some levels and bosses play on a board with its own rule. The words over the board say what it does next.</p>
+    <table class="rules" id="boards">
+      <tr><th scope="row">Turntable</th><td>Every 3 moves the whole tin turns a quarter to the right. Down stays down.</td></tr>
+      <tr><th scope="row">Tilt Table</th><td>Buttons fall the way the arrow points; it turns every 3 moves. Thimbles leave by the edge that is down.</td></tr>
+      <tr><th scope="row">Seesaw</th><td>The left half falls down, the right half falls up. Lines still cross the red seam.</td></tr>
+      <tr><th scope="row">Tape Feed</th><td>The yellow tape slides one square right after every move. The shears cut what rides off the end; it counts for your goals.</td></tr>
+      <tr><th scope="row">Bobbin Core</th><td>The middle 3 &times; 3 turns after every move. The thread runs through it only while the stitch lies flat.</td></tr>
+      <tr><th scope="row">Sleeve</th><td>The left edge joins the right: swap and match round the edge.</td></tr>
+      <tr><th scope="row">Dust sheet</th><td>Hides its square: nothing there swaps, matches or falls. A match next to it, or a blast on it, lifts it.</td></tr>
+    </table>
     <p><b>Stars</b> come from the moves you have left when the goal is met: 1 star for the goal; 2 and 3 when you have the level&rsquo;s count left or more (the level card says, like &ldquo;2 stars: 4 left, 3 stars: 8 left&rdquo;). The stars under the moves go grey when one is out of reach. Then every move left becomes a Zip that fires, for score.</p>
     <h3>Items</h3>
     <p><b>+3 Moves</b> adds 3 moves to a level. Tap it by the goals any time, or use it when the moves run out. Moves it adds never count for stars: stars still count from the level&rsquo;s own moves. Items are for levels, not the Daily. Get them in <b>Pip Farm</b> (Trade, 1 a day).</p>
@@ -138,6 +155,14 @@
       </div>
     </div>
   </div>
+  <div id="btip" class="overlay btip" role="dialog" aria-modal="true" aria-labelledby="bt-title" aria-describedby="bt-text">
+    <div class="panel">
+      <canvas id="bt-cv" aria-hidden="true"></canvas>
+      <h2 id="bt-title"></h2>
+      <p id="bt-text"></p>
+      <div class="row"><button id="bt-ok" class="btn primary" type="button">Got it</button></div>
+    </div>
+  </div>
   <div id="pmenu" class="overlay pmenu" role="dialog" aria-modal="true" aria-labelledby="pm-title">
     <div class="panel">
       <h2 id="pm-title">Paused</h2>
@@ -153,6 +178,18 @@
       </div>
     </div>
   </div>
+  <div id="rpl" class="overlay pmenu rpl" role="dialog" aria-modal="true" aria-labelledby="rp-title" aria-describedby="rp-text">
+    <div class="panel">
+      <h2 id="rp-title">Replay new boards?</h2>
+      <p id="rp-text"></p>
+      <p class="sm" id="rp-list"></p>
+      <p class="sm">They stay open. Your other stars, worlds, bag, Pennies, stamps and Collection stay as they are.</p>
+      <div class="col">
+        <button id="rp-yes" class="btn primary" type="button">Yes, clear their stars</button>
+        <button id="rp-no" class="btn" type="button">No, keep my stars</button>
+      </div>
+    </div>
+  </div>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/mail.js"></script>
   <script defer src="../../js/link-data.js"></script>
@@ -160,11 +197,14 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
   <script defer src="../../js/mode-gate.js"></script>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
+  <script defer src="../../js/sfx.js"></script>
   <script defer src="ps-art.js"></script>
   <script defer src="levels.js"></script>
   <script defer src="ps-fall.js"></script>
@@ -176,16 +216,23 @@
   <script defer src="ps-moth.js"></script>
   <script defer src="ps-lid.js"></script>
   <script defer src="ps-attic.js"></script>
+  <script defer src="ps-gravity.js"></script>
+  <script defer src="ps-turn.js"></script>
+  <script defer src="ps-tape.js"></script>
+  <script defer src="ps-sleeve.js"></script>
+  <script defer src="ps-dust.js"></script>
   <script defer src="pipswap.js"></script>
   <script defer src="items.js"></script>
   <script defer src="items-ui.js"></script>
   <script defer src="ps-types-ui.js"></script>
   <script defer src="ps-boss-ui.js"></script>
   <script defer src="ps-attic-ui.js"></script>
+  <script defer src="ps-boards-ui.js"></script>
   <script defer src="ui/map-path.js"></script>
   <script defer src="ui/map-art.js"></script>
   <script defer src="ui/map-live.js"></script>
   <script defer src="ui/core.js"></script>
+  <script defer src="ui/boards-tip.js"></script>
   <script defer src="ui/calm.js"></script>
   <script defer src="ui/attic.js"></script>
   <script defer src="ui/progress.js"></script>
@@ -195,6 +242,14 @@
   <script defer src="ui/steps.js"></script>
   <script defer src="ui/panels.js"></script>
   <script defer src="ui/menu.js"></script>
+  <script defer src="ui/replay.js"></script>
+  <script defer src="ui/looks.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
+  <script defer src="../../js/collect-art.js"></script>
+  <script defer src="../../js/collect-art9.js"></script>
+  <script defer src="../../js/look-row.js"></script>
+  <script defer src="../../js/looks-auto.js"></script>
 </body>
 </html>

@@ -116,7 +116,7 @@
       '<div class="wst"><span class="sv">' + STAR + '</span> <span class="hv" data-to="' + hv + '">' + hv + '</span>/' + max + (hv < max ? '<span class="wcl">+' + BP.worldStarCrLeft(UI.save, w) + ' crumbs left</span>' : '') + '</div></div>' +
       '<div class="mrow">' + UI.progChips(UI.prog(w)) + markChip(w, mo, mks) + '</div>' +
       '<div class="scene" data-scene="' + w.id + '"><div class="sart" aria-hidden="true"></div>' + w.stages.map(function (m, i) { return stageBtn(w, m, i); }).join('') + '<div class="walker" aria-hidden="true">' + House.KID + '</div></div>' +
-      '<div class="scard" aria-live="polite"></div>' +
+      '<div class="scard" aria-live="polite"></div>' + (UI.extraRow ? UI.extraRow(w) : '') +
       (nw && isOpen(nw) ? '<button class="btn nextw" type="button" data-to="' + nw.id + '">Next world: ' + nw.id + ' ' + esc(nw.name) + ' \u203a</button>' : '') +
       '<div class="wf"><p class="nextl">' + nextLine(w) + '</p>' + (UI.chLine ? UI.chLine(w) : '') + tags(w) + rulesBox(w) + '</div></section>';
   }
@@ -150,7 +150,7 @@
     if (!UI.hasRun || !UI.hasRun()) return '';
     var s = UI.s, w = BP.worldOf(s.map), i = w.stages.indexOf(s.map);
     return '<section class="cont world-cont" id="cont" aria-label="Saved run"><canvas class="art" data-art="' + w.id + '" aria-hidden="true"></canvas><div class="cb">' +
-      '<span class="lbl">Continue your run</span><b>' + esc(short(w.name)) + ' ' + (i + 1) + ' \u00b7 ' + esc(BP.MAPS[s.map].name) + '</b>' +
+      '<span class="lbl">Continue your run</span><b>' + esc(short(w.name)) + ' ' + (i < 0 ? 'extra' : i + 1) + ' \u00b7 ' + esc(BP.MAPS[s.map].name) + '</b>' +
       '<span class="meta">Wave ' + Math.min(s.waves, s.wave + 1) + ' of ' + s.waves + ' \u00b7 ' + s.lives + ' lives \u00b7 ' + s.gold + ' gold</span>' +
       '<button class="btn primary go" id="cont-go" type="button">' + PLAY + 'Continue</button></div></section>';
   }
@@ -261,6 +261,7 @@
       };
     });
     if (UI.pantryBind) UI.pantryBind(body, carTo);
+    if (UI.extraBind) UI.extraBind(body);   // v1.268.0 the extra maps row (ui/extra.js)
     body.querySelectorAll('.wback').forEach(function (b) { b.onclick = function () { showWorlds(); }; });
     body.querySelectorAll('.nextw').forEach(function (b) { b.onclick = function () { showWorld(+b.dataset.to, true); }; });
     $('wcar').addEventListener('scroll', dotsNow, { passive: true });

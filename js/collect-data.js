@@ -52,14 +52,14 @@
       { id: 'cards.back.durian', game: 'cards', name: 'Durian', task: 'Win 5 Crazy Eights games vs the bots', routes: [{ own: true, won: 'eights', n: 5, go: 'eights' }, { rails: 'my', n: 4, task: 'Pip Rails: 4 solo quests on Malaysia', go: 'piprails' }], price: 20, go: 'eights' },
       { id: 'cards.back.crane', game: 'cards', name: 'Crane', task: 'Win 3 Spider games', routes: [{ own: true, won: 'spider', n: 3, go: 'spider' }], price: 25, go: 'spider' },
       { id: 'cards.back.button', game: 'cards', name: 'Button', task: 'Win 5 Gin Rummy games vs the bot', routes: [{ own: true, won: 'gin', n: 5, go: 'gin' }], price: 20, go: 'gin' },
-      { id: 'cards.back.lantern', game: 'cards', name: 'Lantern', task: 'Win 5 FreeCell deals', routes: [{ own: true, won: 'suitsort', n: 5, go: 'suitsort' }], price: 20, go: 'suitsort' },
+      { id: 'cards.back.lantern', game: 'cards', name: 'Lantern', task: 'Win 5 Free Cells deals', routes: [{ own: true, won: 'suitsort', n: 5, go: 'suitsort' }], price: 20, go: 'suitsort' },
       { id: 'cards.back.thorn', game: 'cards', name: 'Thorn', task: 'Win 5 Pip Flip games vs bots', routes: [{ own: true, won: 'pipflip', n: 5, go: 'pipflip' }], price: 20, go: 'pipflip' },
       { id: 'cards.back.gold', game: 'cards', name: 'Gold', task: 'All 7 card backs (the Card Sharp set)', routes: [{ own: true, set: 'cardsharp', go: 'klondike' }], only: 1, go: 'klondike' },
       // Three UI-game looks, each won in its own game.
       { id: 'word.tiles.classic', game: 'word', name: 'Classic', starter: true },
       { id: 'word.tiles.wood', game: 'word', name: 'Wood', task: 'Win 10 Word games', routes: [{ own: true, won: 'word', n: 10 }], price: 15 },
       { id: 'tiptoe.hazard.classic', game: 'tiptoe', name: 'Classic', starter: true },
-      { id: 'tiptoe.hazard.acorn', game: 'tiptoe', name: 'Acorns', task: 'Win 5 Minesweeper games', routes: [{ own: true, won: 'tiptoe', n: 5 }], price: 15 },
+      { id: 'tiptoe.hazard.acorn', game: 'tiptoe', name: 'Acorns', task: 'Win 5 Mine Sweep games', routes: [{ own: true, won: 'tiptoe', n: 5 }], price: 15 },
       { id: 'sudoku.paper.plain', game: 'sudoku', name: 'Plain', starter: true },
       { id: 'sudoku.paper.graph', game: 'sudoku', name: 'Graph paper', task: 'Win 10 Sudoku puzzles', routes: [{ own: true, won: 'sudoku', n: 10 }], price: 10 },
       // v1.244.0 Sudoku Learn: { learn: n } lessons with Try it done (og.sudoku.learn); { learnAll: [ids] } all of them tried.
@@ -75,7 +75,9 @@
       // { top: n } Sudoku wins at Expert or harder (og.stats.v1 sums.top; an old Expert+ best counts 1); { stamps: n } stamped games.
       { id: 'chess.mode.shuffled', game: 'chess', name: 'Shuffled start', task: 'Win 5 games vs the computer', routes: [{ own: true, cpu: ['easy', 'medium', 'hard'], n: 5 }], price: 20 },
       { id: 'sudoku.mode.cross', game: 'sudoku', name: 'Cross', task: 'Win 5 Sudoku puzzles at Expert or harder', routes: [{ own: true, top: 5 }, { cf: 'futo.7', best: ['futoshiki', ['s7', 's7-h']], task: 'Futoshiki: win a 7 \u00d7 7', go: 'futoshiki' },
-        { own: true, learnAll: ['x-wing', 'skyscraper', 'kite', 'swordfish', 'xy-wing', 'xyz-wing', 'jellyfish'], task: 'Learn every trick in Sudoku Learn chapter 4' }], price: 30 },
+        // The v1.244.0 chapter 4 list of 7. The later Turbot fish lesson is left out on purpose (ruling): Cross stays open
+        // for old saves. The task names the count, so it stays true.
+        { own: true, learnAll: ['x-wing', 'skyscraper', 'kite', 'swordfish', 'xy-wing', 'xyz-wing', 'jellyfish'], task: 'Learn 7 chapter 4 tricks in Sudoku Learn' }], price: 30 },
       { id: 'nonogram.mode.pip', game: 'nonogram', name: 'Pip pack', task: 'Solve 30 Nonogram puzzles', routes: [{ own: true, won: 'nonogram', n: 30 }, { stamps: 10, task: '10 Passport stamps', go: 'passport' }], price: 25 },
       // ---- v1.234.0 Phase 7.1 (offline-apps-design/linked-games/phase7-1/NOTES.md): gated modes in adventure games.
       // { swapBoss: w } a boss of Pip Swap world w (1-7) won (og.pipswap.v1 best); { climbLv: n } a Pip Climb win at level n or
@@ -257,6 +259,6 @@
       { id: 'festbook', name: 'Festival Book', title: 'Festival Friend', fests: true, unit: 'festivals' }
     ]
   };
-  if (typeof module !== 'undefined' && module.exports) module.exports = C;
-  else root.OGCollectData = C;
+  if (typeof module !== 'undefined' && module.exports) module.exports = require('./collect-looks.js').add(C);   // v1.261.0 the 4 adventure-game Looks rows
+  else root.OGCollectData = C;   // js/collect-looks.js (the next script) adds them on a page
 })(typeof window !== 'undefined' ? window : globalThis);

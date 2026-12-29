@@ -480,11 +480,16 @@ function check(ok, msg) {
     const r = await tp.evaluate(() => {
       const b = document.getElementById('board').getBoundingClientRect();
       const low = Math.max(...[...document.querySelectorAll('.status, .tools, .view, .xq-look, #look')].map((e) => e.getBoundingClientRect().bottom));
-      return { w: b.width, h: b.height, low, sw: document.documentElement.scrollWidth };
+      const t = document.querySelector('.tools').getBoundingClientRect();
+      return { w: b.width, h: b.height, top: b.top, left: b.left, right: b.right, bottom: b.bottom, tl: t.left, low, sw: document.documentElement.scrollWidth };
     });
-    const free = H - (r.low - r.h);   // the height the board could take
-    check(r.h >= 0.9 * Math.min(W * 10 / 9, free) && r.low <= H && r.sw <= W,
-      `${W}x${H} ${look}: board ${Math.round(r.w)}x${Math.round(r.h)} >= 90% of min(width ${W} as height, free height ${Math.round(free)}), buttons and Pieces row on screen`);
+    // v1.268.2: landscape 900x600+ (css/wide.css, v1.262.0) puts the buttons in a side panel right of the board,
+    // so the board can take the height under its top and the width left of the panel (as e2e-chess, v1.262.1).
+    const side = r.tl >= r.right - 1;
+    const free = side ? H - r.top : H - (r.low - r.h);   // the height the board could take
+    const room = side ? r.tl - r.left : W;               // the width the board could take
+    check(r.h >= 0.9 * Math.min(room * 10 / 9, free) && r.low <= H && r.bottom <= H && r.sw <= W,
+      `${W}x${H} ${look}: board ${Math.round(r.w)}x${Math.round(r.h)} >= 90% of min(width ${Math.round(room)} as height, free height ${Math.round(free)})${side ? ' (side panel)' : ''}, board, buttons and Pieces row on screen`);
     await tc.close();
   }
 

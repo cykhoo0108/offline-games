@@ -74,7 +74,8 @@
     // ---- save: og.pipswap.v1 ----
     // { v: 2, best: { "<id>": { st, sc, lf } }, open: { "<id>": 1 }, days: { "<yyyy-mm-dd>": { st, sc } }, cur: <game> | null,
     //   hint: bool, tries: n, items: { "<item id>": n } (items.js PipSwapItems.readBag reads and checks them),
-    //   map: { at: { "<world>": <id Pip stands on> }, gate: { "<world>": 1 once its boss gate was seen open } } (v1.20x map v2) }
+    //   map: { at: { "<world>": <id Pip stands on> }, gate: { "<world>": 1 once its boss gate was seen open } } (v1.20x map v2),
+    //   was: { "<id>": 1 } won before Replay new boards cleared it (v1.268.1) }
     // v 1 (before v1.198.0) kept 20 levels a world in id order, each world open when the one before was all won. Its
     // stars move with the ids; every level that save had open stays open (open), and a world whose level 15 was won
     // gets its bosses.
@@ -106,7 +107,7 @@
       if (s.days && typeof s.days === 'object') for (var d in s.days) { var y = s.days[d]; if (/^\d{4}-\d\d-\d\d$/.test(d) && y && y.st >= 1 && y.st <= 3) b.days[d] = { st: y.st | 0, sc: +y.sc || 0 }; }
       var op = s.v === 1 ? oldOpen(b.best) : s.open && typeof s.open === 'object' ? s.open : {};
       for (var o in op) if (op[o] && E.level(+o) && !b.best[o]) b.open[o] = 1;
-      if (okGame(s.cur) && !s.cur.over) { b.cur = E.upgradeGame(s.cur, s.cur.id === 'daily' ? null : E.level(s.cur.id)); if (b.cur.id !== 'daily') b.open[b.cur.id] = 1; }
+      if (okGame(s.cur) && !s.cur.over && (s.cur.id === 'daily' || ((E.level(s.cur.id) || {}).lay || '') === (s.cur.lay || ''))) { b.cur = E.upgradeGame(s.cur, s.cur.id === 'daily' ? null : E.level(s.cur.id)); if (b.cur.id !== 'daily') b.open[b.cur.id] = 1; }
       b.hint = s.hint !== false;
       b.tries = s.tries | 0;
       var m = s.map && typeof s.map === 'object' ? s.map : {};
@@ -115,7 +116,25 @@
         if (at && POS[at] && POS[at].w === w) b.map.at[w] = at;
         if (m.gate && typeof m.gate === 'object' && m.gate[w]) b.map.gate[w] = 1;
       }
+      // v1.268.1 Replay new boards: ids whose stars were cleared to play the new board (js/link-collect.js swapOf reads it)
+      if (s.was && typeof s.was === 'object') for (var r in s.was) if (s.was[r] && REPLAY.indexOf(+r) >= 0) (b.was = b.was || {})[r] = 1;
       return b;
+    }
+    // ---- Replay new boards (v1.268.1): the 20 levels v1.264.0 put on a new board kept their old stars. replayNew clears
+    // best for those ids only, so they play fresh. Nothing else closes: every level open before (by a win next to it or
+    // sv.open) goes in sv.open, so worlds, bosses and next levels stay open. sv.was keeps that it was won once: the
+    // Passport Collection's boss routes (js/link-collect.js swapOf, swapBoss 1 and 2) read it, so nothing re-locks.
+    // A win again pays as any replay: boss milestones (js/link.js marks) and stamps are once a key already.
+    var REPLAY = [11, 18, 141, 32, 143, 51, 53, 58, 70, 76, 148, 92, 149, 115, 118, 132, 135, 166, 171, 176];
+    function replayable(sv) { return REPLAY.filter(function (n) { return won(sv, n); }); }
+    function replayNew(sv) {
+      var ids = replayable(sv); if (!ids.length) return ids;
+      var opn = [];
+      WORLDS.forEach(function (W) { W.ids.forEach(function (n) { if (levelOpen(sv, n)) opn.push(n); }); });
+      sv.open = sv.open || {}; sv.was = sv.was || {};
+      ids.forEach(function (n) { delete sv.best[n]; sv.was[n] = 1; });
+      opn.forEach(function (n) { if (!won(sv, n)) sv.open[n] = 1; });
+      return ids;
     }
     function totalStars(sv) { var t = 0; for (var k in sv.best) t += sv.best[k].st; return t; }
     function worldStars(sv, w) { return WORLDS[w].ids.reduce(function (t, n) { return t + (sv.best[n] ? sv.best[n].st : 0); }, 0); }
@@ -137,7 +156,7 @@
 
     var add = { WORLDS: WORLDS, PER: PER, TIERS: TIERS, KEY: KEY, pos: pos, worldOf: worldOf, tierOf: tierOf, isBoss: isBoss, label: label, idAt: idAt,
       worldOpen: worldOpen, levelOpen: levelOpen, nextUp: nextUp, after: after, blankSave: blankSave, readSave: readSave, oldOpen: oldOpen,
-      totalStars: totalStars, worldStars: worldStars, worldWon: worldWon, tierWon: tierWon, dailyStreak: dailyStreak };
+      totalStars: totalStars, worldStars: worldStars, worldWon: worldWon, tierWon: tierWon, dailyStreak: dailyStreak, REPLAY: REPLAY, replayable: replayable, replayNew: replayNew };
     for (var k in add) E[k] = add[k];
   }
   if (typeof module === 'object' && module.exports) module.exports = T;

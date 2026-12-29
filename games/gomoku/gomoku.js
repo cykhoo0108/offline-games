@@ -2,9 +2,11 @@
 // tests/logic-gomoku.test.js. 15 x 15 points, index i = row * 15 + col. Board cells: 0 empty,
 // 1 black, 2 white. Black moves first. Five or more in a row (row, column, either slant) wins;
 // a full board is a draw. Shapes (shape()) are shared by the threat marks and the computer.
+// st.rule 'renju' (v1.258.0): Black may not play the points renju.js forbids; White's six still wins.
 (function (root) {
   'use strict';
   var G = {}, N = 15, NN = N * N;
+  var R = root.Renju || (typeof require === 'function' ? require('./renju.js') : null);
   var DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
   G.N = N;
   G.DIRS = DIRS;
@@ -14,10 +16,14 @@
   G.at = function (r, c) { return r * N + c; };
   G.inside = function (r, c) { return r >= 0 && r < N && c >= 0 && c < N; };
 
-  G.create = function () {
+  G.create = function (rule) {
     var b = [];
     for (var i = 0; i < NN; i++) b.push(0);
-    return { board: b, turn: 'b', moves: [], result: null };
+    return { board: b, turn: 'b', moves: [], result: null, rule: rule === 'renju' ? 'renju' : 'free' };
+  };
+  // Why Black may not play point i under Renju ('long', 'four', 'three'), or null.
+  G.banned = function (st, i) {
+    return st.rule === 'renju' && st.turn === 'b' && !st.board[i] ? R.forbidden(st.board, i) : null;
   };
 
   // The run of the same colour through i along one direction: [first, last, length].
@@ -45,7 +51,7 @@
 
   // Place a stone for the side to move. Returns false when the game is over or the point is taken.
   G.move = function (st, i) {
-    if (st.result || !(i >= 0 && i < NN) || st.board[i]) return false;
+    if (st.result || !(i >= 0 && i < NN) || st.board[i] || G.banned(st, i)) return false;
     st.board[i] = G.SIDE[st.turn];
     st.moves.push(i);
     var five = G.fiveAt(st.board, i);
@@ -63,8 +69,8 @@
     return true;
   };
   // Rebuild a game from its move list; stops at the first bad move (the caller compares lengths).
-  G.replay = function (list) {
-    var st = G.create();
+  G.replay = function (list, rule) {
+    var st = G.create(rule);
     (list || []).every(function (i) { return G.move(st, i); });
     return st;
   };
@@ -170,12 +176,14 @@
   };
 
   // Threat marks: where side s makes five next move (five) and where it makes an open four
-  // (open4, a five can then not be stopped). Sorted point lists.
-  G.spots = function (board, s) {
+  // (open4, a five can then not be stopped). Sorted point lists. Renju: Black's forbidden points
+  // are left out (a six is not a five for Black there).
+  G.spots = function (board, s, rule) {
     var v = G.SIDE[s], out = { five: [], open4: [] };
     G.near(board, 1).forEach(function (i) {
       if (board[i]) return;
       var sh = G.shapes(board, i, v), m = Math.max.apply(null, sh);
+      if (rule === 'renju' && v === 1 && m >= OPEN4 && R.forbidden(board, i)) return;
       if (m === FIVE) out.five.push(i);
       else if (m === OPEN4) out.open4.push(i);
     });

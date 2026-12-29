@@ -276,8 +276,11 @@
   function move(el, frames, ms, delay) { return still() ? null : play(el, frames, ms, delay); }
   // A number stamped on an element (v1.68.0 ink stamp, dice-fx.js).
   function floatText(anchor, text, cls, delay) { if (window.PF) PF.num(anchor, text, cls, delay); }
+  // v1.253.0 a sound (js/sfx.js), at the same scaled delay as its effect
+  function snd(name, delay) { if (window.SFX) SFX.play(name, { delay: (delay || 0) * (window.PF ? PF.k() : 0) }); }
   function hitFoe(n, delay, small) {
     var big = n >= PF.BIG, a = big ? 10 : 6;
+    snd(big ? 'crit' : 'hit', delay);
     floatText($('foe-art'), '\u2212' + n, 'hurt' + (big ? ' big' : small ? ' small' : ''), delay);
     if (n >= PF.BANNER) PF.banner('Big hit!', delay);
     PF.step('foe', -n, delay);
@@ -295,6 +298,7 @@
     move($('foe-art'), [{ transform: 'none' }, { transform: 'translateY(8px) rotate(-5deg) scale(1.06)', offset: 0.6 }, { transform: 'none' }], 200);
   }
   function hitMe(n, delay) {
+    snd('hit', delay);
     floatText($('me-hp'), '\u2212' + n, 'hurt', delay);
     PF.step('me', -n, delay); PF.edge(delay);
     move($('fight'), [{ transform: 'none' }, { transform: 'translate(3px, 2px)', offset: 0.25 }, { transform: 'translate(-3px, -1px)', offset: 0.55 }, { transform: 'none' }], 200, delay);
@@ -302,6 +306,7 @@
       { backgroundColor: 'var(--card)', boxShadow: '0 0 0 0 transparent' }], 380, delay);
   }
   function blockMe(n, delay) {
+    snd('block', delay);
     floatText($('me-hpbar'), n + ' blocked', 'block', delay);   // v1.166.0 over the bar, so it never sits on the hurt number by the health
     move($('me-block'), [{ transform: 'scale(1)' }, { transform: 'scale(1.25)', offset: 0.35 }, { transform: 'scale(1)' }], 260, delay);
     play($('me-block'), [{ boxShadow: '0 0 0 0 transparent' }, { boxShadow: '0 0 0 3px var(--pencil)', offset: 0.35 }, { boxShadow: '0 0 0 0 transparent' }], 320, delay);

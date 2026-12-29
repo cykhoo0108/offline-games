@@ -134,12 +134,21 @@
   // (real time: 1x at any speed, still on Pause, the rest frame under reduced motion).
   var pageEl = null, flashEl = null, pageKey = '', flashA = -1;
   UI.pageBgs = 0; UI.ambN = 0;
-  var pageTick = 0, pageH = 0;
+  var pageTick = 0, pageH = 0, pageW = -1, pageRO = null, pageDirty = true;
+  // v1.268.2: the border box, so a padding change counts (#bp's foot padding for the bar grows after the first build;
+  // the content box stays the same, so the page was not built again and stopped short of the page's foot)
+  var BOX = { box: 'border-box' };
+  window.addEventListener('resize', function () { pageDirty = true; });
   function pageB() { return Math.floor($('bp').getBoundingClientRect().bottom + window.scrollY); }   // the page's foot (floor: never 1 px past it)
   function pageBg(wid, boss) {
     if (!window.BugPathBG || document.body.classList.contains('on-home')) { pageKey = ''; return; }
-    if (++pageTick % 10 === 0 && Math.abs(pageB() - pageH) > 2) pageKey = '';   // the page grew or shrank (a tip line, the bar): build again
-    var de = document.documentElement, key = UI.s.map + ':' + de.clientWidth + ':' + window.innerHeight + ':' + UI.tile + ':' + UI.compact;
+    // v1.251.6 tap freeze: no layout read each frame (clientWidth and the page's foot forced a layout every frame of a
+    // wave, after the HUD wrote): they are read again only when the page or the window changed size
+    if (pageRO === null) pageRO = window.ResizeObserver ? new ResizeObserver(function () { pageDirty = true; }) : 0;
+    if (pageRO && !pageRO.on) { pageRO.observe($('bp'), BOX); pageRO.observe(document.documentElement, BOX); pageRO.on = 1; }
+    if (pageRO ? pageDirty : ++pageTick % 10 === 0) { pageDirty = false; pageW = -1; if (Math.abs(pageB() - pageH) > 2) pageKey = ''; }   // the page grew or shrank (a tip line, the bar): build again
+    var de = document.documentElement; if (pageW < 0) pageW = de.clientWidth;
+    var key = UI.s.map + ':' + pageW + ':' + window.innerHeight + ':' + UI.tile + ':' + UI.compact;
     if (key === pageKey) return;
     if (!pageEl) { pageEl = document.createElement('div'); pageEl.id = 'bpbg'; pageEl.setAttribute('aria-hidden', 'true'); document.body.insertBefore(pageEl, document.body.firstChild); }
     var b = cv.getBoundingClientRect(), ct = $('ctl').getBoundingClientRect(), sy = window.scrollY, sx = window.scrollX, H = Math.max(window.innerHeight, pageB());
@@ -220,6 +229,7 @@
       if (!half && BP.baseAt(UI.s, t.c, t.r)) pad = 6;   // on a base: the box sits a little smaller, so the base shows round it
       if (!half && BP.onWaterSq(UI.s, t) && !BP.baseAt(UI.s, t.c, t.r)) UI.ctx.fillStyle = '#e6f1fb';   // a water tower on a puddle
       UI.ctx.fillRect(bx + pad, by + pad, bz - pad * 2, bz - pad * 2); UI.ctx.strokeRect(bx + pad + 0.5, by + pad + 0.5, bz - pad * 2 - 1, bz - pad * 2 - 1);
+      if (window.BPLooks) window.BPLooks.box(UI.ctx, bx + pad, by + pad, bz - pad * 2, half || (BP.onWaterSq(UI.s, t) && !BP.baseAt(UI.s, t.c, t.r)));   // v1.261.0 the Towers look (ui/looks.js)
       var dy = t.fire > 0 && t.k === 'stamp' && !rm ? UI.tile * 0.05 : 0;
       var lvw = BP.lv ? BP.lv(t) : t.lvl;   // v1.149.0 gnawed: a level lower (its lost pip hollow, below)
       drawTower(UI.ctx, t.k, cx, cy - bz * 0.04 + dy, bz * 0.8, t.k === 'trap' && t.cd > 0 ? -1 : lvw);

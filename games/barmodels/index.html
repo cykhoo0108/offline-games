@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="barmodels.css">
   <link rel="stylesheet" href="../../css/rewards.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body class="bm-page">
   <header class="bar">
@@ -27,13 +28,13 @@
       <option value="C" data-short="C">Challenge</option>
     </select>
   </header>
-  <main class="bm">
+  <main class="bm wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Puzzle <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="counts" class="counts">Hints: 0/3 · Wrong: 0</span>
     </div>
-    <div class="play-wrap">
+    <div class="play-wrap wide-board">
       <div id="story" class="story"></div>
       <div class="mode" role="group" aria-label="How you answer">
         <button id="mode-type" class="btn" type="button" aria-pressed="false">Type answer</button>
@@ -152,6 +153,7 @@
   <p id="status" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
   <script defer src="barmodels.js"></script>
   <script defer src="barmodels-ui.js"></script>
   <script defer src="../../js/more.js"></script>
@@ -162,6 +164,7 @@
   <script defer src="../../js/link-week.js"></script>
   <script defer src="../../js/link-town.js"></script>
   <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
   <script defer src="../../js/link-collect.js"></script>
   <script defer src="../../js/link-fest.js"></script>
   <script defer src="../../js/link-ui.js"></script>

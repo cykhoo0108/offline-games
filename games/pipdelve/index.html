@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pip Delve · Pip Games</title>
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/rewards.css">
+  <link rel="stylesheet" href="../../css/bigwin.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/play.css">
+  <link rel="stylesheet" href="../../css/look-row.css">
+  <link rel="stylesheet" href="../../css/wide.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="su0" viewBox="0 0 24 24"><path d="M12 1.5C9.6 5 3.5 8.6 3.5 13.4a4.3 4.3 0 0 0 7.4 3L9.6 22h4.8l-1.3-5.6a4.3 4.3 0 0 0 7.4-3c0-4.8-6.1-8.4-8.5-11.9z"/></symbol>
+    <symbol id="su1" viewBox="0 0 24 24"><path d="M12 21.5c-2.7-2.3-9.8-7.1-9.8-12.3A5 5 0 0 1 12 6.3a5 5 0 0 1 9.8 2.9c0 5.2-7.1 10-9.8 12.3z"/></symbol>
+    <symbol id="su2" viewBox="0 0 24 24"><path d="M12 1.5 19.6 12 12 22.5 4.4 12z"/></symbol>
+    <symbol id="su3" viewBox="0 0 24 24"><circle cx="12" cy="6.6" r="4.4"/><circle cx="6.6" cy="13.6" r="4.4"/><circle cx="17.4" cy="13.6" r="4.4"/><path d="M10.6 12h2.8l1.2 10H9.4z"/></symbol>
+  </svg>
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1>Pip Delve</h1>
+  </header>
+  <main class="pd wide-2">
+    <div class="info">
+      <span><span class="lbl">Deal <span id="daily-tag" class="tag" hidden>Daily</span><span id="easy-tag" class="tag mode-tag" hidden>Easy</span></span><b id="code" class="code">&ndash;</b></span>
+      <span><span class="lbl">Room</span><b id="room-n">1</b></span>
+      <span><span class="lbl">Monsters left</span><b id="mon-n">26</b></span>
+    </div>
+    <div id="hp" class="hp" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#su1"/></svg>
+      <div class="bar"><div id="hp-ghost" class="ghost"></div><div id="hp-fill" class="fill"></div></div>
+      <b id="hp-text">20 / 20</b>
+    </div>
+    <div id="board" class="board wide-board no-zoom">
+      <div class="sec">Room <span id="pips" class="pips" aria-hidden="true"><i></i><i></i><i></i></span><span id="pick-sr" class="sr-only"></span></div>
+      <div id="room" class="room" aria-label="This room"></div>
+      <p id="hint-line" class="hint-line">Tap a card. Pick 3 of the 4; the last one stays.</p>
+      <div id="choice" class="choice" hidden></div>
+      <div class="gear">
+        <div id="stack" class="stack" aria-hidden="true"></div>
+        <div id="gear-meta" class="meta"></div>
+        <div class="deck"><div class="dc back"><i></i></div><span id="deck-n">40</span> in deck</div>
+      </div>
+    </div>
+    <p id="live" class="live" aria-hidden="true"></p>
+    <p id="live-sr" class="sr-only" aria-live="polite"></p>
+    <div data-more-row class="tools">
+      <button id="run" class="btn" type="button" title="Send all 4 cards to the bottom of the deck (R)">Run past room<span id="run-why" class="why" hidden></span></button>
+      <button id="new" class="btn" type="button">New deal</button>
+      <button id="daily" class="btn" type="button" title="Today's deal, same for everyone">Daily</button>
+    </div>
+    <div class="settings">
+      <button id="enter" data-more="code" class="btn" type="button" title="Play a deal code">Enter #</button>
+      <button id="share" data-more="share" class="btn" type="button" title="Share this deal">Share</button>
+      <button id="opt-easy" data-more="opt" class="btn" type="button" aria-pressed="false" title="25 health, and no monster Aces">Easy</button>
+      <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+    </div>
+    <details class="howto">
+      <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
+      <div class="howto-body">
+        <div>
+          <p>Get through the whole deck alive. You start with 20 health.</p>
+          <p>Each room is 4 cards. Pick 3, one at a time, in any order. The 4th stays and joins the next room.</p>
+          <p><b>&spades; &clubs; Monsters</b> hurt you by their value (J 11, Q 12, K 13, A 14). Bare hands: you lose all of it. With your weapon: you lose the monster minus the weapon, never less than 0.</p>
+          <p><b>&diams; Weapons</b> replace the one you hold. Once a weapon has slain a monster, it only fights monsters <b>lower</b> than the last one it slew.</p>
+          <p><b>&hearts; Potions</b> heal their value, up to 20. Only the first potion of a room heals.</p>
+          <p><b>Run past room</b> sends all 4 cards to the bottom of the deck. Only before your first pick, and never two rooms in a row.</p>
+          <p>Win: your score is the health left (full health with a potion last: plus that potion). Lose: your health minus every monster not yet slain.</p>
+          <p><b>Easy</b>: 25 health, and the two monster Aces stay out of the deck.</p>
+          <p class="muted">Keys: 1-4 pick a card, W weapon, B bare hands, R run past, Esc cancel.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="panel pd-end">
+      <h2 id="ov-title">You made it out</h2>
+      <p id="ov-how" class="how"></p>
+      <div id="ov-score" class="big"></div>
+      <dl>
+        <dt>Best score</dt><dd id="ov-best"></dd>
+        <dt>Streak</dt><dd id="ov-streak"></dd>
+        <dt>Deal</dt><dd id="ov-code" class="code"></dd>
+      </dl>
+      <div class="row">
+        <button id="ov-new" class="btn primary" type="button">New deal</button>
+        <button id="ov-share" class="btn" type="button">Share</button>
+        <button id="ov-close" class="btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="code-ov" class="overlay" role="dialog" aria-modal="true" aria-labelledby="code-title">
+    <form id="code-form" class="panel" novalidate>
+      <h2 id="code-title">Enter deal #</h2>
+      <p>Type the code your friend sees, like <b class="code">D-01234</b>.</p>
+      <label class="sr-only" for="code-input">Deal code</label>
+      <input id="code-input" class="code-input" type="text" autocomplete="off" autocapitalize="characters"
+        spellcheck="false" maxlength="10" placeholder="D-01234" aria-describedby="code-err">
+      <p id="code-err" class="err" role="alert"></p>
+      <div class="row">
+        <button id="code-go" class="btn primary" type="submit">Play</button>
+        <button id="code-cancel" class="btn" type="button">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <p id="status" class="toast" role="status" aria-live="polite"></p>
+  <script defer src="../../js/stats.js"></script>
+  <script defer src="../../js/fx.js"></script>
+  <script defer src="../../js/sfx.js"></script>
+  <script defer src="../../js/bigwin.js"></script>
+  <script defer src="../../js/penny-fx.js"></script>
+  <script defer src="logic/core.js"></script>
+  <script defer src="ui/art.js"></script>
+  <script defer src="ui/fx.js"></script>
+  <script defer src="ui/play.js"></script>
+  <script defer src="../../js/more.js"></script>
+  <script defer src="../../js/app.js" data-root="../../"></script>
+  <script defer src="../../js/mail.js"></script>
+  <script defer src="../../js/link-data.js"></script>
+  <script defer src="../../js/link.js"></script>
+  <script defer src="../../js/link-week.js"></script>
+  <script defer src="../../js/link-town.js"></script>
+  <script defer src="../../js/collect-data.js"></script>
+  <script defer src="../../js/collect-looks.js"></script>
+  <script defer src="../../js/link-collect.js"></script>
+  <script defer src="../../js/link-fest.js"></script>
+  <script defer src="../../js/link-ui.js"></script>
+  <script defer src="../../js/link-toast.js"></script>
+  <script defer src="../../js/collect-art.js"></script>
+  <script defer src="../../js/collect-art6.js"></script>
+  <script defer src="../../js/look-row.js"></script>
+  <script defer src="../../js/looks-auto.js"></script>
+</body>
+</html>

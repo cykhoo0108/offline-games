@@ -1,0 +1,36 @@
+/* Looks for 4 adventure games (v1.261.0, offline-apps-design/new-ideas/looks-4/NOTES.md): js/looks-auto.js puts
+   lk-<kind>-<name> on <html>. Pip Farm fields are CSS only (light only); Pip Parade's garland is a layer in the fight
+   scene (games/pipparade/looks.js); Pip Swap buttons and Bug Path tower boxes are drawn on their canvas. Looks never
+   change play: a field never hides the soil level, a weed or a warning. */
+
+/* ---- the Looks row on these pages */
+.pq .lk-page, .pf .lk-page, .ps .lk-page, .home .lk-page { margin: 8px auto 0; }
+.ps .wsr.lk { flex-direction: row; width: auto; gap: 4px; }   /* Pip Swap's locked world line is also .lk (css/look-row.css) */
+
+/* ---- Pip Parade: the garland across the top of the scene (behind the heroes and foes) */
+.pq .scene .pq-gar { position: absolute; left: 0; right: 0; top: 0; height: 44px; pointer-events: none; }
+.pq .scene .pq-gar svg { display: block; width: 100%; height: 44px; }
+
+/* ---- Pip Farm: field themes (grass, the farm's edge and the headland behind the guards) */
+html.lk-field-orchard { --grass: #8dbf5e; --grass-d: #4f7f36; }
+html.lk-field-orchard .headland { background:
+  radial-gradient(circle at 30% 30%, #d8433b 0 1.6px, transparent 2px) 14px 6px / 46px 30px repeat-x,
+  radial-gradient(circle at 70% 55%, #d8433b 0 1.6px, transparent 2px) 14px 6px / 46px 30px repeat-x,
+  radial-gradient(circle at 50% 45%, #3f7a3a 0 9px, transparent 9.5px) 14px 4px / 46px 30px repeat-x,
+  linear-gradient(90deg, transparent 0 22px, #6b4a2a 22px 25px, transparent 25px) 14px 22px / 46px 12px repeat-x,
+  linear-gradient(#a9d17f, var(--grass)); }
+html.lk-field-paddy { --grass: #a9d49a; --grass-d: #5f9a6a; }
+html.lk-field-paddy .headland { background:
+  repeating-linear-gradient(90deg, rgba(79, 143, 58, .45) 0 2px, transparent 2px 9px) 0 18px / 100% 30px no-repeat,
+  linear-gradient(#cfe6c0 0 16px, #9fd0e6 16px 48px, var(--grass)); }
+html.lk-field-seaside { --grass: #b9d58a; --grass-d: #7a9e5a; }
+html.lk-field-seaside .headland { background:
+  radial-gradient(ellipse at 50% 0, #fff 0 3px, transparent 3.5px) 0 12px / 28px 6px repeat-x,
+  linear-gradient(#6fb7d9 0 14px, #efdcaa 14px 52px, var(--grass)); }
+html.lk-field-mandarin { --grass: #86b85a; --grass-d: #4f7f36; }
+html.lk-field-mandarin .headland { background:
+  radial-gradient(circle at 34% 32%, #f39a1e 0 2px, transparent 2.5px) 10px 6px / 52px 30px repeat-x,
+  radial-gradient(circle at 66% 55%, #f39a1e 0 2px, transparent 2.5px) 10px 6px / 52px 30px repeat-x,
+  radial-gradient(circle at 50% 45%, #2f6a32 0 10px, transparent 10.5px) 10px 4px / 52px 30px repeat-x,
+  radial-gradient(ellipse at 50% 50%, #c62828 0 3px, transparent 3.5px) 36px 30px / 104px 8px repeat-x,
+  linear-gradient(#a9d17f, var(--grass)); }

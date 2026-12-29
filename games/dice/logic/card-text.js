@@ -267,6 +267,20 @@
     return out;
   };
   // v1.33.0 split cards: the two short lines ({v}: X), or null.
+  // v1.268.3 the whole rule of a card, for an offer, a shop, an upgrade or a swap: its text, then what a summary
+  // leaves out. Magic Quiver: its 3 arrows with the + in them. A quest item not held yet: its quest, if this run can
+  // start it (D.questFor). The card's own words stay D.cardText.
+  D.fullText = function (g, s) {
+    var c = cardOf(g, s), t = D.cardText(g, null, s);
+    if (g.id === 'magic') t += ': ' + D.MAGIC.map(function (a) { return a.lo + '\u2013' + a.hi + ' ' + a.name + ': ' + D.magicText(a, c.add || 0); }).join('; ');
+    var held = s && s.gear && s.gear.some(function (x) { return x.id === g.id; });
+    if (s && !held && D.QUESTS && D.questFor) D.QUESTS.forEach(function (q) { if (q.needs.gear === g.id && D.questFor(s, q)) t += '. Quest ' + q.name + ': ' + q.goal.replace(/\.$/, ''); });
+    return t;
+  };
+  // One Magic Quiver arrow in words, with the card's + (add).
+  D.magicText = function (a, add) {
+    return a.dmg == null ? 'deal half +' + ((a.plus || 0) + add) + ', burn ' + a.burn : 'deal ' + (a.dmg + add) + (a.lo === 1 ? ' through Guard' : ', Corrode +' + a.corrode);
+  };
   D.cardLines = function (g, s) {
     var c = cardOf(g, s);
     return c.lines ? c.lines.map(function (t) { return t.replace(/\{v\}/g, 'X'); }) : null;

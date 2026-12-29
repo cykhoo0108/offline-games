@@ -214,6 +214,9 @@ button.cell { cursor: pointer; }
 .modecard.mc-wide .mc-ic { grid-row: 1 / 3; align-self: center; }
 .tiny-line { margin: 0; font-size: .95rem; line-height: 1.4; }
 .tiny-line[hidden] { display: none; }
+/* Vs computer (v1.256.0): the computer plays Classic shots only, so the Special card is greyed out. */
+.modecard:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.msg .think { color: var(--muted); font-style: italic; }
 .modecard:has(input:checked) { border-color: var(--pencil); border-width: 3px; padding: 13px 11px 11px;
   background: color-mix(in srgb, var(--pencil) 9%, var(--card)); }
 .modecard:has(input:checked) .mc-ic { color: var(--pencil); }

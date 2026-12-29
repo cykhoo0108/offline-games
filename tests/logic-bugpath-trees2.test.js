@@ -156,8 +156,14 @@ test('Lamp 5 (3-pick): Beacon (towers in See Far light +0.3 range), Hearth (a Gl
 test('Stamp 4: Kick (the stamped bug 0.2 back, not bosses); Wind Up (after 3 s with no bug: x1.5)', () => {
   const kick = (ids, t) => { const s = game(ids); BP.build(s, 'stamp', 3, 2); const b = bug(s, t, 6, { hp: 999, max: 999 }); BP.step(s, 0.05); return b.d; };
   assert.ok(kick(['stampKick'], 'roach') < kick([], 'roach') - 0.1); assert.ok(Math.abs(kick(['stampKick'], 'queen') - kick([], 'queen')) < 1e-9, 'not a boss');
-  const wind = (ids) => { const s = game(ids), t = BP.build(s, 'stamp', 3, 2); s.time = 10; t.lastAt = 1; const b = bug(s, 'roach', 6, { hp: 999, max: 999 }); BP.step(s, 0.05); return 999 - b.hp; };
-  assert.equal(wind(['stampWind']), wind([]) * 1.5);
+  const wind = (ids, quiet) => { const s = game(ids); BP.build(s, 'stamp', 3, 2); run(s, quiet); const b = bug(s, 'roach', 6, { hp: 999, max: 999 }); BP.step(s, 0.05); return 999 - b.hp; };
+  assert.equal(wind(['stampWind'], 3.1), wind([], 3.1) * 1.5);
+  assert.equal(wind(['stampWind'], 2.5), wind([], 2.5), 'under 3 s quiet: no x1.5');
+  // v1.268.5 (it_239466f3): 3 s with no bug IN RANGE, not 3 s since the last stamp. A bug that stays in range: only the first stamp is x1.5.
+  const hits = (ids) => { const s = game(ids); BP.build(s, 'stamp', 3, 2); run(s, 3.1); const b = bug(s, 'roach', 6, { hp: 9999, max: 9999, sp: 0 }); const out = []; let h = b.hp; for (let i = 0; i < 300; i++) { b.d = 6; BP.step(s, 0.05); if (b.hp < h) { out.push(h - b.hp); h = b.hp; } } return out; };
+  const w = hits(['stampWind']), n = hits([]);
+  assert.ok(w.length >= 3 && w.length === n.length, JSON.stringify([w, n]));
+  assert.deepEqual(w, [n[0] * 1.5].concat(n.slice(1)));
 });
 test('Stamp 5 (3-pick): Aftershock (the Quake again 1 s later, half), Crack (Big Boot breaks a shell), Swatter (half on flyers)', () => {
   const aft = (ids) => { const s = game(ids); tower(s, 'stamp', 3, 2, 2, 'a'); const b = bug(s, 'roach', 6, { hp: 999, max: 999, sp: 0 }); b.stunT = 9; BP.step(s, 0.05); const h1 = b.hp; run(s, 1.1); return [999 - h1, h1 - b.hp]; };
