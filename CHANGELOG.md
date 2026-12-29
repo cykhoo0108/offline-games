@@ -9,6 +9,21 @@ in the menu footer):
 
 
 
+## v1.268.5
+
+- Bug Path fix: Stamp tree box **Wind Up** now does what its text says (it_239466f3). `logic/step.js` `windUp(t)`:
+  `t.quiet` counts time with no bug the Stamp could hit in its range (flyers too with Swatter) and resets while one is
+  in range; after 3 s quiet the Stamp is wound (`t.wound`) and its next stamp hits x1.5, once. Before, it checked 3 s
+  since the last stamp, and every Stamp gap is 3.2 s or more, so every stamp was x1.5. Box text: "After 3 s with no bug
+  in range, the next stamp hits x1.5".
+- DPS (offline-apps-design/bug-path-2/tower-dps/dps.js, full tree, still dummies that never leave range), before ->
+  after: Stamp 7.1 -> 4.7, Heavy Stamp 11.8 -> 7.9 (crowd 94.5 -> 63.0), Quake 21.1 -> 14.1 (crowd 168.8 -> 112.5),
+  Big Boot 13.8 -> 9.2 (crowd 110.2 -> 73.5); best row 4 is now Kick there.
+- Sims (casual bot, 200 runs, 36 maps): bot trees full and max take Kick, so their bands are unchanged (full maps 1-5
+  identical). A max tree with Wind Up: mean 80.1% -> 79.0% (Kick tree 77.4%), so Wind Up stays the better row-4 pick;
+  biggest drops map 9 70.5 -> 60.5, 14 82 -> 76, 24 76.5 -> 65.5. No buff.
+- Tests: `tests/logic-bugpath-trees2.test.js` (3 s quiet: x1.5; 2.5 s: not; a bug that stays: only the first stamp).
+
 ## v1.268.4
 
 - Pip Climb Slow Bloom (Trail Gift, floor 2; it_0b80d04a; issue: "my weapon was already ++ ... serves no purpose"):

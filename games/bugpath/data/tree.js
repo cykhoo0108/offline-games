@@ -162,7 +162,7 @@
     ],
     stamp: [
       [{ id: 'stampKick', name: 'Kick', text: 'The stamped bug is knocked back 0.2 (not bosses; a Quake: only its main bug)', v: 0.2 },
-       { id: 'stampWind', name: 'Wind Up', text: 'After 3 s with no bug, the next stamp hits x1.5', v: 1.5 }],
+       { id: 'stampWind', name: 'Wind Up', text: 'After 3 s with no bug in range, the next stamp hits x1.5', v: 1.5 }],
       [{ id: 'stampAfter', name: 'Aftershock', text: 'A Quake hits the same spot again 1 s later for half', v: 0.5, fork: 'a' },
        { id: 'stampCrack', name: 'Crack', text: 'A Big Boot hit breaks a shell for good', fork: 'b' },
        { id: 'stampSwat', name: 'Swatter', text: 'Stamps hit flyers for half', v: 0.5 }]

@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.5', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Wind Up fixed', t: 'Bug Path: the Stamp Wind Up box now works as it says. After 3 s with no bug in range, the next stamp hits x1.5. Before, every stamp got it.' }
+    ] },
     { version: 'v1.268.4', date: '2026-12-29', items: [
       { g: ['dice'], np: 1, h: 'Slow Bloom pays off', t: 'Pip Climb: Slow Bloom comes only while your weapon is plain or \u2212. The floor 2 boss lifts it 3 steps; a step past ++ is a free notch.' },
       { g: ['dice'], np: 1, h: 'Path pick kept', t: 'Pip Climb: a weapon that jumps past + at a boss still gets its path pick.' }
@@ -40,12 +43,6 @@
     { version: 'v1.264.0', date: '2026-12-29', items: [
       { g: ['pipswap'], h: 'Pip Swap: boards that move', t: 'Pip Swap: 7 new boards. A tin that turns, a table that tips, a seesaw, a tape to the shears, a spinning core, a sleeve with joined edges and dust sheets.' },
       { g: ['pipswap'], h: 'New shapes and bosses', t: 'Pip Swap: 5 new board shapes and 5 new bosses across the worlds. A new board shows a one-screen tip the first time. Your stars and cleared levels stay.' }
-    ] },
-    { version: 'v1.263.0', date: '2026-12-29', items: [
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'New: Simulate your tries', t: 'Sudoku and 5 maths games: tap Simulate by the timer to copy your board. Try any digit free: no mistakes, nothing checked.' },
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden', 'letters'], h: 'Reset or Submit', t: 'Reset the clone puts your board back. Submit to board puts your tries on it, judged as if typed now. One Undo takes it back.' },
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers'], h: 'One tap fills notes', t: 'In Simulate, More > Fill notes notes every digit each empty square can still take: row, column and, in Sudoku, box.' },
-      { g: ['app'], h: 'Not a hint', t: 'Simulate and Fill notes are not hints. A win after them gets the same stars, stamps, Pennies, best times and streaks.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
