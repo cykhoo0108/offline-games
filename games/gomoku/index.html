@@ -64,7 +64,8 @@
         <p><b>Watch out for fours.</b> Four in a row with an open end wins next move unless it is blocked. An <b>open three</b> (three with both ends open) turns into an open four, and that cannot be stopped. Block threes early.</p>
         <p><b>Hints</b> (the <b>!</b> button, and in New game) turn the threat marks on or off. On: a thick ring and <b>!</b> show where the other side makes five next move. A dashed ring: where it makes an open four. <b>Both</b> also puts a blue ring and <b>+</b> where you make five.</p>
         <p><b>Numbers</b> shows the move number on each stone. The last stone has a small red ring.</p>
-        <p class="muted"><b>Draws:</b> a full board, or a draw offer is accepted. Rules: freestyle. There is no ban on double threes for Black (Renju).</p>
+        <p><b>Rules</b> (in New game). <b>Free</b>: any five or more wins. <b>Renju</b> is fairer, as Black starts with an edge. Black may not make two open threes at once, two fours at once, or six in a row. A small <b>&times;</b> marks those points; tap one to see why. Five in a row always wins, and a four plus a three is fine. White has no limits, and six wins for White.</p>
+        <p class="muted"><b>Draws:</b> a full board, or a draw offer is accepted.</p>
         <p class="muted"><b>Against the computer:</b> Easy misses things, Medium blocks your fours, Hard blocks your threes and looks ahead. Undo takes back your last move and its reply.</p>
       </div>
     </details>
@@ -78,6 +79,12 @@
         <button class="btn" type="button" data-k="mode" data-v="two">Two players</button>
         <button class="btn" type="button" data-k="mode" data-v="cpu">vs computer</button>
       </div>
+      <p class="su-label" id="su-l4">Rules</p>
+      <div class="seg" role="group" aria-labelledby="su-l4" aria-describedby="su-rnote">
+        <button class="btn" type="button" data-k="rule" data-v="free">Free</button>
+        <button class="btn" type="button" data-k="rule" data-v="renju">Renju</button>
+      </div>
+      <p class="su-note" id="su-rnote"></p>
       <div id="su-cpu">
         <p class="su-label" id="su-l2">Computer level</p>
         <div class="seg" role="group" aria-labelledby="su-l2">
@@ -140,6 +147,7 @@
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
   <script defer src="../../js/facetoface.js"></script>
+  <script defer src="renju.js"></script>
   <script defer src="gomoku.js"></script>
   <script defer src="gomoku-ai.js"></script>
   <script defer src="gomoku-fx.js"></script>

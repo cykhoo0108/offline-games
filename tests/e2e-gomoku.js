@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const G = require('../games/gomoku/gomoku.js');
+const R = require('../games/gomoku/renju.js');
 const { freePortSync, startServer } = require('./e2e-port');
 
 const ROOT = path.join(__dirname, '..');
@@ -139,6 +140,43 @@ function check(ok, msg) {
   await open(page, [at(7, 7)], null, { ftf: false });
   check(!(await page.isVisible('#turn-top')), 'face-to-face off: no top line');
 
+  // ---- Renju (v1.258.0): New game Rules Free / Renju, a cross on Black's forbidden points, a tap says why ----
+  {
+    await open(page, [], null, { ftf: false });
+    await page.click('#new');
+    check(await page.getAttribute('#setup [data-k="rule"][data-v="free"]', 'aria-pressed') === 'true' &&
+      (await page.textContent('#su-rnote')).includes('Any five'), 'New game: Rules Free by default, its note');
+    await page.click('#setup [data-k="rule"][data-v="renju"]');
+    check((await page.textContent('#su-rnote')).includes('3-3'), 'Renju picked: the note says what Black may not do');
+    await page.click('#setup [data-v="two"]');
+    await page.click('#su-go');
+    check((await save()).rule === 'renju' && (await page.textContent('#info')).includes('Renju rules.') &&
+      (await page.evaluate(() => JSON.parse(localStorage.getItem('og.gomoku.settings')).rule)) === 'renju', 'Start: a Renju game, saved and remembered');
+    const D3 = line([[7, 5], [7, 6], [5, 7], [6, 7]], [[0, 0], [0, 14], [14, 0], [14, 14]]);
+    await open(page, D3, { rule: 'renju' }, { ftf: false, rule: 'renju' });
+    const p77 = `.pt[data-i="${at(7, 7)}"]`;
+    check(await page.locator(p77 + '.ban').count() === 1 && (await page.getAttribute(p77, 'aria-label')).includes('may not play'),
+      'Renju: the double-three point has a cross and says so');
+    check(await page.locator('.pt.ban').count() === Object.keys(R.all(G.replay(D3).board)).length, 'Renju: every forbidden point is marked, no more');
+    await tap(at(7, 7));
+    await page.waitForTimeout(150);
+    const toastT = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((e) => e.textContent).join(' | '));
+    check(toastT.includes('two open threes') && await page.locator(p77 + ' .stone').count() === 0 && (await save()).moves.length === 8,
+      'Renju: a tap on it says why, in one line, and places nothing');
+    await page.screenshot({ path: path.join(OUT, 'renju-ban-390.png') });
+    await tap(at(4, 7)); await tap(at(4, 7));
+    check((await save()).moves.length === 9 && await page.locator('.pt.ban').count() === 0, 'Renju: an allowed point plays; no crosses on White\'s turn');
+    await open(page, D3, { rule: 'free' }, { ftf: false, rule: 'free' });
+    check(await page.locator('.pt.ban').count() === 0, 'Free: no crosses');
+    await place(at(7, 7));
+    check((await save()).moves.length === 9, 'Free: the same point plays');
+    // The computer as Black under Renju never takes a forbidden point.
+    await open(page, D3, { mode: 'cpu', level: 'hard', you: 'w', rule: 'renju' }, { ftf: false });
+    await waitMoves(9);
+    const cm = (await save()).moves;
+    check(cm.length === 9 && R.forbidden(G.replay(D3).board, cm[8]) === null && cm[8] !== at(7, 7), 'Renju: the computer as Black plays an allowed point');
+  }
+
   // ---- vs computer (Hard): it blocks a four ----
   // You are Black with three in a row and a four next: the computer (White) must block.
   const B4 = line([[7, 4], [7, 5], [7, 6], [2, 2]], [[0, 0], [0, 14], [14, 0]]);
@@ -214,6 +252,30 @@ function check(ok, msg) {
       await tp.keyboard.press('Escape');
       check(!(await tp.isVisible('#panel')), 'Esc resumes');
     }
+    // Renju marks and the New game box with Rules (vs computer: the tallest box) fit, light and dark.
+    await open(tp, line([[7, 5], [7, 6], [5, 7], [6, 7]], [[0, 0], [0, 14], [14, 0], [14, 14]]), { rule: 'renju' }, { ftf: false, rule: 'renju' });
+    check(await tp.locator('.pt.ban').count() >= 1, W + ' px: Renju crosses show');
+    await tp.screenshot({ path: path.join(OUT, `renju-light-${W}.png`) });
+    await tp.emulateMedia({ colorScheme: 'dark' });
+    await tp.waitForTimeout(200);
+    await tp.screenshot({ path: path.join(OUT, `renju-dark-${W}.png`) });
+    await tp.emulateMedia({ colorScheme: 'light' });
+    await tp.click('#new');
+    await tp.click('#setup [data-v="cpu"]');
+    await tp.click('#setup [data-k="rule"][data-v="renju"]');
+    const H0 = W === 320 ? 568 : 844;
+    const su = await tp.evaluate(() => {
+      const p = document.querySelector('#setup .panel').getBoundingClientRect(), g = document.getElementById('su-go').getBoundingClientRect();
+      const r = [...document.querySelectorAll('#setup [data-k="rule"]')].map((e) => e.getBoundingClientRect());
+      const bar = document.querySelector('.bar').getBoundingClientRect().bottom, h = document.getElementById('su-title').getBoundingClientRect();
+      return { top: p.top, bar, h2: h.top, bottom: p.bottom, left: p.left, right: p.right, go: g.bottom, rh: Math.min(...r.map((x) => x.height)) };
+    });
+    check(su.top >= su.bar - 1 && su.h2 >= su.bar && su.go <= H0 && su.left >= 0 && su.right <= W && su.rh >= 44, W + ' px: the New game box with Rules fits, Start on screen, Rules buttons 44 px');
+    await tp.screenshot({ path: path.join(OUT, `renju-setup-${W}.png`) });
+    await tp.emulateMedia({ colorScheme: 'dark' });
+    await tp.waitForTimeout(200);
+    await tp.screenshot({ path: path.join(OUT, `renju-setup-dark-${W}.png`) });
+    await tp.emulateMedia({ colorScheme: 'light' });
     await tc.close();
   }
 

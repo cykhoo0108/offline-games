@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.258.0
+
+- Gomoku Renju rules (it_2d4bdc51): a Rules row in New game, Free (default, as before) or Renju. Under Renju Black may
+  not make a double three, a double four or six in a row (five first, 4-3 allowed, false threes left out); White has
+  no limits and White's six wins. New pure `games/gomoku/renju.js`; a small grey cross on each forbidden point, a tap
+  gives a one-line reason. The computer keeps to Renju as Black and uses forbidden blocks a little as White.
+  New `tests/logic-renju.test.js` (23 known positions and computer checks); `tests/e2e-gomoku.js` covers the Rules
+  row, marks, tap reason, the computer as Black, and the New game box at 320 x 568 (now below the top bar).
+
 ## v1.257.0
 
 - One reward loop (it_140867c6; design and mocks in `offline-apps-design/new-ideas/reward-loop/`; critic 2026-12-29

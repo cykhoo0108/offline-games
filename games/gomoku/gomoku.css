@@ -95,6 +95,12 @@
 }
 .pt.th-free::before { content: "!"; background: var(--spot); color: var(--spot-fg); }
 .pt.th-can:not(.th-free)::before { content: "+"; border-radius: 3px; background: var(--pencil); color: #fff; top: auto; bottom: -18%; }
+/* Renju: a small grey cross on a point Black may not play (tap it for the reason). Under a threat mark. */
+.pt.ban:not(.th-free):not(.th-can)::before {
+  content: ""; position: absolute; width: 38%; aspect-ratio: 1; pointer-events: none; opacity: .85;
+  background: linear-gradient(45deg, transparent 40%, var(--muted) 40% 60%, transparent 60%), linear-gradient(-45deg, transparent 40%, var(--muted) 40% 60%, transparent 60%);
+  animation: gm-pop .35s ease-out both;
+}
 @keyframes gm-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes gm-tag { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
@@ -129,6 +135,17 @@
 .su-label { margin: 10px 0 4px !important; font-weight: 600; color: var(--fg) !important; font-size: .9rem; }
 .seg { display: flex; gap: 4px; }
 .seg .btn { flex: 1 1 0; padding-left: 4px; padding-right: 4px; font-size: .9rem; }
+.su-note { margin: 4px 0 0 !important; font-size: .8rem; color: var(--muted); }
+/* v1.258.0 The box grew a Rules row: on a short phone (320 x 568) it stays below the top bar and scrolls if needed. */
+#setup.overlay, #thr-sheet.overlay { padding-top: 64px; padding-bottom: 8px; }
+.overlay .panel.setup { max-height: 100%; overflow-y: auto; box-sizing: border-box; }
+@media (max-height: 700px) {
+  .overlay .panel.setup { padding: 10px 16px 12px; }
+  .setup h2 { font-size: 1.3rem; margin-bottom: 0; }
+  .setup .su-label { margin: 6px 0 2px !important; }
+  .setup .tgl { margin-top: 6px; min-height: 44px; padding: 2px; }
+  .setup .row { margin-top: 8px; }
+}
 .setup .row { margin-top: 16px; }
 .setup .row .btn { min-width: 110px; }
 #su-cpu[hidden] { display: none; }

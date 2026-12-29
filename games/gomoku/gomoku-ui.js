@@ -2,7 +2,8 @@
 // Worker). Tap a point to show a see-through stone, tap it again to place (One tap: at once).
 // Undo, offer a draw, resign, new game, pause. Saved after every move (og.gomoku.v1, the move
 // list) and reopened paused. View: Numbers (move number on each stone), One tap, Face-to-face.
-// Laid out like Chinese Chess (games/xiangqi/xiangqi-ui.js).
+// Laid out like Chinese Chess (games/xiangqi/xiangqi-ui.js). Rules Free or Renju (v1.258.0, renju.js):
+// under Renju a small cross marks each point Black may not play; a tap on one says why.
 (function () {
   'use strict';
   var KEY = 'og.gomoku.v1', SET_KEY = 'og.gomoku.settings';
@@ -14,15 +15,16 @@
   var numsBtn = $('nums'), oneBtn = $('onetap'), ftfBtn = $('ftf'), thrBtn = $('thr-btn'), thrSheet = $('thr-sheet');
   var sayEl = $('say'), ov = $('overlay'), setupEl = $('setup'), infoEl = $('info');
   var SIDE = { b: 'Black', w: 'White' }, LEVEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  var RULE_NOTE = { free: 'Any five or more in a row wins.', renju: 'Fairer: no 3-3, 4-4 or six for Black.' };
   var COLS = 'ABCDEFGHJKLMNOP';   // board letters skip I, as on paper Go and Gomoku boards
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
 
-  // meta: how this game is played (mode 'two' or 'cpu', level, you = 'b' or 'w').
+  // meta: how this game is played (mode 'two' or 'cpu', level, you = 'b' or 'w', rule 'free' or 'renju').
   // sel: the point with the see-through stone (-1: none). focusI: the point with keyboard focus.
   var st, meta, sel = -1, paused = false, rec = false, focusI = MID;
   var think = { id: 0, on: false }, worker = null, workerBad = false;
-  var set = { nums: false, one: false, ftf: false, mode: 'two', level: 'medium', you: 'b', threat: 'mine', hints: true };
+  var set = { nums: false, one: false, ftf: false, mode: 'two', level: 'medium', you: 'b', threat: 'mine', hints: true, rule: 'free' };
   var s0 = null;
   try {
     s0 = JSON.parse(localStorage.getItem(SET_KEY));
@@ -32,6 +34,7 @@
       if (LEVEL[s0.level]) set.level = s0.level;
       if (s0.you === 'w') set.you = 'w';
       if (s0.threat === 'both') set.threat = 'both';
+      if (s0.rule === 'renju') set.rule = 'renju';
       // Hints On/Off (v1.218.1): turns every threat mark off. An old saved threat 'off' reads as Hints Off.
       if (s0.hints === false || s0.threat === 'off') set.hints = false;
     }
@@ -49,7 +52,7 @@
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        mode: meta.mode, level: meta.level, you: meta.you, moves: st.moves.slice(), result: st.result, paused: paused, rec: rec
+        mode: meta.mode, level: meta.level, you: meta.you, rule: meta.rule, moves: st.moves.slice(), result: st.result, paused: paused, rec: rec
       }));
     } catch (e) { /* storage full or blocked */ }
   }
@@ -57,12 +60,12 @@
     try {
       var g = JSON.parse(localStorage.getItem(KEY));
       if (!g || !Array.isArray(g.moves)) return false;
-      var s = G.replay(g.moves);
+      var s = G.replay(g.moves, g.rule);
       if (s.moves.length !== g.moves.length) return false;   // corrupt: start fresh
       // Resign and agreed draws are not in the move list.
       if (!s.result && g.result && (g.result.reason === 'resign' || g.result.reason === 'agreed')) s.result = g.result;
       st = s;
-      meta = { mode: g.mode === 'cpu' ? 'cpu' : 'two', level: LEVEL[g.level] ? g.level : 'medium', you: g.you === 'w' ? 'w' : 'b' };
+      meta = { mode: g.mode === 'cpu' ? 'cpu' : 'two', level: LEVEL[g.level] ? g.level : 'medium', you: g.you === 'w' ? 'w' : 'b', rule: s.rule };
       rec = !!g.rec;
       paused = !st.result && st.moves.length > 0;   // a game in progress always opens paused
       return true;
@@ -115,16 +118,21 @@
   function threats() {
     var out = { five: {}, four: {}, can: {}, n5: 0, n4: 0 }, s = st.turn;
     if (!set.hints || st.result || paused || (cpu() && s !== meta.you) || st.moves.length < 3) return out;
-    var sp = G.spots(st.board, G.other(s));
+    var sp = G.spots(st.board, G.other(s), st.rule);
     sp.five.forEach(function (i) { out.five[i] = 1; out.n5++; });
     sp.open4.forEach(function (i) { out.four[i] = 1; out.n4++; });
-    if (set.threat === 'both') G.spots(st.board, s).five.forEach(function (i) { out.can[i] = 1; });
+    if (set.threat === 'both') G.spots(st.board, s, st.rule).five.forEach(function (i) { out.can[i] = 1; });
     return out;
   }
 
+  // Renju: the points Black may not play now, { point: reason }. Black's turn, a person to move.
+  function bans() {
+    if (st.rule !== 'renju' || st.turn !== 'b' || st.result || paused || cpuTurn()) return {};
+    return Renju.all(st.board);
+  }
   function render() {
     var over = !!st.result, two = !cpu(), ftf = two && set.ftf;
-    var last = st.moves.length ? st.moves[st.moves.length - 1] : -1, num = {}, thr = threats();
+    var last = st.moves.length ? st.moves[st.moves.length - 1] : -1, num = {}, thr = threats(), ban = bans();
     st.moves.forEach(function (m, k) { num[m] = k + 1; });
     var inFive = {};
     if (over && st.result.reason === 'five') G.span(st.result.line[0], st.result.line[1]).forEach(function (i) { inFive[i] = 1; });
@@ -143,10 +151,10 @@
       }
       if (side) el.firstChild.firstChild.textContent = set.nums ? String(num[idx]) : '';
       el.className = 'pt' + (idx === sel ? ' sel' : '') + (idx === last ? ' last' : '') + (inFive[idx] ? ' five' : '') +
-        (thr.five[idx] ? ' th-free' : thr.four[idx] ? ' th-guard' : '') + (thr.can[idx] ? ' th-can' : '');
+        (thr.five[idx] ? ' th-free' : thr.four[idx] ? ' th-guard' : '') + (thr.can[idx] ? ' th-can' : '') + (ban[idx] ? ' ban' : '');
       el.tabIndex = idx === focusI ? 0 : -1;
       el.setAttribute('aria-label', where(idx) + ', ' + (side ? SIDE[side] + ' stone, move ' + num[idx] : idx === sel ? 'picked, tap again to place' : 'empty') +
-        (thr.five[idx] ? ', they make five here' : thr.four[idx] ? ', they make an open four here' : '') + (thr.can[idx] ? ', you make five here' : ''));
+        (thr.five[idx] ? ', they make five here' : thr.four[idx] ? ', they make an open four here' : '') + (thr.can[idx] ? ', you make five here' : '') + (ban[idx] ? ', Black may not play here (Renju)' : ''));
     });
     drawWin();
     var line = turnLine(thr);
@@ -172,7 +180,7 @@
     thrBtn.classList.toggle('off', !set.hints);
     thrBtn.setAttribute('aria-label', 'Hints ' + (set.hints ? 'on' : 'off'));
     infoEl.textContent = (cpu() ? 'Against the computer, ' + LEVEL[meta.level] + '. You are ' + SIDE[meta.you] + '.' : 'Two players.') +
-      ' ' + st.moves.length + (st.moves.length === 1 ? ' stone.' : ' stones.');
+      (st.rule === 'renju' ? ' Renju rules.' : '') + ' ' + st.moves.length + (st.moves.length === 1 ? ' stone.' : ' stones.');
     boardEl.dataset.moves = String(st.moves.length);
   }
   function who(s) { return cpu() ? (s === meta.you ? 'You (' + SIDE[s] + ')' : 'Computer') : SIDE[s]; }
@@ -198,6 +206,8 @@
     if (paused || st.result) return;
     if (cpuTurn()) { toast('The computer is thinking.'); return; }
     if (st.board[idx]) { sel = -1; toast('That point is taken.'); render(); return; }
+    var no = G.banned(st, idx);
+    if (no) { sel = -1; toast(Renju.REASON[no]); say(Renju.REASON[no]); render(); return; }
     if (set.one || sel === idx) { play(idx); return; }
     sel = idx;
     render();
@@ -218,6 +228,7 @@
     } else if (cpuTurn()) startThink();
   }
   // Screen-reader words for the stone just placed and any threat it makes.
+  function say(t) { sayEl.textContent = t; }
   function tell(idx) {
     var s = st.board[idx] === 1 ? 'b' : 'w', w = SIDE[s] + ' on ' + where(idx) + '.';
     if (st.result && st.result.reason === 'five') w += ' Five in a row.';
@@ -263,13 +274,13 @@
     think.on = true; think.t0 = Date.now(); think.n = st.moves.length;
     render();
     var w = getWorker();
-    if (w) w.postMessage({ id: id, moves: st.moves.slice(), level: meta.level });
+    if (w) w.postMessage({ id: id, moves: st.moves.slice(), level: meta.level, rule: st.rule });
     else runHere(id);
   }
   function runHere(id) {
     setTimeout(function () {
       if (id !== think.id || !think.on) return;
-      var r = AI.think(G.replay(st.moves), { level: meta.level });
+      var r = AI.think(G.replay(st.moves, st.rule), { level: meta.level });
       answer(id, r ? r.i : -1);
     }, 30);
   }
@@ -299,7 +310,7 @@
   }
   function newGame(m) {
     stopThink();
-    meta = m; st = G.create(); sel = -1; paused = false; rec = false; focusI = MID;
+    meta = m; st = G.create(m.rule); sel = -1; paused = false; rec = false; focusI = MID;
     ov.classList.remove('show');
     save(); render();
     startThink();
@@ -307,7 +318,7 @@
 
   var pick = {};
   function openSetup() {
-    pick = { mode: set.mode, level: set.level, you: set.you, hints: set.hints };
+    pick = { mode: set.mode, level: set.level, you: set.you, hints: set.hints, rule: set.rule };
     drawSetup();
     setupEl.classList.add('show');
     var on = setupEl.querySelector('.btn[aria-pressed="true"]');
@@ -318,6 +329,7 @@
       bt.setAttribute('aria-pressed', String(pick[bt.dataset.k]) === bt.dataset.v ? 'true' : 'false');
     });
     $('su-cpu').hidden = pick.mode !== 'cpu';
+    $('su-rnote').textContent = RULE_NOTE[pick.rule];
     drawSwitch($('su-hints'), pick.hints);
   }
   // A Hints switch: aria-checked plus the word On or Off, so not colour alone.
@@ -334,10 +346,10 @@
   });
   $('su-go').addEventListener('click', function () {
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
-    set.mode = pick.mode; set.level = pick.level; set.you = pick.you; set.hints = pick.hints;
+    set.mode = pick.mode; set.level = pick.level; set.you = pick.you; set.hints = pick.hints; set.rule = pick.rule;
     saveSet();
     setupEl.classList.remove('show');
-    newGame({ mode: set.mode, level: set.level, you: set.you });
+    newGame({ mode: set.mode, level: set.level, you: set.you, rule: set.rule });
   });
   $('su-x').addEventListener('click', function () { setupEl.classList.remove('show'); newBtn.focus(); });
 
@@ -426,7 +438,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && inProgress()) setPaused(true); });
 
   var had = load();
-  if (!had) { meta = { mode: 'two', level: set.level, you: set.you }; st = G.create(); }
+  if (!had) { meta = { mode: 'two', level: set.level, you: set.you, rule: set.rule }; st = G.create(set.rule); }
   render();
   if (st.result && !rec) finish();
   else if (!had) openSetup();
