@@ -15,7 +15,7 @@
   var mainEl = document.querySelector('.letters');
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
-  var INTRO = 'Each letter is a different digit. Tap a letter, then a digit.';
+  var INTRO = 'Each letter is a different digit; no number starts with 0. Tap a letter, then a digit.';
 
   var S = null;   // saved state
   var G = null;   // the puzzle for S.code (Letters.fromCode), never saved

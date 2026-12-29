@@ -68,6 +68,14 @@ const firstTwist = (lv, none) => {
   await page.click('a.card[href="games/letters/"]');
   await page.waitForSelector('.key', { state: 'attached' });
   const s0 = await save();
+  // LET-1: How to play with the rules and a worked SEND + MORE = MONEY.
+  await page.click('.howto summary');
+  const how = await page.textContent('.howto-body');
+  check(await page.isVisible('.howto .ex-sum') && /SEND/.test(how) && /MONEY/.test(how) && /10652/.test(how) && /same letter/i.test(how) &&
+    /Different letters/.test(how) && /can't be 0/.test(how) && /first letter/.test(how), 'How to play: SEND + MORE = MONEY worked, same/different letters, the first letter can\'t be 0');
+  check(/no number starts with 0/.test(await page.textContent('#hint-text')), 'the line under the sum says no number starts with 0');
+  await page.screenshot({ path: path.join(OUT, 'letters-howto-390.png'), fullPage: true });
+  await page.click('.howto summary');
   check(L.parseCode(s0.code) && L.parseCode(s0.code).level === 1 && !s0.twist, 'first open starts a Level 1 puzzle without the twist: ' + s0.code);
 
   // ---- solve via the UI ----

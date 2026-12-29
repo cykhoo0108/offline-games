@@ -191,6 +191,11 @@ function startServer() {
   await page.click('#code-go');
   check(/not in this version/.test(await page.textContent('#code-err')) && await codeOpen() && (await wstate()).code === 'W-123',
     `Enter word #: W-${Word.COUNT} (past the list) says to update the app`);
+  // W-1: a retired answer (ABUSE is W-1812) is refused, the game stays.
+  await page.fill('#code-input', 'W-1812');
+  await page.click('#code-go');
+  check(Word.isRetired(1812) && /no longer played/.test(await page.textContent('#code-err')) && await codeOpen() && (await wstate()).code === 'W-123',
+    'Enter word #: W-1812 (a retired answer) is refused; the game stays W-123');
   await page.keyboard.press('Escape');
   check(!(await codeOpen()) && (await wstate()).code === 'W-123', 'Enter word #: Esc closes the box and keeps the game');
   await page.click('#enter');

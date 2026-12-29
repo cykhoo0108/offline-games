@@ -28,6 +28,10 @@ Wrong answers shake, say "Not yet" and count as a wrong try (stats only; no limi
 **Hints**, 3 a puzzle: (1) a dashed red ring on the next part, (2) the tool to use glows with one line why, (3) it does that step.
 After Check, a hint rings the line, then says where its number comes from, then fills it. In Type answer, hints give the working one line at a time, never the answer. **Show answer** builds the model and ends the puzzle as not solved.
 
+**Keyboard** (BM-1): in Steps every bar name, part and brace is a button (Tab, then Enter or
+Space). In Brace mode the first Enter on a part marks the start, the next one the end (a part on
+another bar makes a total; a name braces its whole bar). Focus stays on the part after each step.
+
 ## The model check
 
 The story is a few amounts (`Ali = 3u`, `Ben = 1u`, `Ali + Ben = 48`). The check looks for one unit size that makes every bar its person's true amount

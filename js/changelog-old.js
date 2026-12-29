@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.2', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Garden fills the page', t: 'Bug Path: on a phone held sideways the garden backdrop now reaches the bottom of the page, under the tower bar.' },
+      { g: ['pipdelve'], np: 1, h: 'No zoom on the cards', t: 'Pip Delve: a pinch or a double tap on the cards no longer zooms the page, as in the other games.' }
+    ] },
     { version: 'v1.268.1', date: '2026-12-29', items: [
       { g: ['pipswap'], h: 'Replay the new boards', t: 'Pip Swap: Replay new boards, on the Worlds screen, clears old stars on the 20 new-board levels to win them fresh. They stay open; all else stays.' }
     ] },

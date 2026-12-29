@@ -278,6 +278,43 @@ function find(level, type, test) {
   check((await page.textContent('#stats-barmodels')).includes('Challenge') && (await page.textContent('#stats-barmodels [data-field="sum-model"] dd')) === '3', 'Stats page: Bar Models, solved with the model 3');
 
   // ---- every file precached, no outside requests ----
+  // ---- BM-1: Steps by keyboard only (focus + Enter or Space, as Tab would reach them) ----
+  const press = async (sel, key) => { await page.focus(sel); await page.keyboard.press(key || 'Enter'); };
+  const kType = async (v) => { for (const ch of String(v)) await page.keyboard.press(ch === '?' ? 'Shift+Slash' : ch); await press('#pad [data-k="ok"]'); };
+  const PK = find('4', 'diff');
+  await open(PK.code);
+  for (const b of PK.model.bars) {
+    await press('#t-bar');
+    await press(`#chips [data-q="${b.q}"]`, ' ');
+    for (let n = 1; n < b.n; n++) await press('#st-plus');
+    for (const v of b.bits) { await press('#t-bit'); if (v != null) await kType(v); }
+  }
+  const tabbable = await page.$$eval('#fig [data-part], #fig [data-name]', (es) => es.every((e) => e.getAttribute('tabindex') === '0' && e.getAttribute('role') === 'button' && e.getAttribute('aria-label')));
+  check(tabbable && await page.$eval('#fig svg', (e) => e.getAttribute('role')) === 'group', 'keyboard: every bar name and part is a named button with tabindex 0');
+  let kStart = '';
+  for (const br of PK.model.braces) {
+    await press('#t-brace');
+    const a = br.k === 't' ? `[data-bar="${br.i0}"][data-part="0"]` : `[data-bar="${br.bar}"][data-part="${br.a}"]`;
+    const z = br.k === 't' ? `[data-bar="${br.i1}"][data-part="0"]` : `[data-bar="${br.bar}"][data-part="${br.b}"]`;
+    await press('#fig ' + a);
+    if (!kStart) kStart = await page.evaluate(() => (document.activeElement.getAttribute('aria-label') || '') + (document.querySelector('#fig .start') ? ' [start shown]' : ''));
+    await press('#fig ' + z, ' ');
+    await kType(br.lab);
+  }
+  check(/brace start \[start shown\]$/.test(kStart), 'keyboard: Enter on a part marks the brace start and keeps focus there: ' + kStart);
+  const kb = await save();
+  check(BM.check(PK, kb.M).ok, 'keyboard: the model built by keyboard checks (' + PK.code + ')');
+  await press('#t-check');
+  await page.waitForSelector('#overlay.show', { timeout: 8000 });
+  check((await save()).solved && (await save()).badge, 'keyboard: solved with the model, no mouse or tap');
+  await page.screenshot({ path: path.join(SHOTS, 'bars-keyboard-390.png') });
+  await page.click('#ov-close');
+  // A brace on the figure: Tab-reachable and named.
+  const P6k = BM.fromCode('6-00037');
+  await open(P6k.code);
+  await build(P6k.model);
+  check(await page.$$eval('#fig [data-brace]', (es) => es.length > 0 && es.every((e) => e.getAttribute('tabindex') === '0' && /brace/i.test(e.getAttribute('aria-label')))), 'keyboard: braces are named buttons too');
+
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const precache = [...sw.matchAll(/'\.\/([^']*)'/g)].map((m) => BASE + m[1]);
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`) && !u.startsWith('data:'));

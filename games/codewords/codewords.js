@@ -11,6 +11,8 @@
   'use strict';
   var Dict = root.Dict || (typeof require === 'function' ? require('../../js/words/dict.js') : null);
   var LISTS = root.CodewordsLists || (typeof require === 'function' ? require('./lists.js') : null);
+  // Grids with a word kids should not get (retired.js, per base list): never a new game or a future daily.
+  var RETIRED = root.CodewordsRetired || (typeof require === 'function' ? require('./retired.js') : {});
   // base: the list the grid comes from. tier: the level in the picker. stat: the Stats best-time id.
   var LEVELS = {
     1: { size: 9, start: 4, base: 1, tier: 5, stat: 'l1', label: 'Medium', note: '9 × 9' },
@@ -149,7 +151,8 @@
     var m = /^\s*Q\s*([1-9])\s*[-\s#]?\s*(\d{1,5})\s*$/i.exec(String(text == null ? '' : text));
     if (!m) return null;
     var level = +m[1], index = parseInt(m[2], 10);
-    return { level: level, index: index, code: formatCode(level, index), known: index < listSize(level) };
+    var known = index < listSize(level);
+    return { level: level, index: index, code: formatCode(level, index), known: known, retired: known && isRetired(level, index) };
   }
   function listSize(level) {
     var lv = LEVELS[level];
@@ -173,16 +176,34 @@
     return { code: c.code, level: c.level, index: c.index, size: size, grid: grid, nums: nums,
       key: nb.key, count: nb.count, given: given, slots: slots(grid, size) };
   }
-  function randomCode(level, rnd) { return formatCode(level, Math.floor((rnd || Math.random)() * listSize(level))); }
+  var retiredSet = {};
+  function isRetired(level, index) {
+    var lv = LEVELS[level];
+    if (!lv) return false;
+    if (!retiredSet[lv.base]) {
+      retiredSet[lv.base] = {};
+      (RETIRED[lv.base] || []).forEach(function (i) { retiredSet[lv.base][i] = true; });
+    }
+    return !!retiredSet[lv.base][index];
+  }
+  function randomCode(level, rnd) {
+    var n = listSize(level), ok = [];
+    for (var i = 0; i < n; i++) if (!isRetired(level, i)) ok.push(i);
+    return formatCode(level, ok[Math.floor((rnd || Math.random)() * ok.length)]);
+  }
   // Same for everyone on that local date: list entry (day number) mod the list size.
   var DAY0 = Date.UTC(2026, 0, 1);
   function dayNumber(date) {
     var d = date || new Date();
     return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAY0) / 86400000);
   }
+  // Days up to KEEP_DAY (2026-12-30) keep their grid, so a past daily played late is the same.
+  // From the next day a retired grid is skipped: the next entry that is not retired.
+  var KEEP_DAY = 363;
   function dailyCode(level, date) {
-    var n = listSize(level), d = dayNumber(date);
-    return formatCode(level, ((d * 37 + level * 11) % n + n) % n);
+    var n = listSize(level), d = dayNumber(date), i = ((d * 37 + level * 11) % n + n) % n;
+    if (d > KEEP_DAY) for (var k = 0; k < n && isRetired(level, i); k++) i = (i + 1) % n;
+    return formatCode(level, i);
   }
 
   // Wrong numbers in the player's key (number -> letter), not counting empty ones.
@@ -241,7 +262,7 @@
 
   var Codewords = { LEVELS: LEVELS, TIERS: TIERS, hintGain: hintGain, fits: fits, slots: slots, solve: solve, numbering: numbering,
     parseCode: parseCode, formatCode: formatCode, fromCode: fromCode, randomCode: randomCode,
-    dailyCode: dailyCode, dayNumber: dayNumber, dateKey: Dict.dateKey, listSize: listSize,
+    dailyCode: dailyCode, dayNumber: dayNumber, isRetired: isRetired, KEEP_DAY: KEEP_DAY, dateKey: Dict.dateKey, listSize: listSize,
     wrong: wrong, solved: solved, hint: hint };
   if (typeof module !== 'undefined' && module.exports) module.exports = Codewords;
   else root.Codewords = Codewords;

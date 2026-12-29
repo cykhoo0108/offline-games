@@ -58,6 +58,10 @@ counted. **Undo** (U) takes back the last cut, line or piece. **Show answer** en
 | C a | Left 2 1/4, right 3/4 + 5/6 + ?, fewest pieces | gap 2/3: 1/2 + 1/6, **2** pieces |
 | C b | Fill 2 wholes with 6 pieces from 1/2, 1/3 x3, 1/4 x3, 1/6 x2 | 1/2 + 1/4 + 1/4 and 1/3 x3 (the only set) |
 
+**Ratio figure** (FR-1): once the lines are done the red group is striped and plain blue
+follows, with a line between and the names Red and Blue under the bar; the counts show once it
+is solved. The figure's label names the ratio, the cut and (when solved) both amounts.
+
 ## Generator and checks
 
 All maths is in whole bits of one common size (the LCD), so there are no float errors (`fractions.js`, no DOM).

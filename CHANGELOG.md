@@ -9,6 +9,31 @@ in the menu footer):
 
 
 
+## v1.274.0
+
+- Kid-safe words and math/word text from the gamer review (it_2c791a8b; offline-apps-design/reviews/gamer-review-2026-12-30/FIX-kid-safe-words.md):
+  - CW-1 Codewords: `tools/codewords/unsafe.txt` (weapons, abuse, death, drink and drugs, adult and crude words);
+    a grid holding one is retired (`games/codewords/retired.js`, `node tools/codewords/retire.js`): never a new game,
+    never a daily after 2026-12-30 (`KEEP_DAY`, that day takes the next safe entry). Lists stay append-only; a saved
+    game or past daily still opens, a typed code or `?p=` link says 'no longer played'. Handed out per 300: Q8 259,
+    Q4 261, Q9 283, Q1 272, Q2 277, Q3 257.
+  - CW-3/CW-4: 'You cracked an Easy ...'; 226 Easy clues rewritten in plain words (no '(pl.)'/'(past)' tags, BOOKS
+    'Sets of bound pages to read'), kept in `tools/codewords/curated-clues.txt`.
+  - W-1 Word: 53 answers in `tools/word-lists/deny.txt` (ABUSE, BLOOD, DEATH, DRUNK, NAKED, SHOOT, SMOKE, VODKA ...)
+    are `retired` in `words.js` (build.js writes it): never a new game or a daily after 2026-12-30; still accepted
+    guesses; codes keep their place. Days up to 2026-12-30 keep their word (streaks safe); a retired day takes the
+    word half a cycle away, so no word repeats within 300 days.
+  - LET-1 Letter Sums: How to play with the three rules (first letter can't be 0) and SEND + MORE = MONEY worked
+    out; the line under the sum says no number starts with 0.
+  - BM-2 Bar Models: P6 hint 'Adults are 1 of 4 equal parts (25%); children are 3.'; '1 unit' / '2 units' (and
+    is/are) in every hint and line. BM-1: Steps by keyboard (names, parts, braces are buttons; Enter/Space; brace
+    start then end; focus kept).
+  - FR-1 Fraction Pieces: P6 ratio bar stripes the red group, names Red and Blue (counts once solved); the figure's
+    label names ratio, cut and amounts.
+- Tests: `tests/logic-kidsafe.test.js` (new: every Easy grid handed out and Q8 clue, retired never random/daily,
+  past dailies unchanged, Bar Models plurals); e2e checks in codewords, games (Word), letters, barmodels (keyboard
+  build), fractions (ratio figure).
+
 ## v1.273.0
 
 - Bug Path weak last picks (it_c0ac08a2; offline-apps-design/bug-path-2/tower-dps/REPORT.md, Surprises 4-6, 8):

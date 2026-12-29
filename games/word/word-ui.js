@@ -82,6 +82,8 @@
     var c = Word.parseCode(code);
     if (!c) return false;
     if (c.missing) { toast('Word ' + c.code + ' is not in this version of the app. Update the app, then try again.'); return false; }
+    // A retired word opens only as the saved game or a daily, never from a typed code or a link.
+    if (c.retired && !daily && !(S && S.code === c.code)) { toast('Word ' + c.code + ' is no longer played. Try another number.'); return false; }
     if (S && S.code === c.code) {  // already playing it: keep progress
       if (daily && !S.daily) { S.daily = daily; save(); render(); }
       if (S.done) showResult();
@@ -263,8 +265,9 @@
   $('code-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var c = Word.parseCode(codeInput.value);
-    if (!c || c.missing) {
-      codeErr.textContent = c ? 'Word ' + c.code + ' is not in this version of the app. Update the app, then try again.'
+    if (!c || c.missing || (c.retired && !(S && S.code === c.code))) {
+      codeErr.textContent = c && c.retired ? 'Word ' + c.code + ' is no longer played. Try another number.'
+        : c ? 'Word ' + c.code + ' is not in this version of the app. Update the app, then try again.'
         : 'That is not a word code. Type a number from 0 to ' + (Word.COUNT - 1) + ', like W-123 or 123.';
       codeInput.setAttribute('aria-invalid', 'true');
       codeInput.focus();

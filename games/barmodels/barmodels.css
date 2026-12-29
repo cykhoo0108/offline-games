@@ -67,6 +67,9 @@
 .fig .brace { fill: none; stroke: var(--pencil); stroke-width: 1.6; stroke-linecap: round; }
 .fig .brace.q { fill: none; stroke: var(--spot); }
 .fig .hit { fill: transparent; cursor: pointer; }
+/* BM-1: the keyboard focus on a name, part or brace. */
+.fig [tabindex]:focus { outline: none; }
+.fig [tabindex]:focus-visible { stroke: var(--fg); stroke-width: 3; stroke-dasharray: 4 2; }
 .fig .sel { fill: none; stroke: var(--pencil); stroke-width: 2.6; }
 .fig .start { fill: none; stroke: var(--pencil); stroke-width: 2.6; stroke-dasharray: 3 3; }
 .fig .ring { fill: color-mix(in srgb, var(--spot) 8%, transparent); stroke: var(--spot); stroke-width: 1.8; stroke-dasharray: 5 4; }

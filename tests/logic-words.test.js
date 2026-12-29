@@ -236,7 +236,7 @@ test('codewords: solver sees a second answer; codes, daily, checks, hints', () =
   const nums = [1, 2, 3, 2, 0, 0, 4, 0, 0];
   assert.equal(CW.solve(nums, 3, {}, 2).count, 2, 'many answers without letters');
   assert.deepEqual(CW.slots(g.split(''), 3).map((s) => s.cells), [[0, 1, 2], [0, 3, 6]]);
-  assert.deepEqual(CW.parseCode('q2 15'), { level: 2, index: 15, code: 'Q2-0015', known: true });
+  assert.deepEqual(CW.parseCode('q2 15'), { level: 2, index: 15, code: 'Q2-0015', known: true, retired: true });
   assert.equal(CW.parseCode('Q10-1'), null);
   assert.equal(CW.parseCode('Q0-1'), null);
   assert.equal(CW.fromCode('Q1-99999'), null, 'past the end of the list');

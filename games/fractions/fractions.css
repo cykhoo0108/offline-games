@@ -84,6 +84,7 @@
 .art .bit-a { fill: var(--p3); } .art .bit-b { fill: var(--p4); } .art .bit-n { fill: none; }
 .art .bit-x { fill: url(#fr-hatch); }
 .art .bit-r { fill: var(--red-bit); } .art .bit-s { fill: var(--blue-bit); }
+.art .stripe { stroke: var(--fg); stroke-width: 2; opacity: .45; }
 .art .pc-1 { fill: var(--p1); } .art .pc-2 { fill: var(--p2); } .art .pc-3 { fill: var(--p3); } .art .pc-4 { fill: var(--p4); }
 .art .pc-5 { fill: var(--p5); } .art .pc-6 { fill: var(--p6); } .art .pc-8 { fill: var(--p8); } .art .pc-10 { fill: var(--p10); }
 .art .pc-12 { fill: var(--p12); } .art .pc-24 { fill: var(--p12); }

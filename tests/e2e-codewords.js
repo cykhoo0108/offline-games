@@ -51,6 +51,7 @@ function check(ok, msg) {
   await page.goto(BASE + 'games/codewords/');
   await page.waitForFunction((k) => !!localStorage.getItem(k), CK);
   let s = await get();
+  check(!CW.isRetired(8, CW.parseCode(s.code).index), 'kid-safe: the first Easy puzzle is not a retired grid (' + s.code + ')');
   check(/^Q8-\d{4}$/.test(s.code) && s.level === 8 && (await page.inputValue('#level')) === '4' && (await page.locator('.sq').count()) === 81,
     'easy: a new player gets an Easy 9 x 9 puzzle with clues (' + s.code + ')');
   check((await page.locator('#level option').allTextContents()).join('|') === 'Easy|Medium|Hard|Expert', 'levels: Easy, Medium, Hard, Expert');
@@ -130,7 +131,8 @@ function check(ok, msg) {
     await page.click(`#abc [data-ch="${p.key[n]}"]`);
   }
   await page.waitForSelector('#overlay.show');
-  check((await page.textContent('#ov-title')) === 'Solved!' && (await page.textContent('#ov-text')).includes('Easy'), 'easy: solves through the UI; result says Easy');
+  const ovText = await page.textContent('#ov-text');
+  check((await page.textContent('#ov-title')) === 'Solved!' && /(an|today's) Easy/.test(ovText) && !/\ba Easy/.test(ovText), 'easy: solves through the UI; result says "an Easy": ' + ovText);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('og.stats.v1')).games.codewords);
   check(st.won === 1 && st.best.l4 && st.best.l4.timeMs > 0, 'stats: Easy best time under l4');
   await page.click('#ov-close');
@@ -181,12 +183,19 @@ function check(ok, msg) {
   check((await page.getAttribute('#helper-toggle', 'aria-pressed')) === 'true', 'helper: the choice is kept');
   await page.click('#helper-toggle');
 
-  // ---- Old codes still play ----
-  await page.goto(BASE + 'games/codewords/?p=Q3-0042');
-  await waitCode('Q3-0042');
+  // ---- Kid-safe (CW-1): a retired grid's link does not open it; the current game stays ----
+  const keep = (await get()).code;
+  await page.goto(BASE + 'games/codewords/?p=Q8-0181');
   await page.waitForSelector('.sq', { state: 'attached' });
-  check((await page.locator('.kn.given').count()) === Object.keys(CW.fromCode('Q3-0042').given).length && (await page.inputValue('#level')) === '7',
-    'old code Q3-0042: same puzzle, shown as Expert');
+  await page.waitForTimeout(300);
+  check((await get()).code === keep && /no longer played/.test(await page.textContent('body')), 'kid-safe: ?p=Q8-0181 (retired) does not open; the game stays ' + keep);
+
+  // ---- Old codes still play ----
+  await page.goto(BASE + 'games/codewords/?p=Q3-0044');
+  await waitCode('Q3-0044');
+  await page.waitForSelector('.sq', { state: 'attached' });
+  check((await page.locator('.kn.given').count()) === Object.keys(CW.fromCode('Q3-0044').given).length && (await page.inputValue('#level')) === '7',
+    'old code Q3-0044: same puzzle, shown as Expert');
 
   // ---- Numbers 11 px or more at 320 px, every level; keys reachable ----
   for (const [c, label] of [['Q4-0001', 'Easy'], ['Q5-0001', 'Medium'], ['Q6-0001', 'Hard'], ['Q7-0001', 'Expert']]) {
