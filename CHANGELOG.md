@@ -9,6 +9,26 @@ in the menu footer):
 
 
 
+## v1.271.0
+
+- Small-game polish from the gamer review (it_1747d319). No rule changes.
+  - SN-02 Snake: a 3-2-1 countdown before every start and resume (700 ms a number); until the first apple each
+    step takes 1.4x (`Snake.pace`, `Snake.WARM`); new players start on Slow.
+  - HI-01 Middle Letter: Hints is one tap, beside Pause (no longer under More); this hive's level (Easy / Classic)
+    shows beside its code.
+  - PO-01 Porch: level steps get a 44 px tall hit area (same 6 px bar; face-to-face strip 64 -> 140 px wide); the
+    name x button and category chips are 44 px.
+  - PF-01 Pip Flip: Person / Bot buttons at least 44 px wide (Bot was 35); round line, deck count, bot tag, status
+    tags and score lines 12-13 px -> 14 px.
+  - PR-03 Pip Rows: Sun row numbers in a darker ink (`--sun-ink` #8f5e00), 4.0:1 -> 5.2:1; fill, border and mark
+    unchanged.
+  - MA-1 Mancala: New (and New game at the end) opens a choice: 2 players / Computer: Easy / Computer: Hard; it also
+    opens on a first visit. A game in progress still reopens paused.
+  - GO-2 Gomoku: a One tap switch in the New game box (applies at once).
+  - XQ-3 Chinese Chess: the turn line says '1 piece can be taken' instead of '! 1 free'.
+  - Tests: new checks in e2e-games (snake), e2e-words (hive), e2e-porch, e2e-pipflip, e2e-piprows, e2e-gomoku,
+    e2e-mancala, e2e-xiangqi; logic test for the snake's gentle start.
+
 ## v1.270.0
 
 - Card tap fixes from the gamer review (it_37d40f10). No rule changes; light and dark.

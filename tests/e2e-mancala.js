@@ -93,6 +93,13 @@ function endgame(seed) {
     'menu: Mancala card in Categories, under Two players');
   await page.click('a.card[href="games/mancala/"]');
   await page.waitForSelector('#board .pit');
+  // MA-1: a first visit asks who plays.
+  await page.waitForSelector('#setup.show');
+  check(await page.locator('#setup [data-su]').count() === 3 && /2 players/.test(await page.textContent('#setup [data-su="two"]')) &&
+    /Easy/.test(await page.textContent('#setup [data-su="easy"]')) && /Hard/.test(await page.textContent('#setup [data-su="hard"]')),
+    'first visit: the New game box offers 2 players / Easy / Hard (MA-1)');
+  await page.click('#setup [data-su="two"]');
+  check(!(await page.isVisible('#setup')), '2 players closes the box');
 
   // ---- the board ----
   check((await page.locator('#board .pit').count()) === 12 && (await page.locator('#board .store').count()) === 2, '12 pits and 2 stores');
@@ -194,6 +201,15 @@ function endgame(seed) {
   }
 
   // ---- vs computer ----
+  await fresh('two');
+  check(!(await page.isVisible('#setup')), 'with settings saved, no box on open');
+  await page.click('#new');
+  check(await page.isVisible('#setup') && await page.getAttribute('#setup [data-su="two"]', 'aria-current') === 'true', 'New opens the choice, the current mode marked');
+  await page.click('#su-x');
+  check(!(await page.isVisible('#setup')) && /Player 1.s turn/.test(await turn()), 'Cancel keeps the game');
+  await page.click('#new');
+  await page.click('#setup [data-su="easy"]');
+  check((await save()).mode === 'easy' && /Your turn/.test(await turn()), 'New > Computer: Easy starts a game vs the computer');
   await fresh('two');
   await page.click('#m-easy');
   check((await page.getAttribute('#m-easy', 'aria-pressed')) === 'true' && /Your turn/.test(await turn()) && !(await page.isVisible('#ftf')) &&

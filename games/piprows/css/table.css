@@ -41,7 +41,7 @@
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .lchip { font: inherit; font-size: .86rem; font-weight: 700; min-height: 44px; border-radius: var(--radius); border: 1.5px dashed var(--c); background: var(--card); color: var(--c); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; }
 .lchip svg { width: 15px; height: 15px; opacity: .45; }
-.lchip.berry { --c: var(--berry); } .lchip.sun { --c: var(--sun); } .lchip.leaf { --c: var(--leaf); } .lchip.sky { --c: var(--sky); }
+.lchip.berry { --c: var(--berry); } .lchip.sun { --c: var(--sun); color: var(--sun-ink); } .lchip.leaf { --c: var(--leaf); } .lchip.sky { --c: var(--sky); }
 .lchip[aria-pressed="true"] { border-style: solid; background: var(--c); color: var(--bg); }
 .lchip[aria-pressed="true"] svg { opacity: 1; }
 .lchip.own { cursor: default; }

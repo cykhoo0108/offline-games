@@ -63,7 +63,17 @@
     return grow ? Math.round(base * Math.max(0.5, Math.pow(0.97, apples || 0))) : base;
   }
 
-  var Snake = { SIZE: SIZE, SPEEDS: SPEEDS, create: create, turn: turn, step: step, stepMs: stepMs, placeFood: placeFood };
+  // Gentle start: until the first apple each step takes WARM times as long, so a new
+  // player can learn to steer before the snake runs at full speed.
+  var WARM = 1.4;
+  function pace(speed, grow, apples) {
+    var ms = stepMs(speed, grow, apples);
+    return apples ? ms : Math.round(ms * WARM);
+  }
+
+  var COUNT = 3, COUNT_MS = 700;  // 3-2-1 before the snake moves, 700 ms a number
+
+  var Snake = { SIZE: SIZE, SPEEDS: SPEEDS, WARM: WARM, COUNT: COUNT, COUNT_MS: COUNT_MS, create: create, turn: turn, step: step, stepMs: stepMs, pace: pace, placeFood: placeFood };
   if (typeof module !== 'undefined' && module.exports) module.exports = Snake;
   else root.Snake = Snake;
 })(typeof window !== 'undefined' ? window : globalThis);

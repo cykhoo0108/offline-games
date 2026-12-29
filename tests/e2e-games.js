@@ -214,6 +214,7 @@ function startServer() {
   await page.evaluate(() => { Math.random = () => 0; });
   check(await panelTitle() === 'Snake' && await page.textContent('#go-label') === 'Start' && await steps() === 0,
     'Snake opens ready, with a Start button');
+  check(await page.inputValue('#speed') === 'slow', 'Snake: a new player starts on Slow (SN-02)');
   // Step rate: wrap edges, so a straight run never ends; measure Slow, Normal and Fast. v1.211.1: on a page of its own
   // with Playwright's fake clock, so a busy machine can't drop frames or stretch the 1.5 s between two reads: the clock
   // stands still and runFor() plays exactly 300 ms, then 1500 ms, of animation frames.
@@ -225,10 +226,16 @@ function startServer() {
   await rp.waitForSelector('#board');
   await rp.clock.pauseAt(Date.now() + 1000);
   const rsteps = async () => Number(await rp.getAttribute('#board', 'data-steps'));
+  // Every apple lands at [0, 0], off the straight run down column 3, so no apple is eaten and the gentle
+  // first-apple pace (x Snake.WARM) holds for the whole measure.
+  await rp.evaluate(() => { Math.random = () => 0; });
+  let counted = '';
   const rate = async (speed) => {
     await rp.selectOption('#speed', speed);
-    await rp.keyboard.press('ArrowDown');            // starts and turns
+    await rp.keyboard.press('ArrowDown');            // starts the 3-2-1 and queues the turn
     await rp.clock.runFor(300);
+    if (!counted) counted = (await rp.isVisible('#count') ? await rp.textContent('#count') : '-') + '/' + await rsteps();
+    await rp.clock.runFor(Snake.COUNT * Snake.COUNT_MS);  // the countdown ends
     const a = await rsteps();
     await rp.clock.runFor(1500);
     const b = await rsteps();
@@ -238,14 +245,16 @@ function startServer() {
   await rp.selectOption('#edges', 'wrap');
   const slow = await rate('slow'), normal = await rate('normal'), fast = await rate('fast');
   await rctx.close();
+  check(counted === '3/0', `Snake: Start shows a 3-2-1 countdown and the snake waits (count/steps ${counted}, SN-02)`);
   // The same settings on the real page, then a short real run: P below pauses it.
   await page.selectOption('#edges', 'wrap');
   await page.selectOption('#speed', 'fast');
   await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(300);
   await page.keyboard.press('p');
-  check(slow > 5 && slow < 8 && normal > 8 && normal < 11.5 && fast > 13 && fast < 17 && fast > slow * 1.8,
-    `Snake speed changes the step rate: slow ${slow.toFixed(1)}/s, normal ${normal.toFixed(1)}/s, fast ${fast.toFixed(1)}/s (want ~6.7, 10, 15.4)`);
+  // Before the first apple: 150, 100, 65 ms a step x 1.4 = 210, 140, 91 ms.
+  check(slow > 4 && slow < 5.5 && normal > 6.3 && normal < 8 && fast > 10 && fast < 12 && fast > slow * 1.8,
+    `Snake speed changes the step rate, gentle until the first apple: slow ${slow.toFixed(1)}/s, normal ${normal.toFixed(1)}/s, fast ${fast.toFixed(1)}/s (want ~4.8, 7.1, 11)`);
   check(await panelTitle() === 'Paused' && await page.getAttribute('#pause', 'aria-pressed') === 'true', 'Snake: P pauses');
   let sp0 = await steps();
   await page.waitForTimeout(600);

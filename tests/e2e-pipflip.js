@@ -98,6 +98,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         check(/^Bust \d+%/.test(m.chip || '') && m.live === 'polite' && /Flip or stay\?/.test(m.say), `${tag}: bust chip "${m.chip}", aria-live line "${m.say}"`);
         check(m.labels.every((l, i) => l.startsWith(NAMES[i] + ', ' + ['circle', 'square', 'triangle', 'diamond'][i])), `${tag}: rows named with colour + shape: ${m.labels[0]}`);
         check(await noSide(page), `${tag}: no sideways scroll`);
+        // PF-01: round line, deck count, scores and tags at 14 px or more.
+        const small = await page.evaluate(() => [...document.querySelectorAll('#rinfo, #deck-n, .who, .who .bot, .tag, .tinfo')].filter((e) => e.offsetParent && e.textContent.trim())
+          .map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((f) => f < 14));
+        check(!small.length, `${tag}: essential captions 14 px+ (${small.join(', ') || 'all'})`);
         await shot(page, `turn-${n}p-${W}x${H}-${theme}`);
         await cx.close();
       }
@@ -253,8 +257,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.click('button[data-i="2"][data-l="hard"]');
     await page.click('[data-k="to"][data-v="200"]');
     await page.click('[data-k="chip"][data-v="0"]');
-    const sz = await page.evaluate(() => [...document.querySelectorAll('#setup .btn, #setup input')].filter((e) => e.offsetParent).every((e) => e.getBoundingClientRect().height >= 44));
-    check(sz && await noSide(page), '320 New game box: every control 44 px, no sideways scroll');
+    const sz = await page.evaluate(() => [...document.querySelectorAll('#setup .btn, #setup input')].filter((e) => e.offsetParent).every((e) => e.getBoundingClientRect().height >= 44 && (e.tagName === 'INPUT' || e.getBoundingClientRect().width >= 44)));
+    check(sz && await noSide(page), '320 New game box: every control 44 px tall and every button 44 px wide (PF-01), no sideways scroll');
     await shot(page, 'setup-320x568-dark');
     await page.click('#su-go'); await settle(page);
     let g = await st(page);

@@ -119,7 +119,7 @@ function check(ok, msg) {
   check(want8.length === 2 && JSON.stringify(await shown()) === JSON.stringify(want8) &&
     (await page.getAttribute(`.pt[data-i="${want8[0]}"]`, 'aria-label')).includes('under threat, guarded'),
     'threat marks on by default (Mine, Strong): the 2 red pieces Black can take have a dashed ring, and say "under threat, guarded"');
-  check(await page.locator('.pt.threat').count() === 0 && !(await turn()).includes('free'), 'Strong: no soft glow; nothing free, so no "! N free"');
+  check(await page.locator('.pt.threat').count() === 0 && !(await turn()).includes('can be taken'), 'Strong: no soft glow; nothing free, so no "N pieces can be taken"');
   const sheet = async (k, v) => { await page.click('#thr-btn'); await page.click(`#thr-sheet [data-k="${k}"][data-v="${v}"]`); await page.click('#th-x'); };
   const xset = () => page.evaluate(() => JSON.parse(localStorage.getItem('og.xiangqi.settings')));
   await page.click('#thr-btn');
@@ -396,8 +396,8 @@ function check(ok, msg) {
     const g = await tp.$eval('.pt.th-guard .pc', (e) => getComputedStyle(e, '::before').borderTopStyle);
     check(ring.b === 'solid' && ring.w >= 3 && ring.tag === '"!"' && g === 'dashed', W + ' px: free has a solid thick ring and a "!" tag; guarded a dashed ring');
     check(ring.a === 'xq-ring', W + ' px: the free ring pops in with one pulse (xq-ring)');
-    check((await tp.textContent('#turn')).includes('! 1 free') && (await tp.getAttribute('.pt[data-i="58"]', 'aria-label')).includes('under threat, free'),
-      W + ' px: the turn line says "! 1 free"; the piece says "under threat, free"');
+    check((await tp.textContent('#turn')).includes('1 piece can be taken') && !(await tp.textContent('#turn')).includes('free') && (await tp.getAttribute('.pt[data-i="58"]', 'aria-label')).includes('under threat, free'),
+      W + ' px: the turn line says "1 piece can be taken" in plain words (XQ-3); the piece says "under threat, free"');
     const btn = await tp.$eval('#thr-btn', (e) => e.getBoundingClientRect().toJSON());
     check(btn.bottom <= H && btn.width >= 44 && btn.height >= 44 && await tp.evaluate(() => document.documentElement.scrollWidth) <= W,
       W + ' px: the ! button is above the fold, 44 px or more; no sideways scroll');

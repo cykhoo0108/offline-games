@@ -207,7 +207,7 @@
 }
 @keyframes xq-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes xq-tag { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
-.turn .cnt { font-family: var(--font); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+.turn .cnt { font-family: var(--font); font-size: .875rem; white-space: nowrap;
   color: var(--spot); border: 1.5px solid var(--spot); background: var(--card); padding: 2px 7px; border-radius: var(--radius); }
 .turn { flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
 

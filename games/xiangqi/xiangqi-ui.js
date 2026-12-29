@@ -277,7 +277,7 @@
   }
   function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function winLine(w) { return cpu() ? (w === meta.you ? 'You win' : 'Computer wins') : SIDE[w] + ' wins'; }
-  // free: how many of your pieces can be taken for free (Strong marks), "! 2 free".
+  // free: how many of your pieces can be taken for free (Strong marks), "2 pieces can be taken" (XQ-3: plain words).
   function turnLine(free) {
     var r = st.result;
     if (r) {
@@ -286,7 +286,7 @@
     }
     var chk = X.inCheck(st.board, st.turn);
     return '<span class="dot"></span>' + esc(who(st.turn)) + ' to move' + (chk ? ' <span class="chk">Check</span>' : '') +
-      (free ? ' <span class="cnt">! ' + free + ' free</span>' : '') +
+      (free ? ' <span class="cnt">' + free + (free === 1 ? ' piece' : ' pieces') + ' can be taken</span>' : '') +
       (think.on ? ' <span class="think">Thinking…</span>' : '');
   }
   function reason(r) {

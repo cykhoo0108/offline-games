@@ -85,3 +85,8 @@
   .comb { --w: min(84px, 25vw); }
   .entry { font-size: 1.6rem; }
 }
+/* HI-01: Hints one tap away beside Pause; this hive's level beside its code. */
+.hints-btn { min-height: 44px; padding: 0 10px; gap: 4px; }
+.code-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.code-line .tag { font-size: .8rem; font-weight: 600; }
+@media (max-width: 360px) { .wg .timer { font-size: 1.6rem; } .hints-btn { padding: 0 8px; } }

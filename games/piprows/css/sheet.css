@@ -40,6 +40,7 @@
 .box.x::after { content: ""; position: absolute; inset: 3px; background:
   linear-gradient(45deg, transparent 44%, var(--pencil) 44%, var(--pencil) 56%, transparent 56%),
   linear-gradient(-45deg, transparent 44%, var(--pencil) 44%, var(--pencil) 56%, transparent 56%); }
+.row.sun .box:not(.x):not(.lock):not(.lit) { color: var(--sun-ink); }   /* PR-03: text only; border, fill and mark keep --sun */
 .box.x { color: color-mix(in srgb, var(--c) 55%, var(--card)); }
 .box.new { box-shadow: 0 0 0 3px var(--fg); z-index: 2; }
 .box.lock { border-radius: 50%; background: var(--c); color: var(--card); border-color: var(--c); }

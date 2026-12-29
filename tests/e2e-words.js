@@ -84,6 +84,8 @@ function check(ok, msg) {
   await page.waitForSelector('.cell', { state: 'attached' });
   check((await page.textContent('#code')) === hc && (await page.textContent('.cell.mid')).toLowerCase() === hp.center, 'hive: ?p= opens that hive, centre letter in the middle');
   await page.screenshot({ path: path.join(OUT, 'hive-start.png'), fullPage: true });
+  check(await page.isVisible('#hints') && !(await page.$('#more-sheet #hints')) && (await page.textContent('#kind-tag')) === (hp.easy ? 'Easy' : 'Classic'),
+    'hive: Hints is one tap on the main screen (not under More); the level shows beside the code (HI-01)');
   // Taps: click cells for the first answer.
   const w0 = hp.answers[0];
   for (const ch of w0) await page.click(`.cell[data-l="${ch}"]`);

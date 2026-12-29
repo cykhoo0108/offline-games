@@ -109,6 +109,16 @@ async function pickPort() {
       check(bw >= 38, tag + ' rows are tall taps (' + bw + ')');
       const sw2 = await page.evaluate(() => document.documentElement.scrollWidth);
       check(sw2 <= W, tag + ' play fits the width (' + sw2 + ')');
+      // PR-03: unlit Sun numbers reach 4.5:1 on their box.
+      const cr = await page.evaluate(() => {
+        const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const b = document.querySelector('#sheet .row.sun .box:not(.lit):not(.x):not(.lock)');
+        if (!b) return 0;
+        const cs = getComputedStyle(b), a = lum(cs.color), c = lum(cs.backgroundColor);
+        return (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+      });
+      check(cr >= 4.5, tag + ' Sun row numbers ' + cr.toFixed(2) + ':1 contrast (want 4.5)');
       await shot(page, 'step1-' + tag);
       // tap the row (not the box): snaps to the lit box
       const row = page.locator('#sheet .row.tap').first();

@@ -129,6 +129,7 @@
     $('kind-easy').setAttribute('aria-pressed', String(!!prefs.easy));
     $('kind-classic').setAttribute('aria-pressed', String(!prefs.easy));
     $('kind-note').textContent = P.easy ? 'This hive: Easy' : 'This hive: Classic';
+    $('kind-tag').textContent = P.easy ? 'Easy' : 'Classic';
     renderEntry();
     renderTime();
     renderPause();

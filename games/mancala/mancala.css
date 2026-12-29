@@ -142,3 +142,9 @@
   .cnt { font-size: .8rem; }
   .view .btn { font-size: .8rem; padding-left: 4px; padding-right: 4px; }
 }
+/* MA-1: the New game choice. */
+#setup .panel.setup { max-width: 320px; }
+.su-modes { display: grid; gap: 8px; margin-bottom: 14px; }
+.su-modes .btn { min-height: 56px; flex-direction: column; gap: 0; font-size: 1.05rem; font-weight: 700; }
+.su-modes .btn small { font-size: .875rem; font-weight: 400; color: var(--muted); }
+.su-modes .btn[aria-current="true"] { border-width: 2px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pencil) 20%, transparent); }

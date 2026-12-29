@@ -2,7 +2,7 @@
    After css/porch.css. */
 .meta { display: flex; flex-direction: column; gap: 5px; font-size: .84rem; color: var(--muted); }
 .meta b { color: var(--lv); }
-.steps button { appearance: none; flex: 1; height: 22px; padding: 8px 0; margin: -8px 0; border: 0; background: none; cursor: pointer; }
+.steps button { appearance: none; flex: 1; height: 44px; min-width: 44px; padding: 19px 0; margin: -19px 0; border: 0; background: none; cursor: pointer; }
 .steps button i { display: block; height: 6px; border-radius: 3px; background: var(--line); }
 .steps button.done i { background: color-mix(in srgb, var(--fg) 55%, transparent); }
 .steps button.on i { background: var(--lv); }
@@ -47,7 +47,7 @@
 .talk.face .tcard.big .q { font-size: 1.45rem; }
 .talk.face .acts .btn { min-height: 46px; }
 .talk.face .meta { flex-direction: row; align-items: center; gap: 8px; }
-.talk.face .meta .steps { width: 64px; flex: none; }
+.talk.face .meta .steps { width: 140px; flex: none; }
 .talk.face .turn { display: none; }
 .talk.face .ctag { display: none; }
 @media (max-width: 360px) {

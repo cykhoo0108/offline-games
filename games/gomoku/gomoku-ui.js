@@ -331,6 +331,7 @@
     $('su-cpu').hidden = pick.mode !== 'cpu';
     $('su-rnote').textContent = RULE_NOTE[pick.rule];
     drawSwitch($('su-hints'), pick.hints);
+    drawSwitch($('su-one'), set.one);
   }
   // A Hints switch: aria-checked plus the word On or Off, so not colour alone.
   function drawSwitch(el, on) {
@@ -338,6 +339,8 @@
     el.querySelector('.tgl-v').textContent = on ? 'On' : 'Off';
   }
   $('su-hints').addEventListener('click', function () { pick.hints = !pick.hints; drawSetup(); });
+  // GO-2: One tap is a way to tap, not a game rule, so it changes at once (Start or Cancel).
+  $('su-one').addEventListener('click', function () { set.one = !set.one; sel = -1; saveSet(); drawSetup(); render(); });
   setupEl.addEventListener('click', function (e) {
     var bt = e.target.closest('.seg .btn');
     if (!bt) return;

@@ -31,6 +31,7 @@
     </div>
     <div class="board-wrap no-zoom wide-board" id="wrap">
       <canvas id="board" aria-label="Snake board. Use arrow keys, WASD or swipe to steer." role="img"></canvas>
+      <div id="count" class="count-ov" aria-live="assertive" hidden></div>
       <div id="panel" class="panel-ov" role="region" aria-labelledby="pn-title">
         <h2 id="pn-title">Snake</h2>
         <p id="pn-text">Eat the red apples. Do not hit yourself.</p>
@@ -40,7 +41,7 @@
     <div class="opts">
       <label>Speed
         <select id="speed" class="btn">
-          <option value="slow">Slow</option>
+          <option value="slow" selected>Slow</option>
           <option value="normal">Normal</option>
           <option value="fast">Fast</option>
         </select>

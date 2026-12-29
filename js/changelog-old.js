@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.267.0', date: '2026-12-29', items: [
+      { g: ['pipdelve'], h: 'New: Pip Delve', t: 'Pip Delve: a dungeon in one deck of cards. Each room is 4 cards: pick 3. Fight monsters, take weapons, drink potions, and get through the deck alive. Daily deal, deal codes and an Easy mode.' }
+    ] },
     { version: 'v1.266.0', date: '2026-12-29', items: [
       { g: ['sudoku'], h: 'New lesson: Turbot fish', t: 'Sudoku Learn: a new Turbot fish lesson after 2-String Kite, with links to Skyscraper, Kite and X-Chain. The Next trick hint now links to it. Your stars stay.' }
     ] },

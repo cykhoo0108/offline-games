@@ -3,6 +3,7 @@
   /* Ink-on-paper row tints. Each row also has a shape mark, so colour is never the only sign. */
   --berry: #b3263a; --berry-bg: #f6dfe1; --berry-die: #b3263a;
   --sun: #a86f00;   --sun-bg: #f7ecc9;   --sun-die: #a86f00;
+  --sun-ink: #8f5e00;   /* PR-03: Sun numbers only, 5.2:1 on the card (--sun is 4.0:1) */
   --leaf: #2a7446;  --leaf-bg: #dcefe1;  --leaf-die: #2a7446;
   --sky: #2a5d9e;   --sky-bg: #dde7f4;   --sky-die: #2a5d9e;
   --dot: rgba(0, 0, 0, .07);
@@ -10,6 +11,7 @@
 :root[data-theme="dark"] {
   --berry: #ff8a96; --berry-bg: #3a1e22; --berry-die: #c23b4c;
   --sun: #f0c25a;   --sun-bg: #362c14;   --sun-die: #c99318;
+  --sun-ink: #f0c25a;
   --leaf: #7fd39b;  --leaf-bg: #1b3324;  --leaf-die: #2f8a52;
   --sky: #8fb8f0;   --sky-bg: #1c2a3d;   --sky-die: #3a6fb5;
   --dot: rgba(255, 255, 255, .06);
