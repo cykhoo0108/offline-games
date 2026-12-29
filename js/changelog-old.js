@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.266.0', date: '2026-12-29', items: [
+      { g: ['sudoku'], h: 'New lesson: Turbot fish', t: 'Sudoku Learn: a new Turbot fish lesson after 2-String Kite, with links to Skyscraper, Kite and X-Chain. The Next trick hint now links to it. Your stars stay.' }
+    ] },
     { version: 'v1.265.0', date: '2026-12-29', items: [
       { g: ['pippicnic'], h: 'New game: Pip Picnic', t: 'Pip Picnic: tap an ant nest and its ants eat every pixel of their colour they can reach. Other colours are walls, and each nest sends one swarm. 5 levels to try.' }
     ] },

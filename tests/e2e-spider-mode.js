@@ -100,6 +100,11 @@ const STATS = (w2) => JSON.stringify({ v: 1, games: { spider: { played: w2, won:
       check(await page.getAttribute('#mode-btn', 'aria-pressed') === 'true' && await page.locator('.levels .btn[data-ns][aria-pressed="true"]').count() === 0, tag + ': the mode button is pressed, no suit level');
       check(await page.isDisabled('#daily'), tag + ': no daily in Red & Black');
       // one tap move: the hint's move, by tapping its card
+      const trayPick = async (sel) => {
+        if (!(await page.isVisible('.mtray'))) return;
+        const c = await page.getAttribute(sel, 'data-c');
+        await page.click(`.mtray .mt-card[data-c="${c}"]`);
+      };
       const mv = await page.evaluate(() => {
         const s = JSON.parse(localStorage.getItem('og.spider.v1')), d = SpiderMode.fromCode(s.code), b = SpiderMode.replay(d, s.moves).board;
         const list = SpiderMode.moves(b).filter((m) => SpiderMode.bestMove(b, m[0], b.cols[m[0]].length - m[2]));
@@ -107,6 +112,8 @@ const STATS = (w2) => JSON.stringify({ v: 1, games: { spider: { played: w2, won:
       });
       if (mv) {
         await page.click(`#cols .pc[data-p="${mv.p}"][data-k="${mv.k}"]`, { position: { x: 8, y: 5 } });
+        // SP-01: under 44 px columns the tap opens the move tray; play the card from there.
+        await trayPick(`#cols .pc[data-p="${mv.p}"][data-k="${mv.k}"]`);
         await sleep(150);
         sv = await get(KEY);
         check(sv.moves.length === 1 && JSON.stringify(sv.moves[0]) === JSON.stringify(mv.best), tag + ': a tap moves by the Red & Black rule');
@@ -124,6 +131,8 @@ const STATS = (w2) => JSON.stringify({ v: 1, games: { spider: { played: w2, won:
       const last = WIN.moves[WIN.moves.length - 1];
       const k = await page.evaluate((p) => document.querySelectorAll('#cols .col')[p].querySelectorAll('.pc').length, last[0]) - last[2];
       await page.click(`#cols .pc[data-p="${last[0]}"][data-k="${k}"]`, { position: { x: 8, y: 5 } });
+      // SP-01: under 44 px columns the tap opens the move tray; play the card from there.
+      await trayPick(`#cols .pc[data-p="${last[0]}"][data-k="${k}"]`);
       await page.waitForSelector('#overlay.show', { timeout: 5000 }).catch(() => {});
       check(await page.isVisible('#overlay') && /Red & Black/.test(await page.textContent('#ov-text')), tag + ': the win panel says Red & Black');
       const st = (await get('og.stats.v1')).games.spider;

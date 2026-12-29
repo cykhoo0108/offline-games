@@ -333,9 +333,15 @@
   function openSetup() {
     pick = { mode: set.mode, bots: String(set.bots), level: set.level, draw: set.draw, to: String(set.to) };
     drawSetup();
+    $('su-more').open = false;
+    $('su-now').textContent = setText(set);
     setupEl.classList.add('show');
-    var on = setupEl.querySelector('.btn[aria-pressed="true"]');
-    (on || $('su-go')).focus();
+    $('su-quick').focus();
+  }
+  // E8-01: the saved choices in one line, for Quick game.
+  function setText(t) {
+    return (t.mode === 'two' ? 'You and a friend' : 'You and ' + t.bots + (t.bots > 1 ? ' computers' : ' computer') + ', ' + t.level.charAt(0).toUpperCase() + t.level.slice(1)) +
+      ' \u00b7 ' + (t.draw === 'one' ? 'Draw 1' : 'Draw till one fits') + ' \u00b7 ' + (t.to ? 'To 100' : 'One round');
   }
   function drawSetup() {
     setupEl.querySelectorAll('.seg .btn').forEach(function (bt) { bt.setAttribute('aria-pressed', String(pick[bt.dataset.k]) === bt.dataset.v ? 'true' : 'false'); });
@@ -351,6 +357,11 @@
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
     set = { mode: pick.mode === 'two' ? 'two' : 'cpu', bots: +pick.bots || 1, level: LEVELS[pick.level] ? pick.level : 'medium', draw: pick.draw === 'one' ? 'one' : 'until', to: pick.to === '0' ? 0 : 100 };
     saveSet();
+    setupEl.classList.remove('show');
+    newGame();
+  });
+  $('su-quick').addEventListener('click', function () {
+    if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
     setupEl.classList.remove('show');
     newGame();
   });

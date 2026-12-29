@@ -9,6 +9,21 @@ in the menu footer):
 
 
 
+## v1.270.0
+
+- Card tap fixes from the gamer review (it_37d40f10). No rule changes; light and dark.
+  - KLD-01, GLF-01: Klondike and Golf at 400 px and under run the board edge to edge (2 px gaps, no side border);
+    each card's hit area reaches 1 px into the gap. Narrowest column lane 38 -> 44 px at 320, 48 -> 54 px at 390.
+  - SP-01, SS-01: new shared move tray (`js/move-tray.js`, `css/move-tray.css`). When a column is under 44 px
+    (Spider at 320/390, Free Cells at 320/390), a tap opens a bar at the foot with that column's (or free cell's)
+    movable cards, 48 x 60 px each; a tap there plays the game's own tap move. Drag and keys move at once; Escape
+    closes. No tray at 1024.
+  - WH-01: Word Hunt's clock starts on the first tile or letter and holds while How to play is open.
+  - E8-01: Crazy Eights New game: saved choices in one line, a Quick game button, the five choice groups under
+    Change rules.
+  - Tests: new `tests/e2e-cardtaps.js`; e2e-eights and e2e-words gain checks; Spider, Red & Black and Free Cells
+    e2e play a tap through the tray at phone width.
+
 ## v1.269.0
 
 - Every game works offline after the first visit (gamer review HO-01; Configuration said '12 of 57 games work

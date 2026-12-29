@@ -111,13 +111,22 @@ async function pickPort() {
   check((await page.textContent('#code')) === code && /^Moves 0/.test(await page.textContent('#counts')), 'code and Moves 0 shown');
 
   // ---- tap: the card goes to the best spot ----
+  // v1.268.x (SP-01, SS-01): at phone widths a tap opens the move tray; play the card from there.
+  // Returns 'tray-miss' when the card is not one the tray offers (face down or buried).
+  const tapC = async (c, opts) => {
+    await page.tap(`.pc[data-c="${c}"]`, opts);
+    if (!(await page.isVisible('.mtray'))) return 'direct';
+    if (await page.locator(`.mtray .mt-card[data-c="${c}"]`).count()) { await page.tap(`.mtray .mt-card[data-c="${c}"]`); return 'tray'; }
+    await page.keyboard.press('Escape');
+    return 'tray-miss';
+  };
   let b = SS.clone(start), tapMv = null, tapCard = null;
   for (let p = 0; p < 8 && !tapMv; p++) {
     const col = b.cols[p];
     const m = col.length && SS.bestMove(b, p, col.length - 1);
     if (m && m[1] < 12) { tapMv = m; tapCard = col[col.length - 1]; }
   }
-  await page.tap(`.pc[data-c="${tapCard}"]`);
+  await tapC(tapCard);
   let s = await save();
   check(JSON.stringify(s.moves) === JSON.stringify([tapMv]), `tap ${SS.name(tapCard)}: moved to pile ${tapMv[1]} (${JSON.stringify(s.moves)})`);
   check(JSON.stringify(await shown()) === JSON.stringify(SS.replay(d, s.moves).board), 'the board shows the move');
@@ -138,8 +147,8 @@ async function pickPort() {
   check((await save()).moves.length === 2 && /rank higher, of the other colour/.test(await toast()), 'a bad drop is refused with a plain message');
   // A buried card out of order cannot move.
   const deep = b.cols.findIndex((c) => c.length > 2 && SS.runLen(c) < c.length - 1);
-  await page.tap(`.pc[data-c="${b.cols[deep][0]}"]`, { force: true, position: { x: 8, y: 6 } });
-  check((await save()).moves.length === 2 && /Only the cards on top can move/.test(await toast()), 'a buried card says only the cards on top can move');
+  const bu = await tapC(b.cols[deep][0], { force: true, position: { x: 8, y: 6 } });
+  check((await save()).moves.length === 2 && (bu === 'tray-miss' || /Only the cards on top can move/.test(await toast())), 'a buried card cannot move (' + bu + ')');
   await page.screenshot({ path: path.join(OUT, 'suitsort-390.png'), fullPage: true });
 
   // ---- undo, restart ----
@@ -147,7 +156,7 @@ async function pickPort() {
   check((await save()).moves.length === 1 && (await shown()).cells[cellAt] === null, 'Undo takes back the last move');
   await page.keyboard.press('u');
   check((await save()).moves.length === 0, 'U undoes too');
-  await page.tap(`.pc[data-c="${tapCard}"]`);
+  await tapC(tapCard);
   await page.click('#restart');
   check((await save()).moves.length === 0 && JSON.stringify(await shown()) === JSON.stringify(start), 'Restart: back to the start of the deal');
 

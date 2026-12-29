@@ -82,6 +82,11 @@ function made(hands, topCard, opts, extra) {
     await new Promise((r) => setTimeout(r, 250));
   }
   check(await page.isVisible('#setup.show'), 'first visit opens the New game box');
+  // E8-01: Quick game leads; the five choices sit under Change rules.
+  check(await page.isVisible('#su-quick') && !(await page.isVisible('[data-k="mode"]')) &&
+    /computer/.test(await page.textContent('#su-now')), 'New game box: Quick game first, the saved choices in one line, the rules folded');
+  await page.click('#su-more summary');
+  check(await page.isVisible('[data-k="to"][data-v="0"]'), 'Change rules opens the five choices');
   await page.click('[data-k="mode"][data-v="cpu"]');
   await page.click('[data-k="bots"][data-v="2"]');
   await page.click('[data-k="level"][data-v="hard"]');
@@ -187,7 +192,11 @@ function made(hands, topCard, opts, extra) {
   check(await page.isVisible('#overlay.show') && (await page.textContent('#ov-next')) === 'New game', 'Scores opens the game-over box again');
   await page.click('#ov-next');
   check(await page.isVisible('#setup.show'), 'New game opens the New game box');
-  await page.click('#su-x');
+  check(/2 computers, Hard/.test(await page.textContent('#su-now')), 'New game box names the saved choices: ' + await page.textContent('#su-now'));
+  await page.click('#su-quick');
+  await page.waitForTimeout(100);
+  s = await save();
+  check(!(await page.isVisible('#setup.show')) && s.level === 'hard' && s.g.n === 3 && s.g.round === 1, 'Quick game starts at once with the saved choices');
 
   // ---- round end -> See table -> Next round (issue: no way on after See table) ----
   await put({ v: 1, mode: 'cpu', level: 'medium', g: made([[C(5, 3)], [C(13, 0), C(3, 1)]], C(7, 3), { to: 100 }, { scores: [10, 20] }), cover: false, rec: false });

@@ -231,8 +231,24 @@ function check(ok, msg) {
     for (const i of cells.slice(1)) { const p = await at(i); await page.mouse.move(p.x, p.y, { steps: 5 }); }
     await page.mouse.up();
   };
+  // WH-01: the clock waits for the first tile, and holds while How to play is open.
+  const t0 = await page.textContent('#timer');
+  await page.waitForTimeout(1300);
+  check(t0 === '02:00' && (await page.textContent('#timer')) === t0, 'wordhunt: the clock waits for the first tile (' + t0 + ')');
+  await page.click('.hunt .howto summary');
+  await page.waitForTimeout(1300);
+  check((await page.textContent('#timer')) === t0, 'wordhunt: How to play open before the first tile: still ' + t0);
+  await page.click('.hunt .howto summary');
   const dw = wg.common.find((w) => w.length >= 4);
   await drag(WH.pathOf(wg.tiles, 4, dw));
+  await page.waitForTimeout(1300);
+  const t1 = await page.textContent('#timer');
+  check(t1 !== t0, 'wordhunt: the first drag starts the clock (' + t1 + ')');
+  await page.click('.hunt .howto summary');
+  const t2 = await page.textContent('#timer');
+  await page.waitForTimeout(1300);
+  check((await page.textContent('#timer')) === t2, 'wordhunt: How to play open holds the clock at ' + t2);
+  await page.click('.hunt .howto summary');
   let ws = await get(WK);
   check(ws.found.includes(dw), 'wordhunt: dragging across tiles finds ' + dw);
   // Tap a word: tap each tile, tap the last again.

@@ -137,3 +137,13 @@ button.pile:focus-visible { outline: 3px solid var(--pencil); outline-offset: 3p
   .hand .pc { transition: none; }
   .hand .pc.nudge, .chip.new { animation: none; }
 }
+
+/* E8-01: Quick game first; the five choices fold under Change rules. */
+.su-now { margin: 4px 0 0 !important; text-align: center; color: var(--muted); font-size: .9rem; }
+.setup .su-quick { margin-top: 12px; }
+.su-more { margin-top: 14px; border-top: 1px solid var(--line); }
+.su-more summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; list-style: none; }
+.su-more summary::-webkit-details-marker { display: none; }
+.su-more summary .ic { width: 18px; height: 18px; transition: transform .12s ease-out; }
+.su-more[open] summary .ic { transform: rotate(90deg); }
+.su-more summary:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }

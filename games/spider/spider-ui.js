@@ -161,7 +161,9 @@
     return { cw: cw, ch: ch, up: up, dn: dn, room: room };
   }
   // anim: { deal: true } or { auto } (what the move did by itself); null for none.
-  function render(anim) {
+  // keep: a resize redraw keeps the move tray open.
+  function render(anim, keep) {
+    if (tray && !keep) tray.close();
     var before = null, stockBox = null;
     if (anim && !REDUCED) {
       before = {};
@@ -312,15 +314,31 @@
     if (col.length - k > G().runLen(b, p)) return S.mode ? 'Only cards in order and in alternating colours move together.' : 'Only cards in order and of one suit move together.';
     return 'No place for the ' + cardEls[col[k]].dataset.name + ' yet.';
   }
-  function tapCard(c) {
+  // A tap on a card. On a phone where columns are under 44 px (SP-01), it opens the move tray for that column
+  // instead; a tap in the tray, a key or a drag moves straight away.
+  var tray = window.MoveTray ? MoveTray.make({ pick: moveCard }) : null;
+  function tapCard(c, direct) {
     if (!canPlay()) return;
-    var e = cardEls[c], p = e.dataset.p, k = +e.dataset.k;
+    var p = cardEls[c].dataset.p;
     if (p === 'h' || p == null) return;
+    if (!direct && tray && tray.on(pileEls[0].getBoundingClientRect().width)) { openTray(+p); return; }
+    moveCard(c);
+  }
+  function openTray(p) {
+    var b = R.board, col = b.cols[p], n = col.length, run = G().runLen(b, p), items = [];
+    for (var k = n - run; k < n; k++) items.push({ c: col[k], el: cardEls[col[k]] });
+    if (items.length) tray.open(pileEls[p], 'Column ' + (p + 1), items);
+  }
+  function moveCard(c) {
+    if (!canPlay()) return false;
+    var e = cardEls[c], p = e.dataset.p, k = +e.dataset.k;
+    if (p === 'h' || p == null) return false;
     p = +p;
     startClock();
     var m = G().bestMove(R.board, p, k);
-    if (!m) { toast(noMoveText(p, k)); nudge(e); return; }
+    if (!m) { toast(noMoveText(p, k)); nudge(e); return false; }
     doMove(m);
+    return true;
   }
   function dealRow() {
     if (!canPlay()) return;
@@ -474,7 +492,7 @@
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.target === stockEl) { e.preventDefault(); dealRow(); return; }
     var el = e.target.closest && e.target.closest('.pc');
-    if (el) { e.preventDefault(); tapCard(+el.dataset.c); focusAfter(); }
+    if (el) { e.preventDefault(); tapCard(+el.dataset.c, true); focusAfter(); }
   });
   // After a key move, keep focus on the board: the first card that can be tabbed to.
   function focusAfter() {
@@ -589,7 +607,7 @@
     playCode(c.code, null);
   });
   var resizeTimer = 0;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (S) render(null); }, 100); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (S) render(null, true); }, 100); });
 
   document.addEventListener('keydown', function (e) {
     if (!S) return;

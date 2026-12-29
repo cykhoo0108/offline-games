@@ -121,7 +121,9 @@
     return { ch: ch, off: off, room: room };
   }
   // anim: the move just made ([from, to, n]) and the cards that went home after it; null for none.
-  function render(anim) {
+  // keep: a resize redraw keeps the move tray open.
+  function render(anim, keep) {
+    if (tray && !keep) tray.close();
     var before = null;
     if (anim && !REDUCED) {
       before = {};
@@ -241,14 +243,30 @@
     }
     return 'No place for the ' + SS.name(c) + ' yet.';
   }
-  function tapCard(c) {
+  // A tap on a card. On a phone where columns are under 44 px (SS-01), it opens the move tray for that column
+  // or cell instead; a tap in the tray, a key or a drag moves straight away.
+  var tray = window.MoveTray ? MoveTray.make({ pick: moveCard }) : null;
+  function tapCard(c, direct) {
     if (!canPlay()) return;
-    var e = cardEls[c], p = +e.dataset.p, k = +e.dataset.k;
+    var p = +cardEls[c].dataset.p;
     if (p >= SS.HOME) return;
+    if (!direct && tray && tray.on(pileEls[0].getBoundingClientRect().width)) { openTray(p); return; }
+    moveCard(c);
+  }
+  function openTray(p) {
+    var src = SS.cardsAt(R.board, p), n = src.length, run = p < SS.CELL ? SS.runLen(src) : n, items = [];
+    for (var k = n - run; k < n; k++) items.push({ c: src[k], el: cardEls[src[k]] });
+    if (items.length) tray.open(pileEls[p], p < SS.CELL ? 'Column ' + (p + 1) : 'Free cell ' + (p - SS.CELL + 1), items);
+  }
+  function moveCard(c) {
+    if (!canPlay()) return false;
+    var e = cardEls[c], p = +e.dataset.p, k = +e.dataset.k;
+    if (p >= SS.HOME) return false;
     startClock();
     var m = SS.bestMove(R.board, p, k);
-    if (!m) { toast(noMoveText(p, k)); nudge(e); return; }
+    if (!m) { toast(noMoveText(p, k)); nudge(e); return false; }
     doMove(m);
+    return true;
   }
   function undo() {
     if (!canPlay() || !S.moves.length) return;
@@ -365,7 +383,7 @@
   boardEl.addEventListener('pointercancel', function (e) { endDrag(e, true); });
   boardEl.addEventListener('keydown', function (e) {
     var el = e.target.closest && e.target.closest('.pc');
-    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapCard(+el.dataset.c); focusAfter(); }
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapCard(+el.dataset.c, true); focusAfter(); }
   });
   // After a key move, keep focus on the board: the first card that can be tabbed to.
   function focusAfter() {
@@ -462,7 +480,7 @@
     playCode(c.code, null);
   });
   var resizeTimer = 0;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (S) render(null); }, 100); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (S) render(null, true); }, 100); });
 
   document.addEventListener('keydown', function (e) {
     if (!S) return;
