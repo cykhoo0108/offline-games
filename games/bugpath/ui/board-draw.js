@@ -135,6 +135,9 @@
   var pageEl = null, flashEl = null, pageKey = '', flashA = -1;
   UI.pageBgs = 0; UI.ambN = 0;
   var pageTick = 0, pageH = 0, pageW = -1, pageRO = null, pageDirty = true;
+  // v1.268.2: the border box, so a padding change counts (#bp's foot padding for the bar grows after the first build;
+  // the content box stays the same, so the page was not built again and stopped short of the page's foot)
+  var BOX = { box: 'border-box' };
   window.addEventListener('resize', function () { pageDirty = true; });
   function pageB() { return Math.floor($('bp').getBoundingClientRect().bottom + window.scrollY); }   // the page's foot (floor: never 1 px past it)
   function pageBg(wid, boss) {
@@ -142,7 +145,7 @@
     // v1.251.6 tap freeze: no layout read each frame (clientWidth and the page's foot forced a layout every frame of a
     // wave, after the HUD wrote): they are read again only when the page or the window changed size
     if (pageRO === null) pageRO = window.ResizeObserver ? new ResizeObserver(function () { pageDirty = true; }) : 0;
-    if (pageRO && !pageRO.on) { pageRO.observe($('bp')); pageRO.observe(document.documentElement); pageRO.on = 1; }
+    if (pageRO && !pageRO.on) { pageRO.observe($('bp'), BOX); pageRO.observe(document.documentElement, BOX); pageRO.on = 1; }
     if (pageRO ? pageDirty : ++pageTick % 10 === 0) { pageDirty = false; pageW = -1; if (Math.abs(pageB() - pageH) > 2) pageKey = ''; }   // the page grew or shrank (a tip line, the bar): build again
     var de = document.documentElement; if (pageW < 0) pageW = de.clientWidth;
     var key = UI.s.map + ':' + pageW + ':' + window.innerHeight + ':' + UI.tile + ':' + UI.compact;

@@ -9,6 +9,25 @@ in the menu footer):
 
 
 
+## v1.268.2
+
+- Release-gate fixes for v1.251.5..v1.268.1 (release-check-v1.268.1.md):
+  - Bug Path page backdrop (v1.251.6 regression, 468f7b77): the `ResizeObserver` that rebuilds the page SVG watched
+    `#bp`'s content box, but the foot that grows after the first build is `#bp`'s `padding-bottom` (the tower bar's
+    height, `ui/board.js`). So on a phone held sideways (844 x 390, Garden) the backdrop stopped 57 px short of the
+    page's foot. It now watches the border box (`games/bugpath/ui/board-draw.js`). e2e-bugpath-bg green.
+  - Pip Delve (v1.267.0): its board (`#board`) gets `.no-zoom`, so a pinch or double tap on the cards does not zoom
+    the page, as on every other game board; `tests/e2e-dice.js` lists its board.
+  - `tests/e2e-xiangqi.js` tablet check knows the v1.262.0 side panel (`css/wide.css`), as v1.262.1 did for chess and
+    gomoku: board >= 90% of min(width left of the panel x 10/9, height under its top), board and buttons on screen.
+  - `tests/e2e.js`: since v1.259.0 a new player's My games (`DEFAULT_MINE`, 12 games) holds 2048, so Home has a
+    2048 card in My games (hidden while Categories shows) and one in Categories. Not a Home bug: one card a view.
+    The test clicks the Categories card.
+  - Every e2e suite honors `E2E_CHROME` (17 suites called `chromium.launch()` bare and wanted Playwright's own
+    Chromium build).
+  - e2e-bugpath (`.aimb[data-aim="s"]` timeout) and e2e-pipatlas (`#b-start` flow): not reproduced on be92c604 or
+    on this commit (normal, and bugpath pinned to one CPU); no game change since v1.251.4 explains them.
+
 ## v1.268.1
 
 - Pip Swap Replay new boards (it_3bff7da1): v1.264.0 kept old stars on the 20 levels it put on a new board. A

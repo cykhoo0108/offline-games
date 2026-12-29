@@ -56,7 +56,7 @@ function startServer() {
     filter: (src) => !NOT_SHIPPED.has(path.relative(ROOT, src).split(path.sep)[0]) });
   const startVer = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8').match(/CACHE_VERSION = '([^']+)'/)[1];
   server = await startServer();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();

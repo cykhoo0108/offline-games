@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.268.2', date: '2026-12-29', items: [
+      { g: ['bugpath'], np: 1, h: 'Garden fills the page', t: 'Bug Path: on a phone held sideways the garden backdrop now reaches the bottom of the page, under the tower bar.' },
+      { g: ['pipdelve'], np: 1, h: 'No zoom on the cards', t: 'Pip Delve: a pinch or a double tap on the cards no longer zooms the page, as in the other games.' }
+    ] },
     { version: 'v1.268.1', date: '2026-12-29', items: [
       { g: ['pipswap'], h: 'Replay the new boards', t: 'Pip Swap: Replay new boards, on the Worlds screen, clears old stars on the 20 new-board levels to win them fresh. They stay open; all else stays.' }
     ] },
@@ -38,13 +42,6 @@
     { version: 'v1.262.0', date: '2026-12-29', items: [
       { g: ['sudoku', 'chess'], np: 1, h: 'Big boards on an iPad', t: 'Sudoku, Chess and 28 more games: on an iPad held sideways the board fills the screen height, with the keys and buttons in a panel beside it. No more small board in a thin strip.' },
       { g: ['codewords', 'word', 'wordhunt'], np: 1, h: 'Keys beside the grid', t: 'Codewords, Word, Word Hunt and the maths games: on an iPad held sideways the letter or number keys sit next to the grid, so nothing needs a scroll.' }
-    ] },
-    { version: 'v1.261.0', date: '2026-12-29', items: [
-      { g: ['pipparade'], h: 'New: Pip Parade garlands', t: 'Pip Parade: pick a garland under Keepsakes. Paper Bunting, Fairy Lights or Paper Stars hang over every fight. Win fights to open them. Looks only.' },
-      { g: ['pipfarm'], h: 'New: Pip Farm fields', t: 'Pip Farm: pick a field at the bottom. Orchard, Paddy Field and Seaside open as you replant. Looks only.' },
-      { g: ['pipswap'], h: 'New: Pip Swap button sets', t: 'Pip Swap: pick Wood Toggles, Seashell or Sweet Shop buttons under the map. Same colours and shapes, a new shine. Looks only.' },
-      { g: ['bugpath'], h: 'New: Bug Path tower boxes', t: 'Bug Path: pick a tower box on Home: Picnic Cloth, Paper Crane or Pale Stone. Win worlds to open them. Looks only.' },
-      { g: ['pipparade', 'pipfarm', 'pipswap', 'bugpath', 'app'], h: 'Festival prizes in 4 more games', t: 'Kite Week gives a Kite String garland, New Year a Mandarin Grove field, Rain Week Raindrop buttons, Snow Week a Frost tower box. Did Snow Week 2026? Claim your Frost box now.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

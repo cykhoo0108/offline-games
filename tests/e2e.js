@@ -32,7 +32,7 @@ function startServer() {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   let server = await startServer();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await context.newPage();
@@ -339,8 +339,10 @@ function startServer() {
   await page.screenshot({ path: path.join(OUT, 'sudoku-expert-light.png') });
 
   // ---- 2048 ----
-  await page.goto(BASE + '#categories');   // v1.44.0: 2048 is in Categories, not in a new player's My games
-  await page.click('a[href="games/2048/"]');
+  await page.goto(BASE + '#categories');   // v1.44.0: 2048 is in Categories
+  // v1.268.2: since v1.259.0 a new player's My games (DEFAULT_MINE, 12 games) holds 2048 too; that view is hidden
+  // while Categories shows, so click the Categories card.
+  await page.click('#view-cats a[href="games/2048/"]');
   await page.waitForSelector('.tile');
   check(await page.locator('.tile').count() === 2, '2048 starts with 2 tiles');
   let movedOnce = false;

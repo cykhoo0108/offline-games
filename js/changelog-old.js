@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.261.0', date: '2026-12-29', items: [
+      { g: ['pipparade'], h: 'New: Pip Parade garlands', t: 'Pip Parade: pick a garland under Keepsakes. Paper Bunting, Fairy Lights or Paper Stars hang over every fight. Win fights to open them. Looks only.' },
+      { g: ['pipfarm'], h: 'New: Pip Farm fields', t: 'Pip Farm: pick a field at the bottom. Orchard, Paddy Field and Seaside open as you replant. Looks only.' },
+      { g: ['pipswap'], h: 'New: Pip Swap button sets', t: 'Pip Swap: pick Wood Toggles, Seashell or Sweet Shop buttons under the map. Same colours and shapes, a new shine. Looks only.' },
+      { g: ['bugpath'], h: 'New: Bug Path tower boxes', t: 'Bug Path: pick a tower box on Home: Picnic Cloth, Paper Crane or Pale Stone. Win worlds to open them. Looks only.' },
+      { g: ['pipparade', 'pipfarm', 'pipswap', 'bugpath', 'app'], h: 'Festival prizes in 4 more games', t: 'Kite Week gives a Kite String garland, New Year a Mandarin Grove field, Rain Week Raindrop buttons, Snow Week a Frost tower box. Did Snow Week 2026? Claim your Frost box now.' }
+    ] },
     { version: 'v1.260.0', date: '2026-12-29', items: [
       { g: ['dice'], h: 'Dice tumble in 3D', t: 'Pip Climb: rolled dice now fall and tumble in 3D, then land on their number. Tap to skip it. Speed Off or reduced motion shows the numbers at once.' },
       { g: ['app'], h: 'Pennies spill', t: 'A win that pays Pip Pennies spills the coins, and they fly into a Penny counter that counts up. Reduced motion shows the count only.' }
