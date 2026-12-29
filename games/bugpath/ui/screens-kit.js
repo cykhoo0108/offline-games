@@ -42,13 +42,13 @@
         var say = r.name + ': ' + (r.st === 'off' ? 'none on this stage' : r.n + ' on this stage, ' + (r.st === 'none' ? 'no tower for it yet' : r.who.length ? 'answered by ' + r.who.map(kaName).join(', ') : 'nothing in your picks answers them'));
         return '<span class="ka ' + r.st + '" role="listitem" data-k="' + r.k + '" aria-label="' + esc(say) + '"><i aria-hidden="true">' + (r.st === 'ok' ? '\u2713' : r.st === 'no' ? '!' : r.st === 'none' ? '?' : '\u2013') + '</i>' +
           '<span aria-hidden="true">' + ic('{' + KA_IC[r.k] + '}') + '</span><b aria-hidden="true">' + r.name + '</b>' + (r.n ? '<small aria-hidden="true">' + r.n + '</small>' : '') + (r.st === 'none' ? '<em aria-hidden="true">no tower yet</em>' : '') + '</span>';
-      }).join('') + '</div>' + (bad.length && UI.kitFor && fillNow() ? '<button class="btn kafill" id="kafill" type="button">Fill gaps<small>swap in a tower for ' + esc(bad.join(', ')) + '</small></button>' : '') + '</div>';
+      }).join('') + '</div>' + (bad.length && UI.kitFor && (!UI.kitMax || UI.kitMax() === BP.KIT) && fillNow() ? '<button class="btn kafill" id="kafill" type="button">Fill gaps<small>swap in a tower for ' + esc(bad.join(', ')) + '</small></button>' : '') + '</div>';
   }
   // Bug Path review fix 13: Fill gaps (BP.fillGaps) on the loadout's picks
-  function fillNow() { var req = BP.required(BP.worldOf(UI.kitFor).id, BP.owned(UI.save)); return BP.fillGaps(UI.save, UI.kitFor, UI.kitPick.filter(function (k) { return req.indexOf(k) < 0; }), UI.mkPick || 0); }
+  function fillNow() { var req = BP.required(BP.kitWorld(UI.kitFor), BP.owned(UI.save)); return BP.fillGaps(UI.save, UI.kitFor, UI.kitPick.filter(function (k) { return req.indexOf(k) < 0; }), UI.mkPick || 0); }
   function fillGaps() {
     var f = fillNow(); if (!f) return;
-    var req = BP.required(BP.worldOf(UI.kitFor).id, BP.owned(UI.save)), nm = function (ks) { return ks.map(function (k) { return BP.TOWERS[k].name; }).join(', '); };
+    var req = BP.required(BP.kitWorld(UI.kitFor), BP.owned(UI.save)), nm = function (ks) { return ks.map(function (k) { return BP.TOWERS[k].name; }).join(', '); };
     UI.kitPick = UI.kitPick.filter(function (k) { return req.indexOf(k) >= 0; }).concat(f.pick);
     var m = (f.dropped.length ? 'Swapped ' + nm(f.dropped) + ' for ' + nm(f.added) : 'Added ' + nm(f.added)) + '.';
     kitView(); toast(m); tell(m + ' ' + ($('kafill') ? 'Some threats still have no answer.' : 'Every threat has an answer.'));
@@ -89,7 +89,7 @@
   function kitView() {
     mapsEl.className = 'maps kit';
     var own = BP.owned(UI.save), bans = BP.bansOf(UI.save, UI.kitFor), bk = bans.map(function (b) { return b.k; });
-    var req = BP.required(BP.worldOf(UI.kitFor).id, own), free = BP.KIT - req.length;
+    var KM = UI.kitMax ? UI.kitMax() : BP.KIT, req = BP.required(BP.kitWorld(UI.kitFor), own), free = KM - req.length;   // v1.255.0 a Pantry challenge's kit (Two Jars: 2)
     var btn = function (k) {
       var r = req.indexOf(k) >= 0, bn = bk.indexOf(k) >= 0, b = bans[bk.indexOf(k)];
       if (bn) return '<button class="btn kitb ban" type="button" data-k="' + k + '" aria-pressed="false" aria-disabled="true" aria-label="' + esc(BP.TOWERS[k].name + ': banned on this stage.' + (b.t ? ' Try ' + BP.TOWERS[b.t].name + '.' : '')) + '">' +
@@ -105,20 +105,22 @@
     UI.kitTags = UI.kitTags.filter(function (id) { return pool.some(function (k) { return BP.towerTags(k).indexOf(id) >= 0; }); });
     var shown = BP.filterTags(pool, UI.kitTags), hid = UI.kitPick.filter(function (k) { return req.indexOf(k) < 0 && shown.indexOf(k) < 0; }).length;
     // the pick rule (How to play said it until v1.151.0): when the loadout comes, what always comes, that the pick is kept
-    var rule = '<p class="kitr">You own ' + own.length + ' towers, so you take ' + BP.KIT + ' into each stage.' + (req.length ? ' ' + BP.worldOf(UI.kitFor).name + '\u2019s own ' + (req.length === 1 ? 'tower' : 'towers') + ' always ' + (req.length === 1 ? 'comes' : 'come') + '.' : '') +
+    var rule = '<p class="kitr">You own ' + own.length + ' towers, so you take ' + KM + (KM < BP.KIT ? ' into this run.' : ' into each stage.') + (req.length ? ' ' + BP.worldOf(UI.kitFor).name + '\u2019s own ' + (req.length === 1 ? 'tower' : 'towers') + ' always ' + (req.length === 1 ? 'comes' : 'come') + '.' : '') +
       ' Your pick is kept for the next stage.' + (bans.length ? ' A banned tower sits out; its Try tower takes its slot.' : '') + '</p>';
-    mapsEl.innerHTML = (UI.chCard ? UI.chCard(UI.kitFor) : '') + rule + kitAidRow(req.concat(UI.kitPick.filter(function (k) { return req.indexOf(k) < 0; }))) + (req.length ? '<p class="kith">Must take <small>this world\u2019s towers</small></p><div class="kitg" role="group" aria-label="Towers that must come">' + req.map(btn).join('') + '</div>' +
+    var pt = UI.ptRuns ? UI.ptRuns(UI.kitFor) : '';   // v1.255.0 the Pantry Raid Run list (ui/pantry.js)
+    if (pt && !req.length) rule += '<p class="kith">Pick ' + KM + ' <small>' + UI.kitPick.length + ' of ' + KM + ' picked \u00b7 nothing must come</small></p>';
+    mapsEl.innerHTML = pt + (UI.chCard ? UI.chCard(UI.kitFor) : '') + rule + kitAidRow(req.concat(UI.kitPick.filter(function (k) { return req.indexOf(k) < 0; }))) + (req.length ? '<p class="kith">Must take <small>this world\u2019s towers</small></p><div class="kitg" role="group" aria-label="Towers that must come">' + req.map(btn).join('') + '</div>' +
       '<p class="kith">Pick ' + free + ' <small>' + picked + ' of ' + free + ' picked</small></p>' : '') +
       tagRow(pool, shown, hid) + banBox + '<div class="kitg" role="group" aria-label="Towers to take" id="kitg-pick">' + shown.map(btn).join('') + '</div>' +
       (shown.length ? '' : '<p class="tf0">No tower has all of these. <button class="btn tfc tfx" type="button" data-clear="1">Clear</button></p>');
-    drawIcs(mapsEl); if (UI.chWire) UI.chWire();   // v1.140.0 the Challenge card's button
+    drawIcs(mapsEl); if (UI.chWire) UI.chWire(); if (pt) UI.ptWire(mapsEl, kitView);   // v1.140.0 the Challenge card's button
     if ($('kafill')) $('kafill').onclick = fillGaps;
     mapsEl.querySelectorAll('.tfc').forEach(function (b) { b.onclick = function () { tagTap(b.dataset.tag || ''); }; });
-    pnText.textContent = 'Take ' + BP.KIT + ' towers into ' + BP.MAPS[UI.kitFor].name + (req.length ? ', ' + req.length + ' must come: ' + picked + ' of ' + free : ': ' + UI.kitPick.length + ' of ' + BP.KIT) + ' picked.' +
+    pnText.textContent = 'Take ' + KM + (KM === 1 ? ' tower' : ' towers') + ' into ' + BP.MAPS[UI.kitFor].name + (req.length ? ', ' + req.length + ' must come: ' + picked + ' of ' + free : ': ' + UI.kitPick.length + ' of ' + KM) + ' picked.' +
       (bans.length ? ' Banned here: ' + bans.map(function (b) { return BP.TOWERS[b.k].name; }).join(', ') + '.' : '');
-    goBtn.disabled = !UI.kitPick.length || UI.kitPick.length > BP.KIT;
+    goBtn.disabled = !UI.kitPick.length || UI.kitPick.length > KM;
     var wid = BP.worldOf(UI.kitFor).id, mo = UI.kitFor !== BP.PANTRY_MAP && BP.marksOpen(UI.save, wid);   // (v1.238.0 Pantry Raid: no marks)
-    goBtn.textContent = 'Start';
+    goBtn.textContent = UI.ptStartText ? UI.ptStartText() : 'Start';
     if (mo) {   // v1.129.0 Swarm marks under the towers
       var n = BP.markCount(UI.mkPick), best = (UI.save.mk && UI.save.mk[UI.kitFor]) || 0;
       mapsEl.insertAdjacentHTML('beforeend', '<p class="kith">Swarm marks <small>' + markBadge(best) + ' best here</small></p><div class="mkg" role="group" aria-label="Swarm marks">' +
@@ -142,7 +144,8 @@
         var k = b.dataset.k, i = UI.kitPick.indexOf(k);
         if (req.indexOf(k) >= 0) { tell(BP.TOWERS[k].name + ' must come to ' + BP.worldOf(UI.kitFor).name + '.'); return; }
         if (bk.indexOf(k) >= 0) { toast(banSay(bans[bk.indexOf(k)])); return; }   // v1.143.0 a banned tile: the reason
-        if (i >= 0) UI.kitPick.splice(i, 1); else if (UI.kitPick.length < BP.KIT) UI.kitPick.push(k);
+        if (i >= 0) UI.kitPick.splice(i, 1); else if (UI.kitPick.length < KM) UI.kitPick.push(k);
+        else if (KM < BP.KIT) { tell('Pick ' + KM + (KM === 1 ? ' tower' : ' towers') + ' for this run. Tap one to take it off first.'); return; }
         kitView();
       };
     });

@@ -146,7 +146,7 @@ function run(bot, seed, map, tree) {
   // World 3 (v1.99.0): the bot takes Pin, Ink, Glue, Lamp, Stamp and the Pepper Shaker (6 of the 8 towers).
   // v1.126.0 worlds 3-5: Sharp Eye (Pin row 3 a, Quick Pins see) over Sky Pin; the Roof keeps Sky Pin (rain shows Wet hidden bugs).
   const tr = treeOf(tree); if (tr['pin:2'] && W >= 3 && W <= 5) tr['pin:2'] = 'a';
-  const rnd = rngOf(seed), s = BP.newGame(map || 1, { tree: tr, kit: process.env.KIT ? process.env.KIT.split(',') : KITS[W] ? BP.REQUIRED[W].concat(KITS[W]) : undefined, mk: +(process.env.MK || 0), seed: seed }), plan = BOTS[bot](rnd);
+  const rnd = rngOf(seed), s = BP.newGame(map || 1, { tree: tr, kit: process.env.KIT ? process.env.KIT.split(',') : KITS[W] ? BP.REQUIRED[W].concat(KITS[W]) : undefined, mk: +(process.env.MK || 0), seed: seed, pch: process.env.PCH || undefined }), plan = BOTS[bot](rnd);   // v1.255.0 PCH: a Pantry challenge id
   // World 4 (v1.100.0): the dark: the bot builds 2 more Lamps early (and the Pepper Shaker as in the Kitchen).
   if (bot === 'smart' && W === 4) plan.splice(2, 0, 'lamp'), plan.splice(8, 0, 'lamp', 'up lamp');
   // v1.131.1 GLAMP=1: the Garage bot builds one Lamp more at plan step GLAMP_AT (12), for the Elder Dust. Off by default:

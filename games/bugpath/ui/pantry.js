@@ -59,7 +59,7 @@
     return '<section class="ptw wc-pt pantry" data-w="7" style="--i:' + k + '" tabindex="0" role="button" aria-label="Pantry Raid. Best: wave ' + r.best + ', ' + r.runs + (r.runs === 1 ? ' run' : ' runs') + '. Play.">' +
       '<span class="ptart" aria-hidden="true">' + art() + '</span><div class="wb">' + head +
       '<div class="wst ptbest"><span>Best</span> <b>' + (r.best ? 'wave ' + r.best : '\u2014') + '</b> <small>' + r.runs + (r.runs === 1 ? ' run' : ' runs') + '</small></div>' +
-      tags + '<p class="cnext">Your tree counts. No Crumbs, no stars: just how far.</p></div></section>';
+      tags + '<div class="ptjr">' + UI.pantryJarRow() + '</div><p class="cnext">Your tree counts. 5 challenges, a jar each.</p></div></section>';
   };
   UI.pantryDot = function () { return '<i data-w="7"' + (isOpen() ? '' : ' class="off"') + '>\u221e</i>'; };
   UI.pantryBind = function (body, carTo) {
@@ -90,6 +90,66 @@
       '<p class="tot"><span>Runs</span><b>' + r.runs + '</b></p></div>' +
       '<p class="ptnote">No Crumbs or stars here. Each run brings new waves.</p>';
     mapsEl.dataset.say = res.held + ' waves held. Best: wave ' + r.best + '. ' + r.runs + ' runs.';
+    var C = res.ch && BP.pchOf(res.ch);
+    if (!C) return;
+    var x = r.ch[C.id] || { best: res.best, runs: 1 };
+    mapsEl.innerHTML = '<div class="crbox" role="group" aria-label="' + esc(C.name) + '">' +
+      '<p><span>' + esc(C.name) + ' \u00b7 waves held</span><b>' + res.held + '</b></p>' +
+      '<p class="' + (res.newBest ? 'sl' : '') + '"><span>' + (res.newBest ? 'New best!' : 'Best') + '</span><b>' + x.best + '</b></p>' +
+      '<p class="tot"><span>Goal</span><b>' + C.goal + ' waves</b></p></div>' +
+      '<div class="ptwon">' + jar(C, res.hasJar, 40) + '<p>' + (res.jar ? 'Goal held! This jar is yours.' : res.hasJar ? 'You have this jar.' : 'Hold ' + C.goal + ' waves to win this jar.') + '</p></div>';
+    mapsEl.dataset.say = C.name + '. ' + res.held + ' waves held. Best: ' + x.best + '. Goal: ' + C.goal + '. ' + (res.jar ? 'Goal held: the jar is yours.' : res.hasJar ? 'Jar already won.' : 'No jar yet.');
   };
-  UI.pantryText = function (s) { return 'wave ' + s.wave + ' \u00b7 best ' + rec().best; };
+  UI.pantryText = function (s) {
+    var C = s.pch && BP.pchOf(s.pch);
+    if (!C) return 'wave ' + s.wave + ' \u00b7 best ' + rec().best;
+    var x = rec().ch[C.id] || { best: 0 };
+    return C.name + ': ' + C.rule.toLowerCase() + (s.cap ? ' (' + BP.towerCount(s) + '/' + s.cap + ')' : '') + ' \u00b7 wave ' + s.wave + ' \u00b7 goal ' + C.goal + ' \u00b7 best ' + x.best;
+  };
+
+  // ---- v1.255.0 the challenges (logic/pantry.js; design new-ideas/pantry-raid): the Run list on the Pantry loadout,
+  // the jars (a look: filled once a goal is held) on the card and the list, the goal line on the end panel.
+  UI.ptCh = '';
+  function jar(c, on, w) {
+    w = w || 30; var h = Math.round(w * 34 / 30), d = on ? '' : ' stroke-dasharray="3 2"', f = on ? c.jar : 'none', lid = on ? '#d9534f' : 'none';
+    return '<svg class="ptj' + (on ? ' on' : '') + '" width="' + w + '" height="' + h + '" viewBox="0 0 30 34" aria-hidden="true"><rect x="4" y="9" width="22" height="22" rx="5" fill="' + f + '" stroke="#5a4630" stroke-width="1.6"' + d + '/><rect x="3" y="3" width="24" height="7" rx="2" fill="' + lid + '" stroke="#5a4630" stroke-width="1.4"' + d + '/></svg>';
+  }
+  function jars(r) { return '<div class="ptjars" aria-hidden="true">' + BP.PANTRY_CH.map(function (c) { return jar(c, !!(r.ch[c.id] && r.ch[c.id].jar), 18); }).join('') + '</div>'; }
+  UI.pantryJarRow = function () { var r = rec(); return jars(r) + '<small class="ptjn">Jars ' + BP.pantryJars(r) + ' of ' + BP.PANTRY_CH.length + '</small>'; };
+  UI.kitMax = function () { return UI.kitFor === MAP ? BP.pchKit(UI.ptCh) : BP.KIT; };
+  UI.ptRuns = function (m) {
+    if (m !== MAP) return '';
+    var r = rec(), row = function (id, ic, name, rule, g1, g2, say) {
+      var on = UI.ptCh === id;
+      return '<button class="btn run" type="button" role="radio" data-ch="' + id + '" aria-checked="' + on + '" aria-label="' + esc(say) + '">' + ic +
+        '<span class="rt"><b>' + name + '</b><span>' + esc(rule) + '</span></span><span class="rg">' + g1 + '<b>' + g2 + '</b></span></button>';
+    };
+    return '<p class="kith">Pick a run <small>jars ' + BP.pantryJars(r) + ' of ' + BP.PANTRY_CH.length + '</small></p><div class="ptruns" role="radiogroup" aria-label="Pick a run">' +
+      row('', '<span class="ptinf" aria-hidden="true">\u221e</span>', 'Raid', 'Endless waves', 'Best', r.best ? 'wave ' + r.best : '\u2014', 'Raid, endless waves. Best: wave ' + r.best + '.') +
+      BP.PANTRY_CH.map(function (c, i) {
+        var x = r.ch[c.id] || { best: 0, jar: 0 };
+        return row(c.id, jar(c, !!x.jar), '<span class="ptn">' + (i + 1) + '</span>' + esc(c.name), c.rule, 'Goal ' + c.goal, 'best ' + (x.best || '\u2014'),
+          'Challenge ' + (i + 1) + ', ' + c.name + '. ' + c.rule + '. Goal: hold ' + c.goal + ' waves. Best: ' + x.best + '.' + (x.jar ? ' Jar won.' : ''));
+      }).join('') + '</div><p class="ptnote2">Hold the goal to win its jar, a look for your Pantry card. No Crumbs, no power.</p>';
+  };
+  // A tap on a run: the pick, and the tower pick trimmed to its kit (One Jar: 1; the full pick comes back after).
+  UI.ptWire = function (el, redraw) {
+    el.querySelectorAll('.ptruns .run').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.ch, k = BP.pchKit(id);
+        if (k < BP.KIT && UI.kitPick.length > k) { UI.ptFull = UI.kitPick.slice(); UI.kitPick = UI.kitPick.slice(0, k); }
+        else if (k >= BP.KIT && UI.ptFull) { UI.kitPick = UI.ptFull; UI.ptFull = null; }
+        UI.ptCh = id; redraw();
+        var f = el.querySelector('.ptruns .run[data-ch="' + id + '"]'); if (f) f.focus({ preventScroll: true });
+        var C = BP.pchOf(id);
+        if (UI.tell) UI.tell(C ? C.name + ': ' + C.rule + '. Goal: ' + C.goal + ' waves.' + (C.kit ? ' Pick ' + C.kit + (C.kit === 1 ? ' tower.' : ' towers.') : '') : 'Raid: endless waves.');
+      };
+      b.onkeydown = function (e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? b.nextElementSibling : b.previousElementSibling;
+        if (n) { e.preventDefault(); n.click(); }
+      };
+    });
+  };
+  UI.ptStartText = function () { var C = UI.kitFor === MAP && BP.pchOf(UI.ptCh); return C ? 'Start \u00b7 ' + C.name : 'Start'; };
 })();

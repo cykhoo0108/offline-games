@@ -9,6 +9,17 @@ in the menu footer):
 
 
 
+## v1.255.0
+
+- Bug Path Pantry Raid (it_59b9561b; design `offline-apps-design/new-ideas/pantry-raid/`): no must-take towers. Map 31
+  had `world: 3`, so the Kitchen's Tack and Pepper were pinned to its loadout; it now has `freeKit: 1` and
+  `BP.kitWorld(31)` is 0 for every loadout caller (kitOf, required, Fill gaps). Stages unchanged.
+- 5 Pantry challenges (data/pantry.js `PANTRY_CH`, logic/pantry.js `pchApply`): Rush Hour (bugs x1.3 speed, goal 14),
+  Small Shelf (max 7 towers, 14), Thin Purse (half gold, 13), One Jar (1 tower kind, 9), Boss Rush (a boss every 2
+  waves, 14). A Run list on the Pantry loadout; each has its own best and runs in `og.bugpath.pantry.v1` `ch`, and a jar
+  (a look on the Pantry card) once its goal is held. No Crumbs, no Pennies, no power.
+- Casual bot (tools/bugpath-pantry-sim.js `PCH=<id>`, 100 runs, full tree) goal held: 91 / 85 / 72 / 43 / 20 percent.
+
 ## v1.254.0
 
 - Big-win moment (it_f40721de; design offline-apps-design/new-ideas/big-win): new shared `js/bigwin.js` +

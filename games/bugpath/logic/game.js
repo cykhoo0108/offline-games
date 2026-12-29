@@ -50,7 +50,7 @@
     var mods = treeMods(tree);
     var g = newState();
     var mk = (opts.mk | 0) & 31;
-    if (m.endless) { g.endless = 1; g.waves = Infinity; g.endSeed = (opts.seed >>> 0) || 1; g.endW = []; }   // v1.238.0 Pantry Raid (logic/pantry.js)
+    if (m.endless) { g.endless = 1; g.waves = Infinity; g.endSeed = (opts.seed >>> 0) || 1; g.endW = []; if (opts.pch) priv.pchApply(g, opts.pch); }   // v1.238.0 Pantry Raid (logic/pantry.js); v1.255.0 its challenges
     if (mk) { var MS = markSize(worldOf(mapId).id); g.mk = mk; g.mkS = MS; if (mk & 8) g.mkSp = 1 + MS.sp; if (mk & 16) g.mkGold = MS.gold; g.gAcc = 0; }
     return g;
     function newState() { return { map: mapId, dark: !!m.dark, oil: oil, wetSq: wetSq, gutter: gutter, tiers: m.tiers || null, theme: (DATA.THEMES && DATA.THEMES[mapId]) || [], rain: m.rain || null, tierCr: 0, routes: m.routes || null, paths: paths, pathTiles: tiles, water: water, split: split, laneQ: laneQ, lanes: lanes, air: m.tunnels ? air : null, swap: !!m.swap, roads: m.paths.length, cols: cols, rows: rows, waves: opts.waves || m.waves.length,
@@ -265,7 +265,7 @@
   // left that a swap can turn green. Each step takes the move with the fewest red chips, then the most chips answered,
   // then an add before a swap. Returns { pick, added, dropped } or null when nothing changes.
   function fillGaps(save, mapId, pick, mk) {
-    var own = save ? owned(save) : ORDER, bk = bansOf(save, mapId).map(function (b) { return b.k; }), req = required(worldOf(mapId).id, own);
+    var own = save ? owned(save) : ORDER, bk = bansOf(save, mapId).map(function (b) { return b.k; }), req = required(priv.kitWorld(mapId), own);   // (v1.255.0 Pantry Raid: no must-takes)
     var pool = own.filter(function (t) { return bk.indexOf(t) < 0 && req.indexOf(t) < 0; }), free = KIT - req.length;
     var x = { dig: mapId === 10, roof: worldOf(mapId).id === 6, smell: !!(save && treeMods(save.tree || {}).honSmell) };
     var rows = kitAid(save, mapId, [], mk), bases = save ? ownedBases(save) : BASE_ORDER;

@@ -58,21 +58,21 @@ test('a pantry run is endless, plays its seed\'s waves, and its queue health gro
 });
 
 test('the record: clean, held waves, best kept, runs counted', () => {
-  assert.deepStrictEqual(BP.pantryClean(null), { v: 1, best: 0, runs: 0 });
-  assert.deepStrictEqual(BP.pantryClean({ best: -3, runs: 'x' }), { v: 1, best: 0, runs: 0 });
-  assert.deepStrictEqual(BP.pantryClean({ best: 12.7, runs: 3 }), { v: 1, best: 12, runs: 3 });
+  assert.deepStrictEqual(BP.pantryClean(null), { v: 1, best: 0, runs: 0, ch: {} });
+  assert.deepStrictEqual(BP.pantryClean({ best: -3, runs: 'x' }), { v: 1, best: 0, runs: 0, ch: {} });
+  assert.deepStrictEqual(BP.pantryClean({ best: 12.7, runs: 3 }), { v: 1, best: 12, runs: 3, ch: {} });
   const mem = {}, store = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
-  assert.deepStrictEqual(BP.pantryRead(store), { v: 1, best: 0, runs: 0 });
+  assert.deepStrictEqual(BP.pantryRead(store), { v: 1, best: 0, runs: 0, ch: {} });
   const rec = BP.pantryRead(store);
   let r = BP.pantryNote(rec, { wave: 8, over: true });
   assert.deepStrictEqual(r, { held: 7, best: 7, newBest: true });
   r = BP.pantryNote(rec, { wave: 5, running: false, over: false });   // left between waves: wave 5 was held
   assert.deepStrictEqual(r, { held: 5, best: 7, newBest: false });
   BP.pantryWrite(store, rec);
-  assert.deepStrictEqual(JSON.parse(mem[BP.PANTRY_KEY]), { v: 1, best: 7, runs: 2 });
+  assert.deepStrictEqual(JSON.parse(mem[BP.PANTRY_KEY]), { v: 1, best: 7, runs: 2, ch: {} });
   assert.strictEqual(BP.PANTRY_KEY, 'og.bugpath.pantry.v1');
   mem[BP.PANTRY_KEY] = '{bad';
-  assert.deepStrictEqual(BP.pantryRead(store), { v: 1, best: 0, runs: 0 });
+  assert.deepStrictEqual(BP.pantryRead(store), { v: 1, best: 0, runs: 0, ch: {} });
 });
 
 test('a casual bot run ends (no bot plays forever), empty tree below the full tree', () => {
@@ -82,4 +82,50 @@ test('a casual bot run ends (no bot plays forever), empty tree below the full tr
   delete process.env.CASUAL;
   assert.ok(!e.won && e.time < 5000 && e.wave >= 5 && e.wave <= 25, 'empty ' + e.wave);
   assert.ok(!m.won && m.time < 5000 && m.wave > e.wave && m.wave <= 45, 'max ' + m.wave);
+});
+
+// v1.255.0 (offline-apps-design/new-ideas/pantry-raid/DESIGN.md): no must-take towers, and the challenges.
+test('Pantry Raid has no must-take towers; the stages keep theirs', () => {
+  assert.strictEqual(BP.kitWorld(31), 0);
+  assert.deepStrictEqual(BP.required(BP.kitWorld(31), BP.ORDER), []);
+  assert.deepStrictEqual(BP.required(BP.kitWorld(13), BP.ORDER), ['tack', 'pepper']);
+  assert.deepStrictEqual(BP.kitOf(BP.ORDER, ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling'], BP.kitWorld(31)), ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling']);
+  assert.deepStrictEqual(BP.kitOf(BP.ORDER, ['pin', 'ink'], BP.kitWorld(31)), ['pin', 'ink']);
+  assert.ok(BP.fillGaps(null, 31, [], 0) === null || BP.fillGaps(null, 31, [], 0).pick.length <= BP.KIT);
+});
+
+test('each challenge applies its one rule; goals rise easy to hard', () => {
+  const C = BP.PANTRY_CH;
+  assert.ok(C.length >= 4 && C.length <= 6);
+  assert.strictEqual(new Set(C.map((c) => c.id)).size, C.length);
+  const plain = BP.newPantry({ seed: 9 });
+  assert.ok(!plain.pch && !plain.cap && !plain.mkGold && !plain.mkSp && plain.kit.length === 6);
+  const kit = ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling'];
+  const g = (id) => BP.newPantry({ seed: 9, pch: id, kit });
+  assert.strictEqual(g('shelf').cap, 7);
+  assert.strictEqual(g('purse').mkGold, 0.5);
+  assert.deepStrictEqual(g('one').kit, ['pin']); assert.strictEqual(BP.pchKit('one'), 1); assert.strictEqual(BP.pchKit(''), BP.KIT);
+  assert.strictEqual(g('rush').mkSp, 1.3);
+  const b = g('boss'); BP.startWave(b);
+  const bosses = BP.wavesOf(b).slice(0, 10).map((w) => w.some((x) => BP.BUGS[x[0]].boss));
+  assert.deepStrictEqual(bosses, [false, true, false, true, false, true, false, true, false, true]);
+  assert.ok(g('nope').pch === undefined, 'an unknown id plays a plain Raid');
+  // every challenge: same start gold and lives as the Raid (no power up or down outside its rule)
+  C.forEach((c) => { const s = g(c.id); assert.strictEqual(s.gold, plain.gold); assert.strictEqual(s.lives, plain.lives); assert.ok(c.goal > 0 && /^#[0-9a-f]{6}$/.test(c.jar)); });
+});
+
+test('a challenge run counts in its own line: best, runs, the jar once at its goal', () => {
+  const rec = BP.pantryClean(null), C = BP.pchOf('rush');
+  let r = BP.pantryNote(rec, { wave: C.goal, over: true, pch: 'rush' });
+  assert.deepStrictEqual(r, { held: C.goal - 1, best: C.goal - 1, newBest: true, ch: 'rush', goal: C.goal, jar: false, hasJar: false });
+  r = BP.pantryNote(rec, { wave: C.goal + 1, over: true, pch: 'rush' });
+  assert.strictEqual(r.jar, true); assert.strictEqual(r.hasJar, true);
+  r = BP.pantryNote(rec, { wave: C.goal + 3, over: true, pch: 'rush' });
+  assert.strictEqual(r.jar, false, 'the jar comes once'); assert.strictEqual(r.best, C.goal + 2);
+  assert.deepStrictEqual(rec.ch.rush, { best: C.goal + 2, runs: 3, jar: 1 });
+  assert.strictEqual(rec.best, 0); assert.strictEqual(rec.runs, 0);
+  assert.strictEqual(BP.pantryJars(rec), 1);
+  const back = BP.pantryClean(JSON.parse(JSON.stringify(rec)));
+  assert.deepStrictEqual(back.ch, { rush: { best: C.goal + 2, runs: 3, jar: 1 } });
+  assert.deepStrictEqual(BP.pantryClean({ ch: { rush: { best: -1, jar: 'yes' }, zzz: { best: 4 } } }).ch, {}, 'bad lines and unknown ids drop');
 });

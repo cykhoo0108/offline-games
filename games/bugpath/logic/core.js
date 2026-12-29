@@ -16,7 +16,7 @@
   priv.markBackPay = markBackPay; priv.markBest = markBest; priv.markCount = markCount; priv.markSize = markSize;
   priv.marksOpen = marksOpen; priv.newMarks = newMarks; priv.newStars = newStars; priv.nextHide = nextHide;
   priv.owned = owned; priv.pickSide = pickSide; priv.posAt = posAt; priv.pushTo = pushTo; priv.quarterXY = quarterXY;
-  priv.required = required; priv.respec = respec; priv.respecBranch = respecBranch; priv.rowCost = rowCost;
+  priv.required = required; priv.kitWorld = kitWorld; priv.respec = respec; priv.respecBranch = respecBranch; priv.rowCost = rowCost;
   priv.sideOk = sideOk; priv.starBackPay = starBackPay; priv.starCr = starCr; priv.starsOf = starsOf;
   priv.towerPos = towerPos; priv.treeKey = treeKey; priv.treeMods = treeMods; priv.treeSideOk = treeSideOk; priv.boxOpen = boxOpen;
   priv.treeSpent = treeSpent; priv.upAt = upAt; priv.waveBonus = waveBonus; priv.worldOf = worldOf;
@@ -154,6 +154,8 @@
   }
   // The towers you own (their world is open), and a stage's kit: KIT of them (all when you own KIT or fewer).
   function owned(save) { return ORDER.filter(function (k) { return worldOpen(save, TOWER_WORLD[k] || 1); }); }
+  // v1.255.0 the world whose must-take towers a map's loadout has: 0 (none) on a freeKit map (Pantry Raid).
+  function kitWorld(mapId) { var M = MAPS[mapId]; return M && M.freeKit ? 0 : worldOf(mapId).id; }
   function required(wid, own) { return (REQUIRED[wid] || []).filter(function (k) { return !own || own.indexOf(k) >= 0; }); }
   // wid: the stage's world (its required towers go first; extra picks drop off the end).
   // v1.143.0 bans (bans: bansOf's list): a banned tower is not owned for this stage; a saved pick with one in it
