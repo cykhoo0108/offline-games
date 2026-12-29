@@ -79,6 +79,7 @@
     if (r.climb) return [climbMet(f, r.climb, r.t) ? 1 : 0, 1];
     // v1.232.0 Phase 6: a game's wins (og.stats.v1 won), a set done, Passport pages with a stamp
     if (r.won) return [Math.min(num(obj(f.stats[r.won]).won), r.n), r.n];
+    if (r.played) return [Math.min(num(obj(f.stats[r.played]).played), r.n), r.n];   // v1.261.0 Pip Farm replants (js/collect-looks.js)
     if (r.set) { var st = SET[r.set], k = 0; st.items.forEach(function (id) { if (isOpen(f, id)) k++; }); return [k, st.items.length]; }
     if (r.pages) { var pg = {}; Object.keys(f.s.stamps || {}).forEach(function (g) { var x = L.BY_ID[g]; if (x) pg[x.page] = 1; }); return [Math.min(Object.keys(pg).length, r.pages), r.pages]; }
     // v1.233.0 Phase 7: Sudoku wins at Expert or harder (sums.top from now; an old Expert+ best counts 1), stamped games

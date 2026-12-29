@@ -226,6 +226,7 @@
       if (!half && BP.baseAt(UI.s, t.c, t.r)) pad = 6;   // on a base: the box sits a little smaller, so the base shows round it
       if (!half && BP.onWaterSq(UI.s, t) && !BP.baseAt(UI.s, t.c, t.r)) UI.ctx.fillStyle = '#e6f1fb';   // a water tower on a puddle
       UI.ctx.fillRect(bx + pad, by + pad, bz - pad * 2, bz - pad * 2); UI.ctx.strokeRect(bx + pad + 0.5, by + pad + 0.5, bz - pad * 2 - 1, bz - pad * 2 - 1);
+      if (window.BPLooks) window.BPLooks.box(UI.ctx, bx + pad, by + pad, bz - pad * 2, half || (BP.onWaterSq(UI.s, t) && !BP.baseAt(UI.s, t.c, t.r)));   // v1.261.0 the Towers look (ui/looks.js)
       var dy = t.fire > 0 && t.k === 'stamp' && !rm ? UI.tile * 0.05 : 0;
       var lvw = BP.lv ? BP.lv(t) : t.lvl;   // v1.149.0 gnawed: a level lower (its lost pip hollow, below)
       drawTower(UI.ctx, t.k, cx, cy - bz * 0.04 + dy, bz * 0.8, t.k === 'trap' && t.cd > 0 ? -1 : lvw);

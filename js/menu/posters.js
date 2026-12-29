@@ -2,7 +2,7 @@
 // files: game id -> its poster; none: strip games with no poster yet (they show their icon).
 (function (root) {
   'use strict';
-  var Posters = {"files":{"gomoku":"gomoku.webp","seabattle":"seabattle-v1.256.0.webp","bugpath":"bugpath-v1.255.0.webp","dice":"dice.webp","pipparade":"pipparade.webp","sudoku":"sudoku.webp","klondike":"klondike.webp"},"none":[]};
+  var Posters = {"files":{"pipparade":"pipparade.webp","pipfarm":"pipfarm.webp","pipswap":"pipswap.webp","bugpath":"bugpath.webp","dice":"dice.webp","gomoku":"gomoku.webp","seabattle":"seabattle-v1.256.0.webp"},"none":[]};
   if (typeof module !== 'undefined' && module.exports) module.exports = Posters;
   else root.Posters = Posters;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -15,13 +15,13 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const L = ['link-data', 'link', 'link-week', 'link-town', 'collect-data', 'link-collect', 'link-fest'];   // OGLink, one unit
+const L = ['link-data', 'link', 'link-week', 'link-town', 'collect-data', 'collect-looks', 'link-collect', 'link-fest'];   // OGLink, one unit
 // meta file -> the meta files it needs (call time included). Files not listed here are never deferred.
 const META = {
   mail: [], 'mode-gate': L, 'link-hint': L, 'link-late': L, 'link-ui': L, 'early-buy': L,
   'link-toast': L.concat(['link-late', 'link-ui', 'collect-art']), 'town-art': [], 'mastery-art': L,
   'collect-art': ['mastery-art', 'town-art'], 'collect-art6': ['collect-art', 'town-art'], 'collect-art7': ['collect-art'],
-  'collect-art71': ['collect-art'], 'collect-art72': ['collect-art'], 'collect-art8': ['collect-art'],
+  'collect-art71': ['collect-art'], 'collect-art72': ['collect-art'], 'collect-art8': ['collect-art'], 'collect-art9': ['collect-art'],
   'look-row': L.concat(['collect-art']), 'looks-auto': ['look-row'], 'pip-seat': L.concat(['town-art']),
 };
 L.forEach((f) => { META[f] = L.concat(['mail']); });   // js/link.js reads OGMail (at call time): mail stays with it
@@ -42,9 +42,9 @@ const NEEDS = {
 
 // Home (index.html): the menu draws My games at the end of js/menu/draw.js. Its Linked games cards (Rewards, Pip Town,
 // festivals), their art, backup and effects come after, deferred. Paths are under js/.
-const HOME_DEFER = ['mail', 'link-data', 'link', 'link-week', 'link-town', 'collect-data', 'link-collect', 'link-fest',
+const HOME_DEFER = ['mail', 'link-data', 'link', 'link-week', 'link-town', 'collect-data', 'collect-looks', 'link-collect', 'link-fest',
   'link-ui', 'link-book', 'menu/rewards', 'town-art', 'mastery-art', 'town-scenes', 'town-scene-climb',
-  'menu/town-card', 'collect-art', 'collect-art6', 'collect-art8', 'menu/fest-card', 'menu/fest-season', 'backup', 'backup-ui', 'fx'];
+  'menu/town-card', 'collect-art', 'collect-art6', 'collect-art8', 'collect-art9', 'menu/fest-card', 'menu/fest-season', 'backup', 'backup-ui', 'fx'];
 
 function keepSet(game) {
   const keep = new Set(), todo = (NEEDS[game] || []).map((g) => GLOBAL[g]);

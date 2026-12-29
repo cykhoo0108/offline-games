@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.253.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'New: sound effects', t: 'Sound effects, made by the app itself with no sound files. Turn them off or set the volume in the menu, Configuration. The iPhone silent switch mutes them.' },
+      { g: ['dice', 'bugpath', 'pipswap', 'pipparade', 'sudoku', 'klondike'], h: 'Now with sound', t: 'Pip Climb, Bug Path, Pip Swap, Pip Parade, Sudoku and Klondike have sound: dice, hits, tower shots, combos that ring higher, card flips and a win tune.' }
+    ] },
     { version: 'v1.252.0', date: '2026-12-29', items: [
       { g: ['app'], np: 1, h: 'A quick hello', t: 'New here? The app now asks one question, what you like to play, and shows 4 games to start with. Add them to Home or play one. Seen it? Menu › Configuration › Show the welcome again.' }
     ] },

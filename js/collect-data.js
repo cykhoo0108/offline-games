@@ -257,6 +257,6 @@
       { id: 'festbook', name: 'Festival Book', title: 'Festival Friend', fests: true, unit: 'festivals' }
     ]
   };
-  if (typeof module !== 'undefined' && module.exports) module.exports = C;
-  else root.OGCollectData = C;
+  if (typeof module !== 'undefined' && module.exports) module.exports = require('./collect-looks.js').add(C);   // v1.261.0 the 4 adventure-game Looks rows
+  else root.OGCollectData = C;   // js/collect-looks.js (the next script) adds them on a page
 })(typeof window !== 'undefined' ? window : globalThis);

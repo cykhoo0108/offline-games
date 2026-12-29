@@ -25,7 +25,7 @@ const opened = (st) => L.itemsOf(st).filter((x) => x.open).map((x) => x.id);
 test('data: item ids, games, rows and sets are sound', () => {
   const ids = new Set();
   for (const it of C.ITEMS) {
-    assert.match(it.id, /^[a-z]+\.(pieces|board|stones|map|flag|trophy|banner|tower|back|tiles|hazard|paper|frame|mode|fest)\.[a-z]+$/, it.id);   // v1.232.0 + Phase 6 kinds, v1.233.0 Phase 7 gated modes, v1.239.0 festival stickers
+    assert.match(it.id, /^[a-z]+\.(pieces|board|stones|map|flag|trophy|banner|tower|back|tiles|hazard|paper|frame|mode|fest|garland|field|buttons|box)\.[a-z]+$/, it.id);   // v1.232.0 + Phase 6 kinds, v1.233.0 Phase 7 gated modes, v1.239.0 festival stickers
     assert.ok(!ids.has(it.id), it.id); ids.add(it.id);
     assert.strictEqual(it.id.split('.')[0], it.game, it.id);
     assert.ok(it.game === 'piprails' || it.game === 'cards' || it.game === 'passport' || it.game === 'season' || L.BY_ID[it.game], it.id);   // v1.232.0 cards: all card games; passport: frames; v1.239.0 season: festival stickers

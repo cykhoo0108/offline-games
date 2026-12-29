@@ -9,6 +9,29 @@ in the menu footer):
 
 
 
+## v1.261.0
+
+- Looks rows for Pip Parade, Pip Farm, Pip Swap and Bug Path (it_c271a83e; the job Phase 8 left). Design, mock and shots:
+  `offline-apps-design/new-ideas/looks-4/` (NOTES.md, static-390/320.png, build/). Cosmetic only, drawn in code.
+- Pip Parade Garland (on Home, under Keepsakes; light and dark): None, Paper Bunting (5 wins, 15 Pennies), Fairy Lights
+  (20, 20), Paper Stars (40, 25), Kite String (Kite Week). It hangs across the top of the fight scene, after the floor
+  and before the units (`games/pipparade/looks.js`).
+- Pip Farm Field (light only, `css/looks9.css`): Meadow, Orchard (2 replants, 15), Paddy Field (5 replants or Pip Rails 8
+  quests on Malaysia, 20), Seaside (8 replants, 25), Mandarin Grove (Chinese New Year). Grass, the farm edge and the
+  headland only: soil levels, weeds and warnings look the same. New route `{ played: game, n }` (Stats games: a replant).
+- Pip Swap Buttons (light only, under the map): Classic, Wood Toggles (World 1 boss, 15), Seashell (40 wins, 20), Sweet
+  Shop (World 3 boss, 25), Raindrops (Rain Week). Each set keeps the 6 hues and shapes, so names and shape play stay
+  true; `ps-art.js` reads the set from `<html>` and draws grain, pearl, stripe or a raindrop shine (`ui/looks.js` redraws).
+- Bug Path Towers (light only, on Home): Card, Picnic Cloth (world 1, 15), Paper Crane (world 3, 20), Pale Stone (40
+  wins, 25), Frost (Snow Week). Only the box under each tower changes (`ui/looks.js`, one call in `ui/board-draw.js`).
+- Festivals: Kite, Rain, Snow and Chinese New Year get a 3rd piece. A festival done before (Snow Week 2026) makes its
+  new piece Ready to claim; nothing owned changes. Lantern Week keeps 2 pieces.
+- Data: `js/collect-looks.js` (loads right after `js/collect-data.js` on all 60 pages, in the OGLink unit of
+  `tools/defer-meta.js`; node: collect-data.js adds it). Art and tables: `js/collect-art9.js`. `js/looks-auto.js` sends
+  `oglook` after a pick. The Collection lists the 4 games under Looks (no places there) and says "a light-only game".
+- Tests: `tests/logic-looks4.test.js`, `tests/e2e-looks4.js` (row, claim, wear, saved, reload, drawn, Frost claim,
+  Collection buy, 390 and 320); route, festival and kind lists updated in logic-link5, link8, link9, linkbook.
+
 ## v1.259.0
 
 - Home holds 12 games (it_7382f1a3; critic 2026-12-29 product 1). `og.mygames.v1.ids` is Home, at most `HOME_MAX` 12, in

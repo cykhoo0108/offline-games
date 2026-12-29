@@ -28,7 +28,7 @@ test('data: the date table, 15 days, pieces, Lion hat, Festival Book needs 4', (
   ys.forEach((y) => { assert.match(X.dates[y], /^(01-(2[1-9]|3[01])|02-([01]\d|20))$/, y + ': between 21 Jan and 20 Feb'); });
   assert.strictEqual(X.dates[2027], '02-06');
   assert.strictEqual(X.dates[2034], '02-19', '2034: the leap-month year');
-  assert.deepStrictEqual(X.items, ['season.fest.cny', 'cards.back.mandarin']);
+  assert.deepStrictEqual(X.items, ['season.fest.cny', 'cards.back.mandarin', 'pipfarm.field.mandarin']);   // v1.261.0 + Pip Farm
   const back = C.ITEMS.filter((i) => i.id === 'cards.back.mandarin')[0], hat = D.WEAR.filter((w) => w.id === 'avatar.hat.lion')[0];
   assert.ok(back.fest === 'cny' && back.price === 25 && hat.fest === 'cny' && hat.need.fest === 'cny' && hat.price === 20);
   assert.ok(C.ITEMS.some((i) => i.id === 'season.fest.cny' && i.only && !i.price), 'sticker never sold');
@@ -70,7 +70,7 @@ test('task: wins on 5 different days; the pieces land; a red packet a day', () =
   assert.ok(!L.festSeason(st, at('2027-02-16')).now.packet);
   r = win(st, 'chess', '2027-02-20');
   assert.ok(r.season.done);
-  assert.deepStrictEqual(r.season.got.sort(), ['avatar.hat.lion', 'cards.back.mandarin', 'season.fest.cny']);
+  assert.deepStrictEqual(r.season.got.sort(), ['avatar.hat.lion', 'cards.back.mandarin', 'pipfarm.field.mandarin', 'season.fest.cny']);
   const s = L.read(st);
   assert.strictEqual(s.fy.cny, 2027);
   const pk = s.log.filter((e) => e.k === 'coin' && e.w && e.w[0] === 'packet');

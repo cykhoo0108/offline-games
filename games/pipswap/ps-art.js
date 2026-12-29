@@ -32,20 +32,39 @@
   }
   function roundRect(g, x, y, w, h, r) { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function button(g, k, x, y, s, o) {
-    o = o || {}; var K = KINDS[k], fill = K.c, cy = k === 3 ? y + s * 0.04 : k === 4 ? y + s * 0.03 : y;
+    o = o || {}; var K = KINDS[k], L = look(), fill = L ? L.c[k] : K.c, rim = L ? L.rim[k] : K.rim, cy = k === 3 ? y + s * 0.04 : k === 4 ? y + s * 0.03 : y;
     g.save(); if (o.a != null) g.globalAlpha = o.a;
     // drop shadow
     g.save(); g.translate(0, s * 0.045); g.fillStyle = 'rgba(0,0,0,.22)'; g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineJoin = 'round'; g.lineWidth = s * 0.12;
     path(g, k, x, cy, s); g.stroke(); g.fill(); g.restore();
-    g.lineJoin = 'round'; g.lineWidth = s * 0.12; g.strokeStyle = K.rim; path(g, k, x, cy, s); g.stroke();
+    g.lineJoin = 'round'; g.lineWidth = s * 0.12; g.strokeStyle = rim; path(g, k, x, cy, s); g.stroke();
     g.fillStyle = fill; g.fill();
     // inner rim: the raised edge of a sewing button
     g.save(); path(g, k, x, cy, s * 0.66); g.lineWidth = s * 0.035; g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke(); g.restore();
     // shine
     g.save(); path(g, k, x, cy, s); g.clip(); g.globalAlpha = 0.28; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - s * 0.13, cy - s * 0.17, s * 0.2, s * 0.09, -0.6, 0, Math.PI * 2); g.fill(); g.restore();
-    if (o.sp !== 'snap' && !o.plain) holes(g, K.holes, x, cy + (k === 3 ? s * 0.06 : 0), s, K.rim);
+    if (L) lookFx(g, L, k, x, cy, s, rim);
+    if (o.sp !== 'snap' && !o.plain) holes(g, K.holes, x, cy + (k === 3 ? s * 0.06 : 0), s, rim);
     if (o.sp === 'zh' || o.sp === 'zv') zip(g, x, y, s, o.sp === 'zv');
-    if (o.sp === 'snap') snap(g, x, cy, s, K.rim);
+    if (o.sp === 'snap') snap(g, x, cy, s, rim);
+    g.restore();
+  }
+  // v1.261.0 Looks (js/collect-looks.js): a button set from OGCollectArt9.SWAP, by the lk-buttons-<name> class on <html>
+  // (js/looks-auto.js). The same six hues and shapes; only the material changes. Classic: null.
+  var lookKey = null, lookSet = null;
+  function look() {
+    var c = document.documentElement.className;
+    if (c === lookKey) return lookSet;
+    var m = /(?:^|\s)lk-buttons-([a-z]+)/.exec(c), A9 = window.OGCollectArt9;
+    lookKey = c; lookSet = m && A9 && A9.SWAP[m[1]] || null;
+    return lookSet;
+  }
+  function lookFx(g, L, k, x, y, s, rim) {
+    g.save(); path(g, k, x, y, s); g.clip(); g.lineCap = 'round';
+    if (L.fx === 'grain') { g.strokeStyle = rim; g.globalAlpha = 0.35; g.lineWidth = s * 0.025; [-0.22, -0.06, 0.12, 0.28].forEach(function (d) { g.beginPath(); g.moveTo(x - s * 0.45, y + s * d); g.quadraticCurveTo(x, y + s * (d - 0.09), x + s * 0.45, y + s * d); g.stroke(); }); }
+    else if (L.fx === 'pearl') { g.strokeStyle = '#fff'; g.globalAlpha = 0.55; g.lineWidth = s * 0.03; [0.32, 0.22].forEach(function (r) { g.beginPath(); g.arc(x, y + s * 0.3, s * r, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }); }
+    else if (L.fx === 'stripe') { g.strokeStyle = '#fff'; g.globalAlpha = 0.5; g.lineWidth = s * 0.09; g.beginPath(); g.moveTo(x - s * 0.4, y + s * 0.3); g.lineTo(x + s * 0.3, y - s * 0.4); g.stroke(); }
+    else if (L.fx === 'glass') { g.fillStyle = '#fff'; g.globalAlpha = 0.7; var dx = x - s * 0.16, dy = y - s * 0.2, r = s * 0.08; g.beginPath(); g.moveTo(dx, dy - r * 1.8); g.quadraticCurveTo(dx + r * 1.2, dy - r * 0.2, dx + r, dy + r * 0.3); g.arc(dx, dy + r * 0.3, r, 0, Math.PI); g.quadraticCurveTo(dx - r * 1.2, dy - r * 0.2, dx, dy - r * 1.8); g.fill(); }
     g.restore();
   }
   function holes(g, n, x, y, s, rim) {
@@ -215,5 +234,5 @@
     g.beginPath(); g.ellipse(x, yy, s * 0.22, s * 0.07, 0, 0, Math.PI * 2); g.fill(); g.stroke();
     g.restore();
   }
-  window.PSArt = { KINDS: KINDS, button: button, spool: spool, felt: felt, feltScale: feltScale, FELT_PX: FELT_PX, lint: lint, knot: knot, knot2: knot2, mold: mold, bobbin: bobbin, eye: eye, EYE: EYE, badge: badge, thimble: thimble, cloth: cloth, exit: exit, roundRect: roundRect };
+  window.PSArt = { KINDS: KINDS, button: button, look: look, spool: spool, felt: felt, feltScale: feltScale, FELT_PX: FELT_PX, lint: lint, knot: knot, knot2: knot2, mold: mold, bobbin: bobbin, eye: eye, EYE: EYE, badge: badge, thimble: thimble, cloth: cloth, exit: exit, roundRect: roundRect };
 })();

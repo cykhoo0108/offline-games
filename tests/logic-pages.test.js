@@ -55,7 +55,7 @@ test('pages load their scripts as tools/defer-meta.js plans (deferred, game firs
   });
   // A game that needs nothing at start runs its own files first, the whole Linked games block after; Sudoku is one.
   const su = fs.readFileSync(path.join(ROOT, 'games/sudoku/index.html'), 'utf8'), at = (n) => su.indexOf('src="' + n + '"');
-  ['link-data', 'link', 'link-week', 'link-town', 'collect-data', 'link-collect', 'link-fest', 'mode-gate', 'link-hint', 'link-late']
+  ['link-data', 'link', 'link-week', 'link-town', 'collect-data', 'collect-looks', 'link-collect', 'link-fest', 'mode-gate', 'link-hint', 'link-late']
     .forEach((n) => assert.ok(at('../../js/' + n + '.js') > at('sudoku-ui.js') && at('sudoku-ui.js') > at('../../js/stats.js'), 'Sudoku: ' + n + ' after the game'));
   assert.ok(at('../../js/app.js') < at('../../js/link.js'), 'Sudoku: app.js before the late block');
 });

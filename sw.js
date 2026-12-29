@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.260.0';
+const CACHE_VERSION = 'v1.261.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -41,6 +41,7 @@ const PRECACHE = [
   './js/link-week.js',
   './js/link-town.js',
   './js/collect-data.js',
+  './js/collect-looks.js',
   './js/link-collect.js',
   './js/link-fest.js',
   './js/collect-art.js',
@@ -50,6 +51,7 @@ const PRECACHE = [
   './js/collect-art71.js',
   './js/collect-art72.js',
   './js/collect-art8.js',
+  './js/collect-art9.js',
   './js/collect-fest.js',
   './js/mode-gate.js',
   './js/mastery-art.js',
@@ -73,6 +75,7 @@ const PRECACHE = [
   './css/card-backs.css',
   './css/looks6.css',
   './css/looks8.css',
+  './css/looks9.css',
   './js/early-buy.js',
   './js/pip-seat.js',
   './css/pip-seat.css',
@@ -150,13 +153,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pipparade.webp',
+  './img/posters/pipfarm.webp',
+  './img/posters/pipswap.webp',
+  './img/posters/bugpath.webp',
+  './img/posters/dice.webp',
   './img/posters/gomoku.webp',
   './img/posters/seabattle-v1.256.0.webp',
-  './img/posters/bugpath-v1.255.0.webp',
-  './img/posters/dice.webp',
-  './img/posters/pipparade.webp',
-  './img/posters/sudoku.webp',
-  './img/posters/klondike.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -240,6 +243,7 @@ const PRECACHE = [
   './games/pipswap/calm.css',
   './games/pipswap/ui/progress.js',
   './games/pipswap/ui/menu.js',
+  './games/pipswap/ui/looks.js',
   './games/pipswap/ui/calm.js',
   './games/chess/',
   './games/chess/index.html',
@@ -613,6 +617,7 @@ const PRECACHE = [
   './games/bugpath/ui/library-tabs.js',
   './games/bugpath/ui/library-cards.js',
   './games/bugpath/ui/library-anim.js',
+  './games/bugpath/ui/looks.js',
   './games/bugpath/data/pantry.js',
   './games/bugpath/logic/pantry.js',
   './games/bugpath/ui/pantry.js',
@@ -704,6 +709,7 @@ const PRECACHE = [
   './games/pipparade/pipparade.js',
   './games/pipparade/feel.js',
   './games/pipparade/gear.js',
+  './games/pipparade/looks.js',
   './games/pipparade/art.js',
   './games/pipparade/library.js',
   './games/pipparade/gearui.js',
