@@ -1,0 +1,132 @@
+/* v1.262.0 iPad sideways layout (1024 x 768 and up). Linked last on each game page listed here.
+   Phones never match: the rules need a landscape screen at least 900 px wide and 600 px tall, so 568 x 320,
+   390 x 664 and 320 x 568 keep their phone layout, and a portrait iPad keeps the one-column page.
+   Pattern: the board sits on the left at the size the screen height allows (its own ratio, never stretched);
+   every other part of the page stacks in a side panel on the right. The pair is centred under a wider top bar.
+   ":not(#_)" gives these rules an id's weight, so they win over each game's own class rules without !important. */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  :root {
+    --wide-panel: min(380px, 34vw);
+    /* The board edge: the height under the top bar, or the width left by the panel, at most 820 px. */
+    --wide-board: min(calc(100dvh - 132px), calc(100vw - var(--wide-panel) - 76px), 820px);
+    --wide-bar: calc(var(--wide-board) + var(--wide-panel) + 60px);
+  }
+  body:has(> main.wide-2) > .bar { max-width: var(--wide-bar); }
+  main.wide-2:not(#_) {
+    max-width: none;
+    width: auto;
+    display: grid;
+    grid-template-columns: var(--wide-board) var(--wide-panel);
+    grid-template-rows: repeat(30, auto) 1fr;
+    grid-auto-flow: row dense;
+    justify-content: center;
+    justify-items: center;
+    align-items: start;
+    column-gap: 28px;
+    row-gap: 8px;
+  }
+  main.wide-2 > :not(#_):not(.wide-board) { grid-column: 2; width: var(--wide-panel); max-width: 100%; min-width: 0; box-sizing: border-box; margin-left: 0; margin-right: 0; }
+  /* The board part spans every row of the left column. Player 2's line and tray in face-to-face games sit at
+     the top of the panel, still turned to face the far side. */
+  main.wide-2 > .wide-board:not(#_) { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+}
+
+/* ---- Number keys in the panel: at least 52 px wide each, so 9 keys wrap to two rows (44 px tap floor).
+   !important: js/latin-ui.js sets the column count inline. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.wide-2 > .pad:not(#_) { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)) !important; }
+}
+
+/* ---- Sudoku, CalcuDoku, Futoshiki, Skyscrapers: the square grid takes the board edge. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.sudoku.wide-2, main.lgame.wide-2 { --board: var(--wide-board); --wide: var(--wide-panel); }
+}
+
+/* ---- Chess, Gomoku, Chinese Chess, Animal Chess: the board takes the height; turn line, trays, buttons and
+   the look rows go to the panel. Animal Chess keeps its 7 x 9 board ratio. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.ch.wide-2, main.gm.wide-2 { --board: var(--wide-board); }
+  main.xq.wide-2 { --board: min(var(--wide-board), calc((100dvh - 132px) * 9 / 10)); }
+  main.ac.wide-2 { --board: min(calc((100dvh - 132px) * 7 / 9), var(--wide-board)); }
+}
+
+/* ---- 2048, Snake: the square board takes the board edge (Snake's canvas redraws at the new size). ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.g2048.wide-2 { --board: min(var(--wide-board), 640px); }
+  main.snake.wide-2 { --board: min(var(--wide-board), 640px); }
+}
+
+/* ---- Codewords, Word Hunt: the grid takes the board edge; clue, letter keys and buttons go to the panel
+   (a wider panel, so ten letter keys a row stay 38 px or more). ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.cw.wide-2 {
+    --wide-panel: min(440px, 38vw);
+    --wide-board: min(calc(100dvh - 132px), calc(100vw - var(--wide-panel) - 76px), 820px);
+    --wide: var(--wide-panel);
+  }
+  main.cw.wide-2 > .play:not(#_) { width: var(--wide-board); }
+  main.cw.wide-2 .board:not(#_) { --side: var(--wide-board); }
+  main.hunt.wide-2 { --wide: var(--wide-panel); }
+  main.hunt.wide-2 > .play:not(#_) { width: min(var(--wide-board), 640px); }
+  main.hunt.wide-2 .grid:not(#_) { --side: min(var(--wide-board), 640px); }
+}
+
+/* ---- Word: bigger tiles on the left (5 x 6, their own ratio); the keyboard gets a 480 px panel so its
+   10-key row keeps 44 px keys. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.word.wide-2 {
+    --wide-panel: 460px;
+    --wide: var(--wide-panel);
+    --tile: min(96px, calc((100dvh - 170px) / 6.4), calc((100vw - 600px) / 5));
+    --wide-board: calc(var(--tile) * 5 + 24px);
+  }
+}
+
+/* ---- Angle Hunt, Shape Area, Fraction Pieces, Bar Models: the drawing card on the left, larger; the
+   answer steps and number keys in the panel. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.angle.wide-2, main.area.wide-2, main.fracs.wide-2, main.bm.wide-2 { --wide: var(--wide-panel); }
+  main.wide-2 > .card-wrap.wide-board:not(#_), main.wide-2 > .play-wrap.wide-board:not(#_) { width: min(var(--wide-board), 620px); }
+}
+
+/* ---- Hidden Sums, Letter Sums: the sum sheet on the left, the keys in the panel (no scroll at 1024 x 768). ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.hidden-sums.wide-2, main.letters.wide-2 { --wide: var(--wide-panel); --wide-board: min(560px, calc(100vw - var(--wide-panel) - 76px)); }
+  main.wide-2 > .sheet-wrap.wide-board:not(#_) { width: var(--wide-board); }
+}
+
+/* ---- Klondike, Spider, Free Cells, Golf: the card table on the left, as wide as the room allows (cards size
+   from their column, js sets --cw); code, timer, buttons and card backs in the panel. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.klondike.wide-2, main.spider.wide-2, main.suitsort.wide-2, main.golf.wide-2 {
+    --wide-panel: min(340px, 30vw);
+    --wide-board: min(calc(100vw - var(--wide-panel) - 76px), 720px);
+    --wide: var(--wide-panel);
+  }
+  main.wide-2 > .play-wrap.wide-board:not(#_), main.golf.wide-2 > .board.wide-board:not(#_) { width: var(--wide-board); }
+}
+
+/* ---- Cup Cover, Car Park, Hen In: the board on the left; Player 2's tray, status and buttons in the panel.
+   Car Park and Hen In boards are a little wider than tall, so they stop at 640 px. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.stk.wide-2 { --board: min(var(--wide-board), 640px); }
+  main.cp.wide-2, main.fen.wide-2 { --w: min(var(--wide-board), 640px); --wide: var(--wide-panel); }
+  main.cp.wide-2 > .board-wrap.wide-board:not(#_), main.fen.wide-2 > .board-wrap.wide-board:not(#_) { width: var(--w); }
+}
+
+/* ---- Mine Sweep, Dot Lanes, Nonogram: their scripts size the cells from the room they get, up to their
+   own caps; the panel keeps the buttons on screen. ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  main.tiptoe.wide-2, main.dotlanes.wide-2, main.nonogram.wide-2 { --wide: var(--wide-panel); }
+}
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  /* Stretched to the column, so the scripts can read its width. */
+  main.wide-2 > .wide-board:is(.tt-wrap, .dl-wrap, .ng-wrap):not(#_) { justify-self: stretch; width: var(--wide-board); }
+  main.wide-2 > .ng-wrap.wide-board:not(.zoom):not(#_) { display: flex; justify-content: center; }
+}
+
+/* ---- Mancala: a long board, so it stays one column and grows wide (pits scale with --board). ---- */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 600px) {
+  body:has(> main.sow) > .bar { max-width: min(calc(100vw - 40px), 900px); }
+  main.sow { --board: min(calc(100vw - 80px), 860px, calc((100dvh - 330px) * 2.3)); max-width: none; }
+}

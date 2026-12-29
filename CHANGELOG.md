@@ -9,6 +9,19 @@ in the menu footer):
 
 
 
+## v1.262.0
+
+- iPad sideways (it_4583c765): new `css/wide.css`, linked last on 30 game pages. On a landscape screen at least
+  900 x 600 the page becomes two columns: the board on the left at the size the height allows (its own ratio), the
+  rest in a side panel; the top bar widens to match. Phones (320 x 568, 390 x 664, 568 x 320) and portrait iPads keep
+  the one-column page. Opt-in per game: `wide-2` on `<main>`, `wide-board` on the board part, a block in wide.css.
+- Mine Sweep, Dot Lanes and Nonogram size their cells from the board column when `<main>` is that grid.
+- Mancala stays one column and grows to 860 px wide.
+- New `tests/e2e-ipad.js`: 19 key boards at 1024 x 768, 1180 x 820, 1366 x 1024 keep their ratio, sit on screen,
+  beat the 440 px column, keep their keys on screen; phones keep the one-column page.
+- Review: `offline-apps-design/reviews/ipad-landscape.md` (before / after shots of every game; the welcome, big-win
+  and Bug Path Pantry loadout screens checked at iPad sizes, no change).
+
 ## v1.261.0
 
 - Looks rows for Pip Parade, Pip Farm, Pip Swap and Bug Path (it_c271a83e; the job Phase 8 left). Design, mock and shots:
@@ -31,6 +44,18 @@ in the menu footer):
   `oglook` after a pick. The Collection lists the 4 games under Looks (no places there) and says "a light-only game".
 - Tests: `tests/logic-looks4.test.js`, `tests/e2e-looks4.js` (row, claim, wear, saved, reload, drawn, Frost claim,
   Collection buy, 390 and 320); route, festival and kind lists updated in logic-link5, link8, link9, linkbook.
+
+## v1.260.0
+
+- Pip Climb dice tumble (it_4eab1c85): `games/dice/dice-roll3d.js` drops rolled dice as 3D cubes on a plain canvas;
+  they fall, turn and land on their real face in about 0.5 s (half at Fast). A tap or key ends it. Speed Off,
+  Effects off or reduced motion show the plain face; the Mage's triangle d4 keeps its CSS drop. It reads the tray,
+  never the rules.
+- Penny spill: `js/penny-fx.js` on every Penny-paying page. A win that pays Pip Pennies spills coins that fly into the
+  Pennies row of the You got card (`js/link-toast.js`), whose You have N counts up to the Passport total (no card: a
+  small chip). Reduced motion: the count only. It waits for the big-win card; the coin sound plays as the first coin
+  lands (`js/sfx.js` leaves its own out).
+- New `tests/e2e-roll3d.js`: timings, skip, calm modes, frame cost at 4x CPU, sound and big-win order.
 
 ## v1.259.0
 

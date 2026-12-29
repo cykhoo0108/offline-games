@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="suitsort.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,13 +28,13 @@
     <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
     <h1>Free Cells</h1>
   </header>
-  <main class="suitsort">
+  <main class="suitsort wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Deal <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="counts" class="counts">Moves 0 &middot; Home 0</span>
     </div>
-    <div class="play-wrap">
+    <div class="play-wrap wide-board">
       <div id="board" class="board no-zoom" aria-label="Cards">
         <div class="top">
           <div class="slot cell" data-pile="8" aria-label="Spare cell 1"></div>

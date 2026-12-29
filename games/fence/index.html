@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="fence.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <header class="bar">
@@ -22,7 +23,7 @@
     <h1>Hem In</h1>
     <span></span>
   </header>
-  <main class="fen">
+  <main class="fen wide-2">
     <div class="status">
       <div class="left">
         <span class="lbl"><span id="lvl"></span> <span class="tag" id="daily-tag" hidden>Daily</span></span>
@@ -35,7 +36,7 @@
       </div>
     </div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
-    <div class="board-wrap">
+    <div class="board-wrap wide-board">
       <svg class="hexes no-zoom" id="board" role="group" aria-label="Board. Tap an empty hex to put a fence there."></svg>
       <div id="panel" class="panel-ov" role="region" aria-labelledby="pn-title" hidden>
         <h2 id="pn-title">Paused</h2>

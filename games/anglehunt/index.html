@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="anglehunt.css">
   <link rel="stylesheet" href="../../css/rewards.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <div class="decos" aria-hidden="true"><svg class="deco deco-a" viewBox="0 0 120 70" aria-hidden="true"><path d="M5 65a55 55 0 0 1 110 0z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M60 65v-8M21 26l6 6M99 26l-6 6M5 65h110" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -29,13 +30,13 @@
       <option value="C">Challenge</option>
     </select>
   </header>
-  <main class="angle">
+  <main class="angle wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Puzzle <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="counts" class="counts">Hints: 0 · Wrong tries: 0</span>
     </div>
-    <div id="card-wrap" class="card-wrap no-zoom">
+    <div id="card-wrap" class="card-wrap no-zoom wide-board">
       <div id="card" class="card">
         <div class="ask"><b id="ask">Find <i class="xl">x</i>.</b><span id="lv" class="lv"></span></div>
         <div id="fig" class="fig-wrap"></div>

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="spider.css">
   <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/card-backs.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,7 +30,7 @@
     <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
     <h1>Spider</h1>
   </header>
-  <main class="spider">
+  <main class="spider wide-2">
     <div class="levels" role="group" aria-label="Suits">
       <button class="btn" type="button" data-ns="1" aria-pressed="true">1 suit</button>
       <button class="btn" type="button" data-ns="2" aria-pressed="false">2 suits</button>
@@ -42,7 +43,7 @@
       <span class="timer-wrap"><span id="timer" class="timer" aria-label="Time">00:00</span><button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button></span>
       <span id="counts" class="counts">Score 500 &middot; Moves 0</span>
     </div>
-    <div class="play-wrap">
+    <div class="play-wrap wide-board">
       <div id="board" class="board no-zoom" aria-label="Cards">
         <div class="top">
           <div id="stock" class="slot stock" data-pile="10" role="button" tabindex="0" aria-label="Deal 10 cards"><span class="backs" aria-hidden="true"></span><b id="stock-n" class="stock-n" aria-hidden="true">5</b></div>

@@ -21,7 +21,7 @@
   var overlay = $('overlay'), codeEl = $('code'), dailyTag = $('daily-tag'), timerEl = $('timer');
   var captionEl = $('caption'), lvlEl = $('lvl');
   var pauseBtn = $('pause'), pauseOv = $('pause-ov'), resumeBtn = $('resume'), liveEl = $('pause-live');
-  var mainEl = document.querySelector('main');
+  var mainEl = document.querySelector('main'), wrapEl = document.querySelector('.dl-wrap');
 
   var S = null, B = null, cur = 0, pen = -1, before = null, pointer = null;
   var runningSince = 0, lastSaved = 0, toastTimer = 0;
@@ -56,8 +56,10 @@
 
   // ---- board ----
   function fit() {
-    var availW = Math.min(440, (mainEl.clientWidth || window.innerWidth) - 12);
-    var availH = Math.max(260, (window.innerHeight || 700) - 300);
+    // v1.262.0: iPad sideways (css/wide.css makes <main> a grid): the board fills its left column and the height.
+    var wide = getComputedStyle(mainEl).display === 'grid';
+    var availW = wide ? wrapEl.clientWidth - 8 : Math.min(440, (mainEl.clientWidth || window.innerWidth) - 12);
+    var availH = wide ? (window.innerHeight || 700) - 140 : Math.max(260, (window.innerHeight || 700) - 300);
     var cell = Math.max(28, Math.floor(Math.min(availW, availH) / B.n));
     boardEl.setAttribute('width', B.n * cell);
     boardEl.setAttribute('height', B.n * cell);

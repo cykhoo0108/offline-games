@@ -54,6 +54,8 @@ node tests/e2e-<game>.js [outDir] [shotsDir]          # e.g. tests/e2e-sudoku.js
   `tests/e2e-more.js` are helpers. Run `tests/e2e.js` for the home page and the shared parts.
 - `tests/e2e-dice.js` runs in 3 shards (`--shards N`, ports from `E2E_PORTS=8780-8799`); `--only <section>`,
   `--tags map,tree`, `--changed` and `--list` pick sections. Run it unfiltered once before landing a Pip Climb change.
+- Screen sizes: `tests/e2e-smallscreen.js` (phones, 320 x 568 and 390 x 664) and `tests/e2e-ipad.js` (iPad sideways,
+  `css/wide.css`: board ratio, on screen, keys with no scroll; phones keep one column). Run both after a layout change.
 
 ## Full e2e
 

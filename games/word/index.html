@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/looks6.css">
+  <link rel="stylesheet" href="../../css/wide.css">
 </head>
 <body>
   <header class="bar">
@@ -24,12 +25,12 @@
     <h1>Word</h1>
     <button id="hard" class="btn end" type="button" aria-pressed="false" title="Hard mode: every hint must be used">Hard</button>
   </header>
-  <main class="word">
+  <main class="word wide-2">
     <div class="info">
       <span class="code-wrap"><span class="lbl">Word <span id="daily-tag" class="tag" hidden>Daily</span></span><b id="code" class="code">&ndash;</b></span>
       <span id="tries" class="tries">0/6</span>
     </div>
-    <div id="board" class="board no-zoom" role="grid" aria-label="Guesses"></div>
+    <div id="board" class="board no-zoom wide-board" role="grid" aria-label="Guesses"></div>
     <div class="tools">
       <button id="new" class="btn" type="button">New</button>
       <button id="daily" class="btn" type="button" title="Today's word, same for everyone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Daily</button>
