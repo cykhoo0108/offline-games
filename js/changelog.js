@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.257.0', date: '2026-12-29', items: [
+      { g: ['app'], h: 'One win card', t: 'Win a game and one card shows all you got: the stamp, Pip Pennies, a sticker or a look. It says when your Pennies can build in Pip Town. Now in every game.' },
+      { g: ['app'], h: 'Stamps in one tap', t: 'Tap the coin on Home: your stamp book opens first. Passport and Pip Town share one bar: Stamps, Collection, Links, History, Town.' },
+      { g: ['app'], h: 'New: History', t: 'Passport, History: when you got each stamp, Town building, sticker, link and best time, newest first. Pick a game to see only its own. Things from before have their own group.' },
+      { g: ['app'], np: 1, h: 'Passport in dark mode', t: 'The Passport and History look right in dark mode too.' }
+    ] },
     { version: 'v1.256.0', date: '2026-12-29', items: [
       { g: ['seabattle'], h: 'Play Sea Battle vs the computer', t: 'Sea Battle: on New game, pick Play against: The computer. You place your ships, it hides its own, and you fire first. No phone to pass.' },
       { g: ['seabattle'], h: '3 computer levels', t: 'Sea Battle: Easy shoots at random, Fair hunts after a hit, Sharp thinks ahead. Each one still makes mistakes, like a person.' },
@@ -39,9 +45,6 @@
     ] },
     { version: 'v1.251.5', date: '2026-12-29', items: [
       { g: ['pipdefenders', 'pipparade', 'dice', 'bugpath'], np: 1, h: 'Bigger small buttons', t: 'Pip Defenders library tabs, Pip Parade errand and world buttons, Pip Climb Clear a foe die and Bug Path tower filter chips are full 44 px size now.' }
-    ] },
-    { version: 'v1.251.4', date: '2026-12-29', items: [
-      { g: ['fractions'], np: 1, h: 'Steadier pad test', t: 'Fraction Pieces: the short-phone test now opens a puzzle that uses the number pad, so it checks the pad every time. No change to play.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

@@ -1,118 +1,113 @@
-// Linked games toast (v1.223.0) on the Maths game pages (v1.227.0: also a Weekly Tour task done; v1.228.0: a new Pip look, a missed daily won; v1.229.0: a festival week sticker): a Maths daily won shows "+1 Snap for Pip Swap" (the 3rd
-// different one "+1 Spool"), the Pennies line and Open (to Pip Swap, which claims it on open). Ignoring it is fine:
-// the item waits in the Rewards box. Hears the 'oglink' event js/stats.js sends after OGLink.note. Styles: css/rewards.css.
+// The "You got" card (v1.252.0, offline-apps-design/new-ideas/reward-loop/DESIGN.md; was the one-line Linked games toast,
+// v1.223.0-v1.240.0). After a win it lists everything the win gave in one card, at most 4 rows: the stamp, a full page,
+// Pip Pennies (and the balance), a Snap or Spool, a link opened, a Tour task, a look, a missed daily won late, a free
+// Town stage, a festival sticker, a red packet. When the balance can pay for a Pip Town stage it says so: the loop is
+// win -> stamp -> Pennies -> spend in Town. One button goes where the news is (the same places the old toast went).
+// Hears the 'oglink' event js/stats.js sends after OGLink.note. Styles: css/rewards.css. Effects off or reduced motion:
+// no slide. On every game page that loads the Passport files (tools/defer-meta.js puts it last).
 (function (root) {
   'use strict';
   var U = root.OGLinkUI, doc = root.document;
   if (!U || !doc || !root.addEventListener) return;
-  var el = null, timer = 0, BASE = '';
-  function build(base) {
-    BASE = base;
+  var el = null, timer = 0, BASE = '', MAX = 4;
+  function build() {
+    var sc = doc.querySelector('script[src$="link-toast.js"]');
+    BASE = sc ? sc.getAttribute('src').replace(/js\/link-toast\.js$/, '') : '';
     el = doc.createElement('div');
-    el.className = 'ln-toast'; el.setAttribute('role', 'status'); el.hidden = true;
-    el.innerHTML = '<span class="rw-ic"></span><span class="lt-t"><b></b><span></span></span><a class="btn primary" href="' + base + 'games/pipswap/">Open</a><button type="button" class="lt-x" aria-label="Close">\u00d7</button>';
+    el.className = 'ln-toast lt-card'; el.setAttribute('role', 'status'); el.hidden = true;
+    el.innerHTML = '<div class="lt-top"><b class="lt-h">You got</b><button type="button" class="lt-x" aria-label="Close">\u00d7</button></div>' +
+      '<ul class="lt-rows"></ul><p class="lt-spend" hidden></p><a class="btn primary lt-go" href="#">Open</a>';
     el.querySelector('.lt-x').addEventListener('click', hide);
     doc.body.appendChild(el);
   }
   function hide() { if (el) el.hidden = true; clearTimeout(timer); }
-  function show(d) {
-    var item = d.spool ? 'spool' : 'snap';
-    if (!el) build(root.document.querySelector('script[src$="link-toast.js"]').getAttribute('src').replace(/js\/link-toast\.js$/, ''));
-    el.querySelector('a').href = BASE + 'games/pipswap/';
-    // v1.227.0 Phase 3: a Weekly Tour task done (and no item or open to show): its words, +2 (+10 for all 5), Open to the Passport.
-    var L = root.OGLink, tt = d.tour && d.tour.length && !d.snap && !d.spool && !(d.open && d.open.length) ? L.TASK[d.tour[0]] : null;
-    if (tt) {
-      el.querySelector('.rw-ic').innerHTML = U.ART.penny;
-      el.querySelector('b').textContent = d.tourAll ? 'Weekly Tour done! +' + (L.DATA.TOUR_PAY + L.DATA.TOUR_ALL) : 'Tour task done: +' + L.DATA.TOUR_PAY;
-      el.querySelector('.lt-t span').textContent = tt.text + '.';
-      el.querySelector('a').href = BASE + 'passport/';
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 7000);
-      return;
-    }
-    // v1.228.0 Phase 4: a new look for your Pip (Open: Pip Town's wardrobe), or a missed daily won late (Open: the Passport).
-    var wr = !d.snap && !d.spool && !(d.open && d.open.length) && d.wear && d.wear.length && L.WEAR ? L.WEAR[d.wear[0]] : null;
-    if (wr || (d.late && !d.snap && !d.spool && !(d.open && d.open.length))) {
-      el.querySelector('.rw-ic').innerHTML = U.ART.look;
-      el.querySelector('b').textContent = wr ? 'New look: ' + wr.name : 'Missed daily won';
-      el.querySelector('.lt-t span').textContent = wr ? 'For your Pip. Put it on in Pip Town.' : 'A late stick for ' + (root.OGLinkLate ? root.OGLinkLate.name(d.late) : d.late) + ' in your Passport.';
-      el.querySelector('a').href = BASE + (wr ? 'town/#dress' : 'passport/');
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 7000);
-      return;
-    }
-    // v1.230.0 Phase 5.1: a big win gave this game's Pip Town lot a free next stage. Open: Pip Town.
-    if (d.tfree && !d.snap && !d.spool && !(d.open && d.open.length)) {
-      el.querySelector('.rw-ic').innerHTML = U.ART.look;
-      el.querySelector('b').textContent = 'Big win! A free Town stage';
-      el.querySelector('.lt-t span').textContent = 'For ' + U.gameName(d.tfree) + '. Use it in Pip Town.';
-      el.querySelector('a').href = BASE + 'town/';
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 7000);
-      return;
-    }
-    // v1.239.0 Phase 8: a seasonal festival's task done (js/link-fest.js): its pieces are yours (or Pennies, all owned).
-    if (d.season && d.season.done && !d.snap && !d.spool && !(d.open && d.open.length)) {
+  function store() { try { return root.localStorage; } catch (e) { return null; } }
+  function here(id) { return new RegExp('/games/' + id + '/').test(root.location.pathname); }
+
+  // The rows and the button for one 'oglink' detail. Pure apart from reading the save: rows [{ ic, t, s }], go { href, label }.
+  function card(d) {
+    var L = root.OGLink, D = L.DATA, rows = [], go = null, s = null, st = store();
+    try { s = st ? L.read(st) : null; } catch (e) { s = null; }
+    function row(ic, t, sub) { rows.push({ ic: ic, t: t, s: sub || '' }); }
+    function goTo(href, label) { if (!go) go = { href: BASE + href, label: label }; }
+    var game = L.BY_ID[d.game];
+    // The old toast's order decides the button, so it still opens where that news lives.
+    var tt = d.tour && d.tour.length && L.TASK ? L.TASK[d.tour[0]] : null;
+    var wr = d.wear && d.wear.length && L.WEAR ? L.WEAR[d.wear[0]] : null;
+    var op = d.open && d.open.length ? L.OPEN[d.open[0]] : null;
+    var item = d.snap || d.spool;
+    if (tt && !item && !op) goTo('passport/', 'Open Passport');
+    if ((wr || d.late) && !item && !op) goTo(wr ? 'town/#dress' : 'passport/', wr ? 'Open Pip Town' : 'Open Passport');
+    if (d.tfree && !item && !op) goTo('town/', 'Open Pip Town');
+    if (((d.season && d.season.done) || (d.packet && d.packet.n) || (d.fest && d.fest.got)) && !item && !op) goTo('passport/#collection', 'See Collection');
+    if (op) goTo('games/' + op.game + '/', 'Open ' + U.gameName(op.game));
+    if (item && !here('pipswap')) goTo('games/pipswap/', 'Open Pip Swap');
+
+    if (d.stamp && game) row(U.stamp(game, 0), 'Stamp: ' + game.name, 'In your Passport');
+    if (d.page) row(U.ART.look, 'Full page: ' + (U.PAGE_NAME[d.page] || d.page), '+' + U.plural(D.PAY.page, 'Pip Penny', 'Pip Pennies'));
+    if (d.coins) row(U.ART.penny, '+' + U.plural(d.coins, 'Pip Penny', 'Pip Pennies'), s ? 'You have ' + s.coins : '');
+    if (item) row(U.ART[d.spool ? 'spool' : 'snap'], (d.snap && d.spool ? '+1 Snap and +1 Spool' : '+1 ' + (d.spool ? 'Spool' : 'Snap')) + ' for Pip Swap', here('pipswap') ? 'Pip Swap takes it.' : 'It waits in Rewards.');
+    if (op) row(U.ART.open, op.name + ' is open', op.what + ' in ' + U.gameName(op.game) + '. Buy it there.' + (d.open.length > 1 ? ' +' + (d.open.length - 1) + ' more.' : ''));
+    if (tt) row(U.ART.penny, d.tourAll ? 'Weekly Tour done! +' + (D.TOUR_PAY + D.TOUR_ALL) : 'Tour task done: +' + D.TOUR_PAY, tt.text + '.');
+    if (wr) row(U.ART.look, 'New look: ' + wr.name, 'For your Pip. Put it on in Pip Town.');
+    if (d.late) row(U.ART.look, 'Missed daily won', 'A late stick for ' + (root.OGLinkLate ? root.OGLinkLate.name(d.late) : d.late) + ' in your Passport.');
+    if (d.tfree) row(U.ART.look, 'Big win! A free Town stage', 'For ' + U.gameName(d.tfree) + '. Use it in Pip Town.');
+    if (d.season && d.season.done) {
       var sx = L.FESTS ? L.FESTS[d.season.id] : null, A8 = root.OGCollectArt8;
-      el.querySelector('.rw-ic').innerHTML = A8 ? A8.sticker(d.season.id) : U.ART.look;
-      el.querySelector('b').textContent = (sx ? sx.name : 'Festival') + ' done!';
-      el.querySelector('.lt-t span').textContent = d.season.got && d.season.got.length ? 'Its sticker, look and Pip piece are yours.' : '+' + U.plural(d.season.coins || 0, 'Pip Penny', 'Pip Pennies') + ': you have every piece.';
-      el.querySelector('a').href = BASE + 'passport/#collection';
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 8000);
-      return;
+      row(A8 ? A8.sticker(d.season.id) : U.ART.look, (sx ? sx.name : 'Festival') + ' done!', d.season.got && d.season.got.length ? 'Its sticker, look and Pip piece are yours.' : '+' + U.plural(d.season.coins || 0, 'Pip Penny', 'Pip Pennies') + ': you have every piece.');
     }
-    // v1.240.0 Chinese New Year: the day's red packet (its first win of the day). Open: the Collection.
-    if (d.packet && d.packet.n && !d.snap && !d.spool && !(d.open && d.open.length) && !(d.fest && d.fest.got)) {
+    if (d.packet && d.packet.n) {
       var A9 = root.OGCollectArt8, px = L.FESTS ? L.FESTS[d.packet.id] : null;
-      el.querySelector('.rw-ic').innerHTML = A9 && A9.packet ? '<svg viewBox="-8 -9 16 18" aria-hidden="true" class="ca">' + A9.packet(0, 0, 1) + '</svg>' : U.ART.penny;
-      el.querySelector('b').textContent = 'Red packet! +' + U.plural(d.packet.n, 'Pip Penny', 'Pip Pennies');
-      el.querySelector('.lt-t span').textContent = (px ? px.name : 'Festival') + ': one on your first win each day.';
-      el.querySelector('a').href = BASE + 'passport/#collection';
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 6000);
-      return;
+      row(A9 && A9.packet ? '<svg viewBox="-8 -9 16 18" aria-hidden="true" class="ca">' + A9.packet(0, 0, 1) + '</svg>' : U.ART.penny, 'Red packet! +' + U.plural(d.packet.n, 'Pip Penny', 'Pip Pennies'), (px ? px.name : 'Festival') + ': one on your first win each day.');
     }
-    // v1.229.0 Phase 5.0: the festival week sticker won (5 wins in the week's group). Open: the Collection.
-    if (d.fest && d.fest.got && !d.snap && !d.spool && !(d.open && d.open.length)) {
+    if (d.fest && d.fest.got) {
       var fn = L.COLLECT ? L.COLLECT.FW_NAME[d.fest.group] : 'Festival week';
-      el.querySelector('.rw-ic').innerHTML = root.OGCollectArt ? root.OGCollectArt.sticker(d.fest.group) : U.ART.look;
-      el.querySelector('b').textContent = fn + ' sticker won';
-      el.querySelector('.lt-t span').textContent = '5 wins this week. It goes on your Passport.';
-      el.querySelector('a').href = BASE + 'passport/#collection';
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 7000);
-      return;
+      row(root.OGCollectArt ? root.OGCollectArt.sticker(d.fest.group) : U.ART.look, fn + ' sticker won', '5 wins this week. It goes on your Passport.');
     }
-    // v1.226.0 Phase 2: something opened for another game (a Pip Climb pact, a Bug Path box): its name and Open to that game.
-    var op = d.open && d.open.length ? root.OGLink.OPEN[d.open[0]] : null;
-    if (op) {
-      el.querySelector('.rw-ic').innerHTML = U.ART.open;
-      el.querySelector('b').textContent = op.name + ' is open';
-      el.querySelector('.lt-t span').textContent = op.what + ' in ' + U.gameName(op.game) + '. Buy it there.' + (d.open.length > 1 ? ' +' + (d.open.length - 1) + ' more.' : '') + (d.tfree ? ' Big win: a free Town stage too.' : '');
-      el.querySelector('a').href = BASE + 'games/' + op.game + '/';
-      el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
-      if (!U.calm()) el.classList.add('lt-in');
-      clearTimeout(timer); timer = setTimeout(hide, 9000);
-      return;
+    // The loop: what the balance buys in Pip Town now (this game's lot first, else the cheapest).
+    var spend = '';
+    if (s && L.townNext && s.on) {
+      var best = null;
+      Object.keys(s.stamps).forEach(function (g) {
+        var nx = L.townNext(s, g);
+        if (!nx.ok || nx.price > s.coins) return;
+        var k = (g === d.game ? -1e6 : 0) + nx.price;
+        if (!best || k < best.k) best = { k: k, g: g, nx: nx };
+      });
+      if (best) {
+        var nm = U.gameName(best.g), what = ['', 'build ' + nm + '\u2019s lot', 'light up ' + nm + '\u2019s lot', 'raise ' + nm + '\u2019s flag'][best.nx.stage] || 'build in Pip Town';
+        spend = best.nx.price ? 'Enough to ' + what + ' (' + best.nx.price + ')' : 'A free stage waits: ' + what;
+        goTo('town/', 'Build in Town');
+      }
     }
-    el.querySelector('.rw-ic').innerHTML = U.ART[item];
-    el.querySelector('b').textContent = (d.snap && d.spool ? '+1 Snap and +1 Spool' : '+1 ' + (item === 'spool' ? 'Spool' : 'Snap')) + ' for Pip Swap';
-    el.querySelector('.lt-t span').textContent = d.coins ? '+' + U.plural(d.coins, 'Pip Penny', 'Pip Pennies') + (d.stamp ? ' and a new stamp' : '') + '.' : 'It waits in Rewards.';
-    el.hidden = false;
-    el.classList.remove('lt-in'); void el.offsetWidth;
+    if (d.stamp) goTo('passport/#stamps', 'See stamp');
+    goTo('passport/#history', 'See History');
+    if (rows.length > MAX) { var more = rows.length - (MAX - 1); rows = rows.slice(0, MAX - 1); rows.push({ ic: U.ART.gift, t: '+' + more + ' more', s: 'All of it is in History.' }); }
+    return { rows: rows, go: go, spend: spend };
+  }
+
+  function show(d) {
+    var c = card(d);
+    if (!c.rows.length) return;
+    if (!el) build();
+    el.querySelector('.lt-rows').innerHTML = c.rows.map(function (r) {
+      return '<li><span class="rw-ic">' + r.ic + '</span><span class="lt-t"><b>' + U.esc(r.t) + '</b>' + (r.s ? '<span>' + U.esc(r.s) + '</span>' : '') + '</span></li>';
+    }).join('');
+    var sp = el.querySelector('.lt-spend'); sp.hidden = !c.spend; sp.textContent = c.spend;
+    var a = el.querySelector('.lt-go'); a.href = c.go.href; a.textContent = c.go.label;
+    el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
     if (!U.calm()) el.classList.add('lt-in');
-    clearTimeout(timer); timer = setTimeout(hide, 7000);
+    clearTimeout(timer); timer = setTimeout(hide, 6000 + 1500 * c.rows.length);
   }
   root.addEventListener('oglink', function (e) {
     var d = e.detail || {};
-    if (!d.snap && !d.spool && !(d.open && d.open.length) && !(d.tour && d.tour.length) && !(d.wear && d.wear.length) && !d.late && !(d.fest && d.fest.got) && !(d.season && d.season.done) && !d.tfree && !(d.packet && d.packet.n)) return;
-    setTimeout(function () { show(d); }, 700);   // after the win panel is up
+    // After the win panel is up, and after a big-win moment (js/bigwin.js) has gone: never on top of it.
+    var tries = 0;
+    function later() {
+      if (root.BigWin && root.BigWin.up() && tries++ < 40) { setTimeout(later, 300); return; }
+      try { show(d); } catch (x) { /* the card never breaks a game */ }
+    }
+    setTimeout(later, 700);
   });
+  root.OGLinkToast = { card: card, show: show };
 })(typeof window !== 'undefined' ? window : globalThis);

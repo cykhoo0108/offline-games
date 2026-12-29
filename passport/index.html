@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="../css/collect-fest.css">
   <link rel="stylesheet" href="../css/fest-card.css">
   <link rel="stylesheet" href="../css/link-book.css">
+  <link rel="stylesheet" href="../css/hub.css">
+  <link rel="stylesheet" href="../css/history.css">
 </head>
 <body>
   <!-- v1.223.0 Linked games: the Pip Passport (js/passport-ui.js). Rewards at the top when items wait, the Penny balance,
@@ -42,23 +44,27 @@
       <p class="pp-n"><b id="pp-coins">0</b><span>Pip Pennies</span></p>
       <div class="pp-day"><span>Today</span><b id="pp-today">0 of 20</b><span class="pp-bar" aria-hidden="true"><i id="pp-todaybar"></i></span></div>
     </section>
-    <!-- v1.229.0 Phase 5.0: Stamps | Collection (js/collect-ui.js). Every part below the tabs but the Collection is the Stamps tab. -->
-    <div class="pp-top" id="pp-top" role="tablist" aria-label="Passport"><button type="button" id="pp-tab-s" role="tab" aria-selected="true" aria-controls="pp">Stamps</button><button type="button" id="pp-tab-c" role="tab" aria-selected="false" aria-controls="cl" tabindex="-1">Collection <span class="dot" id="pp-tab-dot" aria-hidden="true" hidden></span></button><button type="button" id="pp-tab-l" role="tab" aria-selected="false" aria-controls="lb" tabindex="-1">Links</button></div>
+    <!-- v1.229.0 Phase 5.0: Stamps | Collection (js/collect-ui.js). Every part below the tabs but the Collection, Links and
+         History is the Stamps tab. v1.252.0 the hub bar (css/hub.css): the same row on Pip Town, Town is a link. -->
+    <nav class="hub" id="hub" aria-label="Pip Passport and Pip Town"><div class="pp-top" id="pp-top" role="tablist" aria-label="Passport"><button type="button" id="pp-tab-s" role="tab" aria-selected="true" aria-controls="pp-page">Stamps</button><button type="button" id="pp-tab-c" role="tab" aria-selected="false" aria-controls="cl" tabindex="-1">Collection <span class="dot" id="pp-tab-dot" aria-hidden="true" hidden></span></button><button type="button" id="pp-tab-l" role="tab" aria-selected="false" aria-controls="lb" tabindex="-1">Links</button><button type="button" id="pp-tab-h" role="tab" aria-selected="false" aria-controls="hx" tabindex="-1">History</button></div><a class="hub-town" href="../town/">Town <span aria-hidden="true">›</span></a></nav>
     <section class="cl" id="cl" role="tabpanel" aria-label="Collection" hidden><div class="cl-cover" id="cl-cover"></div><div id="cl-fest"></div><div class="cl-filt" id="cl-filt" role="group" aria-label="Show"></div><div id="cl-list"></div></section>
     <!-- v1.243.0 the Link Book: Links (js/link-book-ui.js, offline-apps-design/linked-games/link-book/DESIGN.md) -->
     <section class="lb" id="lb" role="tabpanel" aria-label="Links" hidden></section>
-    <!-- v1.227.0 Phase 3: the Weekly Tour and the Day streak (js/passport-week.js) -->
-    <section class="pp-card pw-tour" id="pw-tour" aria-labelledby="pw-th"></section>
-    <section class="pp-card pw-streak" id="pw-streak" aria-labelledby="pw-sh"></section>
-    <!-- v1.228.0 Phase 4: Missed dailies (js/passport-late.js) and the way to Pip Town -->
-    <section class="pp-card pl-late" id="pl-late" aria-labelledby="pl-h"></section>
-    <a class="pp-card pl-town" id="pl-town" href="../town/"><span class="pl-pip" id="pl-pip" aria-hidden="true"></span><span><b>Pip Town</b><span id="pl-town-n">Build a lot for each game you play.</span></span><span class="pl-go" aria-hidden="true">›</span></a>
+    <!-- v1.252.0 History (js/history-ui.js, offline-apps-design/new-ideas/reward-loop/DESIGN.md) -->
+    <section class="hx" id="hx" role="tabpanel" aria-labelledby="pp-tab-h" hidden></section>
+    <!-- v1.252.0 the stamp book first: Home’s coin chip opens #stamps here -->
     <div class="pp-tabs" role="tablist" aria-label="Stamp pages" id="pp-tabs"></div>
     <section class="pp-page" id="pp-page" role="tabpanel" tabindex="0" aria-labelledby="pp-ph">
       <h2 class="pp-ph"><span id="pp-ph">Maths</span><span class="pp-of" id="pp-of"></span></h2>
       <ul class="pp-stamps" id="pp-stamps"></ul>
       <p class="pp-note" id="pp-note"></p>
     </section>
+    <!-- v1.227.0 Phase 3: the Weekly Tour and the Day streak (js/passport-week.js) -->
+    <section class="pp-card pw-tour" id="pw-tour" aria-labelledby="pw-th"></section>
+    <section class="pp-card pw-streak" id="pw-streak" aria-labelledby="pw-sh"></section>
+    <!-- v1.228.0 Phase 4: Missed dailies (js/passport-late.js) and the way to Pip Town -->
+    <section class="pp-card pl-late" id="pl-late" aria-labelledby="pl-h"></section>
+    <a class="pp-card pl-town" id="pl-town" href="../town/"><span class="pl-pip" id="pl-pip" aria-hidden="true"></span><span><b>Pip Town</b><span id="pl-town-n">Build a lot for each game you play.</span></span><span class="pl-go" aria-hidden="true">›</span></a>
     <section class="pp-card" aria-labelledby="pp-mh">
       <h2 id="pp-mh">Maths today</h2>
       <ul class="pp-mt" id="pp-mt"></ul>
@@ -134,6 +140,8 @@
   <script defer src="../js/link-book.js"></script>
   <script defer src="../js/link-book-art.js"></script>
   <script defer src="../js/link-book-ui.js"></script>
+  <script defer src="../js/history.js"></script>
+  <script defer src="../js/history-ui.js"></script>
   <script defer src="../js/collect-ui.js"></script>
   <script defer src="../js/app.js" data-root="../"></script>
 </body>

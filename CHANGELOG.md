@@ -9,6 +9,32 @@ in the menu footer):
 
 
 
+## v1.257.0
+
+- One reward loop (it_140867c6; design and mocks in `offline-apps-design/new-ideas/reward-loop/`; critic 2026-12-29
+  product 2): win -> one card -> Pennies -> spend in Pip Town -> History.
+- The "You got" card (`js/link-toast.js`, rewritten): one card after a win lists every gain, at most 4 rows (stamp,
+  full page, Pennies and the balance, Snap / Spool, a link opened, Tour task, look, missed daily, free Town stage,
+  festival sticker, red packet; more: "+N more"). A spend line when the balance pays for a Pip Town stage ("Enough to
+  build Word's lot (30)"). One button, to the same places the old toast went, else Build in Town, See stamp or See
+  History. Now on all 57 game pages that load the Passport files (29 had no toast: `link-ui.js`, `link-toast.js`,
+  `css/rewards.css` added; `tools/defer-meta.js` order).
+- Hub bar (`css/hub.css`): Stamps | Collection | Links | History | Town on the Passport (tabs) and on Pip Town
+  (links, light only). 44 px, one row at 320.
+- Stamps in 1 tap: Home's coin chip opens `passport/#stamps`; the stamp book now sits right under the bar, before
+  Weekly Tour, Day streak and Missed dailies.
+- History tab (`js/history.js` pure logic, `js/history-ui.js`, `css/history.css`): dated rows newest first by day, a
+  game filter, Before history. Days from og.link.v1 `stamps`, `pages`, `own`, `looks`, `open`, `fs`, the Link Book's
+  `f`, og.stats.v1 `best[level].at` (new: written on a new best on a win) and two new og.link.v1 fields:
+  `hx` (Town builds and stages, Tour all done, 7-day streak, late win, free stage, festival, early buy; 300 kept) and
+  `hm` (Pennies earned 50-10000 and spent 50-5000). Migration on the first read: milestones already passed are 'b'
+  (Before history), the old 40-line log's builds copy into `hx` with their day; stamps, Pennies and items untouched.
+- Dark mode: the Passport's gold notes, History and the card follow the theme (Town stays light only).
+- Tests: `tests/logic-history.test.js` (old save migrated with nothing lost, run twice, new days, bad fields, the
+  timeline and filter, pages), `tests/e2e-history.js` (chip -> stamp book on screen at 320 x 568, hub bars, History,
+  Town -> History, Klondike win card with spend line; 390 / 320, light / dark, 0 outside requests);
+  `tests/e2e-link10.js` now expects 4 tabs. The card waits until a big-win moment (`js/bigwin.js`) has gone, so it
+  is never under that tap; `tests/e2e-bigwin.js` waits for the Big win row, since an earlier win's card may be up.
 ## v1.256.0
 
 - Sea Battle vs computer (it_f2c60137): New game has Play against (A friend, default; The computer) and three

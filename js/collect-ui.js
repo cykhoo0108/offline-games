@@ -22,10 +22,11 @@
   function seg(n, of) { var s = '<span class="seg" aria-hidden="true">'; for (var i = 0; i < Math.min(of, 10); i++) s += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return s + '</span>'; }
 
   // ---- Top tabs: Stamps | Collection | Links (v1.243.0 the Link Book, js/link-book-ui.js draws it on 'lb-show')
-  var stampsPart = [], TABS = [['stamps', 'pp-tab-s', ''], ['collection', 'pp-tab-c', 'cl'], ['links', 'pp-tab-l', 'lb']];
+  // | History (v1.252.0, js/history-ui.js draws it on 'hx-show'). They sit in the hub bar (#hub) with the Town link.
+  var stampsPart = [], TABS = [['stamps', 'pp-tab-s', ''], ['collection', 'pp-tab-c', 'cl'], ['links', 'pp-tab-l', 'lb'], ['history', 'pp-tab-h', 'hx']];
   (function () {
-    var top = $('pp-top'), n = top.nextElementSibling;
-    while (n) { if (n.id !== 'cl' && n.id !== 'lb' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
+    var top = $('hub') || $('pp-top'), n = top.nextElementSibling;
+    while (n) { if (n.id !== 'cl' && n.id !== 'lb' && n.id !== 'hx' && n.id !== 'pp-foot' && n.id !== 'cl-sheet') stampsPart.push(n); n = n.nextElementSibling; }
   })();
   function showTab(which, focus) {
     TABS.forEach(function (t) {
@@ -39,6 +40,7 @@
     stampsPart.forEach(function (el) { el.style.display = which === 'stamps' ? '' : 'none'; });
     if (which === 'collection') draw();
     if (which === 'links') doc.dispatchEvent(new root.CustomEvent('lb-show'));
+    if (which === 'history') doc.dispatchEvent(new root.CustomEvent('hx-show'));
     try { root.history.replaceState(null, '', root.location.pathname + root.location.search + (which === 'stamps' ? '' : '#' + which)); } catch (e) { /* old browsers */ }
   }
   TABS.forEach(function (t) { var b = $(t[1]); if (b) b.addEventListener('click', function () { showTab(t[0]); }); });
@@ -241,4 +243,5 @@
   dot();
   if (root.location.hash === '#collection') showTab('collection');
   else if (root.location.hash === '#links' && $('pp-tab-l')) showTab('links');
+  else if (root.location.hash === '#history' && $('pp-tab-h')) showTab('history');
 })(typeof window !== 'undefined' ? window : globalThis);

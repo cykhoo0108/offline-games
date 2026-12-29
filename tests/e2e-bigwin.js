@@ -96,7 +96,8 @@ const gone = (p, ms) => p.waitForFunction(() => !document.querySelector('.bw'), 
           check(/Run won/.test(await p.textContent('#ov-banner')), tag + ': Pip Climb Run won panel under it');
           // the shared toast: a big win (L3 or more) gives a free Town stage
           await p.evaluate(() => Stats.record('dice', { result: 'win', level: 'all', extra: { level: 3 } }));
-          await p.waitForSelector('.ln-toast:not([hidden])', { timeout: 3000 }).catch(() => {});
+          // v1.255.0 an earlier win's "You got" card may still be up: wait for this win's row.
+          await p.waitForFunction(() => { const t = document.querySelector('.ln-toast:not([hidden])'); return t && /Big win/.test(t.textContent); }, null, { timeout: 4000 }).catch(() => {});
           check(/Big win/.test(await p.textContent('.ln-toast').catch(() => '')), tag + ': Pip Climb shows the shared big-win toast (free Town stage)');
           await shot(p, 'climb-toast-' + W);
           // a 2nd L0 win: Run won!, Esc skips
@@ -159,7 +160,7 @@ const gone = (p, ms) => p.waitForFunction(() => !document.querySelector('.bw'), 
         await pqWin(0);
         check(!(await card(p)) && await p.isVisible('#ov'), tag + ': Pip Parade the same 3 stars again: no card');
         await p.evaluate(() => Stats.record('pipparade', { result: 'win', level: 'h1.5' }));
-        await p.waitForSelector('.ln-toast:not([hidden])', { timeout: 3000 }).catch(() => {});
+        await p.waitForFunction(() => { const t = document.querySelector('.ln-toast:not([hidden])'); return t && /Big win/.test(t.textContent); }, null, { timeout: 4000 }).catch(() => {});
         check(/Big win/.test(await p.textContent('.ln-toast').catch(() => '')), tag + ': Pip Parade shows the shared big-win toast (free Town stage)');
         await shot(p, 'parade-toast-' + theme + '-' + W);
         await ctx.close();

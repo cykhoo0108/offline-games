@@ -113,11 +113,13 @@
     if (typeof r.score === 'number' && isFinite(r.score) && !(b.score >= r.score)) {
       out.newBestScore = r.score > 0;
       b.score = r.score;
+      if (result === 'win' && out.newBestScore) b.at = today;   // v1.252.0 History: the day of a best (older bests have none)
     }
     // A time only counts when the game was won (or has no wins at all).
     if (result !== 'loss' && r.timeMs > 0 && !(b.timeMs > 0 && b.timeMs <= r.timeMs)) {
       out.newBestTime = true;
       b.timeMs = r.timeMs;
+      if (result === 'win') b.at = today;
     }
     if (!Object.keys(b).length) delete g.best[lv];
     var ex = r.extra || {};
