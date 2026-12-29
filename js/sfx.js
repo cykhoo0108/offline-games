@@ -144,7 +144,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
   // Pip Pennies paid (js/stats.js sends 'oglink' with coins): the coin sound, after the win sound.
-  window.addEventListener('oglink', function (e) { var d = e.detail || {}; if (d.coins > 0) play('coin', { delay: 900 }); });
+  window.addEventListener('oglink', function (e) { var d = e.detail || {}; if (d.coins > 0 && !(window.PennyFx && PennyFx.moving())) play('coin', { delay: 900 }); });   // v1.260.0 a Penny spill plays it as the first coin lands (js/penny-fx.js)
 
   window.SFX = { play: play, on: on, vol: vol, set: set, unlock: unlock, bind: bind, names: function () { return Object.keys(S); },
     state: function () { return ctx ? ctx.state : 'none'; } };

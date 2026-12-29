@@ -300,6 +300,7 @@
     if (cur().fight && cur().fight.hands) { renderHand(rolled); return; }   // v1.70.0
     var s = cur(), f = s.fight, items = [], tray = $('tray');
     var step = ui.T ? ui.TUT[ui.tutStep] : null, endBtn = $('end');
+    if (window.DiceRoll3D) DiceRoll3D.stop();   // v1.260.0 a tumble still running: the new tray shows at once
     if (ui.T && !ui.tutRolled) {
       for (var g = 0; g < f.dice.length; g++) items.push('<span class="die-gap"></span>');
       tray.innerHTML = items.join('');
@@ -336,6 +337,8 @@
     if (pk) { var pr = pk.getBoundingClientRect(), vw = document.documentElement.clientWidth, sh = pr.left < 6 ? 6 - pr.left : pr.right > vw - 6 ? vw - 6 - pr.right : 0; if (sh) pk.style.setProperty('--px', Math.round(sh) + 'px'); }
     tray.classList.toggle('rolled', !!rolled && fxOn());
     tray.classList.toggle('rr', !!ui.rr);
+    // v1.260.0 the dice tumble in as cubes (dice-roll3d.js); the Mage's triangle d4 keeps its CSS drop.
+    if (rolled && window.DiceRoll3D) DiceRoll3D.play(tray.querySelectorAll('.die:not(.lift)'));
     renderReroll();
   }
   // Foe dice round 2: the Sentry Die, last in the row (a d4, hatched, a shield badge); foe dice only. Tap it, then a foe die.
