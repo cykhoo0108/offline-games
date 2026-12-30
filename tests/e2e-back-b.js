@@ -26,4 +26,14 @@ module.exports = [
   { id: 'tile', name: 'guide', url: 'games/tile/index.html',
     reach: async (page) => { await page.click('#new'); await page.waitForSelector('#play.on'); },
     landed: async (page) => vis(page, '#cover.on') },
+  { id: 'seabattle', name: 'setup', url: 'games/seabattle/index.html',
+    reach: async (page) => { await page.click('#start'); await page.waitForSelector('#ready'); },
+    landed: async (page) => vis(page, '#chooser') },
+  { id: 'seabattle', name: 'battle', url: 'games/seabattle/index.html',
+    init: async (page) => { await page.evaluate(() => { localStorage.setItem('og.seabattle.settings', JSON.stringify({ mode: 'classic', opp: 'cpu', cpu: 'easy' })); }); },
+    reach: async (page) => { await page.click('#start'); await page.click('#random'); await page.click('#ready'); await page.waitForSelector('.sea-target'); },
+    landed: async (page) => await vis(page, '#chooser') && await page.evaluate(() => { const g = JSON.parse(localStorage.getItem('og.seabattle.v1') || 'null'); return !!g && g.phase === 'setup'; }) },   // asked (the runner accepts), then a new game
+  { id: 'kingdoms', name: 'turn', url: 'games/kingdoms/index.html',
+    reach: async (page) => { await page.click('#start'); await page.waitForSelector('#hud'); },
+    landed: async (page) => vis(page, '#chooser') },
 ];

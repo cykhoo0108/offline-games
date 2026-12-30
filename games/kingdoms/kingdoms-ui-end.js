@@ -28,7 +28,7 @@
     save();
   }
   function showOver(fresh) {
-    kg.screen = 'over'; kg.viewer = -1; kg.sel = null; kg.aim = -1; kg.vis = null;
+    kg.screen = 'over'; kg.viewer = -1; kg.sel = null; kg.aim = -1; kg.vis = null; priv.backOn();
     var w = kg.st.winner, a = K.score(kg.st, 0), b = K.score(kg.st, 1);
     var why = kg.st.reason === 'capital' ? 'Took ' + Ps(1 - w, true) + ' capital on turn ' + kg.st.round + '.'
       : kg.st.reason === 'cities' ? 'Took all of ' + Ps(1 - w, true) + ' cities on turn ' + kg.st.round + '.'

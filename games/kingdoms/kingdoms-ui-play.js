@@ -16,7 +16,7 @@
   function cpuTurn() { return priv.cpuTurn.apply(this, arguments); }   // in a later part
   function showOver() { return priv.showOver.apply(this, arguments); }   // in a later part
   priv.after = after; priv.closeTechs = closeTechs; priv.keepInView = keepInView; priv.selUnit = selUnit;
-  priv.showNew = showNew; priv.startTurn = startTurn; priv.setBand = setBand; priv.refreshVis = refreshVis; priv.say = say;
+  priv.backOn = backOn; priv.showNew = showNew; priv.startTurn = startTurn; priv.setBand = setBand; priv.refreshVis = refreshVis; priv.say = say;
   // ---------- input on the map: tap, drag to pan, pinch / wheel to zoom, double tap to centre ----------
   var ptrs = {}, drag = null, pinch = null, lastTap = { t: 0, i: -1 };
   function bindMap() {
@@ -376,6 +376,8 @@
   }
   function showNew() {
     kg.screen = 'new';
+    if (window.OGBack) OGBack.clear();   // the game's home: Exit
+    kg.box = kg.canvas = kg.ctx = kg.mini = kg.mctx = kg.fxSpot = null; kg.vis = null;   // the map leaves the page (as on the cover): its ResizeObserver stops drawing
     var c = readSet();
     setBand(-1, 'New game');
     pauseBtn.hidden = true;
@@ -425,7 +427,7 @@
   }
   // The play screen for player p.
   function startTurn(p, fresh, pass) {
-    kg.screen = 'play'; kg.viewer = p; kg.sel = null; kg.aim = -1; kg.cur = -1;
+    kg.screen = 'play'; kg.viewer = p; kg.sel = null; kg.aim = -1; kg.cur = -1; backOn();
     refreshVis();
     setBand(p, Ps(p) + ' turn');
     stage.innerHTML = '<div class="hud" id="hud"></div>' +
@@ -487,6 +489,14 @@
   function onResign() {
     if (!window.confirm(kg.st.cpu ? 'Resign this game? The computer wins.' : P(kg.viewer) + ': resign this game? ' + P(1 - kg.viewer) + ' wins.')) return;
     K.resign(kg.st, kg.viewer); finish(); save(); showOver(true);
+  }
+  // A turn and the end: the header's Back (and the phone's back) goes up to New game. A game in progress cannot wait
+  // there, so it asks first, as New game does; Cancel stays and keeps Back armed. Esc stays the game's (Pause).
+  function backOn() { if (window.OGBack) OGBack.set(leaveGame, { esc: false }); }
+  function leaveGame() {
+    if (kg.st && kg.st.phase === 'play' && !window.confirm('Leave this game? It will be lost.')) { backOn(); return; }
+    if (kg.st && kg.st.phase === 'play') { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+    kg.st = null; showNew();
   }
   function onNew() {
     if (kg.st && kg.st.phase === 'play' && !window.confirm('Start a new game? This game will be lost.')) return;
