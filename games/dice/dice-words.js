@@ -656,7 +656,7 @@
     "The 1st shot each turn, if a 1 or 2, also blocks 1.":"1st shot a turn, {d1-2}: +1 {shield}",
     "A 1–2 shot: 50% to give the foe Corrode 1 (stacks).":"Shot of {d1-2}: 50% foe {corrode}+1 (stacks)",
     "A 4 shot: 25% to Duck one hit of the next move.":"Shot of {d4}: 25% to Duck 1 hit of the next move",
-    "An aimed die on the Short Bow deals 1 more.":"Aimed die on the Short Bow: +1 {fist}",
+    "An aimed die on the Short Bow deals 1 more. With threats on, +1 max health for each threat point.":"Aimed die on the Short Bow: +1 {fist} · threats on: +1 {maxhp} a threat point",
     "A 3-die shot deals 1 more.":"3-die shot: +1 {fist}",
     "A 3-die shot deals 2 more again.":"3-die shot: +2 {fist} more",
     "The 1st die of a shot deals 1 more.":"1st die of a shot: +1 {fist}",

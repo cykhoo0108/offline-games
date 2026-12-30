@@ -212,3 +212,18 @@ test('v1.243.1 Deep Rage on a threat run: a foe hit of D.FURY_BIG_AT or more pas
   assert.equal(go(['w-start'], all, 0).fury, Math.min(3, b.x), 'no Deep Rage: 1 a hit');
   assert.equal(go(['w-start', 'w-max'], all, 99).fury, Math.min(4, b.x), 'all blocked: 1 a hit');
 });
+
+test('v1.299.0 Calm Shot (Short Bow tree): +1 max health a threat point, on a level 3 threat run only', () => {
+  const all = {}; M.THREATS.forEach((x) => { all[x.id] = x.ranks; });
+  const run = (own, thr, lv, w) => M.apply(D.newRun('R' + lv + (w || 'AS') + 'N-00001'), own, thr);
+  const base = run([], null, 3).maxHp, calm = ['short-b3'];
+  assert.equal(M.node('short-b3').name, 'Calm Shot');
+  assert.equal(M.MAX_PTS, 23);
+  assert.equal(run(calm, null, 3).maxHp, base, 'no threats: none');
+  assert.equal(run(calm, all, 3).maxHp, base + 23, 'every threat: +23');
+  assert.equal(run(calm, all, 3).hp, base + 23);
+  assert.equal(run(calm, { hp: 1 }, 3).maxHp, base + 1, '1 point: +1');
+  assert.equal(run([], all, 3).maxHp, base, 'no Calm Shot: none');
+  assert.equal(run(calm, all, 0).maxHp, base, 'level 0: threats do not apply');
+  assert.equal(run(calm, all, 3, 'AA').maxHp, run([], all, 3, 'AA').maxHp, 'another bow: none');
+});

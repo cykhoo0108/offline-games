@@ -55,7 +55,7 @@
         ['Rising Shots', { at: 6, atAdd: 1 }, 'A shot of 6 deals 1 more.']],
       ['Skirmish', ['Hit and Run', { blk1: 1, blk1Lo: 2 }, 'The 1st shot each turn, if a 1 or 2, also blocks 1.'],
         ['Barbs', { barbs: 50 }, 'A 1\u20132 shot: 50% to give the foe Corrode 1 (stacks).'], ['Sidestep', { duck4: 25 }, 'A 4 shot: 25% to Duck one hit of the next move.'],
-        ['Calm Shot', { aim: 1 }, 'An aimed die on the Short Bow deals 1 more.']]
+        ['Calm Shot', { aim: 1, hpThr: 1 }, 'An aimed die on the Short Bow deals 1 more. With threats on, +1 max health for each threat point.']]   // v1.299.0 hpThr (M.apply): full L3 + all threats (23 points) 0.5 -> 14.5 (in the Archer tree: Acid Bow 5 -> 42; no threats: no change)
     ],
     longbow: [
       ['Big Draw', ['Heavy String', { full: 1 }, 'A 3-die shot deals 1 more.'],

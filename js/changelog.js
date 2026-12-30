@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.299.0', date: '2026-12-31', items: [
+      { g: ['dice'], np: 1, h: 'Short Bow: Calm Shot on threat runs', t: 'Pip Climb: the Short Bow box Calm Shot also gives +1 max health for each threat point you pick (23 with every threat). Runs with no threats: no change.' }
+    ] },
     { version: 'v1.298.0', date: '2026-12-31', items: [
       { g: ['dice'], np: 1, h: 'Tower Shield and Oak Well tuned', t: 'Pip Climb: Bulwark blocks 2 more, Fortress keeps up to 14. Tower Shield ++ now just takes a 3 too. At level 3, Oak Well- gives 2 less mana a die.' }
     ] },
@@ -43,12 +46,6 @@
     ] },
     { version: 'v1.288.0', date: '2026-12-30', items: [
       { g: ['pipfarm'], h: 'Pip Farm: a bold new look', t: 'Pip Farm has new art. Bright crops, a pink barn, bold outlines. Each crop stage has its own colour, so you see how far it grew. Your farm and save stay the same.' }
-    ] },
-    { version: 'v1.287.0', date: '2026-12-30', items: [
-      { g: ['pippicnic'], h: 'Picnic: a tray to dig', t: 'Pip Picnic: the tray is one grid now. Tap any open tile: one in the top row, or next to an empty cell that reaches the top. Taking it opens the tiles behind.' },
-      { g: ['pippicnic'], h: '24 picnics in 4 Worlds', t: 'Pip Picnic: 16 new pictures, 24 levels in Meadow, Beach, Forest and Night picnic. Clear 4 levels to open the next World, and earn up to 3 stars a level.' },
-      { g: ['pippicnic'], h: 'Rocks, ice, locks and more', t: 'Pip Picnic: new tray parts. Rocks, ? tiles, ice, locks with keys, linked pairs, and a blanket that gives you a spare slot.' },
-      { g: ['pippicnic'], np: 1, h: 'Clearer picnic colours', t: 'Pip Picnic: one set of 13 colours that are easy to tell apart. No more brown next to light brown. Levels you cleared stay cleared.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
