@@ -51,7 +51,7 @@
       <div id="themes"></div>
       <form class="code-row" id="code-form" autocomplete="off">
         <label for="code-in">Play a code</label>
-        <input id="code-in" type="text" inputmode="text" placeholder="park-0123" maxlength="16" spellcheck="false" autocapitalize="off">
+        <input id="code-in" type="text" inputmode="text" placeholder="park-0123" maxlength="20" spellcheck="false" autocapitalize="off">
         <button class="btn" type="submit">Play</button>
         <span class="muted" id="code-msg" aria-live="polite"></span>
       </form>
@@ -62,8 +62,9 @@
         <p>The two pictures are almost the same. Find each thing that is different and tap it, in either picture.</p>
         <p>A found difference gets a circle in both pictures. Something can be gone, moved, a new colour, a new size or flipped. A moved thing counts once: tap either spot.</p>
         <p>A tap where nothing changed adds 5 seconds. <b>Hint</b> rings a part of the picture to look in, and adds 20 seconds.</p>
-        <p><b>Ink Sketch</b> pictures are in colour, with 5 to 7 differences. <b>Halftone Line</b> pictures are one ink and dot shades, with 5 or 6 smaller differences: a bit harder.</p>
-        <p class="muted">Finish within par for 3 stars, within twice par for 2. Each theme has 9999 pictures, played in order; a code such as park-0123 opens any one. There is a new Daily each day. Pause hides the pictures.</p>
+        <p>A <b>puzzle</b> is one theme in one look, with 8 pictures. Clear all 8 to finish it. Pick a look, then a puzzle, in <b>Pictures</b>.</p>
+        <p>Seven looks: <b>Ink Sketch</b>, <b>Halftone Line</b> (one ink and dot shades: a bit harder), <b>Flat</b>, <b>Outlined Cartoon</b>, <b>Bold Pop</b>, <b>Line Interior</b> (5 or 6 differences) and <b>Flat with Black</b>.</p>
+        <p class="muted">Finish within par for 3 stars, within twice par for 2. A code such as park-0123 (or park-0123-fl in another look) opens any of 9999 pictures. There is a new Daily each day. Pause hides the pictures.</p>
       </div>
     </details>
     <p class="hint">Keys: H hint, P pauses, Esc resumes.</p>
@@ -91,8 +92,16 @@
   <script defer src="../../js/fx.js"></script>
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="../../js/vendor/rough.min.js"></script>
+  <script defer src="spotdiff-looks.js"></script>
+  <script defer src="spotdiff-puzzles.js"></script>
   <script defer src="spotdiff.js"></script>
   <script defer src="spotdiff-art.js"></script>
+  <script defer src="spotdiff-lookkit.js"></script>
+  <script defer src="looks/fl.js"></script>
+  <script defer src="looks/oc.js"></script>
+  <script defer src="looks/bp.js"></script>
+  <script defer src="looks/li.js"></script>
+  <script defer src="looks/fb.js"></script>
   <script defer src="art/bedroom.js"></script>
   <script defer src="art/classroom.js"></script>
   <script defer src="art/farm.js"></script>
@@ -101,6 +110,8 @@
   <script defer src="art/campsite.js"></script>
   <script defer src="art/snow.js"></script>
   <script defer src="art/aquarium.js"></script>
+  <script defer src="spotdiff-cardbg.js"></script>
+  <script defer src="spotdiff-list.js"></script>
   <script defer src="spotdiff-ui.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>

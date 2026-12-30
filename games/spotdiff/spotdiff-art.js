@@ -196,18 +196,24 @@
   };
 
   // ---- whole pictures ----
+  // A new look (spotdiff-lookkit.js) or one of the two Rough.js looks.
+  function kitFor(style, seed, s, bg) {
+    var LKit = root.SpotDiffLookKit;
+    return LKit && LKit.RULES[style] ? LKit.Kit(style, seed, s, bg) : Kit(style, seed, s);
+  }
   function itemSVG(style, it) {
-    var S = Kit(style, it.seed, it.s);
+    var S = kitFor(style, it.seed, it.s);
     D[it.kind](S, it.col);
     var sx = it.flip ? -it.s : it.s;
     return '<g transform="translate(' + it.x.toFixed(1) + ' ' + it.y.toFixed(1) + ') scale(' + sx.toFixed(3) + ' ' + it.s.toFixed(3) + ')">' + S.end() + '</g>';
   }
   var bgCache = {};
-  function bgSVG(theme) {
-    if (bgCache[theme]) return bgCache[theme];
-    var th = SD.THEMES[theme], S = Kit(th.style, 4242 + th.salt, 1);
+  function bgSVG(theme, style) {
+    var th = SD.THEMES[theme], key = theme + ' ' + (style = style || th.style);
+    if (bgCache[key]) return bgCache[key];
+    var S = kitFor(style, 4242 + th.salt, 1, true);
     BG[theme](S);
-    return (bgCache[theme] = S.end());
+    return (bgCache[key] = S.end());
   }
   // The found circles (hidden until found): one group per difference, a moved thing has two.
   function ringsSVG(level) {
@@ -224,15 +230,17 @@
   }
   // One picture: 'L' (the first) or 'R' (the changed one).
   function panelSVG(level, side, label) {
-    var th = SD.THEMES[level.theme], items = side === 'L' ? level.left : level.right;
-    var art = bgSVG(level.theme) + items.map(function (it) { return itemSVG(th.style, it); }).join('');
-    var wob = th.style === 'ht' ? ' filter="url(#sd-wob)"' : '';
-    return '<svg class="sc st-' + th.style + '" viewBox="0 0 ' + SD.W + ' ' + SD.H + '" role="img" aria-label="' + label + '" data-side="' + side + '">' +
-      '<g' + wob + '>' + art + '</g><g class="rings">' + ringsSVG(level) + '</g><g class="marks"></g></svg>';
+    var st = level.style, items = side === 'L' ? level.left : level.right, L = root.SpotDiffLooks.LOOKS[st];
+    var art = bgSVG(level.theme, st) + items.map(function (it) { return itemSVG(st, it); }).join('');
+    var wob = st === 'ht' ? ' filter="url(#sd-wob)"' : '';
+    // A new look paints its own light paper, so it stays light in dark mode.
+    var paper = L ? '<rect width="' + SD.W + '" height="' + SD.H + '" fill="' + L.hex.wall + '"/>' : '';
+    return '<svg class="sc st-' + st + (L ? ' st-new' : '') + '" viewBox="0 0 ' + SD.W + ' ' + SD.H + '" role="img" aria-label="' + label + '" data-side="' + side + '">' +
+      '<g' + wob + '>' + paper + art + '</g><g class="rings">' + ringsSVG(level) + '</g><g class="marks"></g></svg>';
   }
 
   // P: the shape helpers, for the theme files in art/ (each adds its kinds to D and its backdrop to BG).
-  var Art = { D: D, BG: BG, P: { R: R, T: T, arc: arc, RR: RR, star: star, leaf: leaf }, panelSVG: panelSVG, itemSVG: itemSVG };
+  var Art = { D: D, BG: BG, bgSVG: bgSVG, P: { R: R, T: T, arc: arc, RR: RR, star: star, leaf: leaf }, panelSVG: panelSVG, itemSVG: itemSVG };
   if (typeof module !== 'undefined' && module.exports) module.exports = Art;
   else root.SpotDiffArt = Art;
 })(this);

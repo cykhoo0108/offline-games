@@ -52,7 +52,12 @@
 svg.sc { display: block; width: 100%; height: auto; border: 2px solid var(--fg); border-radius: 2px; cursor: crosshair; touch-action: manipulation; }
 svg.st-ink { background: var(--sd-wall); }
 svg.st-ht { background: var(--sd-paper); }
-.sc path { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+/* the Rough.js looks drawn on a theme of the other look (codes such as beach-0001-ink) */
+.st-ink .f-p { fill: var(--sd-white); } .st-ink .f-l { fill: var(--sd-woodl); } .st-ink .f-m { fill: var(--sd-metal); } .st-ink .f-k { fill: var(--sd-dark); }
+.st-ink path, .st-ht path { fill: none; stroke: none; }
+.sc path, .sc ellipse { stroke-linecap: round; stroke-linejoin: round; }
+/* the new looks write their colours on each shape (light pictures in dark mode too) */
+.sc .hit path { fill: none; }
 .sc .f-K { fill: var(--sd-ink); } .sc .s-K { stroke: var(--sd-ink); }
 .st-ht .f-K { fill: var(--sd-htink); } .st-ht .s-K { stroke: var(--sd-htink); }
 .sc .f-P { fill: var(--sd-paper); } .sc .f-HL { fill: url(#sd-htl); } .sc .f-HM { fill: url(#sd-htm); }
@@ -119,6 +124,42 @@ svg.st-ht { background: var(--sd-paper); }
 .thb b { font-family: var(--serif); font-size: 1.05rem; }
 .thb small { font-size: .75rem; color: var(--muted); }
 .thb.cur { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.thb { position: relative; }
+.thb .tick { position: absolute; top: 4px; right: 8px; font-weight: 700; color: var(--sd-found); }
+.thb.done small { color: var(--fg); }
+/* themed cards (spotdiff-cardbg.js): a light strip of the theme; the words on a pale band. The art is light in
+   both app themes, so the words are dark in both (contrast checked in tests/logic-spotdiff-looks.test.js). */
+.thb.bg { overflow: hidden; min-height: 64px; justify-content: flex-start; padding: 0; background: #fbfaf7; border-color: #c8c4bb; }
+.thb.bg .thbg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.thb.bg .lbl {
+  position: relative; display: flex; flex-direction: column; gap: 1px; margin: 5px 6px; padding: 2px 7px 3px;
+  max-width: calc(100% - 12px); box-sizing: border-box; border-radius: 6px; background: rgba(255, 255, 255, .88);
+}
+.thb.bg b { color: #1d1a18; }
+.thb.bg small, .thb.bg.done small { color: #4a4540; }
+.thb.bg .tick { z-index: 1; top: 6px; background: rgba(255, 255, 255, .88); border-radius: 50%; width: 20px; height: 20px; text-align: center; line-height: 20px; color: #1a7f45; }
+.thb.bg.cur { border-color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); }
+.thb.bg:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+/* look chips: one row that scrolls sideways on a narrow phone */
+.lk-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 1px 8px; scrollbar-width: thin; }
+.lk-chip {
+  flex: none; min-height: 44px; padding: 4px 12px; font: inherit; font-size: .9rem; font-weight: 700; color: var(--fg);
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.lk-chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* the current puzzle: 12 numbered cells with stars */
+.pz-cur h3 { margin: 2px 0 6px; font-size: .9rem; }
+.pz-cur h3 .muted { font-weight: 400; }
+.pz-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-bottom: 8px; }
+.pz-cell {
+  min-height: 44px; padding: 2px 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+}
+.pz-cell b { font-family: var(--serif); font-size: .95rem; line-height: 1.1; }
+.pz-cell small { font-size: var(--fs-min); letter-spacing: -.05em; min-height: .8rem; color: var(--muted); }
+.pz-cell.clr { border-color: var(--sd-found); }
+.pz-cell.clr small { color: var(--fg); }
+.pz-cell.cur { box-shadow: inset 0 0 0 2px var(--fg); }
 .code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0 12px; }
 .code-row label { font-size: .9rem; font-weight: 700; }
 .code-row input {
