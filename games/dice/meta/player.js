@@ -335,6 +335,9 @@
     // v1.32.0 weapon tree: perks for this run's weapon (s.wt). A curse node takes the weapon's curse away.
     var w = M.wperks(own, s.weapon);
     if (w) s.wt = w; else delete s.wt;
+    // v1.299.0 Calm Shot (Short Bow tree): + hpThr max health for each threat point (every threat: 23) on a threat run.
+    var ht = w && w.hpThr ? w.hpThr * M.threatPts(t) : 0;   // t is {} below level 3
+    if (ht) { s.maxHp += ht; s.hp += ht; }
     if (w && s.arts) s.arts = s.arts.filter(function (a) { return !((a === 'crank' && w.nocrank) || (a === 'plate' && w.noplate) || (a === 'blood' && w.noBlood)); });
     s.thr = M.threats(t);
     s.thrPick = s.thr ? t : null;
@@ -349,9 +352,6 @@
     }
     if (p) {
       if (p.hp) { s.maxHp += p.hp; s.hp += p.hp; }
-      // v1.299.0 Light Boots II: + hpThr max health for each threat point (every threat: 23).
-      var ht = p.hpThr && s.thr ? p.hpThr * M.threatPts(t) : 0;
-      if (ht) { s.maxHp += ht; s.hp += ht; }
       if (p.gold) s.gold += p.gold;
       if (p.wup && D.locked(s, 0)) delete s.gear[0].dn;   // v1.33.0: 'starts +' boxes start at base (then + and ++)
     }

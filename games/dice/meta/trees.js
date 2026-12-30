@@ -121,7 +121,7 @@
     { id: 'a-cap', tree: 'archer', br: 'A', tier: 1, row: 3, name: 'Opening Shot I', cost: R[3], req: [], any: ['a-up', 'a-two'], fx: { first: 1 }, text: 'Your first bow shot in each fight deals 1 more.' },   // v1.66.0: 2 in all (was 4)
     { id: 'a-cap2', tree: 'archer', br: 'A', tier: 3, row: 4, name: 'Opening Shot II', cost: R[5], req: ['a-cap'], fx: { first: 1 }, text: 'Your first bow shot in each fight deals 1 more again.' },
     { id: 'a-hp', tree: 'archer', br: 'B', tier: 1, row: 0, name: 'Light Boots I', cost: R[0], req: [], fx: { hp: 1 }, text: '+1 max health.' },
-    { id: 'a-hp2', tree: 'archer', br: 'B', tier: 1, row: 1, name: 'Light Boots II', cost: R[1], req: ['a-hp'], fx: { hp: 1, hpThr: 1 }, text: '+1 max health more. With threats on, +1 more for each threat point.' },   // v1.299.0 hpThr (M.apply): full L3 + all threats (23 points) Short Bow 0.5 -> 14.5 (no threats: no change)
+    { id: 'a-hp2', tree: 'archer', br: 'B', tier: 1, row: 1, name: 'Light Boots II', cost: R[1], req: ['a-hp'], fx: { hp: 1 }, text: '+1 max health more.' },
     { id: 'a-duck', tree: 'archer', br: 'B', tier: 1, row: 1, name: 'Low Duck', cost: R[1], req: ['a-hp'], fx: { duck: 1 }, text: 'Duck also blocks 1 more.' },
     { id: 'a-qd', tree: 'archer', br: 'B', tier: 2, row: 2, pick: 'a-b', name: 'First Snare', cost: R[2], req: ['a-hp2'], fx: { startWeak: 1 }, text: 'Each fight starts with the foe Dazed 1.' },   // v1.37.0 (issue #7): was Deep Duck; id kept for saves
     { id: 'a-qt', tree: 'archer', br: 'B', tier: 2, row: 2, pick: 'a-b', name: 'Quick Trap', cost: R[2], req: ['a-hp2'], fx: { trapCool: 1 }, text: 'Trap rests 1 turn less.' },

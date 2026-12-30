@@ -12,9 +12,9 @@ in the menu footer):
 ## v1.299.0
 
 - Pip Climb balance 3 (it_6c10035c; report: offline-apps-design/reviews/pipclimb-tune3-2026-12-31/REPORT.md). Game-only.
-  - Archer tree, Light Boots II (`a-hp2`): also +1 max health for each threat point (`fx.hpThr`, `M.apply`; 23 at every
-    threat). No threats: no change. Bot, Short Bow full L3 + all threats 0.5 -> 14.5 (200 codes); full L3 and empty
-    tree unchanged. Text: tree box, icon text, What's new.
+  - Short Bow tree, Calm Shot (`short-b3`): also +1 max health for each threat point (`fx.hpThr`, `M.apply`; 23 at
+    every threat). No threats: no change. Bot, Short Bow full L3 + all threats 0.5 -> 14.5 (200 codes); full L3 and
+    empty tree unchanged. Text: tree box, icon text, What's new; test in `logic-dicetree2`.
 
 ## v1.298.0
 

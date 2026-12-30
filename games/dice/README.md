@@ -1526,14 +1526,16 @@ The user unlocked Sidestep (was the user's 30%). Short Bow, full L3, forced pick
 
 The bot's free pick is Barbs, so the free pick and the Archer max-threat mean (7.25) do not move. Barbs 50% unchanged.
 
-## Archer: Light Boots II on threat runs (v1.299.0)
+## Short Bow: Calm Shot on threat runs (v1.299.0)
 
 it_6c10035c (`offline-apps-design/reviews/pipclimb-tune3-2026-12-31/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.
-- **Light Boots II** (`a-hp2`, Archer tree): `{ hp: 1, hpThr: 1 }`. `M.apply` adds `hpThr` x the run's threat points
-  (`M.threatPts`) to max health and health when the run has threats (23 at every threat; 1 point: +1). Plain runs and
-  an empty tree play as before. Short Bow full L3 + all threats 0.5 -> 14.5 (200 codes); full L3 85.2 (500) unchanged.
+- **Calm Shot** (`short-b3`, Short Bow tree, Skirmish capstone): `{ aim: 1, hpThr: 1 }`. `M.apply` adds `hpThr` x the
+  run's threat points (`M.threatPts`) to max health and health (23 at every threat; 1 point: +1; below level 3: 0).
+  Plain runs and an empty tree play as before. Short Bow full L3 + all threats 0.5 -> 14.5 (200 codes); full L3 85.2
+  (500) unchanged.
 - Why this lever: Short Bow threat runs die early (106 of 200 on floor 1). Flat health also lifted plain L3 past 90
-  (tune 2: +8 = 91.6); health tied to threats moves only the threat row. Per point, so a 1-point run gains 1.
+  (tune 2: +8 = 91.6); health tied to threat points moves only the threat row. In the Archer class tree (Light Boots
+  II) it lifted the Acid Bow at max threats from 5 to 42, so it sits in the Short Bow tree.
 
 ## Tower Shield trade, Oak Well- at level 3 (v1.298.0)
 
