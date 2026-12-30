@@ -1,4 +1,4 @@
-// Pip Town buildings and sky in the Bold Pop look (v1.291.0, offline-apps-design/new-ideas/art-restyle/pip-town/
+// Pip Town buildings and sky in the Bold Pop look (v1.295.0, offline-apps-design/new-ideas/art-restyle/pip-town/
 // DESIGN.md; style ideas from MengTo/Skills illustration-bold-pop, MIT, no code or images). Inline SVG strings only, no
 // rules. Every shape wears one thick navy line and sits on a solid navy block stepped down-right; flat bright fills;
 // navy hatching on the right (shade) band. No ids, patterns or clip paths: the hatch is cut to each shape here, so 40

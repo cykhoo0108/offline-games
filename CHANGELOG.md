@@ -9,7 +9,7 @@ in the menu footer):
 
 
 
-## v1.291.0
+## v1.295.0
 
 Art restyle (it_c9e33396, soft pass it_45ddb084; design, mocks and shots: offline-apps-design/new-ideas/art-restyle/
 pip-town/). Shared files: ships in the night batch.
@@ -45,6 +45,16 @@ Night batch 2026-12-30 (it_42fabc6e; report offline-apps-design/reviews/night-ba
   navy rings and dots, to match the live Pip Farm.
 - `tests/e2e-facetoface.js`: since v1.285.0 a Five Moves card tap opens the big card; the hint toast is now checked on a
   board tap (it failed on v1.290.0).
+
+## v1.292.0
+
+- Spot the Difference: the puzzle picker moved to the top (it_543e5134; report: offline-apps-design/new-ideas/spotdiff-picker-top/).
+  Game-only. v1.291.0 is kept for the night batch.
+  - The name box in the top bar is now the Puzzles button (look, theme and picture, with a down arrow). It opens a
+    Puzzles sheet that drops over the pictures, so the board never moves: look chips, the current puzzle's 8
+    pictures, the 16 themed puzzle cards and the code row.
+  - The start panel has Pick a puzzle, which opens the same sheet. The old Pictures box under the board is gone.
+  - Opening the sheet in play pauses. Esc, the X or a tap outside closes it; focus goes back to the button.
 
 ## v1.290.0
 

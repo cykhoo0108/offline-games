@@ -23,11 +23,26 @@
     <span></span>
   </header>
   <main class="sd" id="sd">
+    <div class="top-wrap">
     <div class="top">
-      <div class="score name"><small id="style-name">Ink Sketch</small><b id="lv">Kitchen</b><span class="tag" id="daily-tag" hidden>Daily</span></div>
+      <button class="score name pick" id="pick" type="button" aria-expanded="false" aria-controls="levels" aria-haspopup="dialog" title="Puzzles"><small><span id="style-name">Ink Sketch</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></small><b id="lv">Kitchen</b><span class="tag" id="daily-tag" hidden>Daily</span></button>
       <div class="score"><small>Found</small><b id="found">0/0</b></div>
       <div class="score"><small>Time</small><b id="time">00:00</b></div>
       <button id="pause" class="btn pause-btn" type="button" aria-pressed="false" aria-label="Pause" title="Pause (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button>
+    </div>
+    <div class="levels sheet" id="levels" role="dialog" aria-labelledby="levels-h" hidden>
+      <div class="sheet-head">
+        <h2 id="levels-h">Puzzles</h2> <span class="muted" id="levels-sum"></span>
+        <button class="btn sheet-x" id="levels-x" type="button" aria-label="Close puzzles"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="themes"></div>
+      <form class="code-row" id="code-form" autocomplete="off">
+        <label for="code-in">Play a code</label>
+        <input id="code-in" type="text" inputmode="text" placeholder="park-0123" maxlength="20" spellcheck="false" autocapitalize="off">
+        <button class="btn" type="submit">Play</button>
+        <span class="muted" id="code-msg" aria-live="polite"></span>
+      </form>
+    </div>
     </div>
     <div class="board-wrap no-zoom" id="wrap">
       <div class="pair" id="pair"></div>
@@ -38,6 +53,7 @@
         <div class="pn-row">
           <button id="go" class="btn primary" type="button"><span id="go-label">Start</span></button>
           <button id="again" class="btn" type="button" hidden>Play again</button>
+          <button id="pick2" class="btn" type="button" aria-controls="levels" hidden>Pick a puzzle</button>
         </div>
       </div>
     </div>
@@ -46,23 +62,13 @@
       <button class="btn" id="hint" type="button" title="Show where to look (H)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg> Hint <span class="muted">+20 s</span></button>
       <button class="btn" id="daily" type="button"><span class="tag">Daily</span> <span id="daily-day"></span> <span id="daily-done" class="muted"></span></button>
     </div>
-    <details class="levels" id="levels">
-      <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> Pictures <span class="muted" id="levels-sum"></span></summary>
-      <div id="themes"></div>
-      <form class="code-row" id="code-form" autocomplete="off">
-        <label for="code-in">Play a code</label>
-        <input id="code-in" type="text" inputmode="text" placeholder="park-0123" maxlength="20" spellcheck="false" autocapitalize="off">
-        <button class="btn" type="submit">Play</button>
-        <span class="muted" id="code-msg" aria-live="polite"></span>
-      </form>
-    </details>
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
         <p>The two pictures are almost the same. Find each thing that is different and tap it, in either picture.</p>
         <p>A found difference gets a circle in both pictures. Something can be gone, moved, a new colour, a new size or flipped. A moved thing counts once: tap either spot.</p>
         <p>A tap where nothing changed adds 5 seconds. <b>Hint</b> rings a part of the picture to look in, and adds 20 seconds.</p>
-        <p>A <b>puzzle</b> is one theme in one look, with 8 pictures. Clear all 8 to finish it. Pick a look, then a puzzle, in <b>Pictures</b>.</p>
+        <p>A <b>puzzle</b> is one theme in one look, with 8 pictures. Clear all 8 to finish it. Tap the puzzle name at the top (or <b>Pick a puzzle</b>) to choose a look, then a puzzle.</p>
         <p>Seven looks: <b>Ink Sketch</b>, <b>Halftone Line</b> (one ink and dot shades: a bit harder), <b>Flat</b>, <b>Outlined Cartoon</b>, <b>Bold Pop</b>, <b>Line Interior</b> (5 or 6 differences) and <b>Flat with Black</b>.</p>
         <p class="muted">Finish within par for 3 stars, within twice par for 2. A code such as park-0123 (or park-0123-fl in another look) opens any of 9999 pictures. There is a new Daily each day. Pause hides the pictures.</p>
       </div>

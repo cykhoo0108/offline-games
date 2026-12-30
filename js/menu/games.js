@@ -48,7 +48,7 @@
       open: function (get) {
         var s = get('og.spotdiff.v1'), c = s && s.cur;
         if (!c || typeof c.code !== 'string' || !((c.found && c.found.length) || c.t >= 1000)) return null;
-        // v1.291.0 'park-0123-fl' (a theme in another look) shows 'Park 123 Flat', not the raw look code.
+        // v1.295.0 'park-0123-fl' (a theme in another look) shows 'Park 123 Flat', not the raw look code.
         var m = /^([a-z]+)-(\d{4})(?:-([a-z]{2,3}))?$/.exec(c.code), lk = m && m[3] ? SPOT_LOOKS[m[3]] || m[3] : '';
         return { code: c.day ? 'Daily' : m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + (+m[2]) + (lk ? ' ' + lk : '') : c.code, time: mmss(c.t) };
       } },
