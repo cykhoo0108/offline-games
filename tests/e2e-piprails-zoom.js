@@ -3,6 +3,8 @@
 // the reachable stops), follows the line, keeps taps right (Normal preview + Confirm, Quick one tap), a drag pans and
 // places nothing, the pick survives a reload, a second tap shows the whole map. Called by tests/e2e-piprails.js once a
 // screen size; at 390x844 it also runs at 402x874 (iPhone 17 Pro).
+// v1.291 (review RAIL-1): zoomed, every ring is 44 px or more (the view is capped; at the cap an open end and
+// a stop it reaches stay in view).
 'use strict';
 const path = require('path');
 const Pick = require('./e2e-piprails-pick');
@@ -34,8 +36,14 @@ module.exports = async function zoom(p, t) {
   const view = () => p.evaluate(() => {
     const R = window.Rails, S = window.RailsUI.G.sheet, svg = document.getElementById('map'), v = svg.getAttribute('viewBox').split(' ').map(Number);
     const ids = R.ends(S).concat(R.moves(S).map((m) => m.to)), r = svg.getBoundingClientRect();
-    const inside = ids.every((id) => { const s = R.MAP.stops[id]; return s.x >= v[0] && s.x <= v[0] + v[2] && s.y >= v[1] && s.y <= v[1] + v[3]; });
-    return { v, full: window.RailsUI.viewBox(), inside, w: Math.round(r.width), h: Math.round(r.height), on: document.getElementById('p-zoom').getAttribute('aria-pressed') };
+    const isIn = (id) => { const s = R.MAP.stops[id]; return s.x >= v[0] && s.x <= v[0] + v[2] && s.y >= v[1] && s.y <= v[1] + v[3]; };
+    // v1.291 (RAIL-1): zoomed, rings are 44 px or more, so the view is at most r.width * 0.84 / 45 map units wide; at
+    // that cap the action may be wider than the view: then the line's open ends are in it and a pan shows the rest.
+    const capped = v[2] <= r.width * 0.84 / 45 + 0.01, ms = R.moves(S);
+    const inside = ids.every(isIn) || (capped && ms.some((m) => isIn(m.from) && isIn(m.to)));
+    // a ring's own width on screen, before its pop (the pop draws it 1.15-1.24 times as big)
+    const k = svg.getScreenCTM().a, ring = [...svg.querySelectorAll('circle.ring')].reduce((m, e) => Math.min(m, e.r.baseVal.value * 2 * k), 1e9);
+    return { v, full: window.RailsUI.viewBox(), inside, capped, ring, w: Math.round(r.width), h: Math.round(r.height), on: document.getElementById('p-zoom').getAttribute('aria-pressed') };
   });
   // tap the first ring whose middle is on the board (a pan may have moved some off it)
   async function tapRing(soft) {
@@ -69,6 +77,7 @@ module.exports = async function zoom(p, t) {
       await p.click('#p-zoom'); await sleep(400);
       const v1 = await view();
       check(v1.on === 'true' && v1.v[2] * v1.v[3] < 0.8 * v1.full[2] * v1.full[3] && v1.inside, `${tag} ${map}: Zoom shows the action ${JSON.stringify(v1.v.map((n) => +n.toFixed(2)))}`);
+      check(v1.ring >= 44, `${tag} ${map}: zoomed, every ring is ${v1.ring.toFixed(1)} px or more (>= 44, review RAIL-1)`);
       if (map !== 'my') check(Math.abs(v1.h - v0.h) <= 2 && v1.w >= v0.w, `${tag} ${map}: the zoomed board keeps its height, takes the width ${v0.w}x${v0.h} -> ${v1.w}x${v1.h}`);
       await shot('zoom-' + map); await fits(map + ' zoom');
       // Normal Click: a tap previews, Confirm places; the view follows
@@ -81,7 +90,7 @@ module.exports = async function zoom(p, t) {
       if (await card()) {
         await sleep(400);
         const v2 = await view();
-        check(v2.inside, `${tag} ${map} zoomed: the view follows the line`);
+        check(v2.inside && v2.ring >= 44, `${tag} ${map} zoomed: the view follows the line, rings ${v2.ring.toFixed(1)} px`);
         // a drag pans and places nothing (when the action needs the whole map there is nowhere to pan)
         const room = v2.v[2] * v2.v[3] < 0.95 * v2.full[2] * v2.full[3];
         const b = await p.$eval('#map', (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
