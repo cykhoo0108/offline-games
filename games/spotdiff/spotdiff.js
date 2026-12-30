@@ -244,7 +244,7 @@
       var cand = shuffle(rnd, items.filter(function (it) { return !used[it.id] && big(box(it)); }));
       for (var i = 0; i < cand.length; i++) {
         var it = cand[i], d = K[it.kind], b = box(it), df = { type: type, id: it.id }, rs;
-        if (type === 'flip' && !d.asym) continue;
+        if (type === 'flip' && (!d.asym || (style.noFlip && style.noFlip[it.kind]))) continue;
         if (type === 'recolour' && !d.col) continue;
         if (type === 'remove' || type === 'flip' || type === 'recolour') {
           rs = [ring(b)];

@@ -35,7 +35,19 @@
         metal: '#b7c0c9', p: '#ffffff', l: '#e7f2f7', m: '#97c8df', k: '#15202f' } }
   };
   var PALETTE = ['red', 'yellow', 'green', 'blue', 'teal', 'pink'];
-  Object.keys(LOOKS).forEach(function (k) { LOOKS[k].palette = PALETTE; LOOKS[k].isNew = 1; });
+  // Kinds that look almost the same flipped in a clean look (under 8% of the box changes; measured in the
+  // browser): they are never the flipped difference in that look.
+  var NO_FLIP = {
+    fl: 'alarm alien barn bird canoe clock dresser easel gauge guitar hangclock kite mirror nightlamp owl postbox pot satellite scale scarecrow suitcase ticketm toaster toolbox',
+    oc: 'alarm barn bird canoe clock dresser gauge guitar hangclock kite mirror nightlamp owl pot satellite scale suitcase ticketm toolbox',
+    bp: 'bird',
+    li: 'alarm alien barn bird canoe clock dresser easel gauge guitar hangclock kite mirror nightlamp owl pot satellite scale scarecrow suitcase ticketm toaster toolbox',
+    fb: 'alarm alien barn bird canoe clock dresser easel gauge guitar hangclock kite mirror nightlamp owl postbox pot pumpkin satellite scale scarecrow snowman suitcase ticketm toaster toolbox'
+  };
+  Object.keys(LOOKS).forEach(function (k) {
+    LOOKS[k].palette = PALETTE; LOOKS[k].noFlip = {};
+    NO_FLIP[k].split(' ').forEach(function (kind) { LOOKS[k].noFlip[kind] = 1; });
+  });
   var NEW_LOOKS = ['fl', 'oc', 'bp', 'li', 'fb'];
 
   // CIE76 colour distance between two #rrggbb colours.
