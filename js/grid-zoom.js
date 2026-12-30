@@ -192,13 +192,14 @@
       var bar = document.getElementById('sim-bar');
       var inBar = !!(bar && main.classList.contains('simulating'));
       var to = inBar ? bar : host;
+      if (!inBar && !host.isConnected) return;   // v1.291: a game that redraws its host puts the button back itself (Pip Hatchery)
       if (!to || btn.parentNode === to) return;
       if (inBar) bar.insertBefore(btn, bar.querySelector('.btn'));
       else host.insertBefore(btn, host.firstChild);
     }
     if (main && host && window.MutationObserver) new MutationObserver(follow).observe(main, { attributes: true, attributeFilter: ['class'] });
 
-    return { update: update, on: function () { return zoomed; }, natural: function () { return natural; }, reveal: reveal, set: set, view: view, btn: btn,
+    return { update: update, on: function () { return zoomed; }, natural: function () { return natural; }, reveal: reveal, set: set, view: view, btn: btn, tip: tip,
       pinched: function () { return Date.now() - pinched < 450; } };
   }
 

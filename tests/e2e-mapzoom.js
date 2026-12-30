@@ -75,6 +75,34 @@ const GAMES = [
       await h.drag(h.cdp, v.x + v.w / 2, v.y + v.h / 2, 70, 50);
       const c1 = await p.evaluate(() => { const P = window.AtlasUI.P; return [P.on, P.x, P.y].join(); });
       check(c1 === c0, `${tag} placing, a drag pans and leaves the shape where it was (${c0} -> ${c1})`);
+    } },
+  // Pip Hatchery, light only: the park day tour of tests/e2e-piphatchery.js (a path up from the Gate). A tap on the
+  // next square adds a tour step. Squares about 26 px at 320 and exits 14-29 px (review HATCH-1).
+  { id: 'piphatchery', lazy: true, cell: '#pn-park .cell',
+    prep: async (p) => {
+      const H = require('../games/piphatchery/piphatchery.js');
+      const G = H.newGame({ mode: 'solo', code: 'HATCH-4242', map: 'A' });
+      H.pickGoals(G, G.deal.goals.slice(0, 3));
+      const s = G.sheets[0];
+      s.P = 11;
+      [84, 74, 64, 54, 44, 34, 24, 14].forEach((i) => H.layPath(s, i));
+      H.buildAt(s, 'h', [52, 53]);
+      [13, 12, 2].forEach((i) => H.layPath(s, i));
+      G.phase = 'park'; G.r = 1; G.draft = null; G.cur = 0; s.rs = null; H.parkOpen(G);
+      await p.evaluate((g) => { localStorage.clear(); localStorage.setItem('og.piphatchery.v1', JSON.stringify({ v: 1, G: g, host: null, seen: null })); }, G);
+      await p.reload();
+      await p.click('#b-cont');
+      await p.click('#dy-tour');
+      await p.click('#tab-park');
+      await sleep(600);
+    },
+    reprep: async (p) => { if (await p.isVisible('#b-cont')) await p.click('#b-cont'); await p.click('#dy-tour'); await p.click('#tab-park'); await sleep(600); },
+    count: (p) => p.evaluate(() => (window.HatchUI.sel.tour || []).length),
+    target: async () => '#pn-park [data-cell="84"]',
+    after: async (p, check, tag, h) => {
+      const ex = await p.evaluate(() => [...document.querySelectorAll('#pn-park .pexit')].reduce((m, e) => { const b = e.getBoundingClientRect(); return Math.min(m, b.width, b.height); }, 1e9));
+      check(ex >= 44, `${tag} zoomed, every exit is ${ex.toFixed(1)} px or more (>= 44)`);
+      check((await h.look()).on, `${tag} still zoomed after the map was drawn again`);
     } }
 ];
 (async () => {
@@ -90,7 +118,7 @@ const GAMES = [
     if (process.env.MAPZOOM_DEBUG) p.on('console', (m) => console.log('  console: ' + m.text()));
     p.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${PORT}/`) && !r.url().startsWith('data:')) errors.push(G.id + ': outside request ' + r.url()); });
     await p.goto(BASE + 'games/' + G.id + '/');
-    await p.waitForSelector('.gz-btn', { state: 'attached' });
+    if (!G.lazy) await p.waitForSelector('.gz-btn', { state: 'attached' });
     await G.prep(p);
     await sleep(150);
     const cdp = await ctx.newCDPSession(p);
@@ -178,7 +206,7 @@ const GAMES = [
         if (G.after) await G.after(p, check, tag, { cdp, drag, look: () => look(p, G) });
         // reload keeps Zoom on
         await p.reload();
-        await p.waitForSelector('.gz-btn', { state: 'attached' });
+        if (!G.lazy) await p.waitForSelector('.gz-btn', { state: 'attached' });
         if (G.reprep) await G.reprep(p);
         await sleep(200);
         s = await look(p, G);

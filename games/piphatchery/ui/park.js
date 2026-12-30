@@ -79,18 +79,19 @@
   U.renderPark = function () {
     var s = U.me(), G = U.G, el = $('pn-park'), pl = U.placing(), h = '<h2 class="ph-h">Park <small>' + D.MAPS[s.map].name + '</small></h2>';
     if (G.phase === 'draft') { el.innerHTML = h + U.mapHTML(s, { read: true }); return; }
+    var map = '';
     if (touring()) {
       var route = U.sel.tour || ['b0'], ok = H.tourOk(s, route), v = H.tourValue(s, route), adj = H.graph(s);
       var next = [];
       for (var i = 0; i < N * N; i++) { var n = H.nodeOf(s, i); if (n && H.tourNext(s, route, n, adj)) next.push(i); }
       h += '<p class="say" aria-live="polite">Tour: tap from the Gate along paths. ' + (ok ? '+' + v.cheer + ' Cheers' + (v.exit >= 0 ? ' &middot; ends at Exit ' + D.EXITS[v.exit].v : '') : 'End at a building or an open exit.') + '</p>';
-      h += U.mapHTML(s, { tour: route, lit: next });
+      map = U.mapHTML(s, { tour: route, lit: next }); h += SLOT;
       h += '<div class="ctrl"><button class="btn" type="button" id="pk-best">Best tour</button><button class="btn" type="button" id="pk-clear">Clear</button></div>' +
         '<button class="btn primary confirm" type="button" id="pk-walk"' + (ok ? '' : ' disabled') + '>Walk this tour</button>';
     } else if (pl) {
       var gh = ghost(pl);
       h += '<p class="say" aria-live="polite">Place: <b>' + H.nameOf(pl.what) + '</b>. Tap the map, then Turn, Flip, Place.' + (gh.any ? '' : ' No room for it.') + '</p>';
-      h += U.mapHTML(s, { ghost: gh });
+      map = U.mapHTML(s, { ghost: gh }); h += SLOT;
       h += '<div class="ctrl"><button class="btn" type="button" id="pk-turn">' + Art.ic('turn', 18) + ' Turn</button><button class="btn" type="button" id="pk-flip">' + Art.ic('flip', 18) + ' Flip</button>' +
         '<button class="btn" type="button" id="pk-skip">' + (pl.pen ? 'Cancel' : 'Skip it') + '</button></div>' +
         '<button class="btn primary confirm" type="button" id="pk-place"' + (gh.ok ? '' : ' disabled') + '>Place it here</button>';
@@ -98,11 +99,41 @@
       var lit = [];
       if (laying()) s.g.forEach(function (x, i) { if (H.canPath(s.g, i)) lit.push(i); });
       h += '<p class="say" aria-live="polite">' + (laying() ? 'Tap a lit square to lay a path (' + s.P + ' left). Paths join at most 2.' : H.pathCount(s) + ' paths on the map.') + '</p>';
-      h += U.mapHTML(s, { lit: lit });
+      map = U.mapHTML(s, { lit: lit }); h += SLOT;
       if (dayTour()) h += '<button class="btn primary confirm" type="button" id="pk-trace">Trace the tour</button>';
     }
+    var keep = zoomEl ? [zoomEl.scrollLeft, zoomEl.scrollTop] : null;
     el.innerHTML = h;
+    putMap(el, map, keep);
   };
+
+  // Zoom (review HATCH-1, js/grid-zoom.js): squares under 44 px get a Zoom by the Park heading; zoomed they are 46 px
+  // and the exits 44 px, and the map pans (drag) inside its place; two fingers spread or pinch to zoom. The map lives
+  // in one box the zoom wraps (mapEl), put back in place after each draw, with its scroll kept.
+  var SLOT = '<div id="pk-slot"></div>', mapEl = null, zoomEl = null;
+  function zoomCell(on) {
+    mapEl.classList.toggle('pk-zoomed', on);
+    if (on) mapEl.style.setProperty('--cell', root.GridZoom.TARGET + 'px'); else mapEl.style.removeProperty('--cell');
+  }
+  function putMap(el, map, keep) {
+    var slot = el.querySelector('#pk-slot');
+    if (!slot) return;
+    if (!mapEl) {
+      mapEl = document.createElement('div');
+      mapEl.className = 'pk-map';
+      slot.parentNode.replaceChild(mapEl, slot);
+      U.zoom = root.GridZoom ? GridZoom.mount({ id: 'piphatchery', content: mapEl, cell: '.cell', apply: zoomCell, pinch: true,
+        host: el.querySelector('.ph-h'), sel: function () { return mapEl.querySelector('.cell.ghost'); } }) : null;
+      zoomEl = U.zoom ? U.zoom.view : null;
+    } else slot.parentNode.replaceChild(zoomEl || mapEl, slot);
+    mapEl.innerHTML = map;
+    if (!U.zoom) return;
+    var hd = el.querySelector('.ph-h');
+    if (hd && U.zoom.btn.parentNode !== hd) hd.appendChild(U.zoom.btn);
+    if (U.zoom.tip) zoomEl.parentNode.insertBefore(U.zoom.tip, zoomEl.nextSibling);
+    if (keep) { zoomEl.scrollLeft = keep[0]; zoomEl.scrollTop = keep[1]; }
+    U.zoom.update();
+  }
 
   function place() {
     var pl = U.placing(), gh = pl && ghost(pl), s = U.me();
