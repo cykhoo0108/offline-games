@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.288.0', date: '2026-12-30', items: [
+      { g: ['pipfarm'], h: 'Pip Farm: a bold new look', t: 'Pip Farm has new art. Bright crops, a pink barn, bold outlines. Each crop stage has its own colour, so you see how far it grew. Your farm and save stay the same.' }
+    ] },
     { version: 'v1.287.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Picnic: a tray to dig', t: 'Pip Picnic: the tray is one grid now. Tap any open tile: one in the top row, or next to an empty cell that reaches the top. Taking it opens the tiles behind.' },
       { g: ['pippicnic'], h: '24 picnics in 4 Worlds', t: 'Pip Picnic: 16 new pictures, 24 levels in Meadow, Beach, Forest and Night picnic. Clear 4 levels to open the next World, and earn up to 3 stars a level.' },
@@ -50,10 +53,8 @@
     { version: 'v1.279.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Tap while ants walk', t: 'Pip Picnic: tap a tile any time. It takes its slot at once, and its ants join the ones already walking.' },
       { g: ['pippicnic'], h: 'Retry, no Undo', t: 'Pip Picnic: Undo is gone. Stuck? Tap Retry to start the level again.' }
-    ] },
-    { version: 'v1.278.0', date: '2026-12-30', items: [
-      { g: ['porch'], h: 'New: Faith / Christianity', t: 'Pip Porch: a new category for Christians to share prayer, church life, Bible stories, Christmas and Easter. It starts off: tap it in Categories to add it.' }
     ] }
+
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

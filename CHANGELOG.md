@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.288.0
+
+- Pip Farm Bold Pop look (it_65707594; design, mocks, shots and report: offline-apps-design/new-ideas/art-restyle/pipfarm/).
+  Game-only, art only: no rule, number, save field, layout or tap target changed.
+  - Isometric Mono, Bold Pop and Ink Sketch mocked on the same farm screen; Bold Pop picked (crop stages read by size
+    and colour, thick lines hold at 320 wide, static SVG, no slower frames).
+  - One navy ink on every shape, a solid navy offset down-right, flat bright fills, navy hatch and dots. SVG symbols
+    redrawn (`gen-symbols.js` in the design folder), canvas art (`ui/art.js`) on one `ink()` helper, CSS palette vars.
+  - Style ideas (not code or images) from MengTo/Skills `illustration-bold-pop` (MIT), credited in the game README.
+
 ## v1.287.0
 
 - Pip Picnic v3 (it_58f39d1e; design, mocks and report: offline-apps-design/new-ideas/picnic/v3/). Game-only.
