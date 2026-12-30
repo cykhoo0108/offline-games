@@ -256,7 +256,7 @@
   // Zoom (review HI-2, js/grid-zoom.js): hexes under 44 px get a Zoom in the status row; zoomed they are 46 px wide and
   // the board pans (drag) inside its place; two fingers spread or pinch to zoom. The focused hex, else the runner,
   // stays in view. A tap still finds its hex through getScreenCTM.
-  var zoom = window.GridZoom ? GridZoom.mount({ id: 'fence', content: boardEl, cell: '.hx[data-i]', host: document.querySelector('.status .right'), pinch: true,
+  var zoom = window.GridZoom ? GridZoom.mount({ id: 'fence', content: boardEl, cell: '.hx[data-i]', keys: '#undo', host: document.querySelector('.status .right'), pinch: true,
     sel: function () { return boardEl.querySelector('.hx.focus') || runnerG; } }) : null;
   window.FenceZoom = zoom;
   if (load()) { if (!paused && !st.result) runClock(true); render(); }

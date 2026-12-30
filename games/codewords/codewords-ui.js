@@ -541,7 +541,7 @@
   }
   // v1.251.3 game first (tools/defer-meta.js): a missed daily (?late=) needs the Passport files (they load after the game), so it starts
   // once they have run (DOMContentLoaded). Any other visit starts now.
-  zoom = window.GridZoom ? GridZoom.mount({ id: 'codewords', content: boardEl, cell: '.sq', sel: '.sq.cur', apply: zoomCell, pinch: true }) : null;
+  zoom = window.GridZoom ? GridZoom.mount({ id: 'codewords', content: boardEl, cell: '.sq', sel: '.sq.cur', keys: '#undo', apply: zoomCell, pinch: true }) : null;
   window.CodewordsZoom = zoom;
   if (!window.OGLinkLate && /[?&]late=/.test(location.search)) document.addEventListener('DOMContentLoaded', start);
   else start();

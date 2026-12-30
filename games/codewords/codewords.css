@@ -129,6 +129,10 @@
   .kn .l { font-size: .95rem; }
 }
 
-/* Zoom (review CW-2, js/grid-zoom.js): on a phone with the Zoom shown, the code takes the top line and the counts
-   sit beside the timer and its buttons. */
-@media (max-width: 430px) { .cw .info:has(.gz-btn:not([hidden])) { grid-template-areas: "code code" "cnt time"; } }
+/* Zoom (review CW-2, js/grid-zoom.js): on a phone with the Zoom shown, the info row stays two text lines beside the
+   timer and its buttons (not css/grid-zoom.css's code-on-its-own-line), so the short-phone grid and keys still fit. */
+@media (max-width: 430px) {
+  .cw .info:has(.gz-btn:not([hidden])) { grid-template-areas: "code time" "cnt time"; column-gap: 6px; }
+  .cw .info:has(.gz-btn:not([hidden])) .code-wrap { flex-direction: column; align-items: flex-start; gap: 0; }
+  .cw .info:has(.gz-btn:not([hidden])) .counts { font-size: var(--fs-min); }
+}

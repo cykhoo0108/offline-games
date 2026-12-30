@@ -449,7 +449,7 @@
   // Zoom (review GO-1, js/grid-zoom.js): points under 44 px get a Zoom in the turn row; zoomed they are 46 px and the
   // board pans (drag) inside its place; two fingers spread or pinch to zoom. The picked point, else the last stone,
   // stays in view. The two-tap ghost still guards every placement.
-  var zoom = window.GridZoom ? GridZoom.mount({ id: 'gomoku', content: boardEl, cell: '.pt', host: document.querySelector('.gm .status'), pinch: true,
+  var zoom = window.GridZoom ? GridZoom.mount({ id: 'gomoku', content: boardEl, cell: '.pt', keys: '#undo', host: document.querySelector('.gm .status'), pinch: true,
     sel: function () { return boardEl.querySelector('.pt.sel') || boardEl.querySelector('.pt.last'); } }) : null;
   // For the browser test.
   window.GomokuUI = { get st() { return st; }, get meta() { return meta; }, get thinking() { return think.on; }, get paused() { return paused; }, get sel() { return sel; }, zoom: zoom };
