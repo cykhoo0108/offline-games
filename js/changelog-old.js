@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.277.0', date: '2026-12-30', items: [
+      { g: ['pipdelve'], h: 'Daily you can win', t: 'Pip Delve: the Daily is now on Easy rules, and every Daily deal can be won. Want the real rules? Tap Hard Daily in More: its own deal, also one you can win.' },
+      { g: ['pipdelve'], np: 1, h: 'Daily in Stats', t: 'Pip Delve: Stats keep your best Daily and Hard Daily scores apart from Easy and Normal.' }
+    ] },
     { version: 'v1.276.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Picnic: tiles and slots', t: 'Pip Picnic plays a new way. Tap the front tile of a column to put it in an active slot. Its ants eat that many blocks of their colour.' },
       { g: ['pippicnic'], h: 'Ants wait, then go', t: 'Pip Picnic: a tile whose blocks are walled in waits in its slot. Its ants start the moment another colour opens a way. If every slot waits, you are stuck: tap Retry.' },
