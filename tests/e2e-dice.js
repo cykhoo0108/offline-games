@@ -545,7 +545,11 @@ async function worker() {
     check(await page.locator('#fmap .node.can').count() === await page.evaluate(() => Dice.choices(window.__dice.get()).length) && await page.locator('#fmap .node.can, #fmap .node.shut').count() === await page.evaluate(() => { const s = window.__dice.get(); return Dice.next(Dice.mapOf(s), s.at).length; }) && await page.locator('#fmap .node.done, #fmap .node.here').count() >= 1, 'map: the next rooms (2 or 3, v1.40.0) show (open, or shut with a reason), the start one done');
   }
 
-  // ---- Exit + Continue ----
+  // ---- Back + Exit + Continue (back audit: on the map the top-left is Back, to the cover with the run kept; the cover's is Exit) ----
+  check((await page.textContent('header a[data-exit]')).trim() === 'Back', 'map: the top-left button reads Back');
+  await page.click('header a[data-exit]');
+  await page.waitForSelector('#cover.on');
+  check(await page.isVisible('#continue') && (await page.textContent('#continue-sub')).includes(s.code) && (await page.textContent('header a[data-exit]')).trim() === 'Exit', 'Back from the map: the cover, Continue ' + s.code + ', its Exit');
   await page.click('header a[data-exit]');
   await page.waitForURL(BASE);
   const cont = await page.evaluate(() => Menu.inProgress().map((x) => x.game.id + ' ' + x.info.code + ' ' + x.info.time));
@@ -5842,7 +5846,7 @@ async function worker() {
         header: !!document.querySelector('header.bar').offsetParent, fit: ['fit1', 'fit2', 'fit3'].filter((c) => document.getElementById('dd').classList.contains(c)).length };
     });
     await p.fill('#code-in', 'R-48213'); await p.click('#codeform button'); await p.waitForSelector('#map.on');
-    check(await p.isVisible('header.bar a[data-exit]'), V + ' the map keeps the page header and its Exit');
+    check(await p.isVisible('header.bar a[data-exit]'), V + ' the map keeps the page header and its Back');
     await p.click('#go'); await p.waitForSelector('#fight.on'); await p.waitForTimeout(150);
     for (const [k, fn] of [['4 cards', ''], ['6 cards', `s.gear.push({ id: 'thorns', up: false }, { id: 'sword', up: true });`]]) {
       if (fn) await setRun(fn);
@@ -5879,10 +5883,10 @@ async function worker() {
       const mg = await p.evaluate(() => ({ hand: !document.getElementById('hand').hidden, sw: document.documentElement.scrollWidth, header: !!document.querySelector('header.bar').offsetParent, pauses: [...document.querySelectorAll('button[aria-label="Pause"]')].filter((x) => x.offsetParent).length }));
       check(mg.hand && mg.sw <= 390 && mg.pauses === 1 && !mg.header, V + ' the Magician: the hand shows, one Pause, no header, no sideways scroll ' + JSON.stringify(mg));
     }
-    // the practice fight keeps the page header (no Pause there: Skip and Exit)
+    // the practice fight keeps the page header (no Pause there: Skip and Back)
     await fresh(() => { localStorage.clear(); });
     await p.click('#new'); await p.waitForSelector('#fight.on');
-    check(!!(await p.evaluate(() => window.__dice.tut())) && await p.isVisible('header.bar a[data-exit]') && await p.isVisible('#skip'), V + ' the practice fight keeps the page header (Exit) and Skip');
+    check(!!(await p.evaluate(() => window.__dice.tut())) && await p.isVisible('header.bar a[data-exit]') && await p.isVisible('#skip'), V + ' the practice fight keeps the page header (Back) and Skip');
     await cx.close();
   }
   });
