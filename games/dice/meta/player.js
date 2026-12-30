@@ -349,6 +349,9 @@
     }
     if (p) {
       if (p.hp) { s.maxHp += p.hp; s.hp += p.hp; }
+      // v1.299.0 Light Boots II: + hpThr max health for each threat point (every threat: 23).
+      var ht = p.hpThr && s.thr ? p.hpThr * M.threatPts(t) : 0;
+      if (ht) { s.maxHp += ht; s.hp += ht; }
       if (p.gold) s.gold += p.gold;
       if (p.wup && D.locked(s, 0)) delete s.gear[0].dn;   // v1.33.0: 'starts +' boxes start at base (then + and ++)
     }
