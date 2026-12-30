@@ -48,9 +48,12 @@
     S.puzzlesOf(o.tab).forEach(function (id) {
       var p = S.parsePid(id), pr = S.progress(o.sv, id), b = el('button', 'thb' + (id === o.cur ? ' cur' : '') + (pr.done === S.PER_PUZZLE ? ' done' : ''));
       b.type = 'button'; b.dataset.theme = p.theme; b.dataset.pid = id;
-      b.appendChild(el('b', null, S.THEMES[p.theme].label));
-      var sm = el('small', null, pr.done + '/' + S.PER_PUZZLE + (p.look === S.THEMES[p.theme].style ? ' \u00b7 its own look' : ''));
-      b.appendChild(sm);
+      // a strip of the theme behind the words (spotdiff-cardbg.js), the words on a pale band
+      if (root.SpotDiffCardBg) { b.classList.add('bg'); b.insertAdjacentHTML('afterbegin', root.SpotDiffCardBg.svg(p.theme, p.look)); }
+      var lbl = el('span', 'lbl');
+      lbl.appendChild(el('b', null, S.THEMES[p.theme].label));
+      lbl.appendChild(el('small', null, pr.done + '/' + S.PER_PUZZLE + (p.look === S.THEMES[p.theme].style ? ' \u00b7 own look' : '')));
+      b.appendChild(lbl);
       if (pr.done === S.PER_PUZZLE) b.appendChild(el('span', 'tick', '\u2713'));
       b.setAttribute('aria-label', title(id) + ', ' + pr.done + ' of ' + S.PER_PUZZLE + ' cleared' + (pr.done === S.PER_PUZZLE ? ', done' : ''));
       b.addEventListener('click', function () { o.onPuzzle(id); });

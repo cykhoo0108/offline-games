@@ -181,6 +181,28 @@ test('puzzles: old saves map onto the own-look puzzle and never crash', () => {
   assert.equal(lk.cur.code, 'park-0005-oc', 'a picture in a new look in progress is kept');
 });
 
+test('puzzle cards: a light strip of each theme in each look, words readable on it', () => {
+  const ctx = loadArt(), CB = ctx.SpotDiffCardBg, SD = ctx.SpotDiff;
+  for (const t of SD.THEME_LIST) {
+    const pr = CB.props(t);
+    assert.ok(pr.length === 2 && pr.every((k) => SD.K[k] && SD.THEMES[t].zones.some((z) => z.kinds.includes(k))), t + ': two of its own things');
+    for (const look of S.LOOK_LIST) {
+      const svg = CB.svg(t, look);
+      assert.ok(/^<svg class="thbg"[\s\S]*<\/svg>$/.test(svg) && !/NaN|undefined|class="f-|class="s-/.test(svg), t + ' ' + look + ': clean, colours written in');
+      assert.ok(svg.length < 24 * 1024, t + ' ' + look + ' small: ' + svg.length);
+      assert.equal(CB.svg(t, look), svg, 'same each time');
+    }
+  }
+  // words: #1d1a18 and #4a4540 on a band of white at .88 over the darkest art pixel (worst case: black)
+  const css = fs.readFileSync(path.join(G, 'spotdiff.css'), 'utf8');
+  assert.match(css, /\.thb\.bg \.lbl \{[^}]*background: rgba\(255, 255, 255, \.88\)/);
+  const lum = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = (hex) => { const n = [1, 3, 5].map((i) => lum(parseInt(hex.substr(i, 2), 16))); return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]; };
+  const band = Math.round(255 * 0.88), bandL = lum(band);
+  for (const fg of ['#1d1a18', '#4a4540']) assert.ok((bandL + 0.05) / (L(fg) + 0.05) >= 4.5, fg + ' contrast ' + ((bandL + 0.05) / (L(fg) + 0.05)).toFixed(1));
+  assert.match(css, /\.thb\.bg small, \.thb\.bg\.done small \{ color: #4a4540; \}/);
+});
+
 test('daily: the theme and seed as shipped; a look from all 7 from 2027-01-01 only', () => {
   assert.equal(S.daily('2026-12-31').look, undefined, 'old days: no look (the theme\'s own)');
   const seen = new Set();

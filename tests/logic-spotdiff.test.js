@@ -15,7 +15,7 @@ const N = 500;
 const NEW = ['bedroom', 'classroom', 'farm', 'space', 'train', 'campsite', 'snow', 'aquarium'];
 const LOOKS = ['fl', 'oc', 'bp', 'li', 'fb'];
 const ART = ['spotdiff-art.js'].concat(NEW.map((t) => 'art/' + t + '.js'), ['spotdiff-lookkit.js'], LOOKS.map((l) => 'looks/' + l + '.js'));
-const DATA = ['spotdiff-looks.js', 'spotdiff-puzzles.js', 'spotdiff-list.js'];
+const DATA = ['spotdiff-looks.js', 'spotdiff-puzzles.js', 'spotdiff-cardbg.js', 'spotdiff-list.js'];
 
 test('spotdiff: 16 themes, 8 in each style; the first 8 keep their place', () => {
   assert.equal(S.THEME_LIST.length, 16);

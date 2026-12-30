@@ -127,6 +127,19 @@ svg.st-ht { background: var(--sd-paper); }
 .thb { position: relative; }
 .thb .tick { position: absolute; top: 4px; right: 8px; font-weight: 700; color: var(--sd-found); }
 .thb.done small { color: var(--fg); }
+/* themed cards (spotdiff-cardbg.js): a light strip of the theme; the words on a pale band. The art is light in
+   both app themes, so the words are dark in both (contrast checked in tests/logic-spotdiff-looks.test.js). */
+.thb.bg { overflow: hidden; min-height: 64px; justify-content: flex-start; padding: 0; background: #fbfaf7; border-color: #c8c4bb; }
+.thb.bg .thbg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.thb.bg .lbl {
+  position: relative; display: flex; flex-direction: column; gap: 1px; margin: 5px 6px; padding: 2px 7px 3px;
+  max-width: calc(100% - 12px); box-sizing: border-box; border-radius: 6px; background: rgba(255, 255, 255, .88);
+}
+.thb.bg b { color: #1d1a18; }
+.thb.bg small, .thb.bg.done small { color: #4a4540; }
+.thb.bg .tick { z-index: 1; top: 6px; background: rgba(255, 255, 255, .88); border-radius: 50%; width: 20px; height: 20px; text-align: center; line-height: 20px; color: #1a7f45; }
+.thb.bg.cur { border-color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); }
+.thb.bg:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
 /* look chips: one row that scrolls sideways on a narrow phone */
 .lk-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 1px 8px; scrollbar-width: thin; }
 .lk-chip {

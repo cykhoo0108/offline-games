@@ -188,6 +188,9 @@ async function pickPort() {
     const chips = await page.$$eval('.lk-chip', (bs) => bs.map((b) => b.dataset.look + (b.classList.contains('on') ? '*' : '')));
     check(chips.join(',') === 'ink*,ht,fl,oc,bp,li,fb', '7 look chips, Ink Sketch on: ' + chips.join(','));
     check(await page.locator('.thb').count() === 16, '16 puzzles in the list');
+    const cardFit = await page.$$eval('.thb', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(), s = b.querySelector('.thbg'), l = b.querySelector('.lbl');
+      return !!s && l.getBoundingClientRect().right <= r.right + 0.5 && s.getBoundingClientRect().width >= r.width - 2 && document.documentElement.scrollWidth <= innerWidth; }));
+    check(cardFit.every(Boolean), 'every puzzle card has its theme strip, words inside the card');
     const order = await page.$$eval('.th-group .thb', (bs) => bs.map((b) => b.dataset.theme).join(','));
     check(order === 'kitchen,park,garden,playroom,bedroom,classroom,farm,space,beach,market,harbour,cafe,train,campsite,snow,aquarium',
       'own-look puzzles first, old themes before new: ' + order);
@@ -338,6 +341,15 @@ async function pickPort() {
         const bg = await p3.evaluate(() => getComputedStyle(document.querySelector('svg.sc')).backgroundColor);
         check(bg === 'rgb(27, 26, 24)', '320 px dark: dark paper (' + bg + ')');
         await p3.screenshot({ path: path.join(OUT, 'play-320-dark.png') });
+        // the puzzle list at 320, Flat chip: themed cards fit, no sideways scroll
+        await p3.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+        await p3.evaluate(() => { document.getElementById('levels').open = true; });
+        await p3.click('.lk-chip[data-look="fl"]');
+        const l320 = await p3.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+          cards: [...document.querySelectorAll('.thb.bg')].every((b) => b.getBoundingClientRect().right <= innerWidth && b.querySelector('.lbl').scrollWidth <= b.clientWidth) }));
+        check(l320.sw <= l320.cw && l320.cards, '320 px: themed puzzle cards fit');
+        await p3.locator('#levels').scrollIntoViewIfNeeded();
+        await p3.screenshot({ path: path.join(OUT, 'list-flat-320.png'), fullPage: true });
       }
       if (W === 900) await p3.screenshot({ path: path.join(OUT, 'play-900.png') });
       await c3.close();
