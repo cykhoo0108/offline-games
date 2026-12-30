@@ -33,7 +33,7 @@ test('v1.85.0 trees: the full tree (first side of each pick) gives the v1.84.0 n
     druid: { hp: 2, camp: 2, bud: 2, boost2: 1, art: 1, gdice: 1, rest1: 1, twig: 1, seed2: 1, winHeal: 1 },
     magician: { hp: 2, gold: 10, rr: 1, kFirst: 1, kPair: 2, art: 1, kRun: 1, kSecond: 1, kHigh: 1, winHeal: 1 }
   };
-  const NEW = { warrior: { furyKeep: 1, furyThr: 1 }, archer: { camp: 1 }, mage: { camp: 1 }, guardian: { camp: 1 }, druid: {}, magician: { camp: 1 } };   // Simmer: 2 boxes (a quarter, then half)
+  const NEW = { warrior: { furyKeep: 1, furyThr: 1 }, archer: { camp: 1, hpThr: 1 }, mage: { camp: 1 }, guardian: { camp: 1 }, druid: {}, magician: { camp: 1 } };   // Simmer: 2 boxes (a quarter, then half)
   const own = legalFull();
   D.CLASSES.forEach((k) => {
     const want = Object.assign({}, common);
@@ -211,4 +211,17 @@ test('v1.243.1 Deep Rage on a threat run: a foe hit of D.FURY_BIG_AT or more pas
   assert.equal(b.fury, Math.min(4, 2 * b.x), 'threats: 2 a big hit');
   assert.equal(go(['w-start'], all, 0).fury, Math.min(3, b.x), 'no Deep Rage: 1 a hit');
   assert.equal(go(['w-start', 'w-max'], all, 99).fury, Math.min(4, b.x), 'all blocked: 1 a hit');
+});
+
+test('v1.299.0 Light Boots II: +1 max health a threat point on a threat run only', () => {
+  const all = {}; M.THREATS.forEach((x) => { all[x.id] = x.ranks; });
+  const run = (own, thr, lv) => M.apply(D.newRun('R' + lv + 'ASN-00001'), own, thr);
+  const base = run([], null, 3).maxHp, boots = ['a-hp', 'a-hp2'];
+  assert.equal(M.MAX_PTS, 23);
+  assert.equal(run(boots, null, 3).maxHp, base + 2, 'no threats: +2');
+  assert.equal(run(boots, all, 3).maxHp, base + 2 + 23, 'every threat: +23 more');
+  assert.equal(run(boots, all, 3).hp, base + 2 + 23);
+  assert.equal(run(boots, { hp: 1 }, 3).maxHp, base + 3, '1 point: +1');
+  assert.equal(run(['a-hp'], all, 3).maxHp, base + 1, 'no Light Boots II: none');
+  assert.equal(run(boots, all, 0).maxHp, base + 2, 'level 0: threats do not apply');
 });
