@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.277.0', date: '2026-12-30', items: [
+      { g: ['pipdelve'], h: 'Daily you can win', t: 'Pip Delve: the Daily is now on Easy rules, and every Daily deal can be won. Want the real rules? Tap Hard Daily in More: its own deal, also one you can win.' },
+      { g: ['pipdelve'], np: 1, h: 'Daily in Stats', t: 'Pip Delve: Stats keep your best Daily and Hard Daily scores apart from Easy and Normal.' }
+    ] },
     { version: 'v1.276.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Picnic: tiles and slots', t: 'Pip Picnic plays a new way. Tap the front tile of a column to put it in an active slot. Its ants eat that many blocks of their colour.' },
       { g: ['pippicnic'], h: 'Ants wait, then go', t: 'Pip Picnic: a tile whose blocks are walled in waits in its slot. Its ants start the moment another colour opens a way. If every slot waits, you are stuck: Undo or Retry.' },
@@ -54,9 +58,6 @@
       { g: ['klondike', 'golf', 'spider', 'suitsort'], h: 'Easier card taps', t: 'Klondike and Golf use the full phone width, so each column is an easy tap. Spider and Free Cells on a phone: tap a column, then tap its big card at the bottom.' },
       { g: ['wordhunt'], h: 'The clock waits', t: 'Word Hunt: the clock starts on your first letter, and stops while How to play is open.' },
       { g: ['eights'], h: 'New game in one tap', t: 'Crazy Eights: New game starts in one tap with Quick game. Your choices are under Change rules.' }
-    ] },
-    { version: 'v1.269.0', date: '2026-12-30', items: [
-      { g: ['app'], h: 'Every game works offline', t: 'After your first visit, every game is saved for offline in the background, not just the ones on Home. Configuration shows how many are ready, like 57 of 57.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

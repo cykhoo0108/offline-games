@@ -63,6 +63,7 @@
       <button id="daily" class="btn" type="button" title="Today's deal, same for everyone">Daily</button>
     </div>
     <div class="settings">
+      <button id="daily-hard" data-more="daily" class="btn" type="button" title="Today&#39;s deal on Normal rules, same for everyone">Hard Daily</button>
       <button id="enter" data-more="code" class="btn" type="button" title="Play a deal code">Enter #</button>
       <button id="share" data-more="share" class="btn" type="button" title="Share this deal">Share</button>
       <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
@@ -78,7 +79,8 @@
           <p><b>&hearts; Potions</b> heal their value, up to 20. Only the first potion of a room heals.</p>
           <p><b>Run past room</b> sends all 4 cards to the bottom of the deck. Only before your first pick, and never two rooms in a row.</p>
           <p>Win: your score is the health left (full health with a potion last: plus that potion). Lose: your health minus every monster not yet slain.</p>
-          <p><b>Easy</b> (for new players): 28 health, and the monster Kings and Aces stay out of the deck. Tap <b>Mode</b> at the top to switch. Daily deals are always Normal.</p>
+          <p><b>Easy</b> (for new players): 28 health, and the monster Kings and Aces stay out of the deck. Tap <b>Mode</b> at the top to switch.</p>
+          <p><b>Daily</b>: one deal a day, the same for everyone, on Easy rules. <b>Hard Daily</b> (in More) is its own deal on Normal rules. Every Daily deal can be won.</p>
           <p class="muted">Keys: 1-4 pick a card, W weapon, B bare hands, R run past, Esc cancel.</p>
         </div>
       </div>
@@ -130,6 +132,7 @@
   <script defer src="../../js/bigwin.js"></script>
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="logic/core.js"></script>
+  <script defer src="logic/solve.js"></script>
   <script defer src="ui/art.js"></script>
   <script defer src="ui/fx.js"></script>
   <script defer src="ui/play.js"></script>

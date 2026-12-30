@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.269.0', date: '2026-12-30', items: [
+      { g: ['app'], h: 'Every game works offline', t: 'After your first visit, every game is saved for offline in the background, not just the ones on Home. Configuration shows how many are ready, like 57 of 57.' }
+    ] },
     { version: 'v1.268.6', date: '2026-12-29', items: [
       { g: ['dice'], np: 1, h: 'Upgrades say it all', t: 'Pip Climb: an upgrade or + card now shows its whole rule with the new numbers, not just the change. One you cannot pay for still shows what it does.' },
       { g: ['dice'], np: 1, h: 'Card words fixed', t: 'Pip Climb: Big Quiver+, Volley, Nock+, Split Arrow+, Whetstone and Tower Shield now say exactly what they do. No change to play.' }

@@ -3,7 +3,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const D = require('../games/pipdelve/logic/core.js');
+const D = require('../games/pipdelve/logic/solve.js');   // core.js plus D.solve and the daily deal
 const B = require('../tools/pipdelve-bot.js');
 
 const C = (s, v) => s * 16 + v;   // 0 spade, 1 heart, 2 diamond, 3 club
@@ -163,8 +163,10 @@ test('codes: D-01234, daily from the date, replay rebuilds the game', () => {
   assert.equal(D.parseCode('X-1'), null);
   assert.equal(D.parseCode(''), null);
   const a = new Date(2026, 11, 29), b = new Date(2026, 11, 30);
-  assert.equal(D.dailyCode(a), D.dailyCode(new Date(2026, 11, 29, 23)));
-  assert.notEqual(D.dailyCode(a), D.dailyCode(b));
+  assert.equal(D.dailyHash(a, 0), D.dailyHash(new Date(2026, 11, 29, 23), 0));
+  assert.notEqual(D.dailyHash(a, 0), D.dailyHash(b, 0));
+  assert.notEqual(D.dailyHash(a, 0), D.dailyHash(a, 1), 'each step a new code');
+  assert.equal(D.dailyCode(a), D.dailyCode(new Date(2026, 11, 29, 23)), 'same daily all day');
   assert.match(D.randomCode(() => 0.5), /^D-\d{5}$/);
   const s = D.newGame('D-04242');
   for (let i = 0; i < 6 && !s.over; i++) D.apply(s, B.careful(s));

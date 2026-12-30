@@ -414,11 +414,11 @@
     sums: [{ key: 'junctions', label: 'Junctions built' }, { key: 'goals', label: 'Goals met' }]
   });
 
-  // Pip Delve: a game = one dungeon; best score per mode (Normal, Easy); rooms seen.
+  // Pip Delve: a game = one dungeon; best score per mode (Normal, Easy, Daily on Easy rules, Hard Daily); rooms seen.
   register({
     id: 'pipdelve', name: 'Pip Delve', href: 'games/pipdelve/',
     fields: ['played', { id: 'won', label: 'Wins' }, 'winPct', 'streak', 'bestStreak'],
-    best: 'score', levels: [{ id: 'normal', label: 'Normal' }, { id: 'easy', label: 'Easy' }],
+    best: 'score', levels: [{ id: 'normal', label: 'Normal' }, { id: 'easy', label: 'Easy' }, { id: 'daily', label: 'Daily' }, { id: 'dailyhard', label: 'Hard Daily' }],
     sums: [{ key: 'rooms', label: 'Rooms' }]
   });
 
