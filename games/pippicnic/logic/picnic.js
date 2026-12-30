@@ -67,8 +67,11 @@
   };
 
   function near(s, i, dist) {
-    var W = s.w + 2, x = i % s.w, y = (i - x) / s.w, p = (y + 1) * W + x + 1, d = 1e9;
-    [p + 1, p - 1, p + W, p - W].forEach(function (n) { if (dist[n] >= 0 && dist[n] < d) d = dist[n]; });
+    var W = s.w + 2, x = i % s.w, y = (i - x) / s.w, p = (y + 1) * W + x + 1, d = 1e9, v;
+    v = dist[p + 1]; if (v >= 0 && v < d) d = v;
+    v = dist[p - 1]; if (v >= 0 && v < d) d = v;
+    v = dist[p + W]; if (v >= 0 && v < d) d = v;
+    v = dist[p - W]; if (v >= 0 && v < d) d = v;
     return d;
   }
 
@@ -94,15 +97,49 @@
   P.left = function (s, c) { var n = 0; for (var i = 0; i < s.cells.length; i++) if (s.cells[i] === c) n++; return n; };
 
   // Run the ants until nothing can eat. Changes s. Returns the eats in order: [{ c, i, id }] (id: the slot tile's).
+  // Same result as P.nearest after every eat, but fast on big boards: the walk is built once and then mended after
+  // each eat (an eaten cell joins the open ground and can only make walks shorter), and each colour keeps a list of
+  // its blocks in reading order.
   P.settle = function (s) {
-    var log = [];
+    var log = [], dist = null, list = {}, W = s.w + 2;
+    // an empty cell the walk has not reached yet (a gap inside the picture)
+    function hole(m) { var X = m % W, Y = (m - X) / W; return X > 0 && Y > 0 && X < W - 1 && Y <= s.h && s.cells[(Y - 1) * s.w + X - 1] === ''; }
+    function eat(i) {
+      var x = i % s.w, p = ((i - x) / s.w + 1) * W + x + 1, d = 1e9, q = [p], nb = [1, -1, W, -W];
+      for (var j = 0; j < 4; j++) if (dist[p + nb[j]] >= 0 && dist[p + nb[j]] < d) d = dist[p + nb[j]];
+      dist[p] = d + 1;
+      for (var k = 0; k < q.length; k++) {
+        var a = q[k], da = dist[a] + 1, ax = a % W;
+        for (j = 0; j < 4; j++) {
+          if ((j === 0 && ax === W - 1) || (j === 1 && ax === 0)) continue;
+          var m = a + nb[j]; if (m < 0 || m >= dist.length) continue;
+          if (dist[m] > da || (dist[m] < 0 && hole(m))) { dist[m] = da; q.push(m); }
+        }
+      }
+    }
+    function best(c) {
+      var L = list[c], bi = -1, bd = 1e9;
+      if (!L) { L = list[c] = []; for (var i = 0; i < s.cells.length; i++) if (s.cells[i] === c) L.push(i); }
+      for (var k = 0; k < L.length; k++) {
+        var b = L[k]; if (s.cells[b] !== c) { L.splice(k--, 1); continue; }
+        var x = b % s.w, p = ((b - x) / s.w + 1) * W + x + 1, d = 1e9, v;
+        v = dist[p + 1]; if (v >= 0 && v < d) d = v;
+        v = dist[p - 1]; if (v >= 0 && v < d) d = v;
+        v = dist[p + W]; if (v >= 0 && v < d) d = v;
+        v = dist[p - W]; if (v >= 0 && v < d) d = v;
+        if (d < bd) { bd = d; bi = b; }
+      }
+      return bi;
+    }
     for (;;) {
       var ate = false;
       for (var k = 0; k < s.slots.length; k++) {
         var t = s.slots[k]; if (t.n <= 0) continue;
-        var i = P.nearest(s, t.c);
+        if (!dist) dist = P.walk(s);
+        var i = best(t.c);
         if (i < 0) continue;
         s.cells[i] = ''; s.left--; t.n--; ate = true; log.push({ c: t.c, i: i, id: t.id });
+        eat(i);
       }
       s.slots = s.slots.filter(function (x) { return x.n > 0; });
       if (!ate) return log;
@@ -147,9 +184,10 @@
     return s.cells.join(',') + '|' + s.at.join(',') + '|' + s.slots.map(function (t) { return t.c + t.n; }).sort().join(',');
   }
 
-  // Count winning tap orders from a level (or a state). Memo on board + tray + slots. cap: stop counting there.
+  // Find a winning tap order from a level (or a state). Memo on board + tray + slots. cap: how many winning orders
+  // to count before it stops (default 1: big boards have far too many to count them all).
   P.solve = function (from, cap) {
-    var s0 = from.rows ? P.start(from) : from, memo = {}, states = 0, max = cap || 1e15;
+    var s0 = from.rows ? P.start(from) : from, memo = {}, states = 0, max = cap || 1;
     function go(s) {
       if (P.won(s)) return 1;
       var kk = key(s); if (kk in memo) return memo[kk];
@@ -168,19 +206,27 @@
     return { wins: wins, states: states, line: line };
   };
 
-  // The first column of a winning line from s, or null when nothing wins from here.
-  P.hint = function (s) {
-    var memo = {};
+  // The first column of a winning line from s, or null when nothing wins from here. budget: states to look at
+  // (default 6000) before it gives up and names a column whose colour can eat now (so a tap never freezes the page).
+  P.hint = function (s, budget) {
+    var memo = {}, left = budget || 6000;
     function wins(t) {
       if (P.won(t)) return true;
       var kk = key(t); if (kk in memo) return memo[kk];
+      if (--left < 0) throw P;
       memo[kk] = false;
       var m = P.canPick(t);
       for (var j = 0; j < m.length; j++) if (wins(P.pick(t, m[j]).state)) { memo[kk] = true; break; }
       return memo[kk];
     }
     var m = P.canPick(s);
-    for (var j = 0; j < m.length; j++) if (wins(P.pick(s, m[j]).state)) return m[j];
+    try {
+      for (var j = 0; j < m.length; j++) if (wins(P.pick(s, m[j]).state)) return m[j];
+    } catch (e) {
+      if (e !== P) throw e;
+      var d = P.walk(s), now = m.filter(function (k) { return P.nearest(s, P.front(s, k).c, d) >= 0; });
+      return now.length ? now[0] : m[0];
+    }
     return null;
   };
 

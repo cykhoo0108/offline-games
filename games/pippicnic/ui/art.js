@@ -42,8 +42,24 @@
     g.fillStyle = '#3b2a20'; g.beginPath(); g.ellipse(x, y - r * 0.12, r * 0.3, r * 0.2, 0, 0, Math.PI * 2); g.fill();
   };
 
-  // Gingham cloth over the whole canvas, with a few crumbs, a leaf and a folded napkin corner.
+  // Big boards redraw every frame, so the still parts are drawn once into a layer (an offscreen canvas at the
+  // screen's pixel scale) and copied: the cloth, the napkin, and the picture (only cells that changed are redrawn).
+  function layer(g, W, H) {
+    var k = g.getTransform ? g.getTransform().a : 1, c = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+    if (!c) return null;
+    c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+    var lg = c.getContext('2d'); lg.setTransform(k, 0, 0, k, 0, 0);
+    return { c: c, g: lg, k: k, W: W, H: H };
+  }
+  function blit(g, L) { g.drawImage(L.c, 0, 0, L.W, L.H); }
+  var still = { key: '', L: null };
   A.cloth = function (g, W, H) {
+    var k = g.getTransform ? g.getTransform().a : 1, key = W + 'x' + H + '@' + k;
+    if (still.key !== key) { still.L = layer(g, W, H); still.key = key; still.nap = ''; if (still.L) clothRaw(still.L.g, W, H); }
+    if (still.L) blit(g, still.L); else clothRaw(g, W, H);
+  };
+  // Gingham cloth over the whole canvas, with a few crumbs, a leaf and a folded napkin corner.
+  function clothRaw(g, W, H) {
     g.fillStyle = '#fff8f1'; g.fillRect(-4, -4, W + 8, H + 8);
     var s = 22;
     g.fillStyle = 'rgba(226, 92, 86, 0.16)';
@@ -63,28 +79,46 @@
       g.fillStyle = i % 3 ? '#e3c08d' : '#d49b5a';
       g.beginPath(); g.arc(rnd(i) * W, rnd(i + 40) * H, 1.4 + rnd(i + 80) * 1.4, 0, Math.PI * 2); g.fill();
     }
-  };
+  }
 
-  // The napkin the picture sits on.
+  // The napkin the picture sits on (drawn into the cloth layer once per layout).
   A.napkin = function (g, v) {
+    var key = [v.x, v.y, v.cell, v.w, v.h].join(',');
+    if (!still.L) return napkinRaw(g, v);
+    if (still.nap !== key) {
+      if (still.nap) clothRaw(still.L.g, still.L.W, still.L.H);
+      napkinRaw(still.L.g, v); still.nap = key; blit(g, still.L);
+    }
+  };
+  function napkinRaw(g, v) {
     var pad = Math.max(4, v.cell * 0.35), x = v.x - pad, y = v.y - pad, w = v.cell * v.w + pad * 2, h = v.cell * v.h + pad * 2;
     g.fillStyle = 'rgba(90, 50, 30, 0.10)'; rr(g, x + 2, y + 4, w, h, 10); g.fill();
     g.fillStyle = '#fffdf8'; rr(g, x, y, w, h, 10); g.fill();
     g.setLineDash([4, 4]); g.strokeStyle = 'rgba(200, 120, 100, 0.45)'; g.lineWidth = 1.2;
     rr(g, x + 4, y + 4, w - 8, h - 8, 7); g.stroke(); g.setLineDash([]);
-  };
+  }
 
   // One food pixel. k: 1 whole, < 1 being eaten (shrinks with a bite out of it).
   A.pixel = function (g, v, i, col, k, mark, open) {
     var c = v.cell, X = i % v.w, Y = (i - X) / v.w, x = v.x + X * c, y = v.y + Y * c, gap = c > 20 ? 1.5 : 1;
     if (k <= 0) return;
+    if (c < 11) { // small cells (big boards): a flat square, the open ring as a dark frame inside it
+      var q = (c - 0.6) * (0.3 + 0.7 * k), u = (c - q) / 2;
+      g.fillStyle = col; g.fillRect(x + u, y + u, q, q);
+      if (k >= 1 && (open || mark)) {
+        var lw = Math.max(1, c * 0.17); g.strokeStyle = mark ? '#c0392b' : '#2b1d14'; g.lineWidth = lw;
+        g.strokeRect(x + 0.3 + lw / 2, y + 0.3 + lw / 2, c - 0.6 - lw, c - 0.6 - lw);
+      }
+      return;
+    }
     var s = (c - gap) * (0.35 + 0.65 * k), o = (c - s) / 2;
     g.fillStyle = col; rr(g, x + o, y + o, s, s, s * 0.2); g.fill();
     g.strokeStyle = 'rgba(70, 40, 25, 0.28)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = 'rgba(255, 255, 255, 0.28)'; rr(g, x + o + s * 0.12, y + o + s * 0.1, s * 0.5, s * 0.18, s * 0.08); g.fill();
     g.fillStyle = 'rgba(0, 0, 0, 0.10)'; g.fillRect(x + o + s * 0.1, y + o + s * 0.82, s * 0.8, s * 0.1);
     if (k < 1) { // a bite: a cloth-coloured notch on one corner
-      g.fillStyle = '#fffdf8'; g.beginPath(); g.arc(x + o + s, y + o, s * (1 - k) * 0.9, 0, Math.PI * 2); g.fill();
+      g.save(); g.globalCompositeOperation = 'destination-out';
+      g.beginPath(); g.arc(x + o + s, y + o, s * (1 - k) * 0.9, 0, Math.PI * 2); g.fill(); g.restore();
     }
     if (open && k >= 1) { // ants can reach it now: a dark ring with a light inner line (shows on every colour)
       g.strokeStyle = '#2b1d14'; g.lineWidth = 2.4; rr(g, x + 1.3, y + 1.3, c - 2.6, c - 2.6, c * 0.24); g.stroke();
@@ -97,11 +131,29 @@
 
   // The whole picture: cells[i] is a letter or ''; pal letter -> colour; show(i) -> 0..1 (default 1);
   // marks / open: { index: true }.
+  // Drawn into a layer kept on v: each frame only cells whose look changed are cleared and drawn again.
   A.picture = function (g, v, cells, pal, show, marks, open) {
-    for (var i = 0; i < cells.length; i++) {
-      var ch = cells[i]; if (!ch) continue;
-      A.pixel(g, v, i, pal[ch][0], show ? show(i) : 1, marks && marks[i], open && open[i]);
+    var L = v.pic;
+    if (!L || L.pal !== pal || L.n !== cells.length) {
+      L = layer(g, v.W, v.H);
+      if (!L) { for (var j = 0; j < cells.length; j++) if (cells[j]) A.pixel(g, v, j, pal[cells[j]][0], show ? show(j) : 1, marks && marks[j], open && open[j]); return; }
+      L.pal = pal; L.n = cells.length; L.was = []; v.pic = L;
     }
+    var lg = L.g, c = v.cell;
+    for (var i = 0; i < cells.length; i++) {
+      var ch = cells[i], k = ch ? (show ? show(i) : 1) : 0;
+      if (k > 0 && k < 1) k = Math.round(k * 20) / 20;
+      var look = ch ? ch + k + (marks && marks[i] ? 'm' : '') + (open && open[i] ? 'o' : '') : '';
+      if (L.was[i] === look) continue;
+      L.was[i] = look;
+      var X = i % v.w, Y = (i - X) / v.w, x = v.x + X * c, y = v.y + Y * c;
+      lg.clearRect(x, y, c, c);
+      if (!ch || k <= 0) continue;
+      lg.save(); lg.beginPath(); lg.rect(x, y, c, c); lg.clip();
+      A.pixel(lg, v, i, pal[ch][0], k, marks && marks[i], open && open[i]);
+      lg.restore();
+    }
+    blit(g, L);
   };
 
   // An ant at x, y facing ang (radians), size r (body length / 2), legs moving with step.
@@ -121,6 +173,26 @@
     g.beginPath(); g.ellipse(r * 0.55, 0, r * 0.28, r * 0.26, 0, 0, Math.PI * 2); g.fill();
     if (carry) { g.fillStyle = carry; g.fillRect(-r * 0.75, -r * 0.2, r * 0.4, r * 0.4); }
     g.restore();
+  };
+
+  // Pre-drawn ants for the swarm: two leg poses side by side, made once per size and pixel scale.
+  var sprites = {};
+  A.antSprite = function (r, k) {
+    if (typeof document === 'undefined') return null;
+    var key = r.toFixed(2) + '@' + k; if (sprites[key]) return sprites[key];
+    var S = Math.ceil(r * 2.8), c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.ceil(S * 2 * k); c.height = Math.ceil(S * k);
+    g.setTransform(k, 0, 0, k, 0, 0);
+    A.ant(g, S / 2, S / 2, 0, r, 0, null); A.ant(g, S * 1.5, S / 2, 0, r, Math.PI, null);
+    sprites[key] = { c: c, S: S, k: k };
+    return sprites[key];
+  };
+  // Stamp sprite frame f at x, y facing ang; m: the canvas's base transform. carry: a crumb colour.
+  A.stamp = function (g, sp, m, x, y, ang, f, carry, r) {
+    var co = Math.cos(ang), si = Math.sin(ang), S = sp.S;
+    g.setTransform(m.a * co, m.a * si, -m.a * si, m.a * co, m.a * x + m.e, m.a * y + m.f);
+    g.drawImage(sp.c, f * S * sp.k, 0, S * sp.k, S * sp.k, -S / 2, -S / 2, S, S);
+    if (carry) { g.fillStyle = carry; g.fillRect(-r * 0.75, -r * 0.2, r * 0.4, r * 0.4); }
   };
 
   // A small ant for tile faces (SVG markup).

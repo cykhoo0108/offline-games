@@ -1,6 +1,6 @@
 // Browser test for Pip Picnic (v2). Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pippicnic.js [outDir]
-// At 390 x 664, 320 x 568 and iPad 820 x 1180: fits with no scroll, light only, no text under 12 px; level 1 by taps
+// At 390 x 664, 360 x 640, 320 x 568 and iPad 820 x 1180: fits with no scroll, light only, no text under 12 px; level 1 by taps
 // to a clear (win card, Stats, save v2); level 2 is the white-behind-red example (Cream waits, then eats while Red
 // opens the way); taps while ants walk act at once (two fast taps, the
 // board ends equal to the rules, a win by a mid-run tap, full slots mid-run, Retry mid-run); Melon jams (Slots are
@@ -15,6 +15,26 @@ const P = require('../games/pippicnic/logic/picnic.js');
 const LEVELS = require('../games/pippicnic/data/levels.js');
 
 const ROOT = path.join(__dirname, '..');
+// Big boards (v1.280.0): the taps for the level-2 and Melon cases come from the rules, not fixed columns.
+// wait: [a..., w, b]: after w a tile waits (its pick eats nothing), and tap b makes it eat during b's run.
+function waitCase(L) {
+  const s0 = P.start(L);
+  for (let w = 0; w < L.cols.length; w++) {
+    const r = P.pick(s0, w); if (!r.ok || r.log.length) continue;
+    for (let b = 0; b < L.cols.length; b++) { const q = P.pick(r.state, b); if (q.ok && q.log.some((e) => e.id === r.tile.id)) return { w, b, c: r.tile.c }; }
+  }
+  return null;
+}
+// The shortest tap list (up to 7) from the start that jams the slots.
+function jamCase(L) {
+  let front = [{ s: P.start(L), m: [] }];
+  for (let d = 0; d < 7; d++) {
+    const nxt = [];
+    for (const f of front) for (const k of P.canPick(f.s)) { const r = P.pick(f.s, k); if (P.lost(r.state)) return f.m.concat([k]); nxt.push({ s: r.state, m: f.m.concat([k]) }); }
+    front = nxt.slice(0, 4000);
+  }
+  return null;
+}
 const OUT = process.argv[2] || path.join(ROOT, 'tests', 'out-pippicnic');
 const PORT = freePortSync();
 const BASE = `http://127.0.0.1:${PORT}/`;
@@ -65,7 +85,7 @@ function check(ok, msg) {
     return lay;
   }
   try {
-    for (const [W, H] of [[390, 664], [320, 568]]) {
+    for (const [W, H] of [[390, 664], [360, 640], [320, 568]]) {
       const tag = W + 'px';
       const { context, page } = await newPage(W, H);
       await page.goto(GAME);
@@ -88,10 +108,13 @@ function check(ok, msg) {
       check(!(await same(page)), `${tag} mid-run the shown board still has blocks the rules already ate`);
       check(await idle(page), `${tag} the ants get home`);
       check(await same(page), `${tag} the run ends with the shown board equal to the rules`);
-      await col(page, 0).click(); await page.waitForTimeout(150);
-      await col(page, 1).click();                      // the last tile, tapped mid-run
+      await idle(page);
+      // levels 1-3 are dealt in turn: tapping the columns 0, 1, 0, 1 ... wins
+      const line1 = []; LEVELS[0].cols.forEach((c, k) => c.forEach((t, j) => { line1[j * LEVELS[0].cols.length + k] = k; }));
+      check(P.won(P.replay(LEVELS[0], line1)), `${tag} level 1 is won by tapping the columns in turn (${line1.join('')})`);
+      for (const k of line1.slice(2)) { await col(page, k).click(); await page.waitForTimeout(120); }   // the rest, each mid-run
       s = await st(page);
-      check(s.moves === '0101' && s.busy && s.mode === 'play' && (await page.isHidden('#panel')), `${tag} the winning tap lands mid-run; no win card while ants walk`);
+      check(s.moves === line1.join('') && s.busy && s.mode === 'play' && (await page.isHidden('#panel')), `${tag} the winning tap lands mid-run; no win card while ants walk`);
       await idle(page);
       check(await same(page), `${tag} after the win run the shown board equals the rules`);
       const win = await page.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 6000 }).then(() => true, () => false);
@@ -105,36 +128,39 @@ function check(ok, msg) {
       // ---- level 2: Cream waits behind Red, then eats while Red opens the way ----
       await page.click('#pn-next');
       check((await st(page)).lv === 2 && (await page.isHidden('#panel')), `${tag} Next level opens level 2`);
-      await col(page, 0).click();                      // Cream 4
+      const wc = waitCase(LEVELS[1]);
+      check(!!wc && wc.c === 'w', `${tag} level 2 has a Cream tile that waits at the start (${JSON.stringify(wc)})`);
+      await col(page, wc.w).click();                   // Cream
       await idle(page);
       s = await st(page);
       check(s.slots === 1 && /waits/.test(s.msg) && await page.locator('.slots .tile.in-slot.wait[data-c="w"]').count() === 1, `${tag} level 2: Cream waits in its slot`);
       await shot(page, `l2-wait-${W}`);
-      await col(page, 1).click();                      // Red 8
+      await col(page, wc.b).click();                   // Red
       const flipped = await page.waitForFunction(() => PicnicUI.busy() && !!document.querySelector('.slots .tile.in-slot.eat[data-c="w"]'), null, { timeout: 6000, polling: 30 }).then(() => true, () => false);
       check(flipped, `${tag} Cream starts eating while Red's ants still walk`);
       await shot(page, `l2-cream-eats-${W}`);
       await idle(page);
-      // ---- Melon: Pith, Seeds, Pith jams ----
+      // ---- Melon: the shortest jam the rules allow ----
       await setSave(page, { at: 8, done: { 1: true, 2: true, 3: true }, cur: 4, moves: [] });
       await page.reload();
       await page.waitForSelector('.tile.front');
       check((await st(page)).lv === 4 && (await page.locator('.lv-dots .dot:not([disabled])').count()) === 8, `${tag} a saved level 4 starts, all dots open`);
-      await page.keyboard.press('1');
-      await col(page, 1).click();
-      await col(page, 0).click();                      // three fast taps: the rules jam the slots mid-run
+      const jam = jamCase(LEVELS[3]);
+      check(!!jam, `${tag} Melon has a short jam (${jam && jam.join('')})`);
+      await page.keyboard.press(String(jam[0] + 1));
+      for (const k of jam.slice(1)) await col(page, k).click();   // fast taps: the rules jam the slots mid-run
       const mid = await st(page);
-      check(mid.moves === '010' && mid.mode === 'play' && (await page.isHidden('#panel')), `${tag} Melon fast: the jam waits for the ants (busy ${mid.busy})`);
+      check(mid.moves === jam.join('') && mid.mode === 'play' && (await page.isHidden('#panel')), `${tag} Melon fast: the jam waits for the ants (busy ${mid.busy})`);
       if (await page.locator('.tile.front').count()) {
         await page.locator('.tile.front').first().click();
         s = await st(page);
-        check(s.moves === '010' && /No free slot\. Wait for a tile to finish, or Retry\./.test(s.msg), `${tag} a tap with full slots mid-run: No free slot (${s.msg})`);
+        check(s.moves === jam.join('') && /No free slot\. Wait for a tile to finish, or Retry\./.test(s.msg), `${tag} a tap with full slots mid-run: No free slot (${s.msg})`);
       }
       await idle(page);
       s = await st(page);
       check(s.mode === 'stuck' && /Stuck/.test(s.msg), `${tag} Melon: three waiting tiles jam the slots`);
       check(!(await page.isHidden('#panel')) && (await page.textContent('#pn-title')) === 'Slots are full', `${tag} the Slots are full card`);
-      check(await page.locator('.slots .tile.wait.shake').count() === 3, `${tag} the waiting tiles shake`);
+      check(await page.locator('.slots .tile.wait.shake').count() === LEVELS[3].slots, `${tag} the waiting tiles shake`);
       const fits = await page.evaluate(() => { const w = document.getElementById('wrap').getBoundingClientRect();
         return ['#pn-title', '#pn-again'].every((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.left >= w.left && r.right <= w.right; }); });
       check(fits, `${tag} the card's title and buttons sit inside the board`);
@@ -166,6 +192,30 @@ function check(ok, msg) {
       await context.close();
     }
 
+    // ---- big boards on a short phone: blocks under 7 px, so the zoom button shows (v1.280.0) ----
+    {
+      const { context, page } = await newPage(320, 568);
+      await page.goto(GAME);
+      await page.waitForSelector('.tile.front');
+      await page.evaluate(() => PicnicUI.start(8));
+      await page.waitForTimeout(200);
+      const z0 = await page.evaluate(() => PicnicZoom.state());
+      check(z0.on && z0.z === 1 && await page.isVisible('.pc-zoom'), `320px Basket: blocks are small, the zoom button shows (${JSON.stringify(z0)})`);
+      const box = await page.locator('.pc-zoom').boundingBox();
+      check(box && box.width >= 44 && box.height >= 44, '320px the zoom button is 44 px');
+      await page.click('.pc-zoom');
+      const z1 = await page.evaluate(() => ({ z: PicnicZoom.state().z, tf: document.getElementById('board').style.transform }));
+      check(z1.z > 1.5 && /scale/.test(z1.tf), `320px + zooms the picture in (${z1.z.toFixed(2)})`);
+      await shot(page, 'l8-zoom-320');
+      await page.click('.pc-zoom');
+      check(await page.evaluate(() => PicnicZoom.state().z) === 1, '320px - zooms back out');
+      await page.click('.pc-zoom');
+      await page.evaluate(() => PicnicUI.start(1));
+      await page.waitForTimeout(100);
+      check(await page.evaluate(() => PicnicZoom.state().z) === 1, '320px a new level starts unzoomed');
+      await context.close();
+    }
+
     // ---- iPad ----
     {
       const { context, page } = await newPage(820, 1180);
@@ -176,6 +226,7 @@ function check(ok, msg) {
       await layout(page, 'iPad', 820);
       const bw = await page.evaluate(() => document.getElementById('wrap').getBoundingClientRect().width);
       check(bw >= 500, `iPad: the board is big (${Math.round(bw)} px)`);
+      check(!(await page.evaluate(() => PicnicZoom.state().on)) && await page.isHidden('.pc-zoom'), 'iPad: blocks are big enough, no zoom button');
       await col(page, 0).click(); await page.waitForTimeout(600);
       await shot(page, 'l5-ipad');
       await context.close();

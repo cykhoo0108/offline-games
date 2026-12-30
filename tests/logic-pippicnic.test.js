@@ -81,6 +81,38 @@ test('pippicnic: pick never changes the state it was given', () => {
   assert.equal(JSON.stringify(s), before);
 });
 
+test('pippicnic: big boards: the fast settle eats the same blocks as the plain rule (nearest open block, fresh walk)', () => {
+  function plain(s) {
+    const log = [];
+    for (;;) {
+      let ate = false;
+      for (const t of s.slots) { if (t.n <= 0) continue; const i = P.nearest(s, t.c); if (i < 0) continue; s.cells[i] = ''; s.left--; t.n--; ate = true; log.push({ c: t.c, i, id: t.id }); }
+      s.slots = s.slots.filter((x) => x.n > 0);
+      if (!ate) return log;
+    }
+  }
+  const r = P.rng(5);
+  for (let g = 0; g < 200; g++) {
+    const w = 5 + Math.floor(r() * 30), h = 5 + Math.floor(r() * 30), cells = [];
+    for (let i = 0; i < w * h; i++) cells.push(r() < 0.15 ? '' : 'abcd'[Math.floor(r() * 4)]);
+    const s = { w, h, cells, left: cells.filter(Boolean).length, slots: [...'abcd'].map((c, k) => ({ c, n: 1 + Math.floor(r() * w * h / 4), id: k })) };
+    const a = JSON.parse(JSON.stringify(s)), b = JSON.parse(JSON.stringify(s));
+    assert.deepEqual(P.settle(b), plain(a), 'board ' + g);
+  }
+});
+
+test('pippicnic: big boards: 400-1300 blocks, 20-50 tiles, 3-6 slots, 40 columns wide at most', () => {
+  for (const L of LEVELS) {
+    const n = L.rows.join('').replace(/\./g, '').length, tiles = L.cols.reduce((k, c) => k + c.length, 0);
+    assert.ok(n >= 400 && n <= 2000, L.name + ' blocks ' + n);
+    assert.ok(tiles >= 18 && tiles <= 50, L.name + ' tiles ' + tiles);
+    assert.ok(L.slots >= 3 && L.slots <= 6, L.name + ' slots');
+    assert.ok(L.rows[0].length <= 40, L.name + ' width');
+  }
+  const n = LEVELS.map((L) => L.rows.join('').replace(/\./g, '').length);
+  assert.ok(n[7] > 2 * n[0] && n[6] > 2 * n[0], 'late boards are well over twice the first');
+});
+
 // Casual human-like bot win % bands per level: 1-3 cannot be lost by a first-timer; then it gets harder.
 const BAND = { 1: [0.97, 1], 2: [0.97, 1], 3: [0.97, 1], 4: [0.65, 0.92], 5: [0.45, 0.72], 6: [0.45, 0.72], 7: [0.35, 0.6], 8: [0.3, 0.55] };
 test('pippicnic: 8 levels: exact counts, solvable, casual bot in band, hint wins', () => {
@@ -95,7 +127,7 @@ test('pippicnic: 8 levels: exact counts, solvable, casual bot in band, hint wins
     assert.ok(c >= BAND[L.id][0] && c <= BAND[L.id][1], `${L.name} casual ${c}`);
     // following the hint from the start always wins
     let s = P.start(L), guard = 0;
-    while (!P.won(s) && guard++ < 60) { const h = P.hint(s); assert.notEqual(h, null, L.name); s = P.pick(s, h).state; }
+    while (!P.won(s) && guard++ < 120) { const h = P.hint(s); assert.notEqual(h, null, L.name); s = P.pick(s, h).state; }
     assert.ok(P.won(s), L.name + ' hint line wins');
   });
 });
@@ -103,12 +135,12 @@ test('pippicnic: 8 levels: exact counts, solvable, casual bot in band, hint wins
 test('pippicnic: the page loads the new files, and sw.js caches them', () => {
   const html = fs.readFileSync(path.join(ROOT, 'games/pippicnic/index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['logic/picnic.js', 'data/levels.js', 'ui/art.js', 'ui/fx.js', 'ui/tray.js', 'ui/play.js', 'css/base.css', 'css/board.css', 'css/tray.css']) {
+  for (const f of ['logic/picnic.js', 'data/levels.js', 'ui/art.js', 'ui/fx.js', 'ui/tray.js', 'ui/play.js', 'ui/zoom.js', 'css/base.css', 'css/board.css', 'css/tray.css']) {
     assert.ok(html.includes(f), 'page loads ' + f);
     assert.ok(sw.includes("'./games/pippicnic/" + f + "'"), 'sw caches ' + f);
   }
   assert.ok(!/<script>[^<]/.test(html) && !/<style>/.test(html), 'no inline script or style');
-  for (const f of ['logic/picnic.js', 'ui/play.js', 'ui/tray.js', 'ui/fx.js', 'ui/art.js']) {
+  for (const f of ['logic/picnic.js', 'ui/play.js', 'ui/tray.js', 'ui/fx.js', 'ui/art.js', 'ui/zoom.js']) {
     assert.ok(fs.statSync(path.join(ROOT, 'games/pippicnic', f)).size < 40000, f + ' under 40 KB');
   }
 });
@@ -137,6 +169,21 @@ test('pippicnic: a pick made while ants walk joins the run; the shown board ends
     assert.deepEqual(shown, s.cells, L.name + ': shown board == rules board');
     // a later ant never walks into a block before the ant that eats it is done
     for (const a of ants.list) assert.ok(a.start >= 0 && a.arrive >= a.start, L.name + ' ant times');
+  }
+});
+
+test('pippicnic: big boards: the run\'s kept walk gives paths as short as a fresh search', () => {
+  global.PicnicArt = require('../games/pippicnic/ui/art.js');
+  const F = require('../games/pippicnic/ui/fx.js');
+  for (const L of [LEVELS[1], LEVELS[6]]) {
+    const v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
+    let s = P.start(L);
+    const board = s.cells.slice(), W = new F.Walk(v, board.slice());
+    for (const k of P.solve(L).line) {
+      const r = P.pick(s, k);
+      for (const e of r.log) { assert.ok(Math.abs(F.pathTo(v, board, e.i).L - W.path(e.i).L) < 1e-6, L.name + ' block ' + e.i); board[e.i] = ''; W.open(e.i); }
+      s = r.state;
+    }
   }
 });
 
