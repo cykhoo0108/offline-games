@@ -1,58 +1,64 @@
 # Pip Picnic
 
-An ant colony colour puzzle (v2 since v1.276.0; v1.265.0 was a 5-level test with one swarm a nest). Design, mocks
-and the build report: `offline-apps-design/new-ideas/picnic/v2/`.
+An ant colony colour puzzle. v3 (grid tray, tray parts, 4 Worlds) since this release; v2 (tiles, active slots) since
+v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/picnic/v3/` (v2 in `../v2/`).
 
 ## Rules
 
 - A pixel picture of **blocks** sits on a picnic cloth, with an ant hill under it.
-- The **tray** holds tiles in 1-3 columns. A tile is a colour and a number of ants. Tap the **front** tile of a
-  column: it takes a free **active slot** (3-4 a level).
+- The **tray** is one grid of tiles under the active slots. A tile is a colour and a number of ants. A tile is
+  **open** (dark ring) when it is in the top row, or next to an empty cell that links to the top row through empty
+  cells. Tap an open tile: it takes a free **active slot** (3-4 a level). Its cell empties, which can open the tiles
+  behind it. Closed tiles are dimmed and still show colour and ants.
 - Every active tile, slot by slot, sends one ant to eat its colour's **open** block nearest the hill. A block is open
-  when it touches the cloth rim or an eaten cell. Open blocks have a dark ring.
-- The board is checked again after **every** eat. A tile whose blocks are walled in **waits** in its slot and starts
-  the moment another colour opens a way. A tile at 0 leaves its slot.
+  when it touches the cloth rim or an eaten cell. The board is checked again after **every** eat. A tile whose blocks
+  are walled in **waits** in its slot and starts the moment another colour opens a way. A tile at 0 leaves its slot.
 - Per colour, the tile numbers add up to the blocks exactly.
-- Win: every block eaten. Stuck: every slot waits and no tile can be placed (Slots are full: tap Retry). There is no Undo: Retry starts the level again.
-- A tap made while ants walk acts at once: the tile takes its slot and its ants join the walking run (v1.279.0).
-  Effects off or reduced motion: a tap eats at once.
+- Win: every block eaten. Stuck: no tap can be made (Slots are full: tap Retry). No Undo: Retry starts the level again.
+- Tray parts: **rock** (never opens, a wall), **mystery** (`?` until open), **ice** (thaws once 2 tiles next to it are
+  taken), **lock + key** (a lock opens once the tile with its key shape has left the tray), **linked pair** (one tap
+  takes both, needs 2 free slots), **extra slot** (a blanket tile with no ants: tap it when open for one more active
+  slot for the rest of the level; it needs no free slot; at most 2 a level, never above 6 slots).
+- A tap made while ants walk acts at once. Effects off or reduced motion: a tap eats at once.
+
+## Worlds, stars, save
+
+24 levels in 4 Worlds of 6: Meadow (the 8 old pictures' first 6, grid tray only), Beach (rock, mystery, ice), Forest
+(lock + key, linked pairs), Night picnic (extra slot, mixes). World 1 is open; World N+1 opens after 4 clears in
+World N; a World with a clear in it stays open. Inside a World a level opens when the one before it is cleared.
+Stars: 3 with no Hint, 2 with 1-2 Hints, 1 with more (best kept).
+
+Save: `og.pippicnic.v3` = `{ done, stars, cur, moves (cell taps of the level in play), hints }`. A v2 save moves over
+once: clears go to their new places (1-5 stay, Cupcake 6 -> 7, Donut 7 -> 13, Basket 8 -> 6) with 3 stars; the level
+in play restarts. A v1 save goes through the same map. Stats: one record per level cleared (`pippicnic`). Light only.
+
+## Colours
+
+One fixed palette for all levels (`tools/pippicnic-colors.js`): 13 colours, any two CIEDE2000 20+ apart (closest
+Blue-Purple 21.2), at most 9 in a level. A letter is the same colour in every level. Pictures are drawn with their
+own colours and mapped onto it by the level tool.
 
 ## Levels
 
-Big boards since v1.280.0: about 10x the blocks of v1.276.0, drawn by `tools/pippicnic-art.js` (our own art, the
-same 8 pictures with shade, shine, spots and stripes as extra colours) and dealt into tiles by
-`tools/pippicnic-levels.js` (a winning order played out with the real slots, dealt into the columns; levels 1-3 in
-turn, so 1, 2, 1, 2 ... wins; later ones in runs, then the first seed whose casual-bot win % is in the band).
-
-| # | Name | Board | Blocks | Tiles | Slots | Casual bot |
-|---|---|---|---|---|---|---|
-| 1 | Ice cream | 30x33 | 457 | 20 | 3 | 100% |
-| 2 | Toadstool | 31x31 | 477 | 21 | 3 | 100% |
-| 3 | Cherries | 33x33 | 471 | 21 | 3 | 100% |
-| 4 | Melon | 40x25 | 772 | 27 | 3 | 88% |
-| 5 | Big toadstool | 39x39 | 925 | 32 | 3 | 65% |
-| 6 | Cupcake | 39x41 | 914 | 28 | 3 | 53% |
-| 7 | Donut | 40x40 | 1208 | 31 | 4 | 41% |
-| 8 | Basket | 40x40 | 1252 | 39 | 4 | 50% |
-
-Basket has an ink line round everything: it walls the whole picture in, so ink tiles must go first and a food tile
-placed early waits and holds its slot (the trap). `node tools/pippicnic-sim.js` prints the table;
-`tests/logic-pippicnic.test.js` keeps each level solvable and its casual win % in a band;
-`tools/pippicnic-perf.js` measures frame time in Chromium with the CPU slowed 4x.
+`tools/pippicnic-plan.js` lists the 24 levels (picture, grid, shape, slots, parts, casual-bot band).
+`tools/pippicnic-levels.js` builds them: split colours into tiles, play out a winning order with the real slots,
+then peel the grid so each tap of that order is open when needed; harder levels leave the top rows to late tiles
+(tempting tiles that wait and hold a slot) and use fewer, bigger tiles. Each level keeps its win `line` (Hint follows
+it while your taps do). `node tools/pippicnic-sim.js` prints the table; `tests/logic-pippicnic.test.js` checks every
+level: exact counts, its parts, the line wins, Hint wins, casual win % in band, colours apart.
 
 ## Files
 
 | File | Job |
 |---|---|
-| `logic/picnic.js` | Rules, pure (`window.Picnic`): pick, settle, open, won, lost, solve, hint, bots |
-| `data/levels.js` | The 8 levels (`window.PicnicLevels`) |
-| `ui/art.js` | Cloth, napkin, blocks, ant hill, ants, the tile ant; the cloth and the picture are kept in layers (only changed cells redrawn) |
-| `ui/fx.js` | One ant per eat along the real path (one kept walk per run); a later pick joins the live run (`Ants.add`); a swarm of ant stamps, at most 90 drawn; crumb pops |
-| `ui/tray.js` | Active slots and the tray (DOM) |
-| `ui/play.js` | The screen, keys (1-3, R, H) and the save |
+| `logic/grid.js` | The grid tray, pure (`window.PicnicGrid`): parse, open cells, ice, locks, pairs, which taps can be made |
+| `logic/picnic.js` | Rules, pure (`window.Picnic`): pick, settle, won, lost, solve, hint, bots |
+| `logic/progress.js` | Worlds, open levels, stars, the save and old-save moves (`window.PicnicProgress`) |
+| `data/levels.js` | The 24 levels (`window.PicnicLevels`) |
+| `ui/art.js` | Cloth, napkin, blocks, ant hill, ants, the tile ant; layers, only changed cells redrawn |
+| `ui/fx.js` | One ant per eat along the real path; later picks join the live run; ant stamps; crumb pops |
+| `ui/tray.js` | Active slots (with locked spare slots) and the grid tray (DOM) |
+| `ui/play.js` | The play screen, keys (R, H) and the save |
+| `ui/worlds.js` | The Worlds screen: 4 cards, a World's 6 levels |
 | `ui/zoom.js` | Pinch / double-tap / + zoom, only when blocks show under 7 px |
-| `css/base.css`, `css/board.css`, `css/tray.css` | Page, board and cards, slots and tray |
-
-Save: `og.pippicnic.v2` = `{ at, done, cur, moves }` (the column taps of the level in play are replayed on load).
-A v1 save (`og.pippicnic.v1`) moves over once: cleared pictures stay cleared (old 4 -> 5, old 5 -> 6).
-Stats: one record per level cleared (`pippicnic`). Light only.
+| `css/base.css`, `css/board.css`, `css/tray.css`, `css/worlds.css` | Page, board and cards, slots and grid, Worlds |

@@ -9,6 +9,22 @@ in the menu footer):
 
 
 
+## v1.287.0
+
+- Pip Picnic v3 (it_58f39d1e; design, mocks and report: offline-apps-design/new-ideas/picnic/v3/). Game-only.
+  - Grid tray: one 8x8 to 10x10 grid with cut shapes. A tile is open in the top row, or next to an empty cell linked to
+    the top through empty cells; taking it opens the tiles behind (`logic/grid.js`). Closed tiles show colour and ants.
+  - Tray parts: rock, mystery `?`, ice (thaws after 2 neighbours are taken), lock + key, linked pair (one tap, two
+    slots), extra slot (a blanket tile: one more active slot, needs none; at most 2 a level, never above 6).
+  - 24 levels in 4 Worlds of 6 (Meadow, Beach, Forest, Night picnic), 16 new pictures (`tools/pippicnic-art2.js`),
+    built by `tools/pippicnic-levels.js` from `tools/pippicnic-plan.js`; each level keeps a win line for Hint.
+    Worlds screen (`ui/worlds.js`); a World opens after 4 clears of the one before; stars 3/2/1 by Hints used.
+  - One fixed 13-colour palette (`tools/pippicnic-colors.js`), any two CIEDE2000 >= 20 (closest Blue-Purple 21.2),
+    at most 9 a level; tan / light brown dropped.
+  - Save `og.pippicnic.v3`; a v2 (or v1) save moves over: clears to their new places with 3 stars, the level in play
+    restarts.
+  - Tests: `tests/logic-pippicnic.test.js` (21), `tests/e2e-pippicnic.js` (94).
+
 ## v1.286.0
 
 - Sudoku helpers earned in Learn (it_0b387dd8; report: offline-apps-design/new-ideas/sudoku-ring-count/REPORT.md).

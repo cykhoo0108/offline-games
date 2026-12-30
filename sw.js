@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.286.0';
+const CACHE_VERSION = 'v1.287.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -156,13 +156,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pippicnic-v1.287.0.webp',
   './img/posters/sudoku.webp',
   './img/posters/xiangqi.webp',
   './img/posters/mancala.webp',
   './img/posters/fivemoves.webp',
   './img/posters/dice.webp',
   './img/posters/piprows.webp',
-  './img/posters/pipparade.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -350,15 +350,19 @@ const PRECACHE = [
   './games/pippicnic/',
   './games/pippicnic/index.html',
   './games/pippicnic/data/levels.js',
+  './games/pippicnic/logic/grid.js',
   './games/pippicnic/logic/picnic.js',
+  './games/pippicnic/logic/progress.js',
   './games/pippicnic/ui/art.js',
   './games/pippicnic/ui/fx.js',
   './games/pippicnic/ui/tray.js',
   './games/pippicnic/ui/play.js',
   './games/pippicnic/ui/zoom.js',
+  './games/pippicnic/ui/worlds.js',
   './games/pippicnic/css/base.css',
   './games/pippicnic/css/board.css',
   './games/pippicnic/css/tray.css',
+  './games/pippicnic/css/worlds.css',
   './games/kingdoms/',
   './games/kingdoms/index.html',
   './games/kingdoms/kingdoms.css',
