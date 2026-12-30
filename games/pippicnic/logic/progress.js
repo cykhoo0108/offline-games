@@ -1,12 +1,13 @@
 // Pip Picnic progress (v3): Worlds, which levels are open, stars, and moving old saves over. Pure logic (no DOM).
-// Save og.pippicnic.v3 = { done: { id: true }, stars: { id: 1-3 }, cur: level id, moves: [cell taps], hints: n }.
+// Save og.pippicnic.v3 = { done: { id: true }, stars: { id: 1-3 }, cur: level id, moves: [cell taps], hints: n,
+// tray: 2 }. tray 2 = the small trays (v1.290.0): taps saved on an older tray mean other cells, so they drop.
 // A level is open when it is cleared, or its World is open and it is the World's first level or the level before it
 // is cleared. World 1 is always open; World N+1 opens once 4 levels of World N are cleared; a World with a cleared
 // level in it stays open (nobody is locked out of a level they beat).
 (function (root) {
   'use strict';
   var R = {};
-  R.KEY = 'og.pippicnic.v3'; R.V2 = 'og.pippicnic.v2'; R.V1 = 'og.pippicnic.v1';
+  R.TRAY = 2; R.KEY = 'og.pippicnic.v3'; R.V2 = 'og.pippicnic.v2'; R.V1 = 'og.pippicnic.v1';
   R.WORLDS = [
     { id: 1, name: 'Meadow', blurb: 'Learn the grid tray' },
     { id: 2, name: 'Beach', blurb: 'Rocks, ? tiles and ice' },
@@ -43,7 +44,7 @@
   R.FROM_V2 = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 7, 7: 13, 8: 6 };
   // v1 (5 levels) -> v2: Ice cream, Toadstool, Cherries, Big toadstool, Cupcake.
   R.FROM_V1 = { 1: 1, 2: 2, 3: 3, 4: 5, 5: 6 };
-  R.fresh = function () { return { done: {}, stars: {}, cur: 1, moves: [], hints: 0 }; };
+  R.fresh = function () { return { done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY }; };
   // An old save's cleared levels, as v3 ids, with 3 stars each (the old game had no stars). The level in play
   // restarts: old column taps mean nothing on the grid.
   R.migrate = function (o, from) {
@@ -71,8 +72,9 @@
     Object.keys(s.stars || {}).forEach(function (k) { var n = s.stars[k] | 0; if (n >= 1 && n <= 3 && levels[k - 1]) out.stars[k] = n; });
     Object.keys(out.done).forEach(function (k) { if (!out.stars[k]) out.stars[k] = 1; });
     out.cur = s.cur | 0; out.cur = R.pickCur(out, levels);
-    out.moves = s.cur === out.cur && Array.isArray(s.moves) ? s.moves.filter(function (m) { return typeof m === 'number'; }) : [];
-    out.hints = s.cur === out.cur ? s.hints | 0 : 0;
+    var same = s.cur === out.cur && s.tray === R.TRAY;
+    out.moves = same && Array.isArray(s.moves) ? s.moves.filter(function (m) { return typeof m === 'number'; }) : [];
+    out.hints = same ? s.hints | 0 : 0;
     return out;
   };
 

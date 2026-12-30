@@ -1,7 +1,8 @@
 // Pip Picnic tray and active slots (v3): DOM only. The slot row shows each active tile with its ants left and whether
 // it eats or waits, plus any extra slots still locked in the tray (greyed, with a lock). The tray is one grid: every
 // cell is a button (a tile, an extra slot) or a plain cell (rock, empty, no cell). Open tiles are full colour; closed
-// ones are dimmed and still show colour and ants, except mystery tiles ('?'). Ice, locks, keys and chains are marks.
+// ones are dimmed and still show colour, except mystery tiles ('?'). Tray tiles carry no number (v3.1): only the tile
+// in a slot counts its ants down. Ice, locks, keys and chains are marks.
 // Reads no rules: play.js hands in each cell's status from Picnic.status().
 (function (root) {
   'use strict';
@@ -70,9 +71,9 @@
       else if (!shown) { el.innerHTML = '<b>?</b>'; label = 'Mystery tile'; }
       else {
         paint(el, pal[t.c][0]); el.dataset.c = t.c;
-        el.innerHTML = '<b>' + t.n + '</b>' + (t.key ? ICON.key(t.key) : '') + (t.lock ? ICON.lock(t.lock) : '');
+        el.innerHTML = (t.key ? ICON.key(t.key) : '') + (t.lock ? ICON.lock(t.lock) : '');
         if (t.link) el.innerHTML += '<i class="chain" aria-hidden="true"></i>';
-        label = pal[t.c][1] + ' tile, ' + t.n + ' ants' + (t.key ? ', key ' + SHAPE[t.key] : '') + (t.lock ? ', locked ' + SHAPE[t.lock] : '') + (t.link ? ', linked to the right' : '');
+        label = pal[t.c][1] + ' tile' + (t.key ? ', key ' + SHAPE[t.key] : '') + (t.lock ? ', locked ' + SHAPE[t.lock] : '') + (t.link ? ', linked to the right' : '');
       }
       label += s === 'open' ? '' : s === 'closed' ? ', closed' : s === 'frozen' ? ', frozen' : ', locked';
       el.setAttribute('aria-label', label + ' (row ' + (Math.floor(i / grid.w) + 1) + ')');
