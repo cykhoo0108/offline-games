@@ -205,7 +205,12 @@ function check(ok, msg) {
   await page.evaluate(() => { document.addEventListener('og:exit', () => {
     sessionStorage.setItem('og.test.sb', String(!document.getElementById('cover').hidden) + ',' + document.querySelectorAll('.cell').length);
   }); });
-  await clickExit();
+  // The back audit: in battle the header button is Back (one level up, to New game). Pause (Esc) shows the cover; its Exit leaves.
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#cover', { state: 'visible' });
+  await page.click('#cover a[data-exit]');
+  await page.waitForURL((u) => u.href === BASE, { timeout: 5000 });
+  await page.waitForSelector('#mine');
   check((await page.evaluate(() => sessionStorage.getItem('og.test.sb'))) === 'true,0' && (await rows()).includes('seabattle'),
     'Sea Battle: Exit covers the boards first (no square left in the page), saves; Continue offers it');
   await page.click('#continue-list a[data-game="seabattle"]');
