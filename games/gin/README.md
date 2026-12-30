@@ -32,6 +32,14 @@ Not used: the first-upcard refusal step, big gin, shutout double. Melds and lay 
 - Two players: a cover ("Pass to Player 2", "Show my hand") hides the table between turns and on reopening. The other
   hand is only ever drawn face down. Both hands are shown at a knock.
 
+## Learn to play
+
+A guided first hand (`gin-learn.js`: the fixed deal, 8 steps and their checks; `gin-learn-ui.js`: the offer, the bubble
+and the ring; `gin-learn.css`). Offered on the first open (`og.gin.learn.v1` unset, no saved game); again from
+How to play. Only the ringed move is let through (`GinLearnUI.allow`); the computer's two moves are scripted. The hand
+is never saved and never counted (no stats). Skip brings back the saved game; Play starts a new one.
+Tests: `tests/logic-gin-learn.test.js`, `tests/e2e-gin-learn.js`.
+
 ## The computer (`Gin.think`, in `gin-worker.js`)
 
 It gets `Gin.view(hand, 1)`: its own cards, the pile and the public log. Stock cards the other player took stay hidden.

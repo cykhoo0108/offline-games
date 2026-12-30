@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.282.0';
+const CACHE_VERSION = 'v1.283.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -156,10 +156,11 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/hidden.webp',
+  './img/posters/pipdefenders.webp',
+  './img/posters/piprails.webp',
+  './img/posters/piphatchery.webp',
   './img/posters/pippicnic.webp',
-  './img/posters/dotlanes.webp',
-  './img/posters/nonogram.webp',
-  './img/posters/letters.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -301,6 +302,9 @@ const PRECACHE = [
   './games/animalchess/animalchess-draw.js',
   './games/animalchess/animalchess-ui.js',
   './games/animalchess/animalchess-worker.js',
+  './games/animalchess/animalchess-learn-steps.js',
+  './games/animalchess/animalchess-learn.js',
+  './games/animalchess/animalchess-learn.css',
   './games/stacktac/',
   './games/stacktac/index.html',
   './games/stacktac/stacktac.css',
@@ -410,6 +414,9 @@ const PRECACHE = [
   './games/piprails/ui/progress.js',
   './games/piprails/ui/library.js',
   './games/piprails/ui/main.js',
+  './games/piprails/logic/learn.js',
+  './games/piprails/ui/learn.js',
+  './games/piprails/css/learn.css',
   './games/pipdelve/',
   './games/pipdelve/index.html',
   './games/pipdelve/css/base.css',
@@ -469,6 +476,9 @@ const PRECACHE = [
   './games/piphatchery/ui/setup.js',
   './games/piphatchery/ui/host.js',
   './games/piphatchery/ui/main.js',
+  './games/piphatchery/logic/learn.js',
+  './games/piphatchery/ui/learn.js',
+  './games/piphatchery/css/learn.css',
   './games/mancala/',
   './games/mancala/index.html',
   './games/mancala/mancala.css',
@@ -706,6 +716,9 @@ const PRECACHE = [
   './games/gin/gin.js',
   './games/gin/gin-ui.js',
   './games/gin/gin-worker.js',
+  './games/gin/gin-learn.js',
+  './games/gin/gin-learn-ui.js',
+  './games/gin/gin-learn.css',
   './games/pipdefenders/',
   './games/pipdefenders/index.html',
   './games/pipdefenders/pipdefenders.css',
@@ -713,6 +726,9 @@ const PRECACHE = [
   './games/pipdefenders/pipdefenders.js',
   './games/pipdefenders/art.js',
   './games/pipdefenders/ui.js',
+  './games/pipdefenders/learn.js',
+  './games/pipdefenders/learn-ui.js',
+  './games/pipdefenders/learn.css',
   './games/pipflip/',
   './games/pipflip/index.html',
   './games/pipflip/pipflip.css',
@@ -823,6 +839,9 @@ const PRECACHE = [
   './games/hidden/hidden.css',
   './games/hidden/hidden.js',
   './games/hidden/hidden-ui.js',
+  './games/hidden/hidden-learn-steps.js',
+  './games/hidden/hidden-learn.js',
+  './games/hidden/hidden-learn.css',
   './css/latin.css',
   './js/latin.js',
   './js/latin-ui.js',

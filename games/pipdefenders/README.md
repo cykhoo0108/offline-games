@@ -13,7 +13,21 @@ In Node (tests, tools) `require('games/pipdefenders/pipdefenders.js')` loads `da
 | `pipdefenders.js` | The rules only. No DOM. `newGame`, `act(S, a, { manual })`, `advance`, `moves`, `canPlay`, `payOk`, `targets`, `valid`. |
 | `art.js` | `PipArt`: every picture as soft-3D SVG (gradients, a floor shadow), the mess dial. |
 | `ui.js` | Home, the board, sheets, close-ups, the Library, effects canvas, save. Test hooks `window.PDUI`. |
+| `learn.js` | Learn to play: the set first turn (`setup`), the 8 steps and their checks. Pure. |
+| `learn-ui.js`, `learn.css` | Learn to play: the first-open offer, the step bubble and the ring. |
 | `pipdefenders.css`, `index.html` | The page and How to play. Light and dark from the app theme; reduced motion turns effects off. |
+
+## Learn to play
+
+A guided first turn (gamer review DEF-2). First open (`og.pipdefenders.learn.v1` unset, no game in progress): "New here?
+Learn in 1 minute." (Show me / Skip). Replay: **Learn to play** in How to play and in the game menu. Tin Knight vs Dust
+King with a set hand, HP 6 and a set encounter top (boost Crumb Trail, then a Lost Sock): your hand, tap Toy Soldier,
+pay with Tin Can, Pay, Rest, End turn, watch the villain phase, the Lost Sock. Then "You're ready!" and Play (a new
+game with your picks). Only the ringed thing takes a tap. No save, no stats (`ui.js` hooks: `learnHook`, `PDUI.learn`).
+Tests: `tests/logic-pipdefenders-learn.test.js`, `tests/e2e-pipdefenders-learn.js`.
+
+Text floor (DEF-2): no text under 14 px (`--fs-play`), checked in both tests. The hand hides the card type label (the
+colour strip, the close-up and the aria text keep it), and at 320 px the small card picture.
 
 ## Rules in short
 

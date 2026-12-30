@@ -48,7 +48,7 @@
 
   // ---- state ----
   function save() {
-    if (!S) return;
+    if (!S || S.lesson) return;   // a Learn to play lesson (hidden-learn.js) is never saved
     syncClock();
     lastSaved = Date.now();
     try { localStorage.setItem(saveKey(S.mode), JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
@@ -74,11 +74,11 @@
     } catch (e) { return null; }
   }
   function started() {
-    return S && !S.solved && ((Sim ? Sim.history(S) : S.history).length > 0 || S.hints > 0 || S.elapsed >= 1000);
+    return S && !S.lesson && !S.solved && ((Sim ? Sim.history(S) : S.history).length > 0 || S.hints > 0 || S.elapsed >= 1000);
   }
   function sim() { return !!(Sim && Sim.on(S)); }
   function statsRecord(r) {
-    if (!window.Stats) return;
+    if (!window.Stats || S.lesson) return;
     if (S.mode === 'M') Stats.record('hidden-mul', r);
     else Stats.record('hidden-div', r);
   }
@@ -186,6 +186,7 @@
         var g = document.createElement('span');
         g.className = 'giv';
         g.textContent = String(clue);
+        g.dataset.key = c.key;
         g.setAttribute('aria-hidden', 'true');
         place(g, c.r, c.c);
         return;
@@ -235,6 +236,7 @@
     renderTime();
     renderPause();
     if (simUI) simUI.refresh();
+    document.dispatchEvent(new CustomEvent('hidden:render'));   // hidden-learn.js follows the lesson
   }
 
   function renderPause() {
@@ -385,6 +387,7 @@
     S.solved = true;
     S.hintText = '';
     S.hintKey = null;
+    if (S.lesson) { render(); return; }   // a lesson: no stats, no result box; hidden-learn.js goes on
     var prev = bestTime();
     statsRecord({ result: 'win', timeMs: S.elapsed, level: 'l' + S.level, extra: { hints: S.hints, mistakes: S.mistakes },
       daily: !!S.daily && S.daily === Hidden.dateKey() });
@@ -568,7 +571,7 @@
     return msg;
   }
   var simUI = Sim && window.SimulateUI ? SimulateUI.mount({ main: mainEl, info: mainEl.querySelector('.info'), timer: timerEl,
-    can: function () { return !!S && !S.solved && !S.paused; }, active: sim,
+    can: function () { return !!S && !S.solved && !S.paused && !S.lesson; }, active: sim,
     enter: function () { Sim.enter(S, ['grid']); save(); render(); },
     reset: function () { Sim.reset(S); save(); render(); toast('Clone reset. Your sheet is as it was.'); },
     submit: simSubmit }) : null;
@@ -590,4 +593,35 @@
   } else if (!S) {
     newGame(Hidden.randomCode(mode, 1));
   }
+
+  // ---- Learn to play (hidden-learn.js): a lesson sum on this sheet that is never saved, counted or timed ----
+  var beforeMode = null;
+  window.HiddenUI = {
+    linked: !!(linked || qm),
+    state: function () { return S; },
+    sel: function () { return sel; },
+    box: function (k) { return sheetEl.querySelector('[data-key="' + k + '"]'); },
+    pad: function (d) { return padBtns[d] || null; },
+    started: function () { return !!started(); },
+    select: function (k) { if (S && S.lesson && boxEls[k] && sel !== k) { sel = k; render(); } },
+    lesson: function (p) {
+      if (S && !S.lesson) { beforeMode = S.mode; if (!S.solved && !S.paused && started()) pause(true); else { stopClock(); save(); } }
+      stopClock();
+      hideOverlay();
+      G = p; mode = p.mode;
+      S = { mode: p.mode, code: p.code, lesson: true, daily: null, level: 1, grid: {}, revealed: {}, history: [], hints: 0,
+        mistakes: 0, hintText: '', hintKey: null, elapsed: 0, paused: false, solved: false };
+      build();
+      sel = null;
+      render();
+    },
+    endLesson: function () {
+      if (!S || !S.lesson) return;
+      stopClock();
+      var m = beforeMode || 'D';
+      beforeMode = null; S = null; mode = m;
+      var back = load(m);
+      if (back) open(back); else newGame(Hidden.randomCode(m, 1));
+    }
+  };
 })();

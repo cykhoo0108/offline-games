@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="hidden.css">
+  <link rel="stylesheet" href="hidden-learn.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="../../css/simulate.css">
   <link rel="stylesheet" href="../../css/grid-zoom.css">
@@ -70,8 +71,19 @@
       <button id="new" data-more="new" class="btn" type="button">New</button>
     </div>
     <div class="settings">
+      <button id="learn-more" data-more="learn" class="btn" type="button" title="A guided first sum, one step at a time">Learn to play</button>
       <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
+    <details class="howto" id="howto">
+      <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
+      <div class="howto-body">
+        <p>This is a whole long division or long times sum. Most digits are hidden in boxes. Fill in every box.</p>
+        <p><b>Division:</b> the answer goes on top. Under the number, write what you take away, then what is left. Bring the next digit down and go again.</p>
+        <p><b>Times:</b> times the top number by each digit of the bottom one, one row each. Then add the rows.</p>
+        <p>Tap a box, then a digit. A box holds one digit, and digits can repeat. <b>Hint</b> shows one step. <b>Check</b> says how many boxes are wrong.</p>
+        <button id="learn-how" class="btn primary" type="button">Learn to play</button>
+      </div>
+    </details>
     <p class="hint">Keys: arrows move, 0–9 fill, Backspace clears, Enter checks, U undo, P pause, Esc resume.</p>
   </main>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
@@ -116,6 +128,8 @@
   <script defer src="../../js/simulate-ui.js"></script>
   <script defer src="../../js/grid-zoom.js"></script>
   <script defer src="hidden-ui.js"></script>
+  <script defer src="hidden-learn-steps.js"></script>
+  <script defer src="hidden-learn.js"></script>
   <script defer src="../../js/more.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>

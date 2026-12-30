@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/progress.css">
   <link rel="stylesheet" href="css/locks.css">
   <link rel="stylesheet" href="css/trip.css">
+  <link rel="stylesheet" href="css/learn.css">
   <link rel="stylesheet" href="../../css/rewards.css">
 </head>
 <body class="pr-body">
@@ -193,6 +194,7 @@
   <!-- How to play -->
   <section class="pr wrap how" id="v-how" hidden aria-labelledby="how-h">
     <h2 id="how-h">How to play</h2>
+    <div class="row learnrow"><button id="how-learn" class="btn primary" type="button">Learn to play</button><span class="muted">A 1-minute guided line</span></div>
     <p>You draw 4 rail lines on your own map of <span data-w="map">Malaysia</span>, one line a round, each in a new pencil colour. The host flips one card at a time. Everyone draws <b>one stretch of track</b> for it, or skips.</p>
     <table class="rules">
       <tr><th scope="row">Phones</th><td>One phone is the <b>host</b>. <b>Flip only</b> shows the card big for the table. <b>Flip + play</b> flips and plays a map too. On a <b>Player</b> phone, tap the card the host flipped, then draw. <b>Solo</b> plays alone.</td></tr>
@@ -265,6 +267,7 @@
       <div class="mstack">
         <button class="btn" type="button" data-fx-toggle aria-pressed="true">Effects</button>
         <button class="btn" type="button" id="m-how">How to play</button>
+        <button class="btn" type="button" id="m-learn">Learn to play</button>
         <button class="btn" type="button" id="m-lib">Library</button>
         <button class="btn" type="button" id="m-new">New game</button>
         <button class="btn primary" type="button" id="m-close">Close</button>
@@ -358,6 +361,8 @@
   <script defer src="ui/progress.js"></script>
   <script defer src="ui/link.js"></script>
   <script defer src="ui/trip.js"></script>
+  <script defer src="logic/learn.js"></script>
+  <script defer src="ui/learn.js"></script>
   <script defer src="ui/library.js"></script>
   <script defer src="ui/main.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>

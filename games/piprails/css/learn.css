@@ -1,0 +1,37 @@
+/* Pip Rails: Learn to play (ui/learn.js). Light only, like the rest of the game. */
+
+/* The ring: where to tap. A soft pulse; still with reduced motion or Effects off. Taps go through it. */
+.learn-ring {
+  position: fixed; z-index: 9; pointer-events: none;
+  border: 3px solid var(--roof); border-radius: 12px;
+  box-shadow: 0 0 0 3px #fff;
+  animation: learn-pulse 1.4s ease-in-out infinite;
+}
+.learn-ring.still { animation: none; }
+.learn-ring[hidden] { display: none; }
+@keyframes learn-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(217, 72, 59, 0); }
+  50% { box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgba(217, 72, 59, .3); }
+}
+@media (prefers-reduced-motion: reduce) { .learn-ring { animation: none; } }
+
+/* The bubble: one short thing to do, the step count, Skip (always), Next on a read-only step, Play at the end. */
+.learn-bubble {
+  position: fixed; z-index: 9; left: 8px; top: 8px; box-sizing: border-box;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 12px; box-shadow: 0 6px 18px rgba(47, 51, 80, .25);
+  padding: 10px 12px;
+}
+.learn-bubble[hidden] { display: none !important; }
+.learn-count { margin: 0 0 2px; font-size: var(--fs-play); color: var(--soft); }
+.learn-say { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.35; }
+.learn-row { display: flex; gap: 8px; justify-content: flex-end; }
+.learn-row .btn { min-height: 44px; min-width: 72px; }
+
+/* How to play: the Learn to play button on top. */
+.pr .learnrow { align-items: center; margin: 4px 0 12px; }
+.pr .learnrow .btn { min-height: 44px; }
+.pr .learnrow .muted { font-size: var(--fs-play); }
+
+/* The Menu got a Learn to play button: on a short (landscape) phone its panel scrolls, so Close stays reachable. */
+#menu .panel { max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }

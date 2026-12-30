@@ -38,6 +38,7 @@ async function pickPort() {
   const errors = [], outside = new Set();
   async function open(w, opt) {
     const context = await browser.newContext(Object.assign({ viewport: { width: w, height: w === 320 ? 640 : 844 }, deviceScaleFactor: 2, hasTouch: true }, opt || {}));
+    await context.addInitScript(() => localStorage.setItem('og.pipdefenders.learn.v1', '1'));   // Learn to play: tests/e2e-pipdefenders-learn.js
     context.on('request', (r) => { const u = r.url(); if (!u.startsWith(`http://127.0.0.1:${PORT}/`) && !/^(data|blob):/.test(u)) outside.add(u); });
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(w + ': ' + String(e)));

@@ -27,7 +27,8 @@
   // The game (logic/game.js) and the host board (logic/table.js) on this phone.
   U.G = null; U.HOST = null;
   // A game still on its goals screen is not saved yet (nothing is played; a ?daily look leaves no Continue).
-  U.save = function () { if ((U.G && U.G.phase !== 'goals') || U.HOST) put(U.KEY, { v: 1, G: U.G, host: U.HOST, seen: U.seen }); };
+  // The guided round (U.learn, ui/learn.js) is never saved.
+  U.save = function () { if (U.learn) return; if ((U.G && U.G.phase !== 'goals') || U.HOST) put(U.KEY, { v: 1, G: U.G, host: U.HOST, seen: U.seen }); };
   U.load = function () {
     var s = get(U.KEY);
     if (!s || s.v !== 1) return;

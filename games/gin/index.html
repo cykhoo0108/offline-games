@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="gin.css">
+  <link rel="stylesheet" href="gin-learn.css">
   <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/card-backs.css">
 </head>
@@ -64,6 +65,7 @@
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
+        <button class="btn lr-open" type="button" data-learn>Learn to play</button>
         <p>Each player gets 10 cards. On your turn, take the top card of the <b>stock</b> or the <b>pile</b>, then throw one card on the pile. You may not throw back the card you just took from the pile.</p>
         <p>Make <b>sets</b> (3 or 4 of one rank: 7 7 7) and <b>runs</b> (3 or more in a row in one suit: 4 5 6 of hearts). A is low: A 2 3, never Q K A. Your hand is sorted into its best sets and runs for you: a green line is under each one.</p>
         <p>Cards in no set or run are <b>deadwood</b>: A is 1, 2 to 10 their number, J Q K 10. When your deadwood is 10 or less after you throw, you may <b>knock</b>: pick the card to throw, then press Knock.</p>
@@ -114,11 +116,33 @@
       </div>
     </div>
   </div>
+  <div id="lr-offer" class="overlay" role="dialog" aria-modal="true" aria-labelledby="lr-o-title">
+    <div class="panel">
+      <h2 id="lr-o-title">New here?</h2>
+      <p>Learn in 1 minute.</p>
+      <div class="row">
+        <button id="lr-yes" class="btn primary" type="button">Show me</button>
+        <button id="lr-no" class="btn" type="button">Skip</button>
+      </div>
+    </div>
+  </div>
+  <div id="lr-ring" class="lr-ring" aria-hidden="true" hidden></div>
+  <div id="lr-bub" class="lr-bub" role="region" aria-label="Learn to play" hidden>
+    <p class="lr-n" id="lr-n"></p>
+    <p class="lr-t" id="lr-t" aria-live="polite"></p>
+    <div class="lr-row">
+      <button id="lr-next" class="btn primary" type="button">Next</button>
+      <button id="lr-play" class="btn primary" type="button" hidden>Play</button>
+      <button id="lr-skip" class="btn" type="button">Skip</button>
+    </div>
+  </div>
   <p id="status" class="toast" role="status" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="gin.js"></script>
+  <script defer src="gin-learn.js"></script>
+  <script defer src="gin-learn-ui.js"></script>
   <script defer src="gin-ui.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>

@@ -9,6 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var S = null, save = { v: 1, run: null, best: {} }, set = { hero: 'tin', villain: 'dust', mode: 'std' };
   var U = { sel: null, pay: [], tgt: null, busy: false, logN: 0, recorded: false }, FAST = false;
+  var learnHook = null;   // the guided first turn (learn-ui.js): nothing saved or counted while it runs
   var calm = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
   var ICON = { b: 'Button', p: 'Pin', d: 'Bead', s: 'Star' };
   var TYPE = { ally: 'Ally', event: 'Event', upgrade: 'Upgrade', support: 'Support', resource: 'Resource', minion: 'Minion', treachery: 'Treachery', side: 'Side scheme', attach: 'Attachment', chore: 'Chore' };
@@ -20,7 +21,7 @@
     var s = read(KEY); if (s && s.v === 1) { save.best = s.best && typeof s.best === 'object' ? s.best : {}; save.run = PD.valid(s.run) ? s.run : null; }
     var t = read(SKEY); if (t) { if (H[t.hero]) set.hero = t.hero; if (V[t.villain]) set.villain = t.villain; if (t.mode === 'exp' || t.mode === 'std') set.mode = t.mode; }
   }
-  function store() { save.run = S && !S.over ? S : null; write(KEY, save); }
+  function store() { if (learnHook) return; save.run = S && !S.over ? S : null; write(KEY, save); }
 
   // ---- small html helpers ---------------------------------------------------------------------
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -33,6 +34,7 @@
 
   // ---- views ----------------------------------------------------------------------------------
   function show(v) {
+    if (learnHook && v !== 'game') { var lh = learnHook; learnHook = null; S = null; lh('leave'); }
     ['home', 'game', 'lib', 'how'].forEach(function (x) { $('v-' + x).hidden = x !== v; });
     U.view = v; closeSheet();
     if (v === 'home') renderHome();
@@ -145,6 +147,7 @@
     // target highlights
     document.querySelectorAll('#v-game [data-t]').forEach(function (el) { el.classList.toggle('pick-t', !!(U.tgt && U.tgt.list.indexOf(el.getAttribute('data-t')) >= 0)); });
     PipArt.fill($('v-game'));
+    if (learnHook) learnHook('render');
   }
   function renderHand() {
     var sel = U.sel && U.sel.k === 'play' ? U.sel.i : -1;
@@ -377,7 +380,7 @@
   }
   function finish() {
     render(); store();
-    if (!U.recorded && S.over) {
+    if (!U.recorded && S.over && !learnHook) {
       U.recorded = true;
       var k = S.hero + '-' + S.villain + '-' + S.mode, b = save.best[k] || (save.best[k] = { w: 0, l: 0 });
       if (S.over.win) b.w++; else b.l++;
@@ -563,6 +566,10 @@
   load();
   // Test hooks (e2e): read the state, and set one up.
   window.PDUI = { state: function () { return S; }, fast: function (on) { U.fast = !!on; FAST = !!on; }, view: function () { return U.view; }, busy: function () { return U.busy; },
+    ui: function () { return U; }, hasRun: function () { return !!save.run; },
+    // Learn to play (learn-ui.js): run a set state with no save; stop goes Home, or starts a real game.
+    learn: function (st, hook) { closeOv(); S = st; U = { sel: null, pay: [], tgt: null, busy: false, logN: st.log.length, recorded: true, fast: FAST }; show('game'); learnHook = hook; render(); },
+    learnStop: function (play) { learnHook = null; S = null; if (play && !save.run) newGame(); else show('home'); },
     setup: function (st) { S = st; U = { sel: null, pay: [], tgt: null, busy: false, logN: st.log.length, recorded: false, fast: FAST }; store(); show('game'); resume(); } };
   show('home');
   if (/[?&]continue\b/.test(location.search) && save.run) $('b-cont').click();

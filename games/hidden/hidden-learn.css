@@ -1,0 +1,38 @@
+/* Hidden Sums: Learn to play (hidden-learn.js) and How to play. Follows the app theme (light and dark). */
+
+/* The ring: where to tap. A soft pulse; still with reduced motion or Effects off. */
+.learn-ring {
+  position: fixed; z-index: 9; pointer-events: none;
+  border: 3px solid var(--spot); border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--card);
+  animation: learn-pulse 1.4s ease-in-out infinite;
+}
+.learn-ring.still { animation: none; }
+.learn-ring[hidden] { display: none; }
+@keyframes learn-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--card), 0 0 0 4px transparent; }
+  50% { box-shadow: 0 0 0 3px var(--card), 0 0 0 9px color-mix(in srgb, var(--spot) 30%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .learn-ring { animation: none; } }
+
+/* The bubble: one short thing to do, the step count, Skip (always), Next on a read-only step, Play at the end. */
+.learn-bubble {
+  position: fixed; z-index: 9; left: 8px; top: 8px; box-sizing: border-box;
+  background: var(--card); color: var(--fg);
+  border: 1px solid var(--fg); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 10px 12px 10px;
+}
+.learn-bubble[hidden] { display: none; }
+.learn-count { margin: 0 0 2px; font-size: var(--fs-play); color: var(--muted); }
+.learn-say { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.35; }
+.learn-row { display: flex; gap: 8px; justify-content: flex-end; }
+.learn-row .btn { min-height: 44px; min-width: 72px; }
+.learn-row .btn[hidden] { display: none; }
+
+/* How to play: folded under the tools, as in Letter Sums. */
+.howto { width: var(--wide); padding: 4px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.howto summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; list-style: none; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto[open] summary .ic { transform: rotate(90deg); }
+.howto-body p { margin: 0 0 8px; font-size: var(--fs-play); line-height: 1.45; max-width: 60ch; }
+.howto-body .btn { min-height: 44px; margin: 2px 0 8px; }

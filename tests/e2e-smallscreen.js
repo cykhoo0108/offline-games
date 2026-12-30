@@ -58,6 +58,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let passes = 0;
   async function open(game, w, h, scheme) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, colorScheme: scheme || 'light', serviceWorkers: 'block' });
+    await ctx.addInitScript((() => { for (const g of ['piprails', 'piphatchery', 'animalchess', 'gin', 'pipdefenders', 'hidden']) try { localStorage.setItem('og.' + g + '.learn.v1', '1'); } catch (e) { /* about:blank */ } }));   // v1.282.0: Learn to play offers marked seen (each game has its own learn test)
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(game + ': ' + e));
     for (let i = 0; i < 20; i++) { const r = await p.goto(BASE + 'games/' + game + '/' + (QUERY[game] || '')).catch(() => null); if (r && r.ok()) break; await sleep(250); }

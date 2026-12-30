@@ -31,6 +31,8 @@ function check(ok, msg) {
   async function ctx(width, opts) {
     const c = await browser.newContext(Object.assign({ viewport: { width, height: width === 320 ? 640 : 844 }, deviceScaleFactor: 1, hasTouch: true }, opts || {}));
     c.on('request', (r) => requested.add(r.url()));
+    // The Learn to play offer (tests/e2e-piphatchery-learn.js) is marked seen, so these games start at home.
+    await c.addInitScript(() => { try { localStorage.setItem('og.piphatchery.learn.v1', '1'); } catch (e) { /* about:blank */ } });
     const p = await c.newPage();
     p.on('pageerror', (e) => errors.push(String(e)));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

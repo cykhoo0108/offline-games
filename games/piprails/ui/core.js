@@ -32,7 +32,7 @@
   U.G = null;
   U.save = function () {
     var G = U.G;
-    if (!G) return;
+    if (!G || G.lesson) return;   // the Learn to play round (ui/learn.js) is never saved
     G.round = G.sheet ? G.sheet.round : G.host ? G.host.round : 0;
     G.over = G.sheet ? G.sheet.phase === 'over' : !!(G.host && G.host.over);
     put(U.KEY, G);

@@ -91,8 +91,11 @@ function finishedGame() {
   await page.goto(BASE + '#categories');
   check(await page.isVisible('#g-cards a.card[href="games/gin/"]'), 'menu: Gin Rummy card under Card games');
   await page.click('a.card[href="games/gin/"]');
+  await page.waitForSelector('#lr-offer.show');
+  check(true, 'first visit: the Learn to play offer shows');
+  await page.click('#lr-no');
   await page.waitForSelector('#setup.show');
-  check(true, 'first visit: the New game box opens');
+  check(true, 'first visit: Skip opens the New game box');
   check(await save() === null, 'first visit: nothing saved before Start');
 
   // ---- vs the computer: a turn, the computer answers ----

@@ -4,6 +4,17 @@ Fill in a long division or multiplication.
 
 Folder `games/hidden/`, menu group **Maths puzzles**. Back to the [main README](../../README.md).
 
+## Learn to play (gamer review HID-01)
+
+A guided first sum on the real worksheet (`hidden-learn-steps.js` steps, `hidden-learn.js` bubble and ring,
+`hidden-learn.css`): 84 / 4 = 21 (4 boxes, every other digit printed), then 23 x 3 = 69 (2 boxes), 7 steps, each one
+bubble with one thing to do ("How many 4s fit in 8? Tap 2.") and a ring on the digit key; the box is picked for you,
+a wrong digit gets a kind "Not quite". The end says "You're ready!" with **Play**, which brings back the game you had
+(or a new Level 1). Offered once at a first open with no game under way and no `?p=` link (`og.hidden.learn.v1`;
+never for `navigator.webdriver`); replay from **How to play** (new, folded under the tools) and **More**. A lesson sum
+(`S.lesson`, `window.HiddenUI` in `hidden-ui.js`) is never saved, counted or shown in the result box. Tests:
+`tests/logic-hidden-learn.test.js`, `tests/e2e-hidden-learn.js`.
+
 ## How to play and rules
 
 Skeleton sums: a whole worked long division or long multiplication, set out

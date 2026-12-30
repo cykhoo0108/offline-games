@@ -4,7 +4,9 @@
   var U = root.RailsUI, $ = U.$;
   function on(id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); }
 
-  U.askNew = function () { U.close('menu'); if (U.G && !U.G.over) U.open('ask'); else U.newSetup(); };
+  U.askNew = function () {
+    if (U.G && U.G.lesson && U.endLesson) { U.endLesson(); U.home(); }   // New game from the lesson: back to the saved game, if any
+    U.close('menu'); if (U.G && !U.G.over) U.open('ask'); else U.newSetup(); };
   var howFrom = 'v-home';
   function how() { howFrom = U.view === 'v-how' ? howFrom : U.view; U.close('menu'); U.fillHowKey(); U.show('v-how', howFrom); }
 
