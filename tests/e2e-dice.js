@@ -1652,7 +1652,7 @@ async function worker() {
     check(mu && mu.t === 'Mute 1' && /half mana/.test(mu.l) && /Mute next turn/.test(await p.textContent('#msg')), W + ' px the Mute chip shows by your health ' + JSON.stringify(mu));
     await mset(`s.fight.dice = [{ v: 4, on: -1 }]; s.fight.mana = 0;`);
     await tapc('#tray .die[data-d="0"]');
-    const mw = (await MS()).gear[0].dn ? 1 : 3;   // v1.33.0: a 4 (Oak Well: +1; v1.298.0 Oak Well-: -2), half, round up
+    const ms0 = await MS(), mw = ms0.gear[0].dn ? (ms0.level === 3 ? 1 : 2) : 3;   // v1.33.0: a 4 (Oak Well: +1, not at Oak Well-; v1.298.0 level 3 Oak Well-: -2), half, round up
     check((await p.textContent('#gear .eq[data-c="0"] .pv')) === 'Mana +' + mw + ' (Mute: half)', W + ' px Mute: the well preview is half (round up): ' + await p.textContent('#gear .eq[data-c="0"] .pv'));
     await mshot('v126-mute');
     // A Mage fight won: Mage reward cards, tinted purple, with mana costs.

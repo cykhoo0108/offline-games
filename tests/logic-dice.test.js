@@ -3565,11 +3565,13 @@ test('v1.33.0 weapon-: every run starts at -, a boss lifts it one step (- -> bas
   assert.deepEqual(c('cross').need, [5, 6]);
   assert.deepEqual(c('tower').need, [5, 6]);
   assert.deepEqual(c('mace').need, [3, 6]);
-  // Sword- deals the die -1; Acid Bow- rounds down; Oak Well- gives 2 less (v1.298.0; was no +1); Spiked- Thorns the die.
+  // Sword- deals the die -1; Acid Bow- rounds down; Oak Well- gives no +1 (v1.298.0 level 3: 2 less); Spiked- Thorns the die.
   let s = v133('RSN-48213', [5]); D.place(s, 0, 0); assert.equal(s.fight.hp, 99 - 4);
   s = v133('RAAN-48213', [5]); D.place(s, 0, 0); assert.equal(s.fight.hp, 99 - 1, 'v1.132.0: half round down, -1'); assert.equal(s.fight.corrode, 1);
-  s = v133('RMO-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.mana, 3 - D.OAK_DN, 'v1.298.0 Oak Well-: each die 2 less');
-  s = v133('RMO-48213', [1]); D.place(s, 0, 0); assert.equal(s.fight.mana, 0, 'v1.298.0 Oak Well-: 0 at least');
+  s = v133('RMO-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.mana, 3);
+  s = v133('R3MO-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.mana, 3 - D.OAK_DN, 'v1.298.0 Oak Well- at level 3: each die 2 less');
+  s = v133('R3MO-48213', [1]); D.place(s, 0, 0); assert.equal(s.fight.mana, 0, 'v1.298.0 Oak Well- at level 3: 0 at least');
+  assert.equal(D.cardText(s.gear[0], null, s), 'Add X\u22122 as mana', 'v1.298.0 the card says it at level 3');
   s = v133('RGS-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.thorns, 1, 'v1.132.0: Spiked- Thorns the die -2');
   // Rune Well-: Chill up to 3; Storm Well-: Arc costs full, Jolt 1 less.
   s = D.newRun('RMR-48213'); assert.equal(D.chillMax(s), 3); delete s.gear[0].dn; assert.equal(D.chillMax(s), 4);

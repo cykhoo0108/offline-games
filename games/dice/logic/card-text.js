@@ -152,6 +152,7 @@
   function cardOf(g, s) {
     var c = CARDS[g.id], lv = upLv(g), u = {}, k, dn = !!(g.dn && c.dn);
     if (dn) for (k in c.dn) u[k] = c.dn[k];
+    if (dn && c.dn.text3) { if (s && s.level === D.TOP) u.text = c.dn.text3; delete u.text3; }   // v1.298.0 Oak Well- at level 3 (D.OAK_DN)
     // v1.56.0: a path weapon's + and ++ come from its path (D.PATHS), not c.up / c.up2.
     var pk = lv ? pathOf(g) : null, pth = pk ? c.paths[pk] : null, per0 = u.per || c.per || 1;
     if (lv) for (k in (pth ? pth.up : c.up)) if (k !== 'fx') u[k] = (pth ? pth.up : c.up)[k];
@@ -288,7 +289,7 @@
   // v1.33.0: what a weapon's '-' takes away, in words (How to play, the glossary).
   D.MINUS = { bear: 'Boosts +2, not +3 / +4.', wolf: 'Boosts: attacks +2, not twice.', wyvern: 'Boosts: burn 1; a block card blocks 1 more (no half hit).', owl: 'The Owl: 1 free re-roll a turn only.', sword: 'Deals the die \u22121.', dual: 'Takes 1\u20132, not 1\u20134.', long: 'Takes 1\u20134; blocks 4 minus the die.', fire: 'Takes 4 or 6 (no 2).',
     short: 'Takes 1\u20133, not 1\u20134.', longbow: 'Up to 2 dice a shot, not 3.', cross: 'Takes 5+, not 4+.', acid: 'Deals half, round down, \u22121.',
-    oak: 'Each die gives 2 less mana (0 at least), not 1 more.', firestaff: 'Fire Coat burns no more.', rune: 'Chill up to 3, not 4.', storm: 'Only Jolt costs 1 less (not Arc).',
+    oak: 'No +1 mana a die (level 3: each die 2 less, 0 at least).', firestaff: 'Fire Coat burns no more.', rune: 'Chill up to 3, not 4.', storm: 'Only Jolt costs 1 less (not Arc).',
     tower: 'Takes 5\u20136, not 4\u20136.', spiked: 'Thorns the die \u22122, not \u22121.', mace: 'Takes 3\u20136, not 2\u20136.', bash: 'Deals your block \u22121.', hands: 'Zone B hits 1 less.' };
   D.minusText = function (id) { return D.MINUS[id] || ''; };
   // Which line of split card id a die v uses (0: the 1st, 1: the 2nd).
