@@ -146,6 +146,24 @@ async function skyChecks(G, open, put, save) {
     check(M.parseCode(st.code) && M.parseCode(st.code).size === 4 && (await page.locator('#board .cell').count()) === 16 &&
       (await page.locator('#pad [data-n]').count()) === 4, `${G.name}: first open is a 4 x 4 puzzle with a 1-4 pad: ${st.code}`);
 
+    // ---- CAL-02 / FUT-02 / SKY-02: on 6 x 6 wrong numbers are not marked until Show mistakes is on ----
+    {
+      const c6 = `${G.L}6-00007`, g6 = M.fromCode(c6);
+      await open(c6);
+      const e6 = g6.givens.findIndex((x) => !x), w6 = g6.solution[e6] === 1 ? 2 : 1;
+      await put(e6, w6);
+      const s6 = await save();
+      check(s6.mistakes === 1 && !(await page.getAttribute(cell(e6), 'class')).includes('wrong') && (await page.textContent('#mistakes')) === 'Mistakes: hidden' &&
+        (await page.getAttribute('#show-wrong', 'aria-pressed')) === 'false',
+        `${G.name}: 6 x 6 hides a wrong number by default (still counted: ${s6.mistakes})`);
+      await page.evaluate(() => document.getElementById('show-wrong').click());
+      check((await page.getAttribute(cell(e6), 'class')).includes('wrong') && (await page.textContent('#mistakes')) === 'Mistakes: 1' &&
+        (await page.getAttribute('#show-wrong', 'aria-pressed')) === 'true', `${G.name}: Show mistakes on marks it and shows the count`);
+      await page.evaluate(() => document.getElementById('show-wrong').click());
+      check(!(await page.getAttribute(cell(e6), 'class')).includes('wrong'), `${G.name}: Show mistakes off hides it again`);
+      await page.evaluate((k) => localStorage.removeItem(k), `og.${G.id}.settings.v1`);
+    }
+
     // ---- code link, wrong entry, notes, undo ----
     const code = `${G.L}5-00321`, g = M.fromCode(code), n = 5;
     await open(code);
