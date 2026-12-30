@@ -10,9 +10,13 @@
   var U = root.OGLinkUI, doc = root.document;
   if (!U || !doc || !root.addEventListener) return;
   var el = null, timer = 0, BASE = '', MAX = 4;
-  function build() {
+  // The site root from this script's own src ('../../' on a game page). Set before card() builds any href: the
+  // first card used to run before build() and sent 'passport/' relative to the game (a 404, v1.283.1).
+  function base() {
     var sc = doc.querySelector('script[src$="link-toast.js"]');
-    BASE = sc ? sc.getAttribute('src').replace(/js\/link-toast\.js$/, '') : '';
+    return sc ? sc.getAttribute('src').replace(/js\/link-toast\.js$/, '') : '';
+  }
+  function build() {
     el = doc.createElement('div');
     el.className = 'ln-toast lt-card'; el.setAttribute('role', 'status'); el.hidden = true;
     el.innerHTML = '<div class="lt-top"><b class="lt-h">You got</b><button type="button" class="lt-x" aria-label="Close">\u00d7</button></div>' +
@@ -27,6 +31,7 @@
   // The rows and the button for one 'oglink' detail. Pure apart from reading the save: rows [{ ic, t, s }], go { href, label }.
   function card(d) {
     var L = root.OGLink, D = L.DATA, rows = [], go = null, s = null, st = store();
+    if (!BASE) BASE = base();
     try { s = st ? L.read(st) : null; } catch (e) { s = null; }
     function row(ic, t, sub) { rows.push({ ic: ic, t: t, s: sub || '' }); }
     function goTo(href, label) { if (!go) go = { href: BASE + href, label: label }; }
