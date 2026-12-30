@@ -53,6 +53,10 @@
   });
   U.wireSetup();
   U.wirePlay();
+  // Zoom (review ATLAS-2, js/grid-zoom.js): squares under 44 px get a Zoom beside the hint; zoomed they are 46 px and
+  // the map pans (drag) inside its place; two fingers spread or pinch to zoom. A touch then places by a tap (ui/play.js).
+  U.zoom = root.GridZoom ? GridZoom.mount({ id: 'pipatlas', content: $('mapbox'), cell: '.csz', host: $('p-hintrow'), pinch: true,
+    sel: function () { return null; } }) : null;
   U.wireScreens();
   U.wireHost();
 

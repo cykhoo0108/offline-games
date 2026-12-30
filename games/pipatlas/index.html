@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.png">
   <link rel="stylesheet" href="../../css/common.css">
   <link rel="stylesheet" href="../../css/pip-seat.css">
+  <link rel="stylesheet" href="../../css/grid-zoom.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/setup.css">
   <link rel="stylesheet" href="css/play.css">
@@ -75,7 +76,7 @@
     </div>
     <div class="mini" id="p-mini" hidden></div>
     <div class="mapwrap no-zoom" id="mapbox"></div>
-    <p class="hint" id="p-hint" aria-live="polite"></p>
+    <div class="hintrow" id="p-hintrow"><p class="hint" id="p-hint" aria-live="polite"></p></div>
     <div id="p-ctrl" hidden>
       <div class="ctrl">
         <button class="btn" id="b-turn" type="button"></button>
@@ -199,6 +200,7 @@
   <script defer src="ui/play.js"></script>
   <script defer src="ui/screens.js"></script>
   <script defer src="ui/host.js"></script>
+  <script defer src="../../js/grid-zoom.js"></script>
   <script defer src="ui/main.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>

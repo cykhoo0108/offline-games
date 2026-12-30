@@ -53,6 +53,7 @@
     var ink = U.lastInk || null; U.lastInk = null;
     var box = $('mapbox');
     box.classList.toggle('placing', !!P.on);
+    if (U.zoom && !U.zoom.natural()) requestAnimationFrame(function () { U.zoom.update(); });   // first sight of the map: measure it
     if (!P.on) {
       $('p-card').innerHTML = U.cardHTML(id, 74, off.free);
       var lbl = off.free ? 'No room for ' + c.name + ': draw 1 square, any land' : 'Card ' + (G.k + 1) + ' &middot; pick the land';
@@ -72,6 +73,7 @@
     $('p-hint').textContent = gh.ok ? (coin ? 'Drag the shape, or tap a square to move it. +' + coin + ' coin.' : 'Drag the shape, or tap a square to move it.') : 'It overlaps or covers a drawn square. Move it, turn it or flip it.';
     $('b-draw').disabled = !gh.ok;
     $('b-turn').hidden = $('b-flip').hidden = off.cells.length < 2;
+    if (U.zoom && U.zoom.on()) $('p-hint').textContent = gh.ok ? 'Tap a square to move the shape. Drag to look round the map.' : 'It overlaps or covers a drawn square. Tap to move it, turn it or flip it.';
   };
 
   function draw() {
@@ -115,15 +117,36 @@
       var a = A.anchorAt(cells(off), cell.x, cell.y); P.x = a.x; P.y = a.y;
       U.renderPlay();
     }
+    // A touch waits for its first move or its lift before it acts (pend), so a second finger (a pinch,
+    // js/grid-zoom.js) acts on nothing. Zoomed (review ATLAS-2) a finger drag pans the map, so a touch places by a tap:
+    // the shape moves on the lift, if the finger did not move and no second finger came. A mouse acts at once.
+    var tap = null, pend = null, fingers = 0;
+    function zoomed() { return !!(U.zoom && U.zoom.on()); }
     box.addEventListener('pointerdown', function (e) {
       if (!U.G || U.view !== 'v-play') return;
+      var touch = e.pointerType === 'touch';
+      if (touch) fingers = e.isPrimary ? 1 : fingers + 1;   // a primary pointer starts a new touch
+      if (fingers > 1) { down = false; tap = pend = null; return; }   // a pinch: not a placement
+      if (touch && zoomed()) { tap = { x: e.clientX, y: e.clientY, id: e.pointerId }; return; }
       down = true; last = '';
       try { box.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ }
-      moveTo(at(e));
+      if (touch) pend = at(e); else moveTo(at(e));
       e.preventDefault();
     });
-    box.addEventListener('pointermove', function (e) { if (down && P.on) moveTo(at(e)); });
-    function up() { down = false; }
+    box.addEventListener('pointermove', function (e) {
+      if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
+      if (!down) return;
+      if (pend) { var c = pend; pend = null; moveTo(c); }
+      if (P.on) moveTo(at(e));
+    });
+    function up(e) {
+      if (e.pointerType === 'touch') fingers = Math.max(0, fingers - 1);
+      var t = tap, c = pend; tap = pend = null;
+      down = false;
+      if (e.type !== 'pointerup' || (U.zoom && U.zoom.pinched())) return;
+      if (c) moveTo(c);
+      else if (t && t.id === e.pointerId) { last = ''; moveTo(at(e)); }
+    }
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     box.addEventListener('keydown', function (e) {
       var G = U.G; if (!G || U.view !== 'v-play' || G.phase !== 'card') return;

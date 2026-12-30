@@ -51,9 +51,32 @@ const GAMES = [
     },
     reprep: async (p) => { if (await p.isVisible('#resume')) await p.click('#resume'); },
     count: (p) => p.evaluate(() => [...document.querySelectorAll('#board .sq')].findIndex((e) => e.classList.contains('cur'))),
-    target: (p) => p.evaluate(() => { const e = [...document.querySelectorAll('#board .sq[data-i]')].filter((e) => !e.classList.contains('cur') && !e.classList.contains('given'))[40]; return '#board .sq[data-i="' + e.dataset.i + '"]'; }) }
+    target: (p) => p.evaluate(() => { const e = [...document.querySelectorAll('#board .sq[data-i]')].filter((e) => !e.classList.contains('cur') && !e.classList.contains('given'))[40]; return '#board .sq[data-i="' + e.dataset.i + '"]'; }) },
+  // Pip Atlas, light only: an 11 x 11 map, squares about 25 px at 320 (review ATLAS-2). The two .csz marks are the
+  // first and last squares. A tap starts (or moves) the shape; a drag while zoomed only pans.
+  { id: 'pipatlas', cell: '#pmap .csz',
+    prep: async (p) => {
+      await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('#v-home:not([hidden])');
+      await p.click('#b-new'); await p.click('[data-mode="solo"]'); await p.click('[data-map="A"]'); await p.click('#b-deal'); await p.click('#b-start');
+      for (let i = 0; i < 4 && await p.isVisible('#b-mole'); i++) await p.click('#b-mole');
+      await p.waitForSelector('#v-play:not([hidden])');
+      await p.click('#p-lands [data-land]');
+      await sleep(100);
+    },
+    reprep: async (p) => { if (await p.isVisible('#b-cont')) await p.click('#b-cont'); await p.waitForSelector('#v-play:not([hidden])'); await sleep(100); },
+    count: (p) => p.evaluate(() => { const P = window.AtlasUI.P; return P.on ? 1000 + P.x * 20 + P.y : 0; }),
+    target: async () => '#pmap .csz + .csz',
+    after: async (p, check, tag, h) => {
+      // placing now: a drag still pans and leaves the shape where it is; a tap moves it
+      const c0 = await p.evaluate(() => { const P = window.AtlasUI.P; return [P.on, P.x, P.y].join(); });
+      check(c0.startsWith('true'), `${tag} the tap started the place step`);
+      check((await p.textContent('#p-hint')).includes('Tap a square'), `${tag} zoomed, the hint says to tap`);
+      const v = (await h.look()).view;
+      await h.drag(h.cdp, v.x + v.w / 2, v.y + v.h / 2, 70, 50);
+      const c1 = await p.evaluate(() => { const P = window.AtlasUI.P; return [P.on, P.x, P.y].join(); });
+      check(c1 === c0, `${tag} placing, a drag pans and leaves the shape where it was (${c0} -> ${c1})`);
+    } }
 ];
-
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const srv = await startServer(path.dirname(ROOT), PORT);
@@ -64,6 +87,7 @@ const GAMES = [
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(G.id + ': ' + e));
     p.on('dialog', (d) => d.accept());
+    if (process.env.MAPZOOM_DEBUG) p.on('console', (m) => console.log('  console: ' + m.text()));
     p.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${PORT}/`) && !r.url().startsWith('data:')) errors.push(G.id + ': outside request ' + r.url()); });
     await p.goto(BASE + 'games/' + G.id + '/');
     await p.waitForSelector('.gz-btn', { state: 'attached' });
@@ -149,8 +173,9 @@ const GAMES = [
         const t = await G.target(p);
         await centre(p, t);
         await tapEl(p, t);
-        check(await G.count(p) !== c0, `${tag} a tap after the pan acts on the square`);
-        if (G.after) await G.after(p, check, tag);
+        const c2 = await G.count(p);
+        check(c2 !== c0, `${tag} a tap after the pan acts on the square (${c0} -> ${c2})`);
+        if (G.after) await G.after(p, check, tag, { cdp, drag, look: () => look(p, G) });
         // reload keeps Zoom on
         await p.reload();
         await p.waitForSelector('.gz-btn', { state: 'attached' });
