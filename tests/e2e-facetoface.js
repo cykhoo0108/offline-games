@@ -221,7 +221,8 @@ async function serve(dir) {
     const lbl = await page.getAttribute('#hand-top .card[data-slot="0"]', 'aria-label');
     await play(LINE[0]);
     check((await tf('.card.spare')) === UP, 'Five Moves: after Player 1 moves, the spare turns to face Player 2');
-    await page.click('#hand-bot .card[data-slot="0"]');  // Player 1's card on Player 2's turn
+    // Player 1's pawn on Player 2's turn (a card tap opens the card close-up since FM-1, so it is no hint).
+    await page.click(`.sq[data-i="${at(4, 0)}"]`);
     const tp = await toastPair();
     check(tp.a && tp.a === tp.b && tp.shown && tp.tf.startsWith('matrix(-1'), `Five Moves: the hint toast shows twice ("${tp.b}")`);
     await page.waitForTimeout(2400);
