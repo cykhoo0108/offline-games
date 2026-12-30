@@ -30,19 +30,22 @@
   }
   function started() { return S && !S.over && S.moves.length > 0; }
 
-  function start(code, daily) {
+  // daily: today's date key, or none; dmode: the daily's mode ('easy' for Daily, 'normal' for Hard Daily).
+  function start(code, daily, dmode) {
     var keep = S || { easy: false, row: 0 };
-    var mode = keep.easy && !daily ? 'easy' : 'normal';
+    var mode = daily ? (dmode === 'normal' ? 'normal' : 'easy') : keep.easy ? 'easy' : 'normal';
     G = D.newGame(code, mode);
     S = { code: G.code, mode: mode, daily: daily || null, moves: [], over: false, won: false, recorded: false, easy: !!keep.easy, row: keep.row || 0 };
     sel = -1; ask = -1;
     overlay.classList.remove('show');
     save();
     render(true);
-    say('A new dungeon: ' + G.code + (mode === 'easy' ? ', Easy' : '') + '.', roomWords());
+    say('A new dungeon: ' + G.code + (daily ? (mode === 'easy' ? ', the Daily on Easy rules: 28 health, no monster Kings or Aces' : ', Hard Daily on Normal rules') : mode === 'easy' ? ', Easy' : '') + '.', roomWords());
   }
+  // Stats keep Daily and Hard Daily apart from Easy and Normal (best score per level).
+  function level() { return S.daily ? (S.mode === 'easy' ? 'daily' : 'dailyhard') : S.mode; }
   // A loss records no score: Best score is the best win (a loss score is 0 or less; review DELVE-3).
-  function quit() { if (started() && window.Stats) Stats.record('pipdelve', { result: 'loss', level: S.mode }); }
+  function quit() { if (started() && window.Stats) Stats.record('pipdelve', { result: 'loss', level: level() }); }
 
   // ---- words ----
   // The short news on screen; the same plus the room's cards for screen readers.
@@ -59,6 +62,7 @@
   function render(dealt) {
     $('code').textContent = S.code;
     $('daily-tag').hidden = !S.daily;
+    $('daily-tag').textContent = S.mode === 'easy' ? 'Daily' : 'Hard Daily';   // the Mode button says Easy or Normal
     $('room-n').textContent = String(G.rooms);
     $('mon-n').textContent = String(D.monstersLeft(G).length);
     $('deck-n').textContent = String(G.deck.length);
@@ -193,10 +197,10 @@
   function end() {
     var score = D.score(G), prev = null;
     if (!S.recorded && window.Stats) {
-      var sum = Stats.summary('pipdelve'), b = sum.best && sum.best[S.mode];
+      var sum = Stats.summary('pipdelve'), b = sum.best && sum.best[level()];
       prev = b && typeof b.score === 'number' && b.score > 0 ? b.score : null;   // older builds kept loss scores
       S.row = G.won ? (S.row || 0) + 1 : 0;
-      Stats.record('pipdelve', { result: G.won ? 'win' : 'loss', level: S.mode, score: G.won ? score : undefined, daily: !!S.daily && S.daily === D.dateKey(),
+      Stats.record('pipdelve', { result: G.won ? 'win' : 'loss', level: level(), score: G.won ? score : undefined, daily: !!S.daily && S.daily === D.dateKey(),
         extra: { rooms: G.rooms } });
     }
     S.recorded = true;
@@ -220,20 +224,41 @@
     var best = G.won ? (prev == null ? score : Math.max(prev, score)) : prev;
     $('ov-best').textContent = best == null ? 'No win yet' : best + (G.won && prev != null && score > prev ? ' (new best!)' : '');
     $('ov-streak').textContent = S.row + (S.row === 1 ? ' win' : ' wins') + ' in a row';
-    $('ov-code').textContent = S.code + (S.mode === 'easy' ? ' Easy' : '');
+    $('ov-code').textContent = S.code + (S.daily ? (S.mode === 'easy' ? ' Daily' : ' Hard Daily') : S.mode === 'easy' ? ' Easy' : '');
     overlay.classList.add('show');
     $('ov-new').focus();
   }
 
   // ---- codes, share ----
-  function playCode(code, daily) {
+  function playCode(code, daily, dmode) {
     var c = D.parseCode(code);
     if (!c) return false;
-    if (S && S.code === c.code && !S.over && (!!daily === !!S.daily)) { overlay.classList.remove('show'); return true; }
+    if (S && S.code === c.code && !S.over && (!!daily === !!S.daily) && (!daily || S.mode === dmode)) { overlay.classList.remove('show'); return true; }
     if (started() && !window.confirm('Play deal ' + c.code + '? This dungeon will count as lost.')) return false;
     quit();
-    start(c.code, daily);
+    start(c.code, daily, dmode);
+    if (daily) toast(dmode === 'easy' ? 'Daily: Easy rules. It can be won.' : 'Hard Daily: Normal rules. It can be won.');
     return true;
+  }
+  // Today's deal in this mode: the first step the solver can win (logic/solve.js). Kept per day in DKEY; worked
+  // out a few steps at a time so the screen never stops (Hard Daily can take a second on a phone).
+  var DKEY = 'og.pipdelve.daily', finding = 0;
+  function playDaily(mode) {
+    var now = new Date(), day = D.dateKey(now), got = null, n = 0, job = ++finding;
+    try { got = JSON.parse(localStorage.getItem(DKEY)); } catch (e) { /* none */ }
+    if (!got || got.day !== day) got = { day: day };
+    if (got[mode] && D.parseCode(got[mode])) { playCode(got[mode], day, mode); return; }
+    statusEl.textContent = 'Finding today\u2019s ' + (mode === 'easy' ? 'Daily' : 'Hard Daily') + '\u2026';
+    (function chunk() {
+      if (job !== finding) return;
+      var t0 = Date.now(), r = null;
+      while (n < D.DAILY.steps && Date.now() - t0 < 40) { r = D.dailyTry(now, mode, n); if (r.won) break; n++; }
+      if (!(r && r.won) && n < D.DAILY.steps) { setTimeout(chunk, 0); return; }
+      got[mode] = r && r.won ? r.code : D.dailyHash(now, 0);
+      try { localStorage.setItem(DKEY, JSON.stringify(got)); } catch (e) { /* storage full or blocked */ }
+      statusEl.textContent = '';
+      playCode(got[mode], day, mode);
+    })();
   }
   function newRandom() {
     if (started() && !window.confirm('Start a new deal? This dungeon will count as lost.')) return;
@@ -262,12 +287,13 @@
   roomEl.addEventListener('click', function (e) { var b = e.target.closest('button.dc'); if (b) tap(+b.dataset.slot); });
   runBtn.addEventListener('click', function () { if (!D.check(G, 'r')) act('r'); });
   $('new').addEventListener('click', function () { if (S.over) start(D.randomCode()); else newRandom(); });
-  $('daily').addEventListener('click', function () { var now = new Date(); playCode(D.dailyCode(now), D.dateKey(now)); });
+  $('daily').addEventListener('click', function () { playDaily('easy'); });
+  $('daily-hard').addEventListener('click', function () { playDaily('normal'); });
   $('opt-easy').addEventListener('click', setEasy);
   $('ov-new').addEventListener('click', function () { start(D.randomCode()); });
   $('ov-close').addEventListener('click', function () { overlay.classList.remove('show'); });
   $('ov-share').addEventListener('click', function () {
-    share((G.won ? 'I made it out of Pip Delve deal ' : 'I was slain in Pip Delve deal ') + S.code + (S.mode === 'easy' ? ' (Easy)' : '') + ' with a score of ' + D.score(G) + '. Can you beat it?');
+    share((G.won ? 'I made it out of Pip Delve deal ' : 'I was slain in Pip Delve deal ') + S.code + (S.daily ? (S.mode === 'easy' ? ' (Daily, Easy)' : ' (Hard Daily)') : S.mode === 'easy' ? ' (Easy)' : '') + ' with a score of ' + D.score(G) + '. Can you beat it?');
   });
   $('share').addEventListener('click', function () { share('Play Pip Delve deal ' + S.code + ' with me.'); });
   $('enter').addEventListener('click', function () {

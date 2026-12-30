@@ -6,7 +6,7 @@
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
-const D = require('../games/pipdelve/logic/core.js');
+const D = require('../games/pipdelve/logic/solve.js');
 const B = require('../tools/pipdelve-bot.js');
 const { freePortSync, startServer } = require('./e2e-port');
 
@@ -153,8 +153,35 @@ function check(ok, msg) {
     // Daily
     await p.goto(GAME + '?daily');
     await p.waitForSelector('#room .dc');
+    await p.waitForFunction(() => document.getElementById('code').textContent.trim() !== 'D-00777', null, { timeout: 15000 });
     await p.waitForTimeout(300);
-    check((await p.textContent('#code')).trim() === D.dailyCode(new Date()) && await p.isVisible('#daily-tag'), '?daily opens today\u2019s deal with the Daily tag');
+    let G2 = await state(p);
+    check((await p.textContent('#code')).trim() === D.dailyCode(new Date(), 'easy') && await p.isVisible('#daily-tag') && (await p.textContent('#daily-tag')).trim() === 'Daily',
+      '?daily opens today\u2019s deal with the Daily tag');
+    check(G2.mode === 'easy' && G2.max === 28 && (await p.textContent('#opt-easy')).trim() === 'Easy' && /Easy rules/.test(await p.textContent('#status')), 'Daily plays Easy rules (28 health) and says so');
+    const sol = D.solve(G2.code, 'easy', D.DAILY.easy);
+    check(sol.won, 'today\u2019s Daily can be won (solver)');
+    // Win it by taps with the solver's moves: the win counts as a Daily in Stats, apart from Easy
+    for (const mv of sol.moves) { if ((await state(p)).over) break; await step(p, mv); }
+    G2 = await state(p);
+    await p.waitForTimeout(800);
+    const st = await p.evaluate(() => JSON.parse(localStorage.getItem('og.stats.v1') || '{}').games.pipdelve);
+    check(G2.won && st.best.daily && st.best.daily.score === D.score(G2) && !st.best.easy, 'the solver\u2019s moves win the Daily by taps; Stats keep it as Daily, not Easy');
+    check((await p.textContent('#ov-code')).includes('Daily'), 'the end panel says Daily');
+    // Hard Daily, from More
+    await p.click('#ov-close');
+    await p.click('#more-btn');
+    await p.click('#daily-hard');
+    await p.waitForFunction((c) => document.getElementById('code').textContent.trim() !== c || document.getElementById('daily-tag').textContent === 'Hard Daily', G2.code, { timeout: 20000 });
+    await p.waitForTimeout(300);
+    G2 = await state(p);
+    check(G2.code === D.dailyCode(new Date(), 'normal') && G2.mode === 'normal' && G2.max === 20 && (await p.textContent('#daily-tag')).trim() === 'Hard Daily', 'Hard Daily: its own deal on Normal rules, tagged Hard Daily');
+    check(D.solve(G2.code, 'normal', D.DAILY.normal).won, 'today\u2019s Hard Daily can be won (solver)');
+    const sv = await save(p);
+    check(sv.daily === D.dateKey(new Date()) && sv.mode === 'normal', 'the save keeps Hard Daily');
+    await p.reload();
+    await p.waitForSelector('#room .dc');
+    check((await p.textContent('#daily-tag')).trim() === 'Hard Daily' && (await p.isVisible('#daily-tag')), 'reload keeps the Hard Daily tag');
     await c.close();
   }
   // ---- Easy: the first-ever ask, remembered, and the Mode switch (a new phone: pagehide would save the old deal) ----

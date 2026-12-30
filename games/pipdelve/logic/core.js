@@ -60,9 +60,10 @@
     var d = date || new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
   };
-  // Same for everyone on that local date, no network (FNV hash).
-  D.dailyCode = function (date) {
-    var s = D.dateKey(date) + 'DELVE', h = 0x811c9dc5;
+  // Same for everyone on that local date, no network (FNV hash). n: the step; logic/solve.js D.dailyCode steps n
+  // until the deal can be won (n = 0 is the daily code from before v1.276.0).
+  D.dailyHash = function (date, n) {
+    var s = D.dateKey(date) + 'DELVE' + (n ? n : ''), h = 0x811c9dc5;
     for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
     return formatCode(h % MAX_SEED);
   };
