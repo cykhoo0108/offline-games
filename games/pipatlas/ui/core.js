@@ -43,9 +43,11 @@
     if (U.view !== id) Array.prototype.forEach.call(document.querySelectorAll('.flycoin'), function (c) { c.remove(); });
     U.view = id;
     VIEWS.forEach(function (v) { var el = U.$(v); if (el) el.hidden = v !== id; });
+    if (!backFn && id !== 'v-home') backFn = U.playBack;   // a game screen: Back goes Home, where Continue picks it up
     if (window.OGBack) { if (backFn) OGBack.set(backFn); else OGBack.clear(); }
     window.scrollTo(0, 0);
   };
+  U.playBack = function () { ['menu', 'ask', 'namebox'].forEach(U.close); U.save(); U.home(); };
   // The screen for the game's phase.
   U.go = function () {
     var G = U.G;
