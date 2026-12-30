@@ -52,6 +52,11 @@
       <button id="ftf" data-more="opt" class="btn" type="button" aria-pressed="false" title="Phone flat between two players: the top player's words are upside down">Face-to-face</button>
       <button id="big" data-more="opt" class="btn" type="button" aria-pressed="false" title="4 x 4 board, 3 of each size, four in a row wins">4 x 4</button>
     </div>
+    <div class="view" role="group" aria-label="Who plays">
+      <button id="m-two" data-more="opt" class="btn" type="button" aria-pressed="true" data-mode="two">2 players</button>
+      <button id="m-easy" data-more="opt" class="btn" type="button" aria-pressed="false" data-mode="easy" title="Play alone against the computer, Easy">vs Computer: Easy</button>
+      <button id="m-normal" data-more="opt" class="btn" type="button" aria-pressed="false" data-mode="normal" title="Play alone against the computer, Normal">vs Computer: Normal</button>
+    </div>
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
@@ -61,6 +66,7 @@
           <p>Each player has six cups: two small, two medium, two large. On your turn, put a cup from your side on an empty square, or move one of your cups on the board.</p>
           <p>A cup may cover any <b>smaller</b> cup, yours or the other player's. Only the top cup counts. The cup underneath stays and shows again when the top one moves.</p>
           <p>Careful: if you lift a cup and that shows the other player's row, they win, unless the same cup lands on that row.</p>
+          <p class="muted"><b>Alone?</b> More &gt; vs Computer: Easy or Normal. You play the bottom cups and go first. Undo takes back your move and the computer's reply.</p>
           <p class="muted">Same position three times is a draw. Hold a square to see how many cups are in it. 4 x 4: three of each size, four in a row wins.</p>
         </div>
       </div>
@@ -81,6 +87,7 @@
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="../../js/facetoface.js"></script>
   <script defer src="stacktac.js"></script>
+  <script defer src="stacktac-ai.js"></script>
   <script defer src="stacktac-ui.js"></script>
   <script defer src="../../js/more.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
