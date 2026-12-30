@@ -113,7 +113,7 @@ async function pickPort() {
 
     // ---- first picture: kitchen-0001 ----
     const lv1 = S.makeLevel('kitchen', 1), n1 = lv1.diffs.length;
-    check(await panelShown(page, 'Kitchen 1'), 'start panel: Kitchen 1');
+    check(await panelShown(page, 'Kitchen 1/12'), 'start panel: Kitchen 1/12');
     check((await page.textContent('#pn-text')).includes('Ink Sketch') && (await page.textContent('#pn-text')).includes('Find ' + n1), 'start panel: style and how many');
     check((await page.textContent('#style-name')) === 'Ink Sketch' && (await page.textContent('#found')) === '0/' + n1, 'top row: style, 0 found');
     check(await page.evaluate(() => getComputedStyle(document.getElementById('pair')).visibility) === 'hidden', 'pictures hidden before Start');
@@ -169,10 +169,10 @@ async function pickPort() {
     check(await mode(page) === 'playing', 'Esc resumes');
     // finish
     for (let i = 0; i < n1; i++) if (!(await ui(page)).found.includes(i)) await tapDiff(page, i, i % 2 ? 'R' : 'L');
-    check(await panelShown(page, 'Kitchen 1 cleared'), 'all found: cleared');
+    check(await panelShown(page, 'Kitchen 1/12 cleared'), 'all found: cleared');
     const fin = await page.evaluate(() => document.getElementById('pn-stars').getAttribute('aria-label'));
     check(/^[123] stars?$/.test(fin), 'stars shown: ' + fin);
-    check((await page.textContent('#go-label')) === 'Next: Kitchen 2' && await page.isVisible('#again'), 'Next: Kitchen 2 and Play again');
+    check((await page.textContent('#go-label')) === 'Next: Kitchen 2/12' && await page.isVisible('#again'), 'Next: Kitchen 2/12 and Play again');
     s = await saved(page);
     check(s.best['kitchen-0001'] >= 1 && s.next.kitchen === 2 && s.cur === null, 'saved: stars, next kitchen 2, nothing in progress');
     const st = await page.evaluate(() => (JSON.parse(localStorage.getItem('og.stats.v1')) || { games: {} }).games.spotdiff);
@@ -184,19 +184,45 @@ async function pickPort() {
 
     // ---- picture list ----
     await page.click('#levels summary');
-    check(await page.locator('.thb').count() === 16, '16 themes in the list');
-    const order = await page.$$eval('.th-group', (gs) => gs.map((g) => [...g.querySelectorAll('.thb')].map((b) => b.dataset.theme).join(',')));
-    check(order[0] === 'kitchen,park,garden,playroom,bedroom,classroom,farm,space' && order[1] === 'beach,market,harbour,cafe,train,campsite,snow,aquarium',
-      'new themes come after the old ones in each style: ' + order.join(' / '));
-    const heads = await page.$$eval('.th-group h3', (hs) => hs.map((h) => h.textContent));
-    check(heads.length === 2 && heads[0].includes('Ink Sketch') && heads[1].includes('Halftone Line'), 'the list shows both styles: ' + heads.join(' / '));
-    check((await page.textContent('.thb[data-theme="beach"] small')).includes('Halftone Line') && (await page.textContent('.thb[data-theme="kitchen"] small')).includes('next 2'), 'each theme shows its style and next picture');
+    // v1.283.0: look chips, the current puzzle's 12 pictures, the look's 16 puzzles
+    const chips = await page.$$eval('.lk-chip', (bs) => bs.map((b) => b.dataset.look + (b.classList.contains('on') ? '*' : '')));
+    check(chips.join(',') === 'ink*,ht,fl,oc,bp,li,fb', '7 look chips, Ink Sketch on: ' + chips.join(','));
+    check(await page.locator('.thb').count() === 16, '16 puzzles in the list');
+    const order = await page.$$eval('.th-group .thb', (bs) => bs.map((b) => b.dataset.theme).join(','));
+    check(order === 'kitchen,park,garden,playroom,bedroom,classroom,farm,space,beach,market,harbour,cafe,train,campsite,snow,aquarium',
+      'own-look puzzles first, old themes before new: ' + order);
+    check((await page.textContent('.thb[data-theme="kitchen"] small')).startsWith('1/12') && (await page.textContent('.thb[data-theme="park"] small')).startsWith('0/12'), 'each puzzle shows n/12');
+    check(await page.locator('.pz-cell').count() === 12 && await page.locator('.pz-cell.clr').count() === 1 && (await page.textContent('.pz-cell[data-n="1"] small')).includes('\u2605'), 'current puzzle: 12 pictures, picture 1 cleared with stars');
+    check((await page.textContent('.pz-cur h3')).includes('Kitchen \u00b7 Ink Sketch') && (await page.textContent('#levels-sum')) === '0 of 112 puzzles done', 'puzzle title and 0 of 112 done');
+    await page.click('.lk-chip[data-look="ht"]');
+    check((await page.$$eval('.th-group .thb', (bs) => bs[0].dataset.theme)) === 'beach' && (await page.textContent('.th-group h3')).includes('Halftone Line'), 'Halftone chip: its own themes first');
     await page.click('.thb[data-theme="beach"]');
     check((await ui(page)).code === 'beach-0001' && (await page.textContent('#style-name')) === 'Halftone Line', 'pick Beach: beach-0001, Halftone Line');
     check(await page.evaluate(() => document.querySelector('svg.sc').classList.contains('st-ht') && !!document.querySelector('svg.sc g[filter]')), 'halftone pictures: paper and wobble');
     await page.click('#go');
     await page.waitForTimeout(100);
     await page.screenshot({ path: path.join(OUT, 'halftone-390.png') });
+    // a new look: Park in Flat, picture 3 from the cells, won; the puzzle shows 1/12
+    await page.click('#levels summary');
+    await page.click('.lk-chip[data-look="fl"]');
+    await page.click('.thb[data-theme="park"]');
+    const fseeds = S.puzzleSeeds('park-fl');
+    check((await ui(page)).code === S.code('park', fseeds[0], 'fl') && (await page.textContent('#style-name')) === 'Flat' && await panelShown(page, 'Park 1/12'), 'pick Flat, Park: picture 1 of its 12');
+    check(await page.evaluate(() => document.querySelector('svg.sc').classList.contains('st-new') && !document.querySelector('svg.sc g[filter]')), 'Flat pictures: a new look, no wobble');
+    await page.click('#levels summary');
+    await page.click('.pz-cell[data-n="3"]');
+    check((await ui(page)).code === S.code('park', fseeds[2], 'fl') && await panelShown(page, 'Park 3/12'), 'cell 3 opens picture 3');
+    await page.click('#go');
+    const nf = S.makeLevel('park', fseeds[2], 'fl').diffs.length;
+    for (let i = 0; i < nf; i++) await tapDiff(page, i, i % 2 ? 'R' : 'L');
+    check(await panelShown(page, 'Park 3/12 cleared') && (await page.textContent('#go-label')) === 'Next: Park 1/12', 'Flat picture cleared; Next is the first one not cleared');
+    s = await saved(page);
+    check(s.best[S.code('park', fseeds[2], 'fl')] >= 1 && s.at === 'park-fl' && s.tab === 'fl', 'saved: stars under the look code, current puzzle and tab');
+    await page.screenshot({ path: path.join(OUT, 'flat-win-390.png') });
+    await page.click('#levels summary');
+    check((await page.textContent('.thb[data-pid="park-fl"] small')).startsWith('1/12') && await page.locator('.pz-cell.clr').count() === 1, 'Park in Flat: 1/12');
+    await page.screenshot({ path: path.join(OUT, 'list-flat-390.png'), fullPage: true });
+    await page.click('#levels summary');
     // code form
     await page.click('#levels summary');
     await page.fill('#code-in', 'moon-3');
@@ -205,6 +231,10 @@ async function pickPort() {
     await page.fill('#code-in', 'Market 9061');
     await page.click('#code-form button');
     check((await ui(page)).code === 'market-9061', 'a code opens its picture');
+    await page.click('#levels summary');
+    await page.fill('#code-in', 'Park 12 bp');
+    await page.click('#code-form button');
+    check((await ui(page)).code === 'park-0012-bp' && (await page.textContent('#style-name')) === 'Bold Pop', 'a code with a look opens it in that look');
     // ?p=
     await page.goto(GAME + '?p=park-0815');
     await page.waitForSelector('svg.sc', { state: 'attached' });
@@ -213,6 +243,26 @@ async function pickPort() {
     await page.reload();
     await page.waitForSelector('svg.sc', { state: 'attached' });
     check(await page.evaluate(() => document.querySelector('svg.sc[data-side="L"]').outerHTML.length) === sameL, 'same code, same picture');
+    // an old (v1.282) save: theme in "at", next counters, no puzzles; it opens Park's own-look puzzle at picture 8
+    const keep = await page.evaluate(() => localStorage.getItem('og.spotdiff.v1'));
+    await page.goto(BASE + 'icons/icon.svg');   // off the game page, so its pagehide save cannot write over this
+    await page.evaluate(() => localStorage.setItem('og.spotdiff.v1', JSON.stringify({ v: 1, best: { 'park-0001': 3, 'park-0815': 2 }, next: { park: 8, beach: 30 }, days: {}, cur: null, at: 'park', paused: false })));
+    await page.goto(GAME);
+    await page.waitForSelector('svg.sc', { state: 'attached' });
+    check((await ui(page)).code === 'park-0008' && await panelShown(page, 'Park 8/12'), 'old save: Park\u2019s own-look puzzle, picture 8');
+    await page.click('#levels summary');
+    check((await page.textContent('.thb[data-pid="park-ink"] small')).startsWith('7/12') && (await page.textContent('#levels-sum')) === '1 of 112 puzzles done', 'old save: Park 7/12, Beach done');
+    await page.click('.lk-chip[data-look="ht"]');
+    check((await page.textContent('.thb[data-pid="beach-ht"] small')).startsWith('12/12') && await page.locator('.thb[data-pid="beach-ht"] .tick').count() === 1, 'old save: Beach played past 12 is done');
+    await page.goto(BASE + 'icons/icon.svg');
+    await page.evaluate(() => localStorage.setItem('og.spotdiff.v1', '{"v":1,"best":7,"at":"moon","tab":"zz","cur":{"code":"park-0001-zz"}}'));
+    await page.goto(GAME);
+    await page.waitForSelector('svg.sc', { state: 'attached' });
+    check((await ui(page)).code === 'kitchen-0001', 'a broken save: Kitchen 1, no crash');
+    await page.goto(BASE + 'icons/icon.svg');
+    await page.evaluate((k) => localStorage.setItem('og.spotdiff.v1', k), keep);
+    await page.goto(GAME);
+    await page.waitForSelector('svg.sc', { state: 'attached' });
 
     // ---- Daily ----
     await page.click('#daily');
