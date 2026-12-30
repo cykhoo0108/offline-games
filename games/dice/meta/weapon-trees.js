@@ -63,7 +63,7 @@
         ['Through Shot', { pierce: 1 }, 'The 1st die of a Long Bow shot goes through the foe\u2019s guard.']],
       ['Hunter', ['Ready Nock', { nock: 1 }, 'Nock gives the Long Bow 1 more.'],
         ['Bleeding Arrow', { cor: 1, corTo: 1 }, 'A shot gives the foe Corrode 1 if it has none.'], ['Pinning Arrow', { weak10: 3 }, 'A shot of 8 or more leaves the foe Dazed 3.'],
-        ['Quiver of Four', { per: 1 }, 'A shot takes 1 more die.']]
+        ['Quiver of Four', { per: 1, hpThr: 1 }, 'A shot takes 1 more die.']]
     ],
     cross: [
       ['Bolts', ['Oiled Crank', { nocrank: 1 }, 'No Slow Crank curse.'],
@@ -71,7 +71,7 @@
         ['Second Bolt', { per: 1, perOff: 1, less: 10 }, 'Every other turn (turns 1, 3, 5...) the Crossbow takes 2 dice; the 2nd deals 10 less.']],
       ['Hunter', ['Steady Aim', { aim: 1 }, 'An aimed die on the Crossbow deals 1 more.'],
         ['Pinning Bolt', { pin: 1, pinAt: 1 }, 'The 1st bolt each turn leaves the foe Dazed 1.'], ['Barbed Bolt', { cor: 1, corTo: 1 }, 'A bolt gives the foe Corrode 1 if it has none.'],
-        ['Last Bolt', { low: 1 }, 'The Crossbow deals 1 more again to a foe at half health or less (2 in all).'], ['Low Bolt', { low: 1 }, 'The Crossbow deals 1 more to a foe at half health or less.', '3']]
+        ['Last Bolt', { low: 1, hpThr: 1 }, 'The Crossbow deals 1 more again to a foe at half health or less (2 in all).'], ['Low Bolt', { low: 1 }, 'The Crossbow deals 1 more to a foe at half health or less.', '3']]
     ],
     acid: [
       ['Corrosion', ['Strong Acid I', { corMax: 1 }, 'Corrode goes up to 6, not 5.'],
