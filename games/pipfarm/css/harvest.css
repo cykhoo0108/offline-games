@@ -10,21 +10,21 @@
 .plot.tend-now .die { animation: pf-bump .34s cubic-bezier(.2, .9, .3, 1.3) both; }
 .plot.tend-now .die i.n { animation: pf-pip .42s cubic-bezier(.2, .9, .3, 1.5) .08s both; }
 @keyframes pf-bump { 0% { transform: none; } 35% { transform: translateY(-3px) scale(1.12); } 100% { transform: none; } }
-@keyframes pf-pip { 0% { transform: scale(0); background: #e8a817; } 60% { transform: scale(1.35); background: #e8a817; } 100% { transform: none; } }
+@keyframes pf-pip { 0% { transform: scale(0); background: #ffb547; } 60% { transform: scale(1.35); background: #ffb547; } 100% { transform: none; } }
 .plot .plus1 { position: absolute; right: 8%; bottom: 46%; z-index: 3; pointer-events: none; padding: 0 4px; border-radius: 6px;
-  font: 800 .8rem/1.2 var(--font); color: #5a3a06; background: #ffe08a; border: 1.5px solid #8a5a10; opacity: 0;
+  font: 800 .8rem/1.2 var(--font); color: var(--navy); background: var(--pop-lemon); border: 2px solid var(--navy); box-shadow: 1.5px 1.5px 0 var(--navy); opacity: 0;
   animation: pf-plus1 .9s ease-out both; }
 @keyframes pf-plus1 { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); }
   70% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-14px); } }
 .plot.tend-now .crop { animation: pf-grow .34s cubic-bezier(.2, .9, .3, 1) both; }
 
 .plot .tend { position: absolute; left: 8%; top: 8%; width: 15%; aspect-ratio: 1; z-index: 2; pointer-events: none;
-  background: #3f8fd0; border: 1.5px solid #1f4f78; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); }
+  background: var(--pop-sky); border: 2px solid var(--navy); border-radius: 50% 0 50% 50%; transform: rotate(-45deg); }
 
 .plot .can { position: absolute; left: 6%; bottom: 7%; width: 26%; height: 22%; z-index: 2; pointer-events: none;
-  border: 2px solid #2d4f6e; border-radius: 2px 2px 5px 5px; background: rgba(255, 255, 255, .75); overflow: hidden;
+  border: 2px solid var(--navy); border-radius: 2px 2px 5px 5px; background: rgba(255, 255, 255, .85); overflow: hidden;
   animation: pf-canout var(--rest, 12s) step-end both; animation-delay: var(--d, 0s); }
-.plot .can i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: #4a90c8; transform-origin: 50% 100%;
+.plot .can i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--pop-sky); transform-origin: 50% 100%;
   animation: pf-fill var(--rest, 12s) linear both; animation-delay: var(--d, 0s); }
 @keyframes pf-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes pf-canout { from { visibility: visible; } to { visibility: hidden; } }
@@ -33,8 +33,8 @@
 .auto-ring { width: 22px; height: 22px; flex: none; }
 .auto-ring[hidden] { display: none; }
 .auto-ring circle { fill: none; stroke-width: 3.2; }
-.auto-ring .bg { stroke: #d8e4c8; }
-#auto-fill { stroke: #3d6b2c; stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 50% 50%;
+.auto-ring .bg { stroke: #e4e2f2; }
+#auto-fill { stroke: var(--pop-pink); stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 50% 50%;
   animation: pf-count 60s linear both; }
 @keyframes pf-count { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 

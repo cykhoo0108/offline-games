@@ -1,10 +1,15 @@
 /* Pip Farm scene (v1.205.0): light only. The yard (sky canvas + buildings that are buttons), the fenced farm with the
    guards' headland, the fx canvas over it all, the storm's Cover button and the wooden event sign. */
-:root { --bg: #eef0e2; --card: #fcfbf4; --line: #c9c4ad; --wood: #a8743f; --wood-d: #4a2e14; --grass: #9cc96b; --grass-d: #6f9e4c; --paper: #fbf6e6; }
+/* Bold Pop (2026-12-30, offline-apps-design/new-ideas/art-restyle/pipfarm): one navy ink, a solid navy offset down-right,
+   flat bright fills, navy dots and hatch. Style idea from MengTo/Skills illustration-bold-pop (MIT). */
+:root { --bg: #fff4d8; --card: #ffffff; --line: #b9b6d6; --fg: #1f1c4d; --muted: #4a4870; --pencil: #3d3aa8; --spot: #d6246e;
+  --navy: #1f1c4d; --wood: #ffb547; --wood-d: #1f1c4d; --grass: #34e2c4; --grass-d: #1f1c4d; --paper: #ffffff;
+  --pop-pink: #ff5fa8; --pop-lemon: #ffe36e; --pop-lime: #b9f14d; --pop-sky: #5bb8f7;
+  --pop-dots: radial-gradient(circle, rgba(31, 28, 77, .26) 0 1.05px, transparent 1.4px) 0 0 / 9px 9px; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .scene { position: relative; isolation: isolate; }
-.sky { position: absolute; left: 0; top: 0; z-index: 0; display: block; width: 100%; height: 112px; border-radius: 8px 8px 0 0; background: #cfe9f3; }
+.sky { position: absolute; left: 0; top: 0; z-index: 0; display: block; width: 100%; height: 112px; border-radius: 8px 8px 0 0; background: #7fe6ee; }
 .yard { position: relative; z-index: 1; height: 112px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between;
   gap: 2px; padding: 0 2px 2px; }
 .bld { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px;
@@ -13,21 +18,21 @@
 .bld svg { display: block; width: 56px; height: 42px; transform-origin: 50% 100%; }
 .bld.big svg { width: 76px; height: 57px; }
 .bld:active svg { transform: scale(.96); }
-.bld > span { display: block; font: 700 var(--fs-min)/1.25 var(--font); background: var(--paper); border: 1px solid var(--wood-d); border-radius: 3px;
-  padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bld > span { display: block; font: 800 var(--fs-min)/1.25 var(--font); background: var(--paper); border: 2px solid var(--navy); border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--navy); padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bld > span b { font-weight: 700; color: var(--muted); }
 .bld:focus-visible { outline: 3px solid var(--pencil); outline-offset: 0; }
 .bld .dot { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%;
-  background: #f0b020; border: 2px solid var(--wood-d); }
+  background: var(--pop-lemon); border: 2px solid var(--navy); box-shadow: 1.5px 1.5px 0 var(--navy); }
 .bld .dot[hidden] { display: none; }
 
 /* The farm (v1.209.0, offline-apps-design/pipfarm-lock): a wide headland where the guards stand (the Scarecrow on the
    left, the Rain barrel and its bucket on the right), the field, and a picket fence along the bottom at the Fence's
    level (data-fence 0-3: none, posts and rails, pickets, white pickets). Side posts from Lv 1. */
 .farm { position: relative; z-index: 1; background: var(--grass); border: 3px solid var(--grass-d); border-top: 0; border-radius: 0 0 8px 8px; }
-.farm:not([data-fence="0"]) { border-left: 5px solid var(--wood); border-right: 5px solid var(--wood); }
+.farm:not([data-fence="0"]) { border-left: 5px solid var(--wood); border-right: 5px solid var(--wood); box-shadow: inset 2px 0 0 var(--navy), inset -2px 0 0 var(--navy); }
 .headland { position: relative; display: flex; align-items: flex-end; justify-content: space-between; height: 64px; padding: 0 10px 2px;
-  background: linear-gradient(#b4d98a, var(--grass)); border-bottom: 2px solid var(--grass-d); }
+  background: var(--pop-dots), var(--pop-lime); border-bottom: 2.5px solid var(--navy); }
 .headland svg { display: block; flex: none; transform-origin: 50% 100%; }
 .g-scare { --lv: 0; height: calc(34px + var(--lv) * 8px); width: calc((34px + var(--lv) * 8px) * .84); }
 .g-water { display: flex; align-items: flex-end; gap: 2px; flex: none; }
@@ -35,25 +40,25 @@
 .g-barrel { --lv: 1; height: calc(30px + var(--lv) * 8px); width: calc((30px + var(--lv) * 8px) * .84); }
 .g-bucket { height: 28px; width: 24px; }
 .headland svg[hidden] { display: none; }
-.headland .path { flex: 1; align-self: center; height: 8px; margin: 0 10px; border-radius: 4px; background: repeating-linear-gradient(90deg, #d9c49a 0 10px, transparent 10px 16px); opacity: .7; }
+.headland .path { flex: 1; align-self: center; height: 8px; margin: 0 10px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--bg) 0 10px, transparent 10px 16px); opacity: 1; }
 .headland .g-on { animation: pf-wobble .6s ease-in-out 2; }
 @keyframes pf-wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 .fence { display: none; width: 100%; height: 22px; margin-top: -4px; border-radius: 0 0 5px 5px; }
 .farm:not([data-fence="0"]) .fence { display: block; }
-.fence .f-rail { fill: #8a5a2c; stroke: #4a2e14; stroke-width: 1; }
+.fence .f-rail { fill: var(--wood); stroke: var(--navy); stroke-width: 1.6; }
 .fence .f-pick, .fence .f-pick3, .fence .f-top { display: none; }
 .farm[data-fence="2"] .fence .f-pick, .farm[data-fence="3"] .fence .f-pick3, .farm[data-fence="2"] .fence .f-top, .farm[data-fence="3"] .fence .f-top { display: inline; }
-.farm[data-fence="1"] .fence { background: repeating-linear-gradient(90deg, transparent 0 34px, #6e4824 34px 40px); }
+.farm[data-fence="1"] .fence { background: repeating-linear-gradient(90deg, transparent 0 34px, var(--navy) 34px 40px); }
 
 .fxc { position: absolute; left: 0; top: 0; z-index: 3; display: block; width: 100%; height: 100%; pointer-events: none; }
 .btn.cover { position: absolute; z-index: 4; left: 8%; right: 8%; top: 58%; min-height: 56px; justify-content: center; gap: 8px;
-  font-size: 1.05rem; font-weight: 700; background: #2e6a9e; color: #fff; border: 2px solid #12304a; box-shadow: 0 3px 0 #12304a; }
+  font-size: 1.05rem; font-weight: 800; background: var(--pop-sky); color: var(--navy); border: 2.5px solid var(--navy); box-shadow: 3px 3px 0 var(--navy); }
 .btn.cover[hidden] { display: none; }
 .btn.cover b { font-variant-numeric: tabular-nums; font-weight: 700; }
 .scene .panel-ov { z-index: 5; inset: 0; border-radius: 8px; }
 
 /* The event sign under the field: wood and paper. */
-.ev-bar { background: #f6ead0; border: 2px solid #8a5a2c; box-shadow: 0 2px 0 var(--wood-d); }
+.ev-bar { background: var(--paper); border: 2.5px solid var(--navy); box-shadow: 3px 3px 0 var(--navy); }
 .ev-bar p .ic { color: var(--spot); }
 .wx { color: var(--muted); }
 
@@ -62,7 +67,7 @@
 .sec .sec-ic { width: 30px; height: 23px; flex: none; }
 .sec .muted { margin-left: 2px; }
 
-.roll.btn.primary { background: #3d6b2c; border-color: #22401a; color: #fff; box-shadow: 0 3px 0 #22401a; }
+.roll.btn.primary { background: var(--pop-pink); border: 2.5px solid var(--navy); color: var(--navy); font-weight: 800; box-shadow: 3px 3px 0 var(--navy); }
 .roll.btn.primary[disabled] { box-shadow: none; }
 
 @media (max-width: 360px) {

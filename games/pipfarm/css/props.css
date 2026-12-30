@@ -1,13 +1,13 @@
 /* Pip Farm props (v1.221.0, offline-apps-design/pipfarm-accessories): a farm thing per shop level (pf-props.js, ui/props.js).
    Light only. Each thing stands on the ground of its spot, takes no tap and sits on no plot. A new one pops once. */
 .pr, .p-at, .p-scare, .p-head, .p-water, .p-fence, .p-bunt { pointer-events: none; }
-.pr { --h: 26px; display: block; flex: none; height: calc(var(--h) * var(--k, 1)); width: calc(var(--h) * var(--k, 1) * var(--r, 1)); transform-origin: 50% 100%; overflow: visible; }
+.pr { --h: 26px; filter: drop-shadow(1.5px 1.5px 0 #1f1c4d); display: block; flex: none; height: calc(var(--h) * var(--k, 1)); width: calc(var(--h) * var(--k, 1) * var(--r, 1)); transform-origin: 50% 100%; overflow: visible; }
 
 /* The headland: the path between the guards holds the things, standing on its near edge. */
 .headland .p-head { position: relative; z-index: 1; align-self: stretch; height: auto; margin: 0 4px; display: flex; align-items: flex-end;
   justify-content: center; gap: 5px; min-width: 0; background: none; opacity: 1; border-radius: 0; }
 .headland .p-head::before { content: ""; position: absolute; z-index: -1; left: 4px; right: 4px; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px;
-  background: repeating-linear-gradient(90deg, #d9c49a 0 10px, transparent 10px 16px); opacity: .7; }
+  background: repeating-linear-gradient(90deg, var(--bg) 0 10px, transparent 10px 16px); opacity: 1; }
 .p-scare, .p-water { position: relative; z-index: 1; display: flex; align-items: flex-end; flex: none; }
 .p-scare:empty, .p-water:empty { display: none; }
 .pr-basket, .pr-basket2 { --h: 25px; }
@@ -26,7 +26,7 @@
 .p-bunt[data-n="1"] .b2 { display: none; }
 
 /* On a building: a box the size of its picture (the label is under it). */
-.bld > .p-at { position: absolute; padding: 0; background: none; border: 0; border-radius: 0; left: 50%; bottom: calc(.72rem * 1.25 + 3px); width: 56px; height: 42px; transform: translateX(-50%); }
+.bld > .p-at { position: absolute; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; left: 50%; bottom: calc(.72rem * 1.25 + 3px); width: 56px; height: 42px; transform: translateX(-50%); }
 .bld.big .p-at { width: 76px; height: 57px; }
 .bld .p-at .pr { position: absolute; height: calc(var(--h) * var(--k, 1)); width: calc(var(--h) * var(--k, 1) * var(--r, 1)); }   /* beats .bld svg */
 .pr-flag { --h: 22px; left: calc(50% - 4px); bottom: 90%; }
@@ -46,9 +46,8 @@
 /* A new thing pops in once, with a short glow. */
 .pr-new { animation: pr-pop .75s cubic-bezier(.2, .9, .3, 1.4) both; }
 .p-bunt.pr-new, .fence.pr-new { animation: pr-glow .9s ease-out both; }
-@keyframes pr-pop { 0% { transform: scale(0); filter: drop-shadow(0 0 0 #ffd54a); } 55% { transform: scale(1.22); filter: drop-shadow(0 0 5px #ffd54a); }
-  100% { transform: none; filter: none; } }
-@keyframes pr-glow { 0% { opacity: .2; filter: drop-shadow(0 0 0 #ffd54a); } 50% { opacity: 1; filter: drop-shadow(0 0 5px #ffd54a); } 100% { filter: none; } }
+@keyframes pr-pop { 0% { transform: scale(0); } 55% { transform: scale(1.22); } 100% { transform: none; } }
+@keyframes pr-glow { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: 1; } }
 
 @media (max-width: 360px) {
   .headland { --k: .84; }
