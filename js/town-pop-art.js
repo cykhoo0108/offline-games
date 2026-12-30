@@ -167,12 +167,11 @@
   var SUN = []; for (var si = 0; si < 20; si++) SUN.push([330 + 16 * Math.cos(si * Math.PI / 10), 30 + 16 * Math.sin(si * Math.PI / 10)]);
   var hill1 = 'M0 104c50-30 110-34 170-10s120 18 220-12v38H0z', hill2 = 'M0 114c70-18 140-16 210-4s120 6 180-8v18H0z';
   var SKY = '<svg viewBox="0 0 390 120" preserveAspectRatio="xMidYMax slice" class="tw-sky" aria-hidden="true">' +
-    '<g fill="none" stroke="' + N + '" stroke-width="2" stroke-linecap="round"><path d="M292 10v8M288 14h8M372 70v6M369 73h6"/><circle cx="296" cy="56" r="3.4"/><circle cx="14" cy="16" r="3.4"/></g>' +
+    '<g fill="none" stroke="' + N + '" stroke-width="2" stroke-linecap="round"><path d="M292 10v8M288 14h8M372 70v6M369 73h6"/><circle cx="128" cy="12" r="3.4"/><circle cx="14" cy="16" r="3.4"/></g>' +
     '<circle cx="12" cy="74" r="2.4" fill="' + N + '"/><circle cx="378" cy="8" r="2.4" fill="' + PK + '" stroke="' + N + '" stroke-width="1.2"/>' +
-    '<path d="M300 76l4-8M306 76l4-8" stroke="' + N + '" stroke-width="1.8" stroke-linecap="round"/>' +
     '<circle cx="333" cy="33" r="16" fill="' + N + '"/><circle cx="330" cy="30" r="16" fill="' + LEM + '" stroke="' + N + '" stroke-width="2.4"/>' + hatch(SUN, 337, 4) + '<circle cx="330" cy="30" r="16" fill="none" stroke="' + N + '" stroke-width="2.4"/>' + line('M322 26a9 9 0 0 1 6-5', 2, WH) +
     '<g stroke="' + N + '" stroke-width="2.2" stroke-linejoin="round"><path d="M52 39h48a8 8 0 0 0-8-10 13 13 0 0 0-24-3 9 9 0 0 0-16 13z" fill="' + N + '" transform="translate(3 3)"/><path d="M52 39h48a8 8 0 0 0-8-10 13 13 0 0 0-24-3 9 9 0 0 0-16 13z" fill="' + WH + '"/>' +
-    '<path d="M206 52h38a7 7 0 0 0-7-8 10 10 0 0 0-19-2 7 7 0 0 0-12 10z" fill="' + N + '" transform="translate(3 3)"/><path d="M206 52h38a7 7 0 0 0-7-8 10 10 0 0 0-19-2 7 7 0 0 0-12 10z" fill="' + WH + '"/></g>' +
+    '<path d="M176 18h38a7 7 0 0 0-7-8 10 10 0 0 0-19-2 7 7 0 0 0-12 10z" fill="' + N + '" transform="translate(3 3)"/><path d="M176 18h38a7 7 0 0 0-7-8 10 10 0 0 0-19-2 7 7 0 0 0-12 10z" fill="' + WH + '"/></g>' +
     '<path d="' + hill1 + '" fill="' + LIME + '" stroke="' + N + '" stroke-width="2.4"' + J + '/>' +
     '<path d="' + hill2 + '" fill="#34e2c4" stroke="' + N + '" stroke-width="2.4"' + J + '/></svg>';
 
