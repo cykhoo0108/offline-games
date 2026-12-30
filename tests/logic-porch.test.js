@@ -272,7 +272,7 @@ test('Group style: one reads, everyone answers round the table, then the next on
     const want = [1, 2, 3].map((k) => (r + k) % 4).concat(P.aboutReader(id) || s.flag === 'first' ? [] : [r]);
     if (s.flag === 'first') want.unshift(r);
     assert.deepEqual(w.order, want, 'order for ' + id);
-    if (P.card(id).lv === 1) assert.ok(!w.order.includes(r), 'First Look: the reader listens');
+    if (P.card(id).lv === 1 && s.flag !== 'first') assert.ok(!w.order.includes(r), 'First Look: the reader listens');   // Go first: the reader goes first
     if (P.card(id).lv === 2 && s.flag !== 'first') assert.equal(w.order[w.order.length - 1], r, 'Open Up: the reader answers last');
     const n = s.n;
     for (let k = 0; k < want.length; k++) {
@@ -317,4 +317,31 @@ test('Group style: one reads, everyone answers round the table, then the next on
   // An old save (no style, no off) is a Pairs talk with every category on.
   const old = JSON.parse(JSON.stringify(P.newTalk({ seed: 3 }))); delete old.style; delete old.off; delete old.g;
   const o = P.clean(old); assert.equal(o.style, 'pairs'); assert.deepEqual(o.off, []);
+});
+
+test('Faith / Christianity: opt-in (off at first, a pick is kept), Family-safe, enough cards on its own', () => {
+  const keys = CATS.map((c) => c.k);
+  assert.equal(keys.indexOf('faith'), keys.indexOf('bel') + 1, 'right after Beliefs & Values');
+  assert.equal(P.catName('faith'), 'Faith / Christianity');
+  assert.deepEqual(P.OFF_AT_FIRST, ['faith'], 'only Faith starts off');
+  assert.ok(P.cats('family').some((c) => c.k === 'faith'));
+  // A new save, or an old one with no seen list, has Faith off; other picks stay.
+  assert.deepEqual(P.firstOff(undefined, undefined), { off: ['faith'], seen: ['faith'] });
+  assert.deepEqual(P.firstOff(['fun'], undefined).off, ['fun', 'faith']);
+  // Once the save knows Faith, the player's pick is kept: on stays on, off stays off.
+  assert.deepEqual(P.firstOff([], ['faith']).off, []);
+  assert.deepEqual(P.firstOff(['faith', 'kid'], ['faith']).off, ['faith', 'kid']);
+  assert.deepEqual(P.firstOff(['nope', 5], 'x').off, ['faith'], 'a bad save is cleaned');
+  // Never Adults-only; Faith alone fills every level without topping up, even Soft Family.
+  const only = keys.filter((k) => k !== 'faith');
+  for (let lv = 1; lv <= 3; lv++) {
+    assert.ok(Q['l' + lv].filter((c) => c[2] === 'faith').every((c) => !c[1].includes('a')), 'no a tag l' + lv);
+    const p = P.levelPool(lv, 'family', true, only);
+    assert.ok(p.have >= P.NEED[lv - 1] && p.fill.length === 0, 'l' + lv + ' Faith alone: ' + p.have);
+  }
+  assert.deepEqual(P.short('family', true, only), []);
+  const s = P.newTalk({ seed: 9, off: only });
+  const qs = run(s).filter((x) => /^l\d/.test(x));
+  assert.equal(qs.length, 26); assert.ok(qs.every((id) => P.card(id).cat === 'faith'));
+  assert.equal(P.card(P.dayCard(P.cleanJournal(null), '2026-12-30', 'family', only)).cat, 'faith', 'journal: Faith only');
 });

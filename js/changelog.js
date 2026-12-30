@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.278.0', date: '2026-12-30', items: [
+      { g: ['porch'], h: 'New: Faith / Christianity', t: 'Pip Porch: a new category for Christians to share prayer, church life, Bible stories, Christmas and Easter. It starts off: tap it in Categories to add it.' }
+    ] },
     { version: 'v1.277.0', date: '2026-12-30', items: [
       { g: ['pipdelve'], h: 'Daily you can win', t: 'Pip Delve: the Daily is now on Easy rules, and every Daily deal can be won. Want the real rules? Tap Hard Daily in More: its own deal, also one you can win.' },
       { g: ['pipdelve'], np: 1, h: 'Daily in Stats', t: 'Pip Delve: Stats keep your best Daily and Hard Daily scores apart from Easy and Normal.' }
@@ -53,11 +56,6 @@
       { g: ['mancala', 'gomoku'], h: 'Clearer New game boxes', t: 'Mancala: New asks who plays: 2 players, Computer Easy or Computer Hard. Gomoku: the One tap switch is in New game too.' },
       { g: ['xiangqi'], h: 'Threats in plain words', t: 'Chinese Chess: the turn line says \u20181 piece can be taken\u2019 instead of \u2018! 1 free\u2019.' },
       { g: ['porch', 'pipflip', 'piprows'], h: 'Bigger taps, clearer text', t: 'Pip Porch and Pip Flip buttons are easier to tap, and Pip Flip\u2019s small text is bigger. Pip Rows\u2019 Sun numbers are darker.' }
-    ] },
-    { version: 'v1.270.0', date: '2026-12-30', items: [
-      { g: ['klondike', 'golf', 'spider', 'suitsort'], h: 'Easier card taps', t: 'Klondike and Golf use the full phone width, so each column is an easy tap. Spider and Free Cells on a phone: tap a column, then tap its big card at the bottom.' },
-      { g: ['wordhunt'], h: 'The clock waits', t: 'Word Hunt: the clock starts on your first letter, and stops while How to play is open.' },
-      { g: ['eights'], h: 'New game in one tap', t: 'Crazy Eights: New game starts in one tap with Quick game. Your choices are under Change rules.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

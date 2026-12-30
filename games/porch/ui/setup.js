@@ -33,7 +33,7 @@
         (c.adults ? '<em>18+</em>' : '') + '<small aria-label="' + (counts[c.k] || 0) + ' cards">' + (counts[c.k] || 0) + '</small></button>';
     }).join('');
     var shown = P.cats(s.deck).map(function (c) { return c.k; });
-    $('b-allon').hidden = !s.off.some(function (k) { return shown.indexOf(k) >= 0; });
+    $('b-allon').hidden = !s.off.some(function (k) { return shown.indexOf(k) >= 0 && P.OFF_AT_FIRST.indexOf(k) < 0; });
     var sh = P.short(s.deck, s.soft, s.off);
     $('cats-short').hidden = !sh.length;
     $('cats-short').textContent = sh.map(ui.shortLine).join(' ');
@@ -130,7 +130,8 @@
     });
     $('b-allon').addEventListener('click', function () {
       var shown = P.cats(ui.set.deck).map(function (c) { return c.k; });
-      ui.set.off = ui.set.off.filter(function (k) { return shown.indexOf(k) < 0; });   // the 18+ ones stay as they were for Adults
+      // the 18+ ones stay as they were for Adults, and opt-in ones (Faith) stay as picked
+      ui.set.off = ui.set.off.filter(function (k) { return shown.indexOf(k) < 0 || P.OFF_AT_FIRST.indexOf(k) >= 0; });
       ui.save(); render(); $('cats').querySelector('.cat').focus();
     });
     $('addname').addEventListener('submit', function (e) { e.preventDefault(); addName(); });

@@ -11,15 +11,16 @@
   ui.esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   ui.today = function () { return root.Stats ? root.Stats.dayKey() : new Date().toISOString().slice(0, 10); };
 
-  // style: '' until the players pick one (then Group for 3+, Pairs for 2). off: the categories turned off.
-  function defaults() { return { mode: 'pass', style: '', deck: 'family', soft: true, order: true, timer: false, off: [], names: ['Player 1', 'Player 2'], lamp: 0, back: 'plain' }; }
+  // style: '' until the players pick one (then Group for 3+, Pairs for 2). off: the categories turned off (opt-in ones start off); seen: the opt-in ones this save knows.
+  function defaults() { return { mode: 'pass', style: '', deck: 'family', soft: true, order: true, timer: false, off: P.OFF_AT_FIRST.slice(), seen: P.OFF_AT_FIRST.slice(), names: ['Player 1', 'Player 2'], lamp: 0, back: 'plain' }; }
   function cleanSet(o) {
     var d = defaults();
     if (!o || typeof o !== 'object') return d;
     if (o.mode === 'pass' || o.mode === 'face' || o.mode === 'solo') d.mode = o.mode;
     if (o.style === 'group' || o.style === 'pairs') d.style = o.style;
     if (o.deck === 'adults') d.deck = 'adults';
-    d.off = P.cleanOff(o.off);
+    var f = P.firstOff(o.off, o.seen);   // opt-in categories (Faith) start off; a player's own pick is kept
+    d.off = f.off; d.seen = f.seen;
     if (o.soft === false) d.soft = false;
     if (o.order === false) d.order = false;
     if (o.timer === true) d.timer = true;
