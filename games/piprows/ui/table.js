@@ -55,7 +55,7 @@
       picks += '<button type="button" class="pick skip' + (none ? ' warn' : '') + '" data-cp="-1">' + (none ? 'Skip: take a miss (\u22125)' : 'Done, no colour cross') + '</button>';
       step = '<span class="num">2</span><span>Your roll: one white + one colour. <b>Optional.</b></span>';
     } else if (!P.over) {
-      step = '<span>' + (hp ? 'Roll for the table: every phone gets the same dice.' : 'Tap <b>Show the roll</b> when the host rolls.') + '</span>';
+      step = '<span>' + (hp ? 'Roll for the table, then say the check word.' : PT.needsWord(P) ? 'When the host rolls, type the <b>check word</b> it shows.' : 'Tap <b>Show the roll</b> when the host rolls.') + '</span>';
     }
     // Between rolls the last dice stay, faded, so a sheet that skipped by itself still saw them.
     var shownDice = T ? T.dice : P.turn ? P.turn.dice : null;
@@ -63,7 +63,9 @@
     $('t-tray').classList.toggle('done', !T && !!shownDice);
     $('t-tray').hidden = P.over;
     var hn = T ? T.n : P.n - 1;
-    $('t-hist').innerHTML = hp && hn >= 0 ? U.tHist(P.seed, hn, P.size, P.names) : '';
+    $('t-hist').innerHTML = hp && hn >= 0 ? U.tHist(P, hn, P.size, P.names) : '';
+    $('t-ckw').innerHTML = hp && hn >= 0 && !P.over ? U.tWord(P, hn) : '';
+    $('t-ckw').hidden = !$('t-ckw').innerHTML;
     $('t-hist').hidden = !(hp && hn >= 0);
     $('t-step').innerHTML = step;
     $('t-sheet').innerHTML = U.sheet(P, 0, { lit: L, tap: !!T, nw: nw, stampNew: stamp });
@@ -73,9 +75,13 @@
     $('t-picks').hidden = !picks;
     var acts = S.undo.length ? '<button id="t-undo" class="btn" type="button">' + U.UNDO + ' Undo</button>' : '';
     if (P.over) acts += '<button id="t-again" class="btn primary" type="button">Same code, new sheet</button>';
-    else if (!T) acts += '<button id="t-go" class="btn primary wide" type="button">' + (hp ? 'Roll' : 'Show the roll') + '</button>';
+    else if (!T) {
+      // PR-01: a Player phone shows the roll only with the host's check word for this turn.
+      if (PT.needsWord(P)) acts += '<input id="t-word" class="code-input word-in" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="5" placeholder="Check word" aria-label="Check word from the host">';
+      acts += '<button id="t-go" class="btn primary wide" type="button">' + (hp ? 'Roll' : 'Show the roll') + '</button>';
+    }
     $('t-acts').innerHTML = acts;
-    $('t-acts').className = 'actions' + (acts.split('<button').length - 1 < 2 ? ' one' : '');
+    $('t-acts').className = 'actions' + (acts.split('<button').length - 1 < 2 ? ' one' : '') + (acts.indexOf('t-word') >= 0 ? ' worded' : '');
     $('t-acts').hidden = !acts;
     $('t-locks').innerHTML = U.tChips(P.locked, me.lk);
     $('t-lockbox').hidden = P.over;
@@ -127,7 +133,15 @@
     if (!(root.FX && root.FX.on() && !root.FX.reduced())) return;
     var sh = $('t-sheet'); sh.classList.remove('shake'); void sh.offsetWidth; sh.classList.add('shake');
   }
-  function go() { if (act(PT.roll)) U.tumble($('t-tray')); }
+  function go() {
+    var P = U.S.T, inp = $('t-word'), word = inp ? inp.value : null;
+    if (PT.needsWord(P) && !PT.cleanWord(word)) {
+      U.toast(String(word || '').trim() ? 'Not a check word. Ask the host for it again.' : 'Type the check word the host shows.');
+      if (inp) inp.focus();
+      return;
+    }
+    if (act(function (Q) { return PT.roll(Q, word); })) U.tumble($('t-tray'));
+  }
   function white(r) { act(function (P) { return PT.markWhite(P, r < 0 ? null : r); }); }
   function colour(k) {
     act(function (P) { var q = PT.colourPicks(P); return PT.markColour(P, k < 0 ? null : { r: q[k].r, v: q[k].v }); });
@@ -157,6 +171,9 @@
     if (!row) return;
     var b = e.target.closest('.box.lit');
     if (b) { var rc = b.getBoundingClientRect(); rowTap(row, rc.left + rc.width / 2); } else rowTap(row, e.clientX);
+  });
+  $('t-acts').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 't-word') { e.preventDefault(); go(); }
   });
   $('t-picks').addEventListener('click', function (e) {
     var b = e.target.closest('.pick');

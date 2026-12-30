@@ -111,7 +111,15 @@ function freePort(tries) {
   check(await moves() === 0 && (await page.textContent('.toast')).includes('Not a legal move'),
     'an illegal square is refused with a message; nothing moves');
   await card(2, 0);
-  check(await moves() === 0 && (await page.textContent('.toast')).includes('Player 1'), 'Player 2\'s card cannot be used on Player 1\'s turn');
+  check(await moves() === 0 && await page.isVisible('#zoom') && (await page.textContent('#zm-text')).includes('Player 1\u2019s turn') &&
+    (await page.textContent('#zm-title')) === F.card(st.hands[2][0]).name && await page.locator('#zm-pat .mv').count() === F.card(st.hands[2][0]).m.length,
+    'Player 2\'s card cannot be used on Player 1\'s turn: it opens big instead (FM-1)');
+  await page.click('#zm-close');
+  check(!(await page.isVisible('#zoom')), 'Close shuts the big card');
+  await page.click('.card.spare');
+  check(await page.isVisible('#zoom') && (await page.textContent('#zm-text')).includes('spare'), 'the spare card opens big too');
+  await page.keyboard.press('Escape');
+  check(!(await page.isVisible('#zoom')) && await moves() === 0, 'Esc shuts the big card');
 
   // ---- a short legal game, part 1 (piece first, then card) ----
   await page.click('.card.sel').catch(() => {});  // clear any card
@@ -257,6 +265,10 @@ function freePort(tries) {
         await pg.screenshot({ path: path.join(SHOTS, `fivemoves-${name}-${scheme}-${w}.png`) });
         const over = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         check(!over, `${name} ${scheme} ${w}px: no sideways scroll`);
+        if (name === 'start' && scheme === 'light') {
+          const pat = await pg.evaluate(() => Math.round(document.querySelector('#hand-bot .card .pat').getBoundingClientRect().width));
+          check(pat >= 55, `${w}px: a hand card's move picture is ${pat}px wide (FM-1: 55+)`);
+        }
         await pg.close();
       }
     }

@@ -80,7 +80,8 @@
   // Easy: a random pit, but half the time it takes the move that puts the most seeds in its store now
   // (an extra turn counts as one seed). Hard: minimax with alpha-beta, DEPTH moves ahead (an extra
   // turn is another move by the same side), scored by store difference; ties go to the pit nearest the store.
-  var DEPTH = 7;
+  // Medium (MA-3): the same search but only MID_DEPTH moves ahead, and one move in five is a random pit.
+  var DEPTH = 7, MID_DEPTH = 3;
   function gain(st, i) {
     var s = clone(st), p = s.turn, before = s.b[STORE[p]], m = move(s, i);
     return s.b[STORE[p]] - before + (m.extra ? 1 : 0);
@@ -103,24 +104,25 @@
     rnd = rnd || Math.random;
     var ls = legal(st);
     if (!ls.length) return -1;
-    if (level !== 'hard') {
+    if (level === 'medium' && rnd() < 0.2) return ls[Math.floor(rnd() * ls.length)];
+    if (level !== 'hard' && level !== 'medium') {
       if (rnd() < 0.5) return ls[Math.floor(rnd() * ls.length)];
       var g = ls.map(function (i) { return gain(st, i); }), top = Math.max.apply(null, g);
       var tops = ls.filter(function (i, k) { return g[k] === top; });
       return tops[Math.floor(rnd() * tops.length)];
     }
-    var me = st.turn, best = -Infinity, pick = ls[ls.length - 1];
+    var me = st.turn, best = -Infinity, pick = ls[ls.length - 1], d = level === 'medium' ? MID_DEPTH : DEPTH;
     for (var k = ls.length - 1; k >= 0; k--) {
       var s = clone(st);
       move(s, ls[k]);
-      var v = search(s, DEPTH - 1, -Infinity, Infinity, me);
+      var v = search(s, d - 1, -Infinity, Infinity, me);
       if (v > best) { best = v; pick = ls[k]; }
     }
     return pick;
   }
 
   var Mancala = {
-    STORE: STORE, DEPTH: DEPTH, create: create, other: other, owner: owner, across: across, side: side,
+    STORE: STORE, DEPTH: DEPTH, MID_DEPTH: MID_DEPTH, create: create, other: other, owner: owner, across: across, side: side,
     legal: legal, move: move, replay: replay, clone: clone, undo: undo, resign: resign, ai: ai
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Mancala;

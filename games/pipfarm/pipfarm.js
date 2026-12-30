@@ -39,6 +39,7 @@
   var HARVEST_MS = 60000;              // one harvest a minute
   var TEND_X = 1.2;                    // a Tended plot: +20% on its share of the next harvest (tuned: pipfarm-harvest/tap-hour.js)
   var KEEP_ROLLS = 5;                  // a kept 6 (a chore rolled it) is a 6 in the first 5 rolls of the next harvest (pipfarm-lock/tap-hour.js)
+  var FIRST_PICKS = 3;                 // FARM-1: the first 3 chores of a farm let the player pick Tend, Water or Weed
   var CHORE_REST = 12000;              // a plot rests this long after a chore (none before the first Harvest size level)
   var UPGRADES = [
     { id: 'dice', name: 'More dice', max: MAX_DICE - 1,
@@ -242,12 +243,18 @@
   // the first Harvest size level nothing locks, so a Tended 6 starts a new crop at 1 (1-6 in turn pays 3.5, as a roll did).
   // Returns null while the plot rests (or there is no die there). The roll it returns sees the whole field (goals, quests).
   function choreReady(s, i, now) { return i >= 0 && i < nDice(s) && !(s.cd[i] > now) && !locked(s, i); }
-  function chore(s, i, now) {
+  // FARM-1 (gamer review 2026-12-30): while s.chores < FIRST_PICKS, kind picks the chore: 'tend' (+1, as always),
+  // 'water' (the die is rolled again: a gamble for a 6) or 'weed' (the die stays; its share is paid twice). Later
+  // chores, and no kind, are Tend. The pay of three picks is small next to a harvest, so the economy does not move.
+  function canPick(s) { return (s.chores || 0) < FIRST_PICKS; }
+  function chore(s, i, now, kind, rng) {
     if (!choreReady(s, i, now)) return null;
-    var v = s.faces[i] >= 6 ? 1 : (s.faces[i] || 0) + 1;
+    if (!canPick(s) || (kind !== 'water' && kind !== 'weed')) kind = 'tend';
+    var v = kind === 'weed' ? s.faces[i] || 1 : kind === 'water' ? rollDie(s, rng || Math.random) : s.faces[i] >= 6 ? 1 : (s.faces[i] || 0) + 1;
     s.faces[i] = v;
     var r = score(s, s.faces.slice());
-    r.pay = Math.round(r.each[i] * mult(s));
+    r.pay = Math.round(r.each[i] * mult(s) * (kind === 'weed' ? 2 : 1));
+    r.kind = kind;
     r.chore = i;
     s.rolls++; s.chores++;
     earn(s, r.pay);
@@ -411,7 +418,7 @@
 
   var PipFarm = {
     MAX_DICE: MAX_DICE, AWAY_CAP: AWAY_CAP, SEED_PCT: SEED_PCT, GOAL_PCT: GOAL_PCT, REPLANT_AT: REPLANT_AT,
-    HARVEST: HARVEST, HARVEST_MS: HARVEST_MS, TEND_X: TEND_X, KEEP_ROLLS: KEEP_ROLLS, CHORE_REST: CHORE_REST, UPGRADES: UPGRADES, GOALS: GOALS, STATS: STATS,
+    HARVEST: HARVEST, HARVEST_MS: HARVEST_MS, TEND_X: TEND_X, KEEP_ROLLS: KEEP_ROLLS, CHORE_REST: CHORE_REST, FIRST_PICKS: FIRST_PICKS, canPick: canPick, UPGRADES: UPGRADES, GOALS: GOALS, STATS: STATS,
     fmt: fmt, dur: dur, fresh: fresh, nDice: nDice, bonus: bonus, mult: mult, harvestRolls: harvestRolls, says: says,
     harvest: harvest, chore: chore, choreReady: choreReady, nextChore: nextChore, locked: locked, kept: kept,
     rollDie: rollDie, score: score, roll: roll, earn: earn, checkGoals: checkGoals, faceOdds: faceOdds, expected: expected,

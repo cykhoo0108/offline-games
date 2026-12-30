@@ -11,7 +11,7 @@
   var main = $('xq'), boardEl = $('board'), panel = $('panel'), pnText = $('pn-text');
   var turnEl = $('turn'), turnTop = $('turn-top'), trayTop = $('tray-top'), trayBot = $('tray-bot');
   var pauseBtn = $('pause'), undoBtn = $('undo'), drawBtn = $('draw'), resignBtn = $('resign'), newBtn = $('new');
-  var rotBtn = $('rotate'), ftfBtn = $('ftf'), thrBtn = $('thr-btn'), thrSheet = $('thr-sheet'), stripEl = $('strip'), sayEl = $('say'), wrapEl = boardEl.parentNode, viewRow = $('view'), ov = $('overlay'), setupEl = $('setup'), infoEl = $('info'), lookEl = $('look');
+  var rotBtn = $('rotate'), ftfBtn = $('ftf'), bigBtn = $('bigpc'), thrBtn = $('thr-btn'), thrSheet = $('thr-sheet'), stripEl = $('strip'), sayEl = $('say'), wrapEl = boardEl.parentNode, viewRow = $('view'), ov = $('overlay'), setupEl = $('setup'), infoEl = $('info'), lookEl = $('look');
   var SIDE = { r: 'Red', b: 'Black' }, LEVEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   var FILES = 'abcdefghi';
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
@@ -26,7 +26,7 @@
   // and the clean board with a blue river); xiangqi-art.js draws them.
   // v1.229.0 Collection looks: look = the pieces ('trad', 'modern', 'lantern', 'papercut'), board ('paper', 'meadow',
   // 'dryplain'). Only an open look is kept (js/look-row.js); a locked one falls back to the default with a line.
-  var set = { rotate: false, ftf: false, mode: 'two', level: 'medium', you: 'r', threat: 'mine', marks: 'strong', look: 'trad', board: 'paper' };
+  var set = { rotate: false, ftf: false, mode: 'two', level: 'medium', you: 'r', threat: 'mine', marks: 'strong', look: 'trad', board: 'paper', big: false };
   var s0 = null;
   try {
     s0 = JSON.parse(localStorage.getItem(SET_KEY));
@@ -39,6 +39,7 @@
       if (s0.threat === false || s0.threat === 'off') set.threat = 'off';
       else if (s0.threat === 'both') set.threat = 'both';
       if (s0.marks === 'soft') set.marks = 'soft';
+      set.big = s0.big === true;
       set.look = ART.parseLook(s0);
       // Before v1.229.0 Modern meant Modern pieces on the meadow board.
       set.board = ['paper', 'meadow', 'dryplain', 'lantern'].indexOf(s0.board) >= 0 ? s0.board : set.look === 'modern' ? 'meadow' : 'paper';
@@ -218,6 +219,7 @@
     var pcs = shown.pieces || set.look, bdv = shown.board || set.board;
     main.classList.toggle('modern', pcs === 'modern' || pcs === 'papercut');
     ['lantern', 'papercut'].forEach(function (k) { main.classList.toggle('pc-' + k, pcs === k); });
+    main.classList.toggle('bigpc', set.big && pcs === 'trad');   // XQ-1: Big pieces (Traditional look)
     ['meadow', 'dryplain', 'lantern'].forEach(function (k) { main.classList.toggle('bd-' + k, bdv === k); });   // v1.239.0 + Lantern River
     boardEl.dataset.flipped = fl ? '1' : '0';
     pts.forEach(function (el, idx) {
@@ -263,6 +265,7 @@
     viewRow.hidden = !two;
     rotBtn.setAttribute('aria-pressed', set.rotate ? 'true' : 'false');
     ftfBtn.setAttribute('aria-pressed', set.ftf ? 'true' : 'false');
+    bigBtn.setAttribute('aria-pressed', set.big ? 'true' : 'false');
     thrBtn.classList.toggle('off', set.threat === 'off');
     infoEl.textContent = cpu() ? 'Against the computer, ' + LEVEL[meta.level] + '. You are ' + SIDE[meta.you] + '.' : 'Two players.';
     boardEl.dataset.moves = String(st.moves.length);
@@ -581,6 +584,7 @@
     saveSet(); drawSheet(); render();
   });
   $('th-x').addEventListener('click', closeSheet);
+  bigBtn.addEventListener('click', function () { set.big = !set.big; saveSet(); render(); });
   ftfBtn.addEventListener('click', function () { set.ftf = !set.ftf; if (set.ftf) set.rotate = false; saveSet(); render(); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

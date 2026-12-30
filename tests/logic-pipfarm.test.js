@@ -283,3 +283,34 @@ test('pipfarm: in the menu, Stats and the offline list; small, no outside addres
   }
   assert.ok(size < 240 * 1024, 'size ' + size);   // v1.205.0: 200 KB with the farm scene; v1.221.0: 240 KB with the farm props (symbols, pf-props, ui/props)
 });
+
+test('FARM-1: the first 3 chores pick Tend, Water or Weed; then every chore is Tend', () => {
+  const s = P.fresh();
+  assert.equal(P.canPick(s), true);
+  s.faces = [3];
+  const w = P.chore(s, 0, 0, 'weed');
+  assert.equal(w.kind, 'weed');
+  assert.equal(s.faces[0], 3, 'Weed: the die stays');
+  assert.ok(w.pay > 0);
+  const before = s.pips;
+  const r = P.chore(s, 0, 0, 'water', seq([face(6)]));
+  assert.equal(r.kind, 'water');
+  assert.equal(s.faces[0], 6, 'Water: the die rolls again');
+  assert.ok(s.pips > before);
+  const t = P.chore(s, 0, 0, 'tend');
+  assert.equal(t.kind, 'tend');
+  assert.equal(s.faces[0], 1, 'Tend: a 6 starts a new crop at 1 (no harvest yet)');
+  assert.equal(P.canPick(s), false, 'three chores: the pick is gone');
+  const late = P.chore(s, 0, 0, 'weed');
+  assert.equal(late.kind, 'tend', 'after 3 chores a kind is ignored');
+  assert.equal(s.faces[0], 2);
+  // Weed pays twice what Tend would pay for the same face.
+  const a = P.fresh(), b = P.fresh();
+  a.faces = [4]; b.faces = [3];
+  const pw = P.chore(a, 0, 0, 'weed').pay, pt = P.chore(b, 0, 0, 'tend').pay;
+  assert.equal(a.faces[0], 4); assert.equal(b.faces[0], 4);
+  assert.equal(pw, 2 * pt);
+  // No kind: Tend, as before.
+  const c = P.fresh(); c.faces = [2];
+  assert.equal(P.chore(c, 0, 0).kind, 'tend'); assert.equal(c.faces[0], 3);
+});

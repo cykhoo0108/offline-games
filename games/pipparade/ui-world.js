@@ -103,6 +103,7 @@
     $('skwarn').textContent = 'No guard skill in the party: ' + names.join(' and ') + ' will land in full.';
     $('l-party').textContent = 'Party ' + save.party.length + ' / 3 · ' + starTotal() + ' stars';
     $('b-start').disabled = save.party.length !== 3;
+    $('b-slow').setAttribute('aria-pressed', U.slow ? 'true' : 'false'); $('b-slow').lastChild.textContent = U.slow ? 'On: half speed' : 'Off';
     var sn = PQLib.seen(libCtx()); $('lib-n').textContent = sn[0] + '/' + sn[1]; $('b-lib').setAttribute('aria-label', 'Library, ' + sn[0] + ' of ' + sn[1] + ' seen');
     if (window.OGBack && U.view === 'home') { if (inW) OGBack.set(closeWorld); else if (OGBack.on) OGBack.clear(); } // a world's map: Back goes to the worlds
     var r = save.run;
@@ -135,6 +136,12 @@
     write(KEY, save); renderHome(); var f = $('skills').querySelector('[data-sk="' + p[0] + ':' + p[1] + '"]'); if (f) f.focus();
   });
   $('charms').addEventListener('click', function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; save.charm = b.getAttribute('data-ch'); write(KEY, save); renderHome(); var f = $('charms').querySelector('[data-ch="' + save.charm + '"]'); if (f) f.focus(); });
+  // PARA-1 Calm speed: blocks, foe clocks and heroes all run at half speed; same fights, same rewards.
+  $('b-slow').addEventListener('click', function () {
+    U.slow = !U.slow;
+    try { localStorage.setItem('og.pipparade.slow', JSON.stringify(U.slow)); } catch (e) { /* blocked: this visit only */ }
+    renderHome(); say(U.slow ? 'Calm speed on: fights run at half speed.' : 'Calm speed off.');
+  });
   $('b-start').addEventListener('click', function () {
     if (save.run && !confirm('Start a new fight? The one in progress ends.')) return;
     if (save.party.length !== 3) return;

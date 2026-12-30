@@ -88,7 +88,7 @@
   .die { --d: 40px; border-radius: 7px; }
   .slot .die { --d: 40px; }
   .die-gap { width: 40px; height: 40px; }
-  .tray { gap: 6px; min-height: 52px; }
+  .tray { gap: 8px; min-height: 52px; }   /* DICE-1: 8 px apart, so each 40 px die has a 48 px hit area (ui/input.js pickDie) */
   .trayrow .btn { padding: 9px 10px; }
   .trayrow .btn, .trayrow .btn.reroll { min-height: 44px; padding: 6px 8px; }
   .tray-btns { gap: 4px; }

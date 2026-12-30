@@ -50,7 +50,7 @@
     if (U.paused || !ui.S) return;
     if (!U.last) U.last = t;
     if (t < (U.stopUntil || 0)) { U.last = t; U.raf = requestAnimationFrame(frame); return; } // hit-stop: time holds for a blink
-    U.acc += Math.min(0.25, (t - U.last) / 1000); U.last = t;
+    U.acc += Math.min(0.25, (t - U.last) / 1000) * (U.slow ? 0.5 : 1); U.last = t; // PARA-1 Calm speed: half-rate time
     var n = 0;
     while (U.acc >= PQ.TICK - 1e-6 && n < 3) { U.acc -= PQ.TICK; advance(PQ.TICK); n++; }
     if (!U.paused) U.raf = requestAnimationFrame(frame);
@@ -137,7 +137,7 @@
     if (busy() || g.wv === ui.S.wave) return;
     if (g.boss !== bgBoss()) { bgPaint(true); g = U.bg; } // the Dust King's wave: the room turns as the party walks in
     g.wv = ui.S.wave; if (calm()) { bgRest(); return; }
-    var B = g.B, ms = Math.max(400, ui.S.walk * 1000), D = B.step / PQBack.WALK[0], o = { duration: ms, easing: 'linear' };
+    var B = g.B, ms = Math.max(400, ui.S.walk * (U.slow ? 2000 : 1000)), D = B.step / PQBack.WALK[0], o = { duration: ms, easing: 'linear' };
     g.fs.style.transform = bgX(ui.S.wave + 1);
     g.anims = [g.fs.animate([{ transform: bgX(ui.S.wave) }, { transform: bgX(ui.S.wave + 1) }], o),
       g.ms.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-D * PQBack.WALK[1]).toFixed(1) + 'px)' }], o),

@@ -73,6 +73,11 @@
   font-family: var(--cjk); font-weight: 700; font-size: calc(var(--cell) * .5); line-height: 1;
 }
 .pc.r { color: var(--spot); }
+/* XQ-1 Big pieces (Traditional look): a larger, heavier character; Black is a solid dark disc, so the
+   two sides differ by fill as well as colour. */
+.xq.bigpc .board .pc { width: 100%; font-size: calc(var(--cell) * .66); font-weight: 900; }
+.xq.bigpc .board .pc.b, .xq.bigpc .board .pt.sel .pc.b { background: var(--fg); color: var(--disc); border-color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg), inset 0 0 0 3px var(--disc), 0 1px 2px rgba(0, 0, 0, .18); }
+.xq.bigpc .board .pc.r { border-width: 3px; }
 .pc i { font-style: normal; display: block; }
 .ftf .board .pc.b i, .ftf .tray.flip .pc i { transform: rotate(180deg); }
 

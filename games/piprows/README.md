@@ -21,12 +21,15 @@ static and animated mocks, build shots in `build/`).
 Every person on their own phone; one phone shows the dice. Design and mocks: `offline-apps-design/new-ideas/rows/HOSTPLAYER.md`,
 `hostplayer/` (static, animated, build shots). Nothing talks to anything: `PipRows.roll(seed, n)` gives turn n's dice from
 the code, so the host's turn 7 and each player's turn 7 are the same dice.
+PR-01: the host (and Host + Play) keeps a secret salt and shows a three-letter check word each roll
+(`PipRowsTable.word(salt, n)`); the dice are `keyRoll(seed, n, word)`, so a Player phone cannot show a roll
+before the host does. A word not on the list is refused. Saves from before keep the old dice.
 
 | Phone | What it does |
 |---|---|
 | Host only | Shows the code, the table's names by seat, whose roll (turn n is seat n mod size), the dice, rolls so far, lock chips. Roll / Next roll / Back one, Game over. Crosses and records nothing. |
 | Host + Play | The host card on top, seat 1's sheet below; Roll gives the table's dice. |
-| Player | Types the code, the table size and their seat. Show the roll when the host rolls. Step 1 always; step 2 and the miss only on their own roll. The turn ends by itself. |
+| Player | Types the code, the table size and their seat. When the host rolls, types the host's check word (PR-01), then Show the roll. Step 1 always; step 2 and the miss only on their own roll. The turn ends by itself. |
 
 - Locks: my own lock is set by itself (`Say it: Berry locked!`). A lock by someone else is said out loud and tapped on
   the row's chip (tap again to take it back). 2 locked rows end the game once the turn is done.

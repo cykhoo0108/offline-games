@@ -95,9 +95,9 @@ function endgame(seed) {
   await page.waitForSelector('#board .pit');
   // MA-1: a first visit asks who plays.
   await page.waitForSelector('#setup.show');
-  check(await page.locator('#setup [data-su]').count() === 3 && /2 players/.test(await page.textContent('#setup [data-su="two"]')) &&
-    /Easy/.test(await page.textContent('#setup [data-su="easy"]')) && /Hard/.test(await page.textContent('#setup [data-su="hard"]')),
-    'first visit: the New game box offers 2 players / Easy / Hard (MA-1)');
+  check(await page.locator('#setup [data-su]').count() === 4 && /2 players/.test(await page.textContent('#setup [data-su="two"]')) &&
+    /Easy/.test(await page.textContent('#setup [data-su="easy"]')) && /Medium/.test(await page.textContent('#setup [data-su="medium"]')) && /Hard/.test(await page.textContent('#setup [data-su="hard"]')),
+    'first visit: the New game box offers 2 players / Easy / Medium / Hard (MA-1, MA-3)');
   await page.click('#setup [data-su="two"]');
   check(!(await page.isVisible('#setup')), '2 players closes the box');
 
@@ -223,6 +223,13 @@ function endgame(seed) {
   check((await save()).moves.length === g1.moves.length, 'the computer\u2019s pits cannot be tapped');
   await page.click('#undo');
   check((await save()).moves.length === 0 && /Your turn/.test(await turn()), 'Undo takes back your move and the computer\u2019s reply');
+  // MA-3: Medium plays a legal reply.
+  await page.click('#m-medium');
+  await page.click(pit(0));
+  await page.waitForFunction(() => /Your turn/.test(document.getElementById('turn').textContent), null, { timeout: 15000 });
+  await idle();
+  { const gm = await save(); check(gm.mode === 'medium' && gm.moves.length >= 2 && S.owner(gm.moves[gm.moves.length - 1]) === 2 &&
+    (await page.getAttribute('#m-medium', 'aria-pressed')) === 'true', 'Computer: Medium: the computer replies on its side: ' + gm.moves); }
   // Hard; the menu's Continue.
   await page.click('#m-hard');
   await page.click(pit(2));             // free turn, then pit 5

@@ -111,6 +111,21 @@ function check(ok, msg) {
   check(await page.getAttribute('#board', 'data-flipped') === '0', 'Rotate: turns back for Red');
   await page.click('#rotate');
   for (const [f, t] of GAMELINE.slice(4, 8)) { await tap(f); await tap(t); }
+  // XQ-1: Big pieces, open from the start: bigger characters, Black a solid dark disc; kept in settings.
+  {
+    const size = () => page.$eval('.board .pc', (e) => parseFloat(getComputedStyle(e).fontSize));
+    const before = await size();
+    await page.click('#bigpc');
+    const after = await size();
+    const bfill = await page.$eval('.board .pc.b', (e) => getComputedStyle(e).backgroundColor);
+    const rfill = await page.$eval('.board .pc.r', (e) => getComputedStyle(e).backgroundColor);
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('og.xiangqi.settings')).big);
+    check(await page.getAttribute('#bigpc', 'aria-pressed') === 'true' && after >= before * 1.25 && bfill !== rfill && kept === true,
+      `Big pieces: characters ${before}px -> ${after}px, Black ${bfill} vs Red ${rfill}, kept (XQ-1)`);
+    await page.screenshot({ path: path.join(OUT, 'xiangqi-big.png') });
+    await page.click('#bigpc');
+    check(await page.getAttribute('#bigpc', 'aria-pressed') === 'false' && await size() === before, 'Big pieces off: back to normal');
+  }
 
   // ---- v1.111.0 threat marks (issue #25): Strong marks by default (Mine), the sheet Off / Mine / Both, Soft / Strong ----
   const threatsOf = (n) => { const s8 = X.replay(GAMELINE.slice(0, n)); return X.threats(s8.board, s8.turn).map((e) => e.i); };

@@ -112,8 +112,24 @@
     var eq = el && el.closest && el.closest('.eq');
     return eq ? +eq.dataset.c : -1;
   }
+  // DICE-1 (gamer review 2026-12-30): a tap in the gap or the tray's edge next to a die is that die. The drawn die
+  // stays 40 px on small phones; each one's hit area is its box plus SLOP px round it (the nearest die wins).
+  var SLOP = 6;
+  function pickDie(e) {
+    var b = e.target.closest && e.target.closest('.die[data-d]');
+    if (b || !e.target.closest || e.target.closest('button, [data-aim], [data-sly], [data-sd], [data-pv]')) return b || null;
+    var best = null, bd = Infinity;
+    $('tray').querySelectorAll('.die[data-d]').forEach(function (d) {
+      var r = d.getBoundingClientRect();
+      if (e.clientX < r.left - SLOP || e.clientX > r.right + SLOP || e.clientY < r.top - SLOP || e.clientY > r.bottom + SLOP) return;
+      var dx = e.clientX - (r.left + r.right) / 2, dy = e.clientY - (r.top + r.bottom) / 2, dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = d; }
+    });
+    return best;
+  }
+  ui.pickDie = pickDie;
   $('tray').addEventListener('pointerdown', function (e) {
-    var b = e.target.closest('.die[data-d]');
+    var b = pickDie(e);
     if (!b || e.button || ui.rr || b.classList.contains('stuck')) return;
     drag = { d: +b.dataset.d, x: e.clientX, y: e.clientY, el: b, on: false, id: e.pointerId };
     try { b.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
@@ -169,7 +185,7 @@
     if (e.target.closest('[data-sd]')) { tapSd(); return; }   // the Sentry Die
     var pb = e.target.closest('[data-pv]');
     if (pb) { prismPick(+pb.dataset.pv); return; }
-    var b = e.target.closest('.die[data-d]');
+    var b = pickDie(e);
     if (b) tapDie(+b.dataset.d);
   });
   var lp = null, lpFired = false;

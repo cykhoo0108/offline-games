@@ -19,8 +19,8 @@ The shared two-player look is in the [main README](../../README.md#two-player-ga
 
 Modes (the three buttons under the board, `og.mancala.settings`): **2 players** (Player 1 blue + dot, bottom row;
 Player 2 red + triangle, top row; **Face-to-face** on by default: the band, Player 2's name and numbers, toasts, the end box and
-the win banner face Player 2) and **Computer: Easy / Hard** (you are the bottom row and go first). Easy plays a random pit half the
-time, else the pit that puts the most seeds in its store now. Hard looks 7 moves ahead (minimax with alpha-beta, store difference).
+the win banner face Player 2) and **Computer: Easy / Medium / Hard** (you are the bottom row and go first). Easy plays a random pit half the
+time, else the pit that puts the most seeds in its store now. Hard looks 7 moves ahead (minimax with alpha-beta, store difference). Medium looks 3 moves ahead and plays a random pit one move in five.
 
 The seeds drop one pit at a time (170 ms a step, input waits); with reduced motion the move lands at once. The pit picked is dashed,
 the pit a seed just fell in is washed blue, taken seeds red. Undo (two players: one move; vs computer: back to your last turn), Resign,
