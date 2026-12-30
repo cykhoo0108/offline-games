@@ -221,7 +221,17 @@ async function serve(dir) {
     const lbl = await page.getAttribute('#hand-top .card[data-slot="0"]', 'aria-label');
     await play(LINE[0]);
     check((await tf('.card.spare')) === UP, 'Five Moves: after Player 1 moves, the spare turns to face Player 2');
-    await page.click('#hand-bot .card[data-slot="0"]');  // Player 1's card on Player 2's turn
+    // v1.285.0 (FM-1): Player 1's card on Player 2's turn opens the big card, once, for Player 1 (no toast).
+    await page.click('#hand-bot .card[data-slot="0"]');
+    const zm = await page.evaluate(() => ({ n: document.querySelectorAll('.overlay.show').length, zoom: document.getElementById('zoom').classList.contains('show'),
+      copies: document.querySelectorAll('#zoom .ftf-copy').length, text: document.getElementById('zm-text').textContent,
+      toast: document.querySelector('.toast:not(.ftf-toast)').textContent }));
+    check(zm.zoom && zm.n === 1 && zm.copies === 0 && zm.toast === '' && zm.text.includes('Player 2\u2019s turn'),
+      `Five Moves: the other player's card opens the big card once, no toast ("${zm.text}")`);
+    await page.click('#zm-close');
+    check(!(await page.isVisible('#zoom')), 'Five Moves: Close shuts the big card');
+    // A board hint is still a toast: Player 1's piece on Player 2's turn.
+    await page.click(`.sq[data-i="${st.board.findIndex((p) => F.owner(p) === 1)}"]`);
     const tp = await toastPair();
     check(tp.a && tp.a === tp.b && tp.shown && tp.tf.startsWith('matrix(-1'), `Five Moves: the hint toast shows twice ("${tp.b}")`);
     await page.waitForTimeout(2400);
