@@ -38,7 +38,7 @@ colour strip, the close-up and the aria text keep it), and at 320 px the small c
 | Used | Swing, Tidy, Rest and Block use the hero. Allies too. All ready again at End turn, after drawing up to hand size. |
 | Allies | After Swing or Tidy an ally takes the harm printed beside it (consequential damage). 3 at most. |
 | Villain phase | Main scheme +accel (+side schemes, + encounter reshuffles), the villain (boost card) and each minion swing (hero side, may Block) or scheme (alter-ego), then 1 encounter card (+1 per player deck reshuffle). Surge reveals one more. |
-| Stages | Standard: I then II. Expert: II then III, plus `EXPERT` (5 cards). A stage's `on` runs when it comes in (Stomp, Tough). |
+| Stages | Quick Duel: I only (see below). Standard: I then II. Expert: II then III, plus `EXPERT` (5 cards). A stage's `on` runs when it comes in (Stomp, Tough). |
 | Lose | Main scheme full, or hero HP 0. |
 | Chores | One per hero, in the encounter deck. Pay 2 to remove it for good, or take the effect. |
 | Rivals | Old Grudge brings the hero's rival minion + side scheme and shuffles 2 rival treacheries in; again = surge. |
@@ -65,6 +65,34 @@ The design's demo-only tweaks: Toy Soldier stays HP 2 with no Spiky, Dust Bunny 
 | Kitchen Witch | Dust King | 65.2 | 34.2 |
 | Kitchen Witch | Lady Mildew | 67.2 | 31.4 |
 
+## Quick Duel
+
+Gamer review DEF-1: a mode for a five-minute session. Home's mode picker shows Quick Duel, Standard and Expert,
+each with a time label. Mode id `quick` (`og.pipdefenders.settings` mode, `best['hero-villain-quick']`, Stats level
+`quick`; it never counts as an Expert win). Rules (`QUICK` in `data/cards.js`):
+
+- Villain stage I only, its HP times the hero's `hp` (rounded). Breaking it wins.
+- The main scheme is the hero's `less` shorter, and gains `accel` (1) more mess each round.
+- Per hero, since a short game favours Tin Knight's early hits and slows Kitchen Witch's ally build:
+  Tin Knight hp 0.6 / less 7, Fold Ninja 0.6 / 3, Kitchen Witch 0.45 / 3.
+  So Dust King I is HP 11 / 11 / 9, Lady Mildew I HP 10 / 10 / 8.
+
+`node tools/pipdefenders-sim.js 200 --jobs 2 --mode quick` (200 runs a row; target 55-75 %, about 6 rounds):
+
+| Hero | Villain | Quick win % | Avg rounds |
+|---|---|---|---|
+| Tin Knight | Dust King | 57.5 | 6.3 |
+| Tin Knight | Lady Mildew | 63.0 | 6.8 |
+| Fold Ninja | Dust King | 71.0 | 5.3 |
+| Fold Ninja | Lady Mildew | 73.0 | 5.2 |
+| Kitchen Witch | Dust King | 65.0 | 5.7 |
+| Kitchen Witch | Lady Mildew | 66.5 | 6.6 |
+
+Time labels: the bot's average rounds a game over all 6 matchups (200 seeds each) are Quick 5.9, Standard 19.2,
+Expert 18.8 (Expert wins 21.1), with about 6 player actions a round in every mode. At about 45-50 s a round for a
+person (6 taps-with-paying plus the villain phase), that is ~5, ~15 and ~15 min. Standard and Expert play exactly as
+before (`logic-pipdefenders.test.js` pins their bot results; the sim rows did not change).
+
 ## Tests
 
-`tests/logic-pipdefenders.test.js` (rules, pay, stages, mess loss, chores, boost, rivals, undo, save, the bot finishes every matchup) and `tests/e2e-pipdefenders.js` (a full game won and one lost through the page's own buttons, 390 and 320, light and dark, reduced motion, 0 outside requests, 0 console errors).
+`tests/logic-pipdefenders.test.js` (rules, pay, stages, mess loss, chores, boost, rivals, undo, save, Quick Duel, the bot finishes every matchup) and `tests/e2e-pipdefenders.js` (a full game won and one lost through the page's own buttons, 390 and 320, light and dark, reduced motion, Quick Duel picked on Home with its time labels and played to an end, 0 outside requests, 0 console errors).

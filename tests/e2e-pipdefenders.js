@@ -221,6 +221,36 @@ async function pickPort() {
     check(!(await overflow(page)), '320 mid-game: no sideways scroll');
     await shot(page, 'mid-320');
     await context.close();
+
+    // ---- 320 light: Quick Duel (DEF-1) picked on Home, time labels, a whole game by taps --------
+    ({ context, page } = await open(320));
+    await page.goto(GAME); await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
+    const modes = await page.$$eval('[data-mode]', (bs) => bs.map((b) => ({ m: b.getAttribute('data-mode'), t: b.textContent, h: b.scrollHeight - b.clientHeight, w: b.scrollWidth - b.clientWidth,
+      fs: Math.min.apply(null, Array.from(b.querySelectorAll('small')).map((s) => parseFloat(getComputedStyle(s).fontSize))) })));
+    check(modes.map((x) => x.m).join() === 'quick,std,exp', 'quick: 3 modes, Quick Duel first');
+    check(/~5 min/.test(modes[0].t) && /~15 min/.test(modes[1].t) && /~15 min/.test(modes[2].t), 'quick: time labels show (' + modes.map((x) => x.t).join(' | ') + ')');
+    check(modes.every((x) => x.fs >= 14 && x.w <= 0), 'quick: mode labels 14 px or more, no clipped text at 320');
+    check(!(await overflow(page)), '320 quick home: no sideways scroll');
+    await page.click('[data-hero="ninja"]'); await page.click('[data-vil="dust"]'); await page.click('[data-mode="quick"]');
+    await shot(page, 'home-320-quick');
+    check((await page.evaluate(() => JSON.parse(localStorage.getItem('og.pipdefenders.settings')))).mode === 'quick', 'quick: the pick is saved');
+    await page.click('#b-start');
+    S = await st(page);
+    check(S.mode === 'quick' && S.vil.stages.length === 1, 'quick: one villain stage');
+    await page.reload(); await page.addScriptTag({ url: BASE + 'tools/pipdefenders-bot.js' })   /* a file: the page's CSP blocks inline scripts */;
+    check((await page.textContent('#cont-sub')).includes('Quick Duel'), 'quick: Continue says Quick Duel');
+    check(await page.evaluate(() => document.querySelector('[data-mode="quick"]').getAttribute('aria-pressed')) === 'true', 'quick: reload keeps Quick picked');
+    await page.click('#b-cont'); await page.evaluate(() => window.PDUI.fast(true));
+    S = await playOut(page, 'bot');
+    check(S.over && S.over.round <= 15, 'quick: a whole game by taps ends (' + (S.over && S.over.why) + ', round ' + (S.over && S.over.round) + ')');
+    check(await page.isVisible('#ov'), 'quick: the end panel');
+    stats = await page.evaluate(() => JSON.parse(localStorage.getItem('og.stats.v1')).games.pipdefenders);
+    check(stats.played === 1 && !(stats.sums && stats.sums.expert), 'quick: Stats counts it, not as an Expert win');
+    sv = await page.evaluate(() => JSON.parse(localStorage.getItem('og.pipdefenders.v1')));
+    const qb = sv.best['ninja-dust-quick'];
+    check(sv.run === null && qb && qb.w + qb.l === 1, 'quick: best kept under ninja-dust-quick');
+    check(!(await overflow(page)), '320 quick end: no sideways scroll');
+    await context.close();
   } catch (e) {
     check(false, 'crash: ' + (e && e.stack || e));
   }
