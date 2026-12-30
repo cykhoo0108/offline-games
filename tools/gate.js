@@ -25,9 +25,11 @@ const OPT = { jobs: 3, logicJobs: 2, recheck: false, since: null, only: null, re
   results: path.join(TESTS, 'out', 'gate-last.json'),
   out: path.join(process.env.KIROCREW_SCRATCH || os.tmpdir(), 'gate-out'), saveTimes: false };
 const TIMES = path.join(TESTS, 'gate-times.json');
-for (let i = 2; i < process.argv.length; i++) {
-  const a = process.argv[i], eq = a.indexOf('='), k = eq > 0 ? a.slice(2, eq) : a.slice(2);
-  const val = () => (eq > 0 ? a.slice(eq + 1) : process.argv[++i]);
+// Flags are read only when run as a program (tests/logic-gate.test.js requires this file for its helpers).
+const ARGV = require.main === module ? process.argv : [];
+for (let i = 2; i < ARGV.length; i++) {
+  const a = ARGV[i], eq = a.indexOf('='), k = eq > 0 ? a.slice(2, eq) : a.slice(2);
+  const val = () => (eq > 0 ? a.slice(eq + 1) : ARGV[++i]);
   if (!a.startsWith('--')) throw new Error('unknown argument ' + a);
   if (k === 'jobs') OPT.jobs = Math.max(1, +val() || 1);
   else if (k === 'logic-jobs') OPT.logicJobs = Math.max(1, +val() || 1);
@@ -90,11 +92,12 @@ function changedFiles(since) {
   return [...new Set(a.concat(b).filter(Boolean))].sort();
 }
 // sw.js: only the CACHE_VERSION line and precache path lines changed (a release bump), not its logic.
-function swDataOnly(since) {
-  const lines = git(['diff', '-U0', since, '--', 'sw.js']).split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l));
+function swDataOnly(since) { return swDiffDataOnly(git(['diff', '-U0', since, '--', 'sw.js'])); }
+function swDiffDataOnly(diff) {
+  const lines = diff.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l));
   return lines.every((l) => /^[+-]\s*$/.test(l) || /^[+-]const CACHE_VERSION = '[^']+';\s*$/.test(l) || /^[+-]\s*'\.\/[^']*',?\s*$/.test(l));
 }
-function classify(files, since, D) {
+function classify(files, since, D, swOk = swDataOnly) {
   const games = new Set(), groups = new Set(), why = {};
   const pick = (id, reason) => { groups.add(id); (why[id] = why[id] || []).push(reason); };
   const byFile = (f) => D.groups.filter((g) => g.deps.includes(f));
@@ -115,7 +118,7 @@ function classify(files, since, D) {
       continue;
     }
     if (f === 'sw.js') {
-      if (!swDataOnly(since)) return { full: 'sw.js logic changed' };
+      if (!swOk(since)) return { full: 'sw.js logic changed' };
       SW_GROUPS.forEach((g) => pick(g, f));
       continue;
     }
@@ -149,7 +152,7 @@ function killStrays(dir) {
   return n;
 }
 function cleanDir(dir) { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); }
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { live.forEach(killTree); console.log('gate: stopped (' + sig + ')'); process.exit(130); });
+if (require.main === module) for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { live.forEach(killTree); console.log('gate: stopped (' + sig + ')'); process.exit(130); });
 
 function tailInfo(log) {
   let s = '';
@@ -286,7 +289,7 @@ async function main() {
   const logicStatus = logic ? status(logic) : 'skipped';
   if (logicStatus === 'fail') failed.unshift('logic');
   if (logicStatus === 'flaky') flaky.unshift('logic');
-  const verdict = failed.length ? 'FAIL' : 'PASS';
+  const verdict = verdictFor(mode, failed);
 
   // results for the next --recheck: each group's last result, merged over the last run's
   const out = { version: 1, head, dirty, mode, since, verdict, at: new Date().toISOString(), ms: wall, jobs: OPT.jobs,
@@ -311,7 +314,10 @@ async function main() {
   if (flaky.length) console.log('gate: flaky (failed beside others, passed alone): ' + flaky.join(' '));
   if (failed.length) console.log('gate: failed: ' + failed.join(' ') + '  (logs: ' + OPT.out + ')');
   console.log('gate: ' + verdict + ' (' + mode + ', ' + mmss(wall) + ') -> ' + path.relative(ROOT, OPT.results));
-  return verdict === 'PASS' ? 0 : 1;
+  return verdict === 'FAIL' ? 1 : 0;
 }
+// --only proves only the groups it ran (and no logic): never PASS, so no one lands on it. PARTIAL exits 0.
+function verdictFor(mode, failed) { return failed.length ? 'FAIL' : mode === 'only' ? 'PARTIAL' : 'PASS'; }
 
-main().then((code) => process.exit(code), (e) => { live.forEach(killTree); console.error('gate: ' + (e && e.stack || e)); process.exit(2); });
+if (require.main === module) main().then((code) => process.exit(code), (e) => { live.forEach(killTree); console.error('gate: ' + (e && e.stack || e)); process.exit(2); });
+module.exports = { classify, swDiffDataOnly, verdictFor };

@@ -38,7 +38,7 @@ FAIL e2e-target                    7s  FAIL planted check
 gate: FAIL (full, 28m40s) -> tests/out/gate-last.json
 ```
 
-Exit code 0 only on PASS. Logs: `$KIROCREW_SCRATCH/gate-out/<group>.log` (`--out <dir>`).
+Exit code 0 on PASS (and on PARTIAL, see `--only`). Logs: `$KIROCREW_SCRATCH/gate-out/<group>.log` (`--out <dir>`).
 
 ## Recheck after a fix (10-20 min)
 
@@ -57,12 +57,16 @@ Runs the logic suite, the smoke e2e, every group that did not pass last time, an
 | other `tests/`, `tools/` | groups whose code names the file (logic always runs) |
 | `js/changelog*.js` | `e2e-whatsnew` |
 | `js/menu/posters.js`, `img/posters/` | `e2e-menu` |
-| `sw.js` version line or precache paths only, `sw-files.json` | `e2e-games`, `e2e-sw-delta`, `e2e-update` |
+| `sw.js` version line or precache paths only (`tests/logic-gate.test.js`), `sw-files.json` | `e2e-games`, `e2e-sw-delta`, `e2e-update` |
 | `*.md` outside `games/` | nothing more |
 | anything else (`css/`, other `js/`, `sw.js` code, Home, menu, pages) | **the full gate** |
 
 `node tools/gate.js --recheck --list` prints the plan and why each group is in it, and runs nothing.
-Before you land, the last gate run must be a full run or a recheck chain from one, all green.
+## Before you land
+
+The last run in `tests/out/gate-last.json` must say `"verdict": "PASS"` with `"mode": "full"` or `"recheck"`,
+on the commit you land, and the recheck chain must start from a full run.
+A `--only` run never says PASS: it writes `PARTIAL` (or `FAIL`), since it skips logic and most groups.
 
 ## The results file
 
@@ -72,7 +76,7 @@ and where to diff from, and merges its own results into it.
 
 ## Other flags
 
-- `--only a,b` runs just those groups (no logic), e.g. `--only e2e-dice` for its 3 shards.
+- `--only a,b` runs just those groups (no logic), e.g. `--only e2e-dice` for its 3 shards. Verdict `PARTIAL`.
 - `--results <file>` reads and writes another results file.
 
 `node tools/release-check.js` (logic + smoke) still works on its own as the quick check.
