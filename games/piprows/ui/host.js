@@ -14,6 +14,11 @@
     });
     return h + '</span>';
   };
+  // PR-01: the check word players type to see this turn's dice ('' on an old save: nothing shown).
+  U.tWord = function (X, n) {
+    var w = PT.wordAt(X, n);
+    return w ? '<span class="cap">Check word</span><b lang="en">' + w.toUpperCase() + '</b><small>Players type it to see the roll.</small>' : '';
+  };
   // Whose roll: a name (host) or a seat; "Your roll" on the roller's own phone.
   U.tWho = function (n, names, size, me) {
     var a = PT.roller(n, size), mine = a === me;
@@ -29,10 +34,11 @@
     });
     return h;
   };
-  U.tHist = function (seed, n, size, names, max) {
+  // X: the host game or a Host + Play sheet (its dice need the salt, PR-01).
+  U.tHist = function (X, n, size, names, max) {
     var h = '<p class="cap">Rolls</p>';
     for (var k = n, j = 0; k >= 0 && j < (max || 8); k--, j++) {
-      var d = R.roll(seed, k), a = PT.roller(k, size);
+      var d = PT.diceAt(X, k), a = PT.roller(k, size);
       h += '<span class="r' + (j === 0 ? ' now' : '') + '" aria-label="Turn ' + (k + 1) + ': white ' + (d[0] + d[1]) + '">T' + (k + 1) + '<b>' + (d[0] + d[1]) + '</b>' + U.esc(names ? names[a] : 'Seat ' + (a + 1)) + '</span>';
     }
     return h;
@@ -52,8 +58,10 @@
     else $('h-turn').innerHTML = '<span class="who">' + U.esc(H.names[0]) + ' rolls first</span>';
     $('h-tray').innerHTML = U.tray(d, H.locked, null);
     $('h-sum').innerHTML = d ? 'White ' + d[0] + ' + ' + d[1] + ' =<b>' + (d[0] + d[1]) + '</b><small>Everyone may cross a ' + (d[0] + d[1]) + '. ' + U.esc(H.names[PT.roller(H.n, n)]) + ' may add one white + one colour too.</small>'
-      : 'Players: pick Player, type <b>' + H.code + '</b>, ' + n + ' players and your seat.';
-    $('h-hist').innerHTML = H.shown ? U.tHist(H.seed, H.n, n, H.names) : '';
+      : 'Players: pick Player, type <b>' + H.code + '</b>, ' + n + ' players and your seat. Each roll shows a check word: say it out loud.';
+    $('h-ckw').innerHTML = H.shown && !H.over ? U.tWord(H, H.n) : '';
+    $('h-ckw').hidden = !$('h-ckw').innerHTML;
+    $('h-hist').innerHTML = H.shown ? U.tHist(H, H.n, n, H.names) : '';
     $('h-hist').hidden = !H.shown;
     $('h-locks').innerHTML = U.tChips(H.locked, null);
     var end = $('h-end');

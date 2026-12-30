@@ -115,6 +115,7 @@
     <div class="hcard" id="h-card"></div>
     <p class="turnline" id="h-turn" aria-live="polite"></p>
     <div class="tray big" id="h-tray" aria-label="Dice"></div>
+    <p class="ckw" id="h-ckw" aria-live="polite" hidden></p>
     <p class="hsum" id="h-sum"></p>
     <div class="hist" id="h-hist" aria-label="Rolls so far"></div>
     <div class="locks"><p class="cap" id="l-hl">Row locked? Tap it</p><div class="chips" id="h-locks" role="group" aria-labelledby="l-hl"></div></div>
@@ -125,13 +126,14 @@
       <button id="h-over" class="btn" type="button">Game over</button>
       <button id="h-new" class="btn" type="button">New game</button>
     </div>
-    <p class="note">Host only: this phone crosses nothing. Same code, same dice.</p>
+    <p class="note">Host only: this phone crosses nothing. Same code and check word, same dice.</p>
   </main>
 
   <main class="pr" id="v-table" hidden>
     <div class="hcard" id="t-card"></div>
     <p class="turnline" id="t-turn" aria-live="polite"></p>
     <div class="tray" id="t-tray" aria-label="Dice"></div>
+    <p class="ckw" id="t-ckw" aria-live="polite" hidden></p>
     <div class="hist" id="t-hist" aria-label="Rolls so far"></div>
     <p class="step" id="t-step" aria-live="polite"></p>
     <div class="endc" id="t-end" hidden></div>
@@ -165,7 +167,7 @@
     <p><b>Points.</b> Each row scores by its crosses: 1 cross 1, 2 crosses 3, 3 crosses 6, 4 crosses 10 … 12 crosses 78. Add the rows and take off the misses. Most points wins.</p>
     <p class="muted"><b>Tap a row</b> to cross the nearest lit box in it, or use the big buttons under the sheet. <b>Undo</b> takes back your last mark before you pass.</p>
     <p class="muted"><b>Pip bots.</b> Easy skips too many boxes. Fair plays like most people. Sharp plans both steps of its roll and counts the odds.</p>
-    <p class="muted"><b>At a table.</b> One phone is the Host: it shows the code, whose roll and the dice. Everyone else picks Player, types the code, the number of players and their seat, and taps Show the roll when the host rolls: every phone gets the same dice. Only the roller's phone opens step 2. Lock a row? Say it out loud; the others tap that row's chip. Host + Play: the host phone plays seat 1 too.</p>
+    <p class="muted"><b>At a table.</b> One phone is the Host: it shows the code, whose roll and the dice. Everyone else picks Player, types the code, the number of players and their seat, and, when the host rolls, types the check word the host shows and taps Show the roll: every phone gets the same dice, and no phone sees them before the host rolls. Only the roller's phone opens step 2. Lock a row? Say it out loud; the others tap that row's chip. Host + Play: the host phone plays seat 1 too.</p>
     <p class="muted"><b>Same code, same dice.</b> The Daily is one code for everyone today. Keys: 1-4 pick, S skip, Enter roll or pass, U undo.</p>
     <button id="how-back" class="btn primary wide" type="button">Back</button>
   </main>

@@ -102,6 +102,13 @@ async function pickPort() {
     check(await page.isDisabled('button[data-buy="dice"]'), 'cannot buy a die with 0 pips');
     await page.screenshot({ path: path.join(OUT, 'start-390.png') });
 
+    // FARM-1: the first chores show a pick of Tend / Water / Weed (Tend on), gone after 3 chores.
+    check(await page.isVisible('#chore-pick') && await page.getAttribute('#chore-pick [data-kind="tend"]', 'aria-pressed') === 'true' &&
+      (await page.textContent('#pick-n')).includes('3 left'), 'FARM-1: a new farm picks its first 3 chores, Tend on');
+    await page.click('#chore-pick [data-kind="water"]');
+    check(await page.getAttribute('#chore-pick [data-kind="water"]', 'aria-pressed') === 'true' && (await page.textContent('#msg')).includes('rolls again'), 'FARM-1: Water picked, the line says what it does');
+    await page.click('#chore-pick [data-kind="tend"]');
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
     // ---- tap and Space roll ----
     await tapField(page);
     let s = await saved(page);
@@ -115,6 +122,7 @@ async function pickPort() {
     await page.waitForTimeout(400);
     await page.evaluate(() => { const f = document.querySelector('#field .plot .die'); for (let i = 0; i < 2; i++) f.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); });
     check((await saved(page)).rolls === 3, 'two quick taps: the second waits for the dice to settle');
+    check(await page.isHidden('#chore-pick'), 'FARM-1: after 3 chores the pick is gone (every tap is Tend)');
 
     // ---- chores at 390, 320 and 844 wide: the farmer, the pay, Tended into the harvest, the can rest, event taps ----
     for (const W of [390, 320, 844]) {

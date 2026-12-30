@@ -72,6 +72,9 @@ accepts. **Not implemented:** the full Asian rules on perpetual check and
 perpetual chase (who must vary a repeating sequence); three repetitions are
 simply a draw.
 
+**Big pieces** (XQ-1, in the View row, open from the start): with the Traditional look the characters are about a third bigger
+and Black's pieces are solid dark discs, so the sides differ by fill too (`big` in `og.xiangqi.settings`).
+
 **View:** fixed (Red at the bottom), **Rotate each turn** (the board turns
 round so the player to move sees it from their side), or **Face-to-face**
 (phone flat between two players: the board stays put and Black's pieces, tray

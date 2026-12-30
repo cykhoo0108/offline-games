@@ -50,6 +50,8 @@ body { --p1: var(--pencil); --p2: var(--spot); }
 .card:hover { border-color: var(--fg); }
 .card .nm { font-family: var(--serif); font-weight: 700; font-size: .92rem; line-height: 1.1; }
 .card .pat { width: min(54px, calc(var(--board) / 6.2)); height: auto; display: block; }
+/* FM-1: on phones the move picture fills the card (about 12 px a square at 320 wide, was 7). */
+@media (max-width: 430px) { .card .pat { width: min(66px, 100%); } .card { gap: 3px; padding-top: 5px; } }
 .card .pat .g { fill: none; stroke: var(--line); stroke-width: .6; }
 .card .pat .mv { fill: var(--fg); }
 .card .pat .me { fill: none; stroke: var(--fg); stroke-width: 1.4; }
@@ -168,5 +170,12 @@ body { --p1: var(--pencil); --p2: var(--spot); }
   .card .nm { font-size: .82rem; }
   .howto-body { flex-direction: column; align-items: center; }
 }
+/* FM-1: the big card (tap the spare or the other player's card, or long-press any card). */
+.zoom #zm-pat { display: flex; justify-content: center; margin: 4px 0 10px; }
+.zoom .pat { width: min(220px, 60vw); height: auto; }
+.zoom .pat .g { fill: none; stroke: var(--line); stroke-width: .5; }
+.zoom .pat .mv { fill: var(--fg); }
+.zoom .pat .me { fill: none; stroke: var(--fg); stroke-width: 1; }
+.zoom .pat .dot { fill: var(--fg); }
 /* v1.251.0 Short phones (320 x 568): a smaller board, so your own cards stay on screen. */
 @media (max-height: 700px) { .fm { --board: min(calc(100vw - 16px), 400px, max(220px, calc(100dvh - 390px))); } }

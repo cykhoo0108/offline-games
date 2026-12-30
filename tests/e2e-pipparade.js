@@ -81,8 +81,19 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
 
     // a win, through the lane buttons
     await page.click('[data-ch="light"]');
+    // PARA-1 Calm speed: a toggle above Start, kept; the fight clock runs at half speed in real time.
+    await page.click('#b-slow');
+    check(await page.getAttribute('#b-slow', 'aria-pressed') === 'true' && /half speed/.test(await page.textContent('#b-slow')) &&
+      await page.evaluate(() => localStorage.getItem('og.pipparade.slow')) === 'true', `${tag}: Calm speed on, kept (PARA-1)`);
     await page.click('#b-start');
     check(await page.isVisible('#v-game') && await page.isVisible('#scene'), `${tag}: Start opens the fight`);
+    {
+      const t0 = Date.now(), g0 = (await st(page)).t;
+      await page.waitForTimeout(2000);
+      const g1 = (await st(page)).t, real = (Date.now() - t0) / 1000, rate = (g1 - g0) / real;
+      check(rate > 0.3 && rate < 0.65, `${tag}: Calm speed: ${(g1 - g0).toFixed(1)} s of fight in ${real.toFixed(1)} s (PARA-1)`);
+    }
+    await page.evaluate(() => { localStorage.removeItem('og.pipparade.slow'); });
     await page.evaluate((s) => { window.PQUI.manual(); window.PQUI.start(0, 'light', s); }, WIN_SEED);
     check((await st(page)).phase === 'walk', `${tag}: the party walks in first`);
     await page.evaluate(() => window.PQUI.advance(4));

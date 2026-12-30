@@ -251,14 +251,27 @@
   }
   function tapCard(el) {
     if (paused || st.result) return;
-    if (el.dataset.side === 'spare') { toast('The spare card. ' + who(st.turn) + ' takes it after this move.'); return; }
+    if (el.dataset.side === 'spare') { zoom(el, 'The spare card. ' + who(st.turn) + ' takes it after this move.'); return; }
     var side = +el.dataset.side, slot = +el.dataset.slot;
-    if (side !== st.turn) { toast(who(st.turn) + '\u2019s turn.'); return; }
+    if (side !== st.turn) { zoom(el, who(side) + '\u2019s card. It is ' + who(st.turn) + '\u2019s turn.'); return; }
     if (pendT >= 0 && selPiece >= 0 && F.targets(st, slot, selPiece).indexOf(pendT) >= 0) { play(slot, selPiece, pendT); return; }
     pendT = -1;
     selCard = selCard === slot ? -1 : slot;
     render();
   }
+  // FM-1: a big picture of one card, so its moves are easy to read on a small phone.
+  var zm = $('zoom');
+  function zoom(el, text) {
+    var card = F.card(el.dataset.card);
+    $('zm-title').textContent = card.name;
+    $('zm-pat').innerHTML = patSvg(card);
+    // Drawn as its holder sees it (up = forward), so the picture and the words agree.
+    var side = el.dataset.side === 'spare' ? st.turn : +el.dataset.side;
+    $('zm-text').textContent = (text ? text + ' ' : '') + 'As ' + who(side) + ' sees it: ' + describe(card) + '.';
+    zm.classList.add('show');
+    $('zm-close').focus();
+  }
+  function unzoom() { zm.classList.remove('show'); }
   function play(slot, f, t) {
     var m = F.move(st, slot, f, t);
     clearSel();
@@ -379,12 +392,23 @@
   pauseBtn.addEventListener('click', function () { setPaused(!paused); });
   $('resume').addEventListener('click', function () { setPaused(false); });
   $('ov-new').addEventListener('click', function () { newGame(); });
+  $('zm-close').addEventListener('click', unzoom);
+  zm.addEventListener('click', function (e) { if (e.target === zm) unzoom(); });
+  [handTop, handBot].forEach(function (h) {
+    h.addEventListener('contextmenu', function (e) {
+      var c = e.target.closest('.card');
+      if (!c) return;
+      e.preventDefault();
+      zoom(c, '');
+    });
+  });
   $('ov-close').addEventListener('click', function () { ov.classList.remove('show'); newBtn.focus(); });
   rotBtn.addEventListener('click', function () { set.rotate = !set.rotate; if (set.rotate) set.ftf = false; saveSet(); render(); });
   ftfBtn.addEventListener('click', function () { set.ftf = !set.ftf; if (set.ftf) set.rotate = false; saveSet(); render(); });
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' && zm.classList.contains('show')) { unzoom(); return; }
     if (e.key === 'Escape' && ov.classList.contains('show')) { ov.classList.remove('show'); return; }
     if (e.key === 'p' || e.key === 'P' || (e.key === 'Escape' && paused)) { e.preventDefault(); setPaused(!paused); return; }
     if ((e.key === 'u' || e.key === 'U') && !undoBtn.disabled) { e.preventDefault(); undoBtn.click(); }

@@ -68,7 +68,9 @@ async function pickPort() {
   const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true });
   const dice = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s + ' .die')].map((d) => (d.getAttribute('aria-label') || '').replace(/, out$/, '')), sel);
   // Play one turn on a table phone: show the roll, first pick or skip, step 2 first pick or skip.
-  async function turn(page, skip) {
+  // PR-01: a Player phone needs the host's check word; word: the word to type (none on Host + Play).
+  async function turn(page, skip, word) {
+    if (word && await page.isVisible('#t-word')) await page.fill('#t-word', word);
     if (await page.isVisible('#t-go')) await page.click('#t-go');
     for (let k = 0; k < 2; k++) {
       if (!(await page.isVisible('#t-picks'))) break;
@@ -108,11 +110,23 @@ async function pickPort() {
     const ps = await save(p.page);
     check(ps.mode === 'player' && ps.T.seat === 1 && ps.T.size === 3 && ps.T.code === code, tag + ' player: seat 2 of 3, same code');
     check((await p.page.textContent('#t-card')).includes('Seat 2 of 3'), tag + ' player: seat line');
-    // turns: the host rolls, the player shows the roll, same dice every time
-    let same = 0, mineSeen = false, otherNoStep2 = true;
+    // The word for the player's turn now, from the host's salt (what the host shows for that turn).
+    const pword = async () => PT.word((await save(h.page)).T.salt, (await save(p.page)).T.n);
+    // PR-01: before the host rolls, the player cannot see turn 1's dice: no word, no roll; a typo is refused.
+    check(await p.page.isVisible('#t-word'), tag + ' player: a check word box before Show the roll (PR-01)');
+    await p.page.click('#t-go');
+    check((await save(p.page)).T.turn === null && (await p.page.textContent('.toast')).includes('check word'), tag + ' player: no word, no dice');
+    await p.page.fill('#t-word', 'qqq');
+    await p.page.press('#t-word', 'Enter');
+    check((await save(p.page)).T.turn === null && (await p.page.textContent('.toast')).includes('Not a check word'), tag + ' player: a typo is refused');
+    // turns: the host rolls and shows the word, the player types it and shows the roll, same dice every time
+    let same = 0, mineSeen = false, otherNoStep2 = true, wordsOk = true;
     for (let n = 0; n < 6; n++) {
       await h.page.click('#h-next');
       if (await p.page.isHidden('#t-go')) break;
+      const hw = ((await h.page.textContent('#h-ckw b')) || '').trim();
+      if (hw.toLowerCase() !== await pword()) wordsOk = false;
+      await p.page.fill('#t-word', n % 2 ? hw : hw.toLowerCase());
       await p.page.click('#t-go');
       const hd = await dice(h.page, '#h-tray'), pd = await dice(p.page, '#t-tray');
       if (JSON.stringify(hd) === JSON.stringify(pd) && hd.length === 6) same++;
@@ -129,6 +143,7 @@ async function pickPort() {
       if (step2) { if (n === 1) await shot(p.page, 'table-player-step2-' + tag); await p.page.click('#t-picks [data-cp] >> nth=0'); }
     }
     check(same === 6, tag + ' same dice on host and player: ' + same + '/6');
+    check(wordsOk, tag + ' host: shows the check word for each roll (PR-01)');
     check(mineSeen, tag + ' player: turn 2 is my roll');
     check(otherNoStep2, tag + ' player: no step 2 on others\' rolls');
     check((await p.page.textContent('#t-said')).startsWith('Turn 6'), tag + ' player: turn line says what I did');
@@ -143,7 +158,7 @@ async function pickPort() {
     const before = (await save(p.page)).T.n;
     await p.page.click('#t-undo');
     check((await save(p.page)).T.n <= before, tag + ' player: undo');
-    await turn(p.page);
+    await turn(p.page, false, await pword());
     await p.page.reload();
     await p.page.waitForSelector('#v-table:not([hidden])');
     check((await save(p.page)).T.code === code, tag + ' player: reload goes on');
@@ -153,6 +168,7 @@ async function pickPort() {
     check((await h.page.locator('#h-tray .die.out').count()) === 1, tag + ' host: Berry die out');
     await p.page.click('#t-locks [data-lk="0"]');
     check((await save(p.page)).T.locked[0] === 1, tag + ' player: Berry reported');
+    await p.page.fill('#t-word', await pword());
     await p.page.click('#t-go');
     check((await p.page.locator('#t-tray .die.out').count()) === 1, tag + ' player: Berry die out');
     check((await p.page.locator('#t-picks [data-wr="0"]').count()) === 0, tag + ' player: no Berry pick');
@@ -183,8 +199,10 @@ async function pickPort() {
     check((await q.page.textContent('#t-go')) === 'Roll', tag + ' host+play: Roll button');
     check((await q.page.textContent('#t-card')).includes('Ana (you)'), tag + ' host+play: seats on the card');
     await q.page.click('#t-go');
-    const qd = await dice(q.page, '#t-tray'), want = R.roll(qs.T.seed, 0);
-    check(qd.every((l, i) => l.endsWith(' ' + want[i])), tag + ' host+play: turn 1 dice from the code');
+    const qd = await dice(q.page, '#t-tray'), want = PT.keyRoll(qs.T.seed, 0, PT.word(qs.T.salt, 0));
+    check(qd.every((l, i) => l.endsWith(' ' + want[i])), tag + ' host+play: turn 1 dice from the code + check word');
+    check(((await q.page.textContent('#t-ckw b')) || '').toLowerCase() === PT.word(qs.T.salt, 0) && !(await q.page.isVisible('#t-word')),
+      tag + ' host+play: shows the check word, asks for none (PR-01)');
     check(await q.page.evaluate(() => document.getElementById('t-turn').classList.contains('mine')), tag + ' host+play: my roll first');
     await shot(q.page, 'table-hostplay-' + tag);
     await turn(q.page);

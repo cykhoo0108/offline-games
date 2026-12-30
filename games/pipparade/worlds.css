@@ -235,3 +235,7 @@
   .pq .home .wsetup h2 { display: block; }
   .pq .wsetup .hcol:last-child > #b-start { position: static; order: -1; flex: 1 0 100%; } /* top of the right column, beside the map: on the first screen, over nothing */
 }
+/* PARA-1 Calm speed: a toggle above Start; on, the fight runs at half speed. */
+.pq .slowb { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; font-weight: 700; }
+.pq .slowb small { font-weight: 400; color: var(--ink-2, inherit); }
+.pq .slowb[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--blue), var(--lift); }

@@ -132,8 +132,8 @@ test('mancala: replay, undo and resign; the saved move list rebuilds the game', 
   assert.equal(g.result.reason, 'resign');
 });
 
-test('mancala: the computer only plays legal pits, on both levels, to the end', () => {
-  for (const level of ['easy', 'hard']) {
+test('mancala: the computer only plays legal pits, on every level, to the end', () => {
+  for (const level of ['easy', 'medium', 'hard']) {
     for (let g = 0; g < 20; g++) {
       const st = S.create(), r = rng(100 + g);
       let n = 0;
@@ -166,6 +166,12 @@ test('mancala: Hard takes a free turn and a big capture, and beats Easy', () => 
     if (s.result.winner === hard) won++;
   }
   assert.ok(won >= 18, 'Hard beats Easy at least 18 of 20: ' + won);
+  // MA-3: Medium sits between: it beats Easy most games and loses to Hard most games.
+  const duel = (a, b, seed) => { let w = 0; for (let g = 0; g < 20; g++) { const s = S.create(), r = rng(seed + g), me = g % 2 ? 1 : 2;
+    while (!s.result) S.move(s, S.ai(s, s.turn === me ? a : b, r)); if (s.result.winner === me) w++; } return w; };
+  const mVsE = duel('medium', 'easy', 700), mVsH = duel('medium', 'hard', 800);
+  assert.ok(mVsE >= 15, 'Medium beats Easy at least 15 of 20: ' + mVsE);
+  assert.ok(mVsH <= 8, 'Medium loses to Hard at least 12 of 20: ' + mVsH);
   // Hard is quick: a whole game of Hard vs Hard in well under a second a move.
   const s = S.create(), t = Date.now();
   let moves = 0;

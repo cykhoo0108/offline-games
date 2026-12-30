@@ -9,6 +9,28 @@ in the menu footer):
 
 
 
+## v1.285.0
+
+Gamer review 2026-12-30, small fixes A (it_8e0e47b3). Game-only: no shared file changes.
+
+- Mancala MA-3: Computer **Medium** (`ai(st, 'medium')`: the Hard search at depth 3, a random pit 1 move in 5).
+  Self-play, 100 seeded games with Medium as Player 1: it beats Easy 93, Hard 25 (as Player 2: Easy 87, Hard 0). New box and the mode row show it.
+- Five Moves FM-1: the hand cards' move picture fills the card on phones (35 -> 59 px at 320 wide, 66 px max). A tap on
+  the spare or the other player's card (it only showed a toast before), or a long-press on any card, opens it big
+  (`#zoom`), drawn as its holder sees it, with the moves in words.
+- Chinese Chess XQ-1: **Big pieces** in the View row, open from the start (Traditional look): characters x1.32, weight
+  900, Black a solid dark disc (sides differ by fill too); `big` in `og.xiangqi.settings`.
+- Pip Rows PR-01: a host check word. The host (and Host + Play) keeps a secret salt; each roll shows a 3-letter word
+  from 32 (`PipRowsTable.word(salt, n)`), and the dice are `keyRoll(seed, n, word)`. A Player phone types the word
+  before Show the roll; a word not on the list is refused. Saves from before keep the old dice (no salt / ck).
+- Pip Parade PARA-1: **Calm speed** toggle above Start: the fight clock runs at half rate (blocks, foe clocks, heroes and
+  the walk alike), same fights and rewards; `og.pipparade.slow`.
+- Pip Farm FARM-1: the first 3 chores of a farm pick **Tend** (+1), **Water** (roll again) or **Weed** (pay twice);
+  `PipFarm.chore(s, i, now, kind, rng)`, `canPick`, `FIRST_PICKS = 3`. Later chores are Tend as before.
+- Pip Climb DICE-1: on phones up to 360 wide the 40 px dice sit 8 px apart (was 6), the invisible hit edge is 4 px
+  (was 2; no longer blanks the sly / aim tag), and a tap in the gap picks the nearest die within 6 px (`pickDie`). No
+  rule or number changes, so bot win rates are the same.
+
 ## v1.276.0
 
 - Pip Picnic v2 (it_39cd9d37; design and mocks: offline-apps-design/new-ideas/picnic/v2/): the owner's rules. A tray of

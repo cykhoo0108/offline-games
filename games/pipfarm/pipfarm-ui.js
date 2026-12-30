@@ -167,7 +167,7 @@
     autoFill.style.animationPlayState = s.paused ? 'paused' : 'running';
     ring.dataset.left = String(Math.ceil((P.HARVEST_MS - done) / 1000));
   }
-  function drawAll() { drawTop(); drawField(); drawShop(); drawReplant(); drawTrade(); drawGoals(); drawAuto(); setPause(); drawTend(); emit('draw'); }
+  function drawAll() { drawTop(); drawField(); drawShop(); drawReplant(); drawTrade(); drawGoals(); drawAuto(); setPause(); drawTend(); drawPick(); emit('draw'); }
   function setPause() {
     pauseBtn.setAttribute('aria-pressed', s.paused ? 'true' : 'false');
     pauseBtn.setAttribute('aria-label', s.paused ? 'Resume' : 'Pause');
@@ -221,6 +221,8 @@
     if (r.lucky.indexOf(r.chore) >= 0) bits.push('lucky 6');
     if (r.twins.indexOf(r.chore) >= 0) bits.push('pair');
     var v = r.faces[r.chore];   // v1.221.0: Tend adds 1 (before the harvest a 6 starts again at 1)
+    if (r.kind === 'water') { msgEl.innerHTML = 'Watered: the die rolled a ' + v + ': +<b>' + P.fmt(r.pay) + '</b> pips' + (bits.length ? ' \u00b7 ' + bits.join(', ') : ''); return; }
+    if (r.kind === 'weed') { msgEl.innerHTML = 'Weeded: the ' + v + ' pays twice: +<b>' + P.fmt(r.pay) + '</b> pips' + (bits.length ? ' \u00b7 ' + bits.join(', ') : ''); return; }
     msgEl.innerHTML = (r.kept ? 'Kept 6! ' : v === 1 ? 'New crop: 1 \u00b7 ' : 'Tended ' + (v - 1) + ' \u2192 ' + v + ': ') + '+<b>' + P.fmt(r.pay) + '</b> pips' + (bits.length ? ' \u00b7 ' + bits.join(', ') : '') +
       (r.kept ? ' \u00b7 a 6 in the first ' + P.KEEP_ROLLS + ' harvest rolls' : '');
   }
@@ -254,8 +256,24 @@
     if (P.locked(s, i)) { msgEl.textContent = lockSay(); return; }
     if (!P.choreReady(s, i, t)) { msgEl.textContent = 'Wait ' + Math.ceil((s.cd[i] - t) / 1000) + ' s: the can is filling.'; return; }
     lastTap = t;
-    after(P.chore(s, i, t), 'chore', i);
+    after(P.chore(s, i, t, pick), 'chore', i);
+    drawPick();
   }
+  // FARM-1: the first 3 chores pick Tend, Water or Weed (a row of 3 under the Tend button; Tend is the default).
+  var pick = 'tend', pickEl = $('chore-pick');
+  function drawPick() {
+    var on = P.canPick(s);
+    pickEl.hidden = !on;
+    if (!on) { pick = 'tend'; return; }
+    pickEl.querySelectorAll('[data-kind]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.kind === pick ? 'true' : 'false'); });
+    $('pick-n').textContent = (P.FIRST_PICKS - s.chores) + ' left';
+  }
+  pickEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kind]');
+    if (!b) return;
+    pick = b.dataset.kind; drawPick();
+    msgEl.textContent = { tend: 'Tend: +1 on the die you tap.', water: 'Water: the die you tap rolls again.', weed: 'Weed: the die you tap stays and pays twice.' }[pick];
+  });
   function buy(id) {
     if (s.paused || panelKind) return;
     var r = P.buy(s, id, Date.now());

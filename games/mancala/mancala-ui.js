@@ -1,5 +1,5 @@
 // Mancala UI. Two players on one phone (Face-to-face on by default) or you vs the computer
-// (Easy or Hard; you are Player 1, bottom row, and go first). Tap a pit on your side to sow it.
+// (Easy, Medium or Hard; you are Player 1, bottom row, and go first). Tap a pit on your side to sow it.
 // The seeds drop one pit at a time (instant with reduced motion). Undo, resign, new game,
 // pause (P / Esc, and when the page is hidden). Saved after every move (og.mancala.v1: the
 // mode and the move list) and reopened paused.
@@ -12,7 +12,7 @@
   var turnEl = $('turn'), turnBot = $('turn-bot'), whoTop = $('who-top'), whoBot = $('who-bot');
   var pauseBtn = $('pause'), undoBtn = $('undo'), resignBtn = $('resign'), newBtn = $('new');
   var ftfBtn = $('ftf'), ov = $('overlay');
-  var MODES = ['two', 'easy', 'hard'];
+  var MODES = ['two', 'easy', 'medium', 'hard'];
   var STEP = 170, CPU_WAIT = 550;
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
@@ -343,7 +343,7 @@
   MODES.forEach(function (m) {
     $('m-' + m).addEventListener('click', function () {
       if (m === mode && m === set.mode) return;
-      var words = { two: 'a two-player game', easy: 'a game vs the Easy computer', hard: 'a game vs the Hard computer' }[m];
+      var words = { two: 'a two-player game', easy: 'a game vs the Easy computer', medium: 'a game vs the Medium computer', hard: 'a game vs the Hard computer' }[m];
       if (inProgress() && !window.confirm('Start ' + words + '? This game will be lost.')) return;
       set.mode = m; saveSet(); newGame();
     });

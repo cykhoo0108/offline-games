@@ -59,3 +59,10 @@
 .plot.kept.tend-now .lk { animation: pf-lock .5s cubic-bezier(.2, .9, .3, 1.4) both; }
 @keyframes pf-lock { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .plot.kept.tend-now .lk { animation: none; } }
+/* FARM-1: the first chores' pick (Tend, Water, Weed), under the Tend button. */
+.chore-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 420px; margin: 6px auto 0; }
+.chore-pick .pick-l { grid-column: 1 / -1; text-align: center; font-size: .9rem; color: var(--muted); }
+.chore-pick .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 48px; padding: 4px; line-height: 1.15; }
+.chore-pick .btn small { font-size: .8rem; color: var(--muted); }
+.chore-pick .btn[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); background: var(--accent-soft); }
+.chore-pick[hidden] { display: none; }

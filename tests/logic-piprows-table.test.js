@@ -5,8 +5,8 @@ const R = require('../games/piprows/piprows.js');
 const T = require('../games/piprows/piprows-table.js');
 
 // Play a sheet's part with a simple rule (first pick, else skip) and return what it saw.
-function step(P) {
-  if (!P.turn || P.turn.ended) T.roll(P);
+function step(P, word) {
+  if (!P.turn || P.turn.ended) T.roll(P, word === undefined ? 'ant' : word);
   const U = P.turn;
   if (U.step === 'white') { const rs = T.whiteRows(P); T.markWhite(P, rs.length ? rs[0] : null); }
   if (U.step === 'colour') { const ps = T.colourPicks(P); T.markColour(P, ps.length ? ps[0] : null); }
@@ -19,23 +19,55 @@ function turnWith(P, dice) {
   return P.turn;
 }
 
-test('same code, same dice: the host and every seat see turn n alike for 60 turns', () => {
-  const H = T.newHost('R-40718', ['Ana', 'Ben', 'Cai', 'Dee']);
+test('same code + check word, same dice: the host and every seat see turn n alike for 60 turns', () => {
+  const H = T.newHost('R-40718', ['Ana', 'Ben', 'Cai', 'Dee'], 12345);
   const seats = [0, 1, 2, 3].map((s) => T.newTable('r 40718', { size: 4, seat: s }));
-  const hp = T.newTable('R-40718', { names: ['Ana', 'Ben', 'Cai', 'Dee'], seat: 0 });
   T.hostNext(H);
   for (let n = 0; n < 60; n++) {
-    const hd = T.hostDice(H);
-    assert.deepStrictEqual(hd, R.roll(40718, n));
-    for (const P of seats.concat([hp])) {
+    const hd = T.hostDice(H), w = T.wordAt(H, n);
+    assert.deepStrictEqual(hd, T.keyRoll(40718, n, w));
+    for (const P of seats) {
       if (P.over) continue;
       assert.strictEqual(P.n, n);
-      const U = step(P);
+      const U = step(P, w.toUpperCase() + ' ');
       assert.deepStrictEqual(U.dice, hd, 'turn ' + n);
       assert.strictEqual(U.mine, T.roller(n, 4) === P.seat);
     }
     T.hostNext(H);
   }
+  // Host + Play is the host too: players type the word it shows.
+  const hp = T.newTable('R-40718', { names: ['Ana', 'Ben'], seat: 0, salt: 777 }), p1 = T.newTable('R-40718', { size: 2, seat: 1 });
+  for (let n = 0; n < 20 && !hp.over && !p1.over; n++) {
+    const w = T.wordAt(hp, n);
+    assert.deepStrictEqual(step(p1, w).dice, step(hp, null).dice, 'Host + Play turn ' + n);
+  }
+});
+
+test('PR-01 check word: no dice before the host rolls; a typo is refused; old saves keep the old dice', () => {
+  const H = T.newHost('R-40718', ['Ana', 'Ben'], 99), P = T.newTable('R-40718', { size: 2, seat: 1 });
+  assert.strictEqual(T.needsWord(P), true);
+  assert.strictEqual(T.roll(P), false, 'no word, no roll');
+  assert.strictEqual(T.roll(P, 'zzz'), false, 'not a check word');
+  assert.strictEqual(P.turn, null);
+  // The code alone does not give the host's dice: the old roll is not what the host shows (for most turns).
+  T.hostNext(H);
+  let same = 0;
+  for (let n = 0; n < 30; n++) { H.n = n; if (JSON.stringify(T.hostDice(H)) === JSON.stringify(R.roll(40718, n))) same++; }
+  assert.ok(same <= 2, 'the code alone matches the host on ' + same + ' of 30 turns');
+  // Words: 32, all different, plain three letters; the same salt gives the same words; a new host gives others.
+  assert.strictEqual(new Set(T.WORDS).size, 32);
+  assert.ok(T.WORDS.every((w) => /^[a-z]{3}$/.test(w)));
+  assert.strictEqual(T.word(99, 5), T.word(99, 5));
+  const ws = new Set(); for (let n = 0; n < 40; n++) ws.add(T.word(99, n));
+  assert.ok(ws.size >= 12, 'words change from turn to turn: ' + ws.size);
+  assert.ok(T.newHost('R-1', ['a', 'b']).salt > 0);
+  // A sheet saved before the check word (no salt, no ck) rolls as before, with no word.
+  const old = T.newTable('R-40718', { size: 2, seat: 1 }); delete old.salt; delete old.ck;
+  assert.strictEqual(T.needsWord(old), false);
+  T.roll(old); assert.deepStrictEqual(old.turn.dice, R.roll(40718, 0));
+  const oldH = T.newHost('R-00007', ['a', 'b']); delete oldH.salt; T.hostNext(oldH);
+  assert.deepStrictEqual(T.hostDice(oldH), R.roll(7, 0));
+  assert.strictEqual(T.wordAt(oldH, 0), '');
 });
 
 test('roller rule: only the roller opens step 2 and only the roller takes a miss', () => {
@@ -70,7 +102,7 @@ test('roll: a sheet with no box for the white sum skips by itself', () => {
   const P = T.newTable('R-00042', { size: 2, seat: 1 });
   for (let r = 0; r < 4; r++) T.me(P).x[r] = [9];
   // Berry/Sun 9 = value 11, Leaf/Sky 9 = value 3: only 12 (Berry, Sun) or 2 (Leaf, Sky) are left, and those need 5 crosses.
-  P.n = 0; T.roll(P);
+  P.n = 0; T.roll(P, 'sun');
   if (P.turn.w !== 12 && P.turn.w !== 2) { assert.strictEqual(P.turn.auto, true); assert.strictEqual(P.turn.step, 'done'); }
 });
 
@@ -124,13 +156,13 @@ test('host: Roll, Next roll, Back one, rolls so far, lock chips, Game over', () 
   const H = T.newHost('R-00007', ['Ana', '', 'Cai']);
   assert.deepStrictEqual(H.names, ['Ana', 'Player 2', 'Cai']);
   assert.strictEqual(T.hostDice(H), null);
-  T.hostNext(H); assert.deepStrictEqual(T.hostDice(H), R.roll(7, 0));
+  T.hostNext(H); assert.deepStrictEqual(T.hostDice(H), T.keyRoll(7, 0, T.word(H.salt, 0)));
   T.hostNext(H); T.hostNext(H);
   assert.strictEqual(H.n, 2);
   const past = T.hostPast(H);
   assert.deepStrictEqual(past.map((e) => e.n), [2, 1, 0]);
   assert.deepStrictEqual(past.map((e) => e.a), [2, 1, 0]);
-  assert.strictEqual(past[0].w, R.roll(7, 2)[0] + R.roll(7, 2)[1]);
+  const d2 = T.diceAt(H, 2); assert.strictEqual(past[0].w, d2[0] + d2[1]);
   T.hostBack(H); assert.strictEqual(H.n, 1);
   T.hostLock(H, 1); assert.strictEqual(H.over, false);
   T.hostLock(H, 3); assert.strictEqual(H.over, true); assert.strictEqual(H.why, 'locks');

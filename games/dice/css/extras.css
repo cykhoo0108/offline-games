@@ -88,7 +88,7 @@
 /* v1.153.0 review rank 11: 44 px tap areas for the chips that open the Library and the 40 px dice on narrow phones
    (an invisible ring, no layout change); a resting card keeps "Ready in N" at full contrast while the rest fades. */
 .st-chip[data-lib]::after, .fx-chip[data-lib]::after { content: ''; position: absolute; top: -12px; bottom: -12px; left: 0; right: 0; }
-@media (max-width: 360px) { .tray .die::after { content: ''; position: absolute; top: -2px; bottom: -2px; left: -2px; right: -2px; } }
+@media (max-width: 360px) { .tray .die:not(.sly):not(.aimed)::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: -4px; right: -4px; } }   /* DICE-1: a 48 px hit area (not on a sly / aim die: its ::after is the tag) */
 .tut-lines { list-style: none; padding: 0; text-align: left; display: grid; gap: 8px; }
 .tut-key { margin: 6px 0 0; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }   /* v1.153.0 practice icon key */
 .tut-key .tk { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
@@ -285,6 +285,7 @@ body.pc-fight > header.bar { display: none; }
 .dd.fit3 .trayrow .tray-btns { display: contents; }
 .dd.fit3 .trayrow .btn.reroll { order: 2; }
 .dd.fit3 .trayrow .tray { order: 4; flex: 1 0 calc(100% - 118px); flex-wrap: wrap; overflow: visible; min-height: 46px; padding: 2px; gap: 6px; }   /* wraps, never scrolls: the Prism Quiver pick pops up over a die */
+@media (max-width: 360px) { .dd.fit3 .trayrow .tray { gap: 8px; } }   /* DICE-1: 8 px between 40 px dice on small phones */
 .dd.fit3 .trayrow .tray > * { flex: none; }
 .dd.fit3 .trayrow .btn.allwell { order: 5; }
 .dd.fit3 .trayrow .btn#end { order: 6; }

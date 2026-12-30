@@ -121,6 +121,33 @@ function setup(kind) {
       }
       await ctx.close();
     }
+    // ---- DICE-1: at 320 the drawn dice stay 40 px, 8 px apart; a tap in the gap or just off the edge is that die ----
+    for (const [w, h] of [[320, 568], [360, 640]]) {
+      const { ctx, p } = await open(w, h, 'herald'), tag = 'dice hit ' + w + 'x' + h;
+      await sleep(900);   // the roll-in animation ends
+      check(await p.evaluate(() => [...document.querySelectorAll('#tray .die[data-d]')].map((d) => +d.dataset.d).join()) === '0,1,2,3', tag + ': dice in order');
+      const rs = await p.evaluate(() => [...document.querySelectorAll('#tray .die[data-d]')].map((d) => { const r = d.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; }));
+      check(rs.length === 4 && rs.every((r) => Math.round(r.w) === 40), tag + ': 4 dice drawn 40 px: ' + rs.map((r) => r.w.toFixed(1)).join(', '));
+      const gap = rs.length > 1 ? Math.round(rs[1].l - rs[0].r) : 0;
+      check(gap >= 8, tag + ': 8 px or more between dice: ' + gap);
+      const zone = gap / 2 + 40 + Math.min(gap / 2, 6);
+      check(zone >= 44, tag + ': each die answers taps across ' + zone + ' px (44+)');
+      const lifted = () => p.evaluate(() => [...document.querySelectorAll('#tray .die.lift')].map((d) => +d.dataset.d));
+      // In the gap, 3 px right of die 1: die 1 lifts.
+      await p.touchscreen.tap(rs[1].r + 3, (rs[1].t + rs[1].b) / 2); await sleep(250);
+      const a = await lifted();
+      check(a.length === 1 && a[0] === 1, tag + ': a tap 3 px right of die 2 lifts die 2: ' + JSON.stringify(a));
+      // Put die 2 back (a lifted die sits 4 px to the right), then 3 px left of die 3 (the same gap): die 3 lifts.
+      const r1 = await p.evaluate(() => { const r = document.querySelector('#tray .die[data-d="1"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await p.touchscreen.tap(r1.x, r1.y); await sleep(250);   // the line above the tray can change, so measure again
+      check((await lifted()).length === 0, tag + ': a second tap on die 2 puts it back');
+      const r2 = await p.evaluate(() => { const r = document.querySelector('#tray .die[data-d="2"]').getBoundingClientRect(); return { l: r.left, t: r.top, b: r.bottom }; });
+      await p.touchscreen.tap(r2.l - 3, (r2.t + r2.b) / 2); await sleep(250);
+      const b = await lifted();
+      check(b.length === 1 && b[0] === 2, tag + ': a tap 3 px left of die 3 lifts die 3: ' + JSON.stringify(b));
+      await shot(p, 'ux-dicehit-' + w + 'x' + h);
+      await ctx.close();
+    }
     // ---- a camp: HP, Sleep, an upgrade's Now / Then, the Magic Quiver's arrows, the drop grid ----
     for (const [w, h] of [[320, 568], [362, 720], [390, 844]]) {
       const { ctx, p } = await open(w, h, 'camp'), tag = 'camp ' + w + 'x' + h;

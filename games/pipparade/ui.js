@@ -40,6 +40,7 @@
   if (farm) save.gear.dust += farm;
   write(KEY, save);
   ui.S = null; var U = { view: 'home', stage: 0, world: null, paused: true, acc: 0, last: 0, saveT: 0, recorded: false, raf: 0 };
+  U.slow = read('og.pipparade.slow') === true;   // PARA-1 Calm speed: the fight clock runs at half speed (blocks, foes, heroes alike)
   function feelReset() { // the show clock and everything on it (v1.162.0)
     U.vt = 0; U.shows = []; U.fl = []; U.cfx = []; U.orbs = []; U.shk = []; U.free = {}; U.seq = { n: 0 }; U.until = 0; U.flash = null; U.orbsFrom = null; U.endT = 0; U.ended = 0; U.cardSig = '';
     U.stat = { hits: 0, planned: 0, played: 0, nums: 0, shakes: 0, stops: [], amps: [] }; for (var k in ui.VS) delete ui.VS[k];
