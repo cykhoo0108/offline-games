@@ -2,7 +2,9 @@
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pippicnic.js [outDir]
 // At 390 x 664, 320 x 568 and iPad 820 x 1180: fits with no scroll, light only, no text under 12 px; level 1 by taps
 // to a clear (win card, Stats, save v2); level 2 is the white-behind-red example (Cream waits, then eats while Red
-// opens the way); Melon jams (Slots are full, waiting tiles shake, Undo from the card, R retries); Hint marks a
+// opens the way); taps while ants walk act at once (two fast taps, the
+// board ends equal to the rules, a win by a mid-run tap, full slots mid-run, Retry mid-run); Melon jams (Slots are
+// full, waiting tiles shake, Retry from the card, R retries, no Undo anywhere); Hint marks a
 // winning column; key 1; reload keeps the taps; a v1 save moves over; reduced motion eats at once and all 8 levels
 // clear in the browser; the menu card; offline; no outside requests.
 const path = require('path');
@@ -42,6 +44,7 @@ function check(ok, msg) {
     busy: PicnicUI.busy(), msg: document.getElementById('msg').textContent, slots: PicnicUI.state().slots.length }));
   const saved = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
   const col = (page, k) => page.locator(`.tile.front[data-col="${k}"]`);
+  const same = (page) => page.evaluate(() => JSON.stringify(PicnicUI.shown()) === JSON.stringify(PicnicUI.state().cells));
   const idle = (page) => page.waitForFunction(() => !PicnicUI.busy(), null, { timeout: 12000 }).then(() => true, () => false);
   const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + '.png') });
   const setSave = (page, s) => page.evaluate((a) => localStorage.setItem(a[0], JSON.stringify(a[1])), [KEY, s]);
@@ -77,12 +80,20 @@ function check(ok, msg) {
       check(s.moves === '0' && s.busy, `${tag} a tap takes a slot and ants walk`);
       check(await page.locator('.slots .tile.in-slot.eat').count() === 1, `${tag} the tile shows it eats`);
       await shot(page, `l1-ants-${W}`);
-      await col(page, 1).click();                      // made while ants walk: waits its turn
-      check((await st(page)).moves === '0', `${tag} a tap during the walk waits its turn`);
+      check(await page.locator('#undo, #pn-undo').count() === 0, `${tag} no Undo button`);
+      await col(page, 1).click();                      // made while ants walk: acts at once
+      s = await st(page);
+      const sl = await page.evaluate(() => ({ shown: PicnicUI.shownSlots(), tiles: document.querySelectorAll('.slots .tile.in-slot').length }));
+      check(s.moves === '01' && s.busy && sl.tiles === 2, `${tag} two fast taps: both tiles in slots at once while ants walk (${s.moves}, ${sl.tiles} tiles)`);
+      check(!(await same(page)), `${tag} mid-run the shown board still has blocks the rules already ate`);
       check(await idle(page), `${tag} the ants get home`);
-      check((await st(page)).moves === '01', `${tag} the waiting tap then lands`);
+      check(await same(page), `${tag} the run ends with the shown board equal to the rules`);
+      await col(page, 0).click(); await page.waitForTimeout(150);
+      await col(page, 1).click();                      // the last tile, tapped mid-run
+      s = await st(page);
+      check(s.moves === '0101' && s.busy && s.mode === 'play' && (await page.isHidden('#panel')), `${tag} the winning tap lands mid-run; no win card while ants walk`);
       await idle(page);
-      for (const k of [0, 1]) { await col(page, k).click(); await idle(page); }
+      check(await same(page), `${tag} after the win run the shown board equals the rules`);
       const win = await page.waitForFunction(() => !document.getElementById('panel').hidden, null, { timeout: 6000 }).then(() => true, () => false);
       check(win && (await page.textContent('#pn-title')).includes('Picnic cleared'), `${tag} level 1 cleared: the win card shows`);
       await shot(page, `l1-won-${W}`);
@@ -109,24 +120,39 @@ function check(ok, msg) {
       await page.reload();
       await page.waitForSelector('.tile.front');
       check((await st(page)).lv === 4 && (await page.locator('.lv-dots .dot:not([disabled])').count()) === 8, `${tag} a saved level 4 starts, all dots open`);
-      await page.keyboard.press('1'); await idle(page);
-      await col(page, 1).click(); await idle(page);
-      await col(page, 0).click(); await idle(page);
+      await page.keyboard.press('1');
+      await col(page, 1).click();
+      await col(page, 0).click();                      // three fast taps: the rules jam the slots mid-run
+      const mid = await st(page);
+      check(mid.moves === '010' && mid.mode === 'play' && (await page.isHidden('#panel')), `${tag} Melon fast: the jam waits for the ants (busy ${mid.busy})`);
+      if (await page.locator('.tile.front').count()) {
+        await page.locator('.tile.front').first().click();
+        s = await st(page);
+        check(s.moves === '010' && /No free slot\. Wait for a tile to finish, or Retry\./.test(s.msg), `${tag} a tap with full slots mid-run: No free slot (${s.msg})`);
+      }
+      await idle(page);
       s = await st(page);
       check(s.mode === 'stuck' && /Stuck/.test(s.msg), `${tag} Melon: three waiting tiles jam the slots`);
       check(!(await page.isHidden('#panel')) && (await page.textContent('#pn-title')) === 'Slots are full', `${tag} the Slots are full card`);
       check(await page.locator('.slots .tile.wait.shake').count() === 3, `${tag} the waiting tiles shake`);
       const fits = await page.evaluate(() => { const w = document.getElementById('wrap').getBoundingClientRect();
-        return ['#pn-title', '#pn-undo', '#pn-again'].every((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.left >= w.left && r.right <= w.right; }); });
+        return ['#pn-title', '#pn-again'].every((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.left >= w.left && r.right <= w.right; }); });
       check(fits, `${tag} the card's title and buttons sit inside the board`);
       check(await page.isDisabled('#hint'), `${tag} no hint when stuck`);
       await page.waitForTimeout(300);
       await shot(page, `l4-stuck-${W}`);
-      await page.click('#pn-undo');
+      check(/Retry/.test(await page.textContent('#pn-text')) && /Retry/.test(s.msg) && !/undo/i.test(s.msg), `${tag} the stuck card says to tap Retry`);
+      await page.click('#pn-again');
       s = await st(page);
-      check(s.moves === '01' && s.mode === 'play' && (await page.isHidden('#panel')), `${tag} Undo on the card takes the last tap back`);
+      check(s.moves === '' && s.mode === 'play' && (await page.isHidden('#panel')), `${tag} Retry on the card starts the level again`);
+      await page.keyboard.press('1'); await page.waitForTimeout(150);
+      const was = (await st(page)).busy;
       await page.keyboard.press('r');
-      check((await st(page)).moves === '', `${tag} R retries`);
+      s = await st(page);
+      const fresh = await page.evaluate(() => JSON.stringify(PicnicUI.shown()) === JSON.stringify(Picnic.start(PicnicUI.level()).cells));
+      check(s.moves === '' && !s.busy && fresh, `${tag} Retry mid-run (busy ${was}) resets to the level start`);
+      await page.keyboard.press('u');
+      check((await st(page)).moves === '', `${tag} U does nothing now`);
       await page.click('#hint');
       const hk = await page.evaluate(() => { const e = document.querySelector('.tile.front.hinted'); return e ? +e.dataset.col : null; });
       check(hk !== null && hk === P.hint(P.start(LEVELS[3])), `${tag} Hint marks a winning column (${hk})`);
