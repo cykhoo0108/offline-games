@@ -36,6 +36,12 @@
     var mainEl = document.querySelector('main');
 
     var S = null, P = null, n = 0, sel = 0, notesMode = false;
+    // CAL-02 / FUT-02 / SKY-02: Show mistakes marks a wrong number (and counts it on screen)
+    // as soon as it is entered. Off by default on 6 x 6 and up, so a board cannot be solved
+    // by testing every number. Rule breaks (clashes, cages, signs, clues) always show.
+    var SET_KEY = 'og.' + cfg.id + '.settings.v1', showBtn = $('show-wrong'), settings = {};
+    try { settings = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { settings = {}; }
+    function showWrong() { return typeof settings.wrong === 'boolean' ? settings.wrong : !P || P.size <= 5; }
     var cells = [], base = [], padBtns = [];
     var runningSince = 0, lastSaved = 0, toastTimer = 0, combo = null;
 
@@ -168,13 +174,14 @@
         if (v) {
           for (j = 0; j < n * n; j++) if (j !== i && sameLine(i, j)) S.notes[j] &= ~bit;
           if (!sim() && v !== P.solution[i]) S.mistakes++;
-          entered = sim() ? 0 : v;   // Simulate: free, nothing judged, no effects
+          entered = sim() || !showWrong() ? 0 : v;   // Simulate or mistakes hidden: nothing judged, no effects
         }
       }
       var won = !sim() && checkWin();
       save();
       render();
       if (entered) celebrate(i, entered === P.solution[i], won);
+      else if (won && FX) { FX.dismiss(timerEl); FX.confetti(); FX.vibrate(30); }
     }
 
     // Effects only: reads the state after the move, changes nothing.
@@ -270,7 +277,7 @@
         $('pz-code').textContent = S.code;
         $('pz-level').textContent = label(S.size);
         $('pz-time').textContent = fmt(S.elapsed);
-        $('pz-mistakes').textContent = String(S.mistakes);
+        $('pz-mistakes').textContent = showWrong() ? String(S.mistakes) : 'hidden';
       }
     }
 
@@ -280,17 +287,17 @@
       var sv = S.values[sel], N = n * n, placed = new Array(n + 1).fill(0), i, j;
       var focused = document.activeElement && document.activeElement.classList.contains('cell');
       // Row/column duplicates: both cells get a clash mark.
-      var clash = new Array(N).fill(false), sm = sim(), real = sm ? S.sim.real.values : null;
+      var clash = new Array(N).fill(false), sm = sim(), real = sm ? S.sim.real.values : null, hide = !showWrong();
       for (i = 0; i < N && !sm; i++) {
         if (!S.values[i]) continue;
         for (j = i + 1; j < N; j++) if (S.values[j] === S.values[i] && sameLine(i, j)) { clash[i] = clash[j] = true; }
       }
       for (i = 0; i < N; i++) {
         var v = S.values[i], el = cells[i], given = !!P.givens[i];
-        if (v && v === P.solution[i] && !sm) placed[v]++;
+        if (v && (hide || v === P.solution[i]) && !sm) placed[v]++;
         var cls = 'cell ' + base[i];
         if (given) cls += ' given';
-        if (v && v !== P.solution[i] && !sm) cls += ' wrong';
+        if (v && v !== P.solution[i] && !sm && !hide) cls += ' wrong';
         if (sm && v && v !== real[i]) cls += ' sim-new';
         if (clash[i]) cls += ' clash';
         if (i === sel) cls += ' sel';
@@ -302,7 +309,7 @@
         var slot = el.querySelector('.v') || el;
         if (v) {
           slot.textContent = v;
-          aria += v + (given ? ' (given)' : '') + (v !== P.solution[i] && !sm ? ' (wrong)' : '');
+          aria += v + (given ? ' (given)' : '') + (v !== P.solution[i] && !sm && !hide ? ' (wrong)' : '');
         } else if (S.notes[i]) {
           var html = '<span class="notes" aria-hidden="true">', list = [];
           for (var d = 1; d <= n; d++) {
@@ -322,7 +329,8 @@
       // Simulate: no broken cages, signs or clues (an empty board breaks nothing).
       cfg.mark(P, S.values, Logic.broken(P, sm ? new Array(N).fill(0) : S.values), sm);
       padBtns.forEach(function (b, idx) { b.classList.toggle('done', placed[idx + 1] === n); });
-      mistakesEl.textContent = 'Mistakes: ' + S.mistakes;
+      mistakesEl.textContent = hide && !S.solved ? 'Mistakes: hidden' : 'Mistakes: ' + S.mistakes;
+      if (showBtn) showBtn.setAttribute('aria-pressed', String(!hide));
       codeEl.textContent = S.code;
       dailyTag.hidden = !(S.daily && S.daily === Logic.dateKey());
       renderTime();
@@ -380,6 +388,11 @@
     pauseBtn.addEventListener('click', function () { if (S && S.paused) resume(); else pause(); });
     resumeBtn.addEventListener('click', resume);
     undoBtn.addEventListener('click', undo);
+    if (showBtn) showBtn.addEventListener('click', function () {
+      settings.wrong = !showWrong();
+      try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) { /* storage full or blocked */ }
+      if (S) render();
+    });
     notesBtn.addEventListener('click', toggleNotes);
     $('new').addEventListener('click', function () { confirmNew(levelSel.value); });
     levelSel.addEventListener('change', function () { if (!confirmNew(levelSel.value)) levelSel.value = String(S.size); });
@@ -483,7 +496,7 @@
       var won = checkWin();
       save(); render();
       if (won && FX) { FX.dismiss(timerEl); FX.confetti(); }
-      var msg = 'Submitted ' + idx.length + (idx.length === 1 ? ' box' : ' boxes') + (bad ? ': ' + bad + (bad === 1 ? ' mistake.' : ' mistakes.') : '.');
+      var msg = 'Submitted ' + idx.length + (idx.length === 1 ? ' box' : ' boxes') + (bad && showWrong() ? ': ' + bad + (bad === 1 ? ' mistake.' : ' mistakes.') : '.');
       toast(msg);
       return msg;
     }

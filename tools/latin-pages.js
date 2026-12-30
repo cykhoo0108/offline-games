@@ -133,6 +133,7 @@ ${howto}
     </details>
     <div class="settings">
       <button class="btn" type="button" data-fx-toggle aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
+      <button id="show-wrong" data-more="opt" class="btn" type="button" aria-pressed="false" title="Mark a wrong number as soon as you enter it (off by default on 6 x 6 and up)">Show mistakes</button>
 ${g.settings ? g.settings + '\n' : ''}    </div>
     <p class="hint">Keys: arrows move, numbers enter, Backspace erases, N notes, U undo, P pause, Esc resume. Timer pauses when you leave.</p>
   </main>
