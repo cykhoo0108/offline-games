@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.297.0', date: '2026-12-30', items: [
+      { g: ['dice'], np: 1, h: 'Acid Bow: Dissolve changed', t: 'Pip Climb: the Acid Bow box Dissolve now lets Corrode go up to 8 (was: the first shot each turn gave Corrode +1 more). The Acid Bow won too often with a full tree.' }
+    ] },
     { version: 'v1.296.0', date: '2026-12-30', items: [
       { g: ['app'], h: 'A new look for Pip and Pip Town', t: 'Pip has a soft ink line, shiny button eyes and a small smile; every hat and coat still fits. Pip Town gets bright roofs, thick navy lines and a new sky.' },
       { g: ['app'], h: 'Ready to claim', t: 'Passport Collection: all you can claim sits at the top, each with its own Claim, and the tab number matches it. Open Passport on a You got card works again.' },
@@ -48,13 +51,6 @@
       { g: ['sudoku'], h: 'Ring count, earned in Learn', t: 'Sudoku: finish the Phistomefel ring lesson to open Ring count. Turn it on in More: under the board it counts each digit in the 4 corner boxes and in the ring.' },
       { g: ['sudoku'], h: 'Find a unique rectangle', t: 'Sudoku: finish the Unique rectangle lesson to open UR finder. Find UR lights a rectangle in your own notes and the cell that can lose the pair. You clear the notes.' },
       { g: ['sudoku'], h: 'Ring labels fixed', t: 'Sudoku Learn: in the Phistomefel ring lesson, Corners and Ring now sit beside their own counts.' }
-    ] },
-    { version: 'v1.285.0', date: '2026-12-30', items: [
-      { g: ['mancala', 'xiangqi'], h: 'Medium Mancala, Big pieces', t: 'Mancala: a Medium computer between Easy and Hard. Chinese Chess: Big pieces in View makes the pieces bigger, and Black\u2019s solid dark.' },
-      { g: ['fivemoves', 'dice'], h: 'Bigger cards, easier dice', t: 'Five Moves: bigger move pictures; tap the spare or hold a card to see it big. Pip Climb on small phones: a tap just beside a die picks it.' },
-      { g: ['piprows'], h: 'Pip Rows: check word', t: 'Pip Rows at a table: the host shows a check word with each roll. Players type it to see the dice, so no phone sees a roll early.' },
-      { g: ['pipparade'], h: 'Pip Parade: Calm speed', t: 'Pip Parade: Calm speed, above Start, runs fights at half speed. Blocks, foes and heroes all slow down. Same rewards.' },
-      { g: ['pipfarm'], h: 'Pip Farm: pick your chore', t: 'Pip Farm: your first 3 chores let you pick Tend (+1), Water (roll again) or Weed (pay twice).' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

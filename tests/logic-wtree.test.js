@@ -386,7 +386,8 @@ test('v1.32.0 Acid Bow: Strong Acid, Eat Through, Acid Pool, Dissolve; Sharp Tip
   s = at('acid', [n('acid', 'a1'), n('acid', 'ax')], [5]); s.fight.block = 9; put(s, 0); assert.equal(dealt(s), 2);   // v1.132.0: half round down
   s = at('acid', [n('acid', 'a1'), n('acid', 'ay')], []); s.fight.corrode = 5; s.fight.foe = 'slime'; s.fight.step = 1;
   const ev = D.endTurn(s); assert.ok(ev.some((e) => e.k === 'zap' && e.n === 2)); assert.equal(dealt(s), 2);
-  s = at('acid', path('acid', 'a', 'y'), [5]); put(s, 0); assert.equal(s.fight.corrode, 1 + fx('acid-a3', 'cor'));
+  s = at('acid', path('acid', 'a', 'y'), [5]); put(s, 0); assert.equal(s.fight.corrode, 1, 'v1.297.0 Dissolve: no Corrode on the shot');
+  assert.equal(s.fight.corCap, D.CORRODE_MAX + fx('acid-a1', 'corMax') + fx('acid-a3', 'corMax'), 'v1.297.0 Dissolve: Corrode up to 1 more');
   s = at('acid', [n('acid', 'b1')], [5]); put(s, 0); assert.equal(dealt(s), 2 + (5 >= fx('acid-b1', 'at') ? fx('acid-b1', 'atAdd') : 0));   // v1.132.0: half round down; Sharp Tip on a 5+
   s = at('acid', [n('acid', 'b1')], [3]); put(s, 0); assert.equal(dealt(s), 1, 'v1.132.0: half of 3, round down');
   s = at('acid', [n('acid', 'b1'), n('acid', 'bx')], [5, 5]); s.fight.corrode = 4; put(s, 0); assert.equal(s.fight.fweak, fx('acid-bx', 'weakC'));   // v1.132.0: Corrode 5+ (was 3+)
@@ -638,9 +639,9 @@ test('v1.132.0 rules: Corrode fades 1 a turn (Trap share first); Spiked Shield T
   const venom = [n('acid', 'b1'), n('acid', 'bx'), n('acid', 'b3')];
   s = at('acid', venom, [3, 3]);
   assert.equal(D.card(s.gear[0], s).per, 2, 'turn 1: 2 dice'); s.fight.turn = 2; assert.equal(D.card(s.gear[0], s).per, 1, 'turn 2: 1 die');
-  // Dissolve: Corrode +1 more on the 1st shot a turn only.
+  // Dissolve (v1.297.0): Corrode up to 1 more; each shot gives Corrode +1 (was +1 more on the 1st shot a turn).
   s = at('acid', [n('acid', 'a1'), n('acid', 'ax'), n('acid', 'a3')].concat(venom), [3, 3]); put(s, 0); put(s, 1);
-  assert.equal(s.fight.corrode, 1 + fx('acid-a3', 'cor') + 1);
+  assert.equal(s.fight.corrode, 2);
   // Weakening Acid: Weak 1 on a foe with Corrode 5 or more.
   s = at('acid', [n('acid', 'b1'), n('acid', 'bx')], [3]); s.fight.corrode = 3; put(s, 0); assert.ok(!s.fight.fweak, 'Corrode 4: no Weak');
   s = at('acid', [n('acid', 'b1'), n('acid', 'bx')], [3]); s.fight.corrode = 5; put(s, 0); assert.equal(s.fight.fweak, fx('acid-bx', 'weakC'), 'Corrode 5+: Weak 1');

@@ -1526,6 +1526,18 @@ The user unlocked Sidestep (was the user's 30%). Short Bow, full L3, forced pick
 
 The bot's free pick is Barbs, so the free pick and the Archer max-threat mean (7.25) do not move. Barbs 50% unchanged.
 
+## Acid Bow Dissolve: Corrode up to 8 (v1.297.0)
+
+it_1906acf6 (`offline-apps-design/reviews/pipclimb-tune-2026-12-30/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.
+- **Dissolve** (`acid-a3`): `{ corMax: 1 }`, "Corrode goes up to 8 (Etch Drip++: 10)". Was `{ cor: 1, corFirst: 1 }`
+  (the 1st shot each turn gave Corrode +1 more). Acid Bow full L3 96.6 -> 86.8 (500 codes); L3 + all threats 28 -> 5 (200).
+  Full L3: 16 of 16 in 70-90 (was 15).
+- Tried for Acid (200, full L3 / + all threats): Dissolve on a foe with no Corrode 92 / 11.5; Eat Through at Corrode 3+ 93.5 / 7.5
+  (5+: 91 / 7); `BOW_PLUS.acid` -2 92 / 16.5; Twin Vials 5 less 95.5; Strong Acid II off 95.
+- Not changed: Short Bow (0.5) and Tower (1.5) at L3 + all threats. No change local to the weapon reached 5 with full L3
+  under 90 (Tower Bulwark +2: 95.5 / 5.5; Shield Edge 2: 90 / 2.5; Short Bow Rising Shots on 3+: 90 / 1.5). Hardy Foes
+  5% a rank: Short Bow 2, Tower 5.5, Cardician 30. Oak Well empty L3 1.5: Mirror rests 3 gives 1 and costs full L3.
+
 ## Linked pacts (v1.226.0, Linked games Phase 2)
 
 One 2nd pact a class, each opened ONLY by a task in another game (the user's only-way rule; design

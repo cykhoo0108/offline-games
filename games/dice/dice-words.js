@@ -677,7 +677,7 @@
     "Corrode goes up to 7 (Etch Drip++: 9).":"{corrode} max 7 (Etch Drip++: 9)",
     "Acid Bow shots go through the foe’s guard.":"Acid Bow shots {pierce}",
     "At the end of your turn the foe takes half its Corrode.":"End turn: foe takes ½ its {corrode}",
-    "The 1st shot each turn gives Corrode +1 more.":"1st shot a turn: +1 {corrode} more",
+    "Corrode goes up to 8 (Etch Drip++: 10).":"{corrode} max 8 (Etch Drip++: 10)",
     "An Acid Bow shot of 5 or 6 deals 1 more.":"Acid Bow shot {d5-6}: +1 {fist}",
     "A shot on a foe with Corrode 5+ leaves it Dazed 1.":"Shot on foe with {corrode}5+: foe {dazed}1",
     "The 1st shot each turn also blocks 1.":"1st shot a turn: +1 {shield}",

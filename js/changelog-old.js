@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.285.0', date: '2026-12-30', items: [
+      { g: ['mancala', 'xiangqi'], h: 'Medium Mancala, Big pieces', t: 'Mancala: a Medium computer between Easy and Hard. Chinese Chess: Big pieces in View makes the pieces bigger, and Black\u2019s solid dark.' },
+      { g: ['fivemoves', 'dice'], h: 'Bigger cards, easier dice', t: 'Five Moves: bigger move pictures; tap the spare or hold a card to see it big. Pip Climb on small phones: a tap just beside a die picks it.' },
+      { g: ['piprows'], h: 'Pip Rows: check word', t: 'Pip Rows at a table: the host shows a check word with each roll. Players type it to see the dice, so no phone sees a roll early.' },
+      { g: ['pipparade'], h: 'Pip Parade: Calm speed', t: 'Pip Parade: Calm speed, above Start, runs fights at half speed. Blocks, foes and heroes all slow down. Same rewards.' },
+      { g: ['pipfarm'], h: 'Pip Farm: pick your chore', t: 'Pip Farm: your first 3 chores let you pick Tend (+1), Water (roll again) or Weed (pay twice).' }
+    ] },
     { version: 'v1.284.0', date: '2026-12-30', items: [
       { g: ['porch'], h: 'New Year cards', t: 'Pip Porch: 30 new Dreams cards for the year ahead. Plans, resolutions, a word for the year and small goals for this week.' }
     ] },
