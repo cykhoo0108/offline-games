@@ -124,6 +124,29 @@ svg.st-ht { background: var(--sd-paper); }
 .thb b { font-family: var(--serif); font-size: 1.05rem; }
 .thb small { font-size: .75rem; color: var(--muted); }
 .thb.cur { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.thb { position: relative; }
+.thb .tick { position: absolute; top: 4px; right: 8px; font-weight: 700; color: var(--sd-found); }
+.thb.done small { color: var(--fg); }
+/* look chips: one row that scrolls sideways on a narrow phone */
+.lk-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 1px 8px; scrollbar-width: thin; }
+.lk-chip {
+  flex: none; min-height: 44px; padding: 4px 12px; font: inherit; font-size: .9rem; font-weight: 700; color: var(--fg);
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.lk-chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* the current puzzle: 12 numbered cells with stars */
+.pz-cur h3 { margin: 2px 0 6px; font-size: .9rem; }
+.pz-cur h3 .muted { font-weight: 400; }
+.pz-cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding-bottom: 8px; }
+.pz-cell {
+  min-height: 44px; padding: 2px 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+}
+.pz-cell b { font-family: var(--serif); font-size: .95rem; line-height: 1.1; }
+.pz-cell small { font-size: .6rem; letter-spacing: -.02em; min-height: .8rem; color: var(--muted); }
+.pz-cell.clr { border-color: var(--sd-found); }
+.pz-cell.clr small { color: var(--fg); }
+.pz-cell.cur { box-shadow: inset 0 0 0 2px var(--fg); }
 .code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0 12px; }
 .code-row label { font-size: .9rem; font-weight: 700; }
 .code-row input {

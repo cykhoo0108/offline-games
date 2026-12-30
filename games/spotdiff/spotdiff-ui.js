@@ -1,6 +1,7 @@
 // Spot the Difference UI: the two pictures (SpotDiffArt.panelSVG), taps, Hint, the clock with
 // penalties, pause (hides the pictures), themes in order + codes (?p=park-0123) + Daily (?daily),
 // stars, and the save og.spotdiff.v1 (SpotDiff.readSave; a game in progress reopens paused).
+// Puzzles: a theme in one look, 12 fixed pictures (SpotDiff.progress); the list is in spotdiff-list.js.
 (function () {
   'use strict';
   var KEY = 'og.spotdiff.v1';
@@ -20,14 +21,16 @@
   var sv = S.blankSave(), lv = null, day = null, found = [], wrong = 0, hints = 0;
   var mode = 'ready';             // ready | playing | paused | win
   var elapsed = 0, runFrom = 0;   // ms (penalties are added to elapsed)
-  var tick = 0, panelAt = 0, hintOff = 0, at = 'kitchen', lastMiss = 0;
+  var tick = 0, panelAt = 0, hintOff = 0, at = 'kitchen-ink', tab = 'ink', lastMiss = 0;
 
   function now() { return performance.now(); }
   function clock() { return elapsed + (mode === 'playing' && runFrom ? now() - runFrom : 0); }
   function stopClock() { if (runFrom) { elapsed += now() - runFrom; runFrom = 0; } }
   function mmss(ms) { var t = Math.floor(ms / 1000), m = Math.floor(t / 60), s = t % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
   function today() { return S.dayKey(new Date()); }
-  function label(l) { return S.THEMES[l.theme].label + ' ' + l.seed; }
+  // "Park 5/12" for a puzzle picture, "Park 815" for any other seed (a code).
+  function picNo(l) { return S.pictureNo(l); }
+  function label(l) { var n = picNo(l); return S.THEMES[l.theme].label + ' ' + (n ? n + '/' + S.PER_PUZZLE : l.seed); }
   function name() { return day ? 'Daily' : label(lv); }
   function starText(n) { var s = ''; for (var i = 1; i <= 3; i++) s += i <= n ? '\u2605' : '<span class="off">\u2605</span>'; return s; }
 
@@ -38,34 +41,55 @@
     sv = S.readSave(raw);
     var o = null;
     try { o = JSON.parse(raw); } catch (e) { o = null; }
-    if (o && S.THEMES[o.at]) at = o.at;
+    // at: the puzzle id; an old save has a theme there (its own-look puzzle)
+    if (o && S.parsePid(o.at)) at = o.at;
+    else if (o && S.THEMES[o.at]) at = S.pid(o.at);
+    tab = o && S.STYLES[o.tab] ? o.tab : S.parsePid(at).look;
   }
   function save() {
     if (lv && mode !== 'win') sv.cur = { code: lv.code, day: day, found: found.slice(), t: Math.round(clock()), wrong: wrong, hints: hints };
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, best: sv.best, next: sv.next, days: sv.days, cur: sv.cur, at: at, paused: mode === 'paused' })); } catch (e) { /* not saved */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, best: sv.best, next: sv.next, days: sv.days, cur: sv.cur, at: at, tab: tab, paused: mode === 'paused' })); } catch (e) { /* not saved */ }
   }
 
   // ---- levels ----
-  function nextSeed(theme) { return sv.next[theme] || 1; }
-  function begin(theme, seed, dayKey) {
-    lv = S.makeLevel(theme, seed); day = dayKey || null; found = []; wrong = 0; hints = 0; elapsed = 0; runFrom = 0;
-    if (!day) at = theme;
+  function begin(theme, seed, dayKey, look) {
+    lv = S.makeLevel(theme, seed, look); day = dayKey || null; found = []; wrong = 0; hints = 0; elapsed = 0; runFrom = 0;
+    if (!day && picNo(lv)) at = S.pid(theme, lv.style);
     draw();
     setMode('ready');
   }
-  function playTheme(theme) { begin(theme, nextSeed(theme)); }
+  // A puzzle's picture n (1-12), or its first picture not cleared (picture 1 when all are).
+  function playPuzzle(id, n) {
+    var p = S.parsePid(id), seeds = S.puzzleSeeds(id);
+    if (!p || !seeds) return;
+    n = n || S.progress(sv, id).next || 1;
+    at = id;
+    begin(p.theme, seeds[n - 1], null, p.look);
+  }
+  // After a clear: the next picture of this puzzle, or the next puzzle not done in the same look.
+  function nextPlay() {
+    var id = at, pr = S.progress(sv, id);
+    if (pr.next) return { id: id, n: pr.next };
+    var list = S.puzzlesOf(S.parsePid(id).look), i = list.indexOf(id);
+    for (var k = 1; k <= list.length; k++) { var o = list[(i + k) % list.length], q = S.progress(sv, o); if (q.next) return { id: o, n: q.next }; }
+    return { id: id, n: 1 };
+  }
+  function nextLabel() {
+    var nx = nextPlay(), p = S.parsePid(nx.id);
+    return S.THEMES[p.theme].label + (nx.id === at ? '' : ' \u00b7 ' + S.STYLES[p.look].short) + ' ' + nx.n + '/' + S.PER_PUZZLE;
+  }
   function playDaily() {
     var k = today(), d = S.daily(k);
     if (lv && day === k && mode !== 'win') { if (mode === 'paused') setMode('playing'); return; }
     if (sv.cur && sv.cur.day === k && restore(sv.cur)) return;
-    begin(d.theme, d.seed, k);
+    begin(d.theme, d.seed, k, d.look);
   }
   function restore(cur) {
     var p = S.parseCode(cur.code);
     if (!p) return false;
-    lv = S.makeLevel(p.theme, p.seed); day = cur.day || null;
+    lv = S.makeLevel(p.theme, p.seed, p.look); day = cur.day || null;
     found = cur.found.slice(); wrong = cur.wrong || 0; hints = cur.hints || 0; elapsed = cur.t || 0; runFrom = 0;
-    if (!day) at = p.theme;
+    if (!day && picNo(lv)) at = S.pid(p.theme, lv.style);
     draw();
     found.forEach(markFound);
     setMode(found.length || elapsed > 0 ? 'paused' : 'ready');
@@ -80,7 +104,8 @@
     pair.dataset.code = lv.code;
     var st = S.STYLES[lv.style];
     $('style-name').textContent = st.name;
-    $('lv').textContent = day ? 'Daily' : (S.THEMES[lv.theme].short || S.THEMES[lv.theme].label) + ' ' + lv.seed;
+    var n = picNo(lv);
+    $('lv').textContent = day ? 'Daily' : (S.THEMES[lv.theme].short || S.THEMES[lv.theme].label) + ' ' + (n || lv.seed);
     $('lv').title = day ? '' : label(lv);
     $('daily-tag').hidden = !day;
     main.dataset.style = lv.style;
@@ -137,7 +162,7 @@
   }
   function go() {
     if (mode === 'ready' || mode === 'paused') setMode('playing');
-    else if (mode === 'win') playTheme(day ? at : lv.theme);
+    else if (mode === 'win') { var nx = nextPlay(); playPuzzle(nx.id, nx.n); }
   }
   function pause() { if (mode === 'playing') setMode('paused'); }
 
@@ -233,12 +258,12 @@
         if (s === 3) FX.confetti(50);
         FX.vibrate(30);
       }
-      pnTitle.textContent = day ? 'Daily cleared' : label(lv) + ' cleared';
+      var pr = !day && picNo(lv) ? S.progress(sv, at) : null;
+      pnTitle.textContent = day ? 'Daily cleared' : pr && !pr.next ? SpotDiffList.title(at) + ' done' : label(lv) + ' cleared';
       pnStars.innerHTML = starText(s);
       pnStars.setAttribute('aria-label', s + (s === 1 ? ' star' : ' stars'));
       pnText.textContent = mmss(ms) + '. Par ' + mmss(lv.par * 1000) + '.' + (wrong ? ' Wrong taps: ' + wrong + '.' : '') + (hints ? ' Hints: ' + hints + '.' : '');
-      var nt = day ? at : lv.theme;
-      goLabel.textContent = 'Next: ' + S.THEMES[nt].label + ' ' + nextSeed(nt);
+      goLabel.textContent = 'Next: ' + nextLabel();
       againBtn.textContent = 'Play again'; againBtn.hidden = false;
       msgEl.textContent = '';
       live.textContent = pnTitle.textContent + '. ' + s + ' stars. ' + pnText.textContent;
@@ -248,46 +273,30 @@
 
   // ---- theme list and daily ----
   function buildThemes() {
-    var host = $('themes');
-    host.textContent = '';
-    ['ink', 'ht'].forEach(function (style) {
-      var grp = document.createElement('div'), h = document.createElement('h3'), gr = document.createElement('div');
-      grp.className = 'th-group';
-      h.textContent = S.STYLES[style].name + (style === 'ht' ? ' \u00b7 a bit harder' : '');
-      gr.className = 'th-grid';
-      S.THEME_LIST.filter(function (t) { return S.THEMES[t].style === style; }).forEach(function (t) {
-        var b = document.createElement('button'), n = S.cleared(sv, t);
-        b.type = 'button'; b.className = 'thb' + (lv && !day && lv.theme === t ? ' cur' : '');
-        b.dataset.theme = t;
-        b.innerHTML = '<b></b><small></small>';
-        b.firstChild.textContent = S.THEMES[t].label;
-        b.lastChild.textContent = S.STYLES[style].name + ' \u00b7 next ' + nextSeed(t) + (n ? ' \u00b7 ' + n + ' done' : '');
-        b.setAttribute('aria-label', S.THEMES[t].label + ', ' + S.STYLES[style].name + ', next picture ' + nextSeed(t) + ', ' + n + ' done');
-        gr.appendChild(b);
-      });
-      grp.appendChild(h); grp.appendChild(gr); host.appendChild(grp);
-    });
-    $('levels-sum').textContent = S.cleared(sv) + ' cleared';
+    SpotDiffList.build($('themes'), { sv: sv, tab: tab, cur: at, curPic: lv && !day && S.pid(lv.theme, lv.style) === at ? picNo(lv) : 0,
+      onTab: function (lk) {
+        tab = lk; save(); buildThemes();
+        var b = $('themes').querySelector('.lk-chip[data-look="' + lk + '"]');
+        if (b) b.focus({ preventScroll: true });
+      },
+      onPuzzle: function (id) { leave(); playPuzzle(id); picked(); },
+      onPicture: function (id, n) { leave(); playPuzzle(id, n); picked(); } });
+    var done = 0;
+    S.LOOK_LIST.forEach(function (lk) { S.puzzlesOf(lk).forEach(function (id) { if (S.progress(sv, id).done === S.PER_PUZZLE) done++; }); });
+    $('levels-sum').textContent = done + ' of ' + S.LOOK_LIST.length * S.THEME_LIST.length + ' puzzles done';
     var d = sv.days[today()];
     $('daily-day').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     $('daily-done').innerHTML = d ? starText(d) : '';
   }
   function picked() { buildThemes(); levelsEl.open = false; $('wrap').scrollIntoView({ block: 'nearest' }); goBtn.focus({ preventScroll: true }); }
-  $('themes').addEventListener('click', function (e) {
-    var b = e.target.closest('.thb');
-    if (!b) return;
-    if (mode === 'playing') stopClock();
-    save();
-    playTheme(b.dataset.theme);
-    picked();
-  });
+  function leave() { if (mode === 'playing') stopClock(); save(); }
   $('code-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var p = S.parseCode($('code-in').value);
-    if (!p) { $('code-msg').textContent = 'A code is a theme and a number, such as park-0123.'; return; }
+    if (!p) { $('code-msg').textContent = 'A code is a theme and a number, such as park-0123 (park-0123-fl: another look).'; return; }
     $('code-msg').textContent = '';
     $('code-in').value = p.code;
-    begin(p.theme, p.seed);
+    begin(p.theme, p.seed, null, p.look);
     picked();
   });
 
@@ -327,7 +336,7 @@
   var q = location.search, pm = /[?&]p=([^&]+)/.exec(q), pc = pm ? S.parseCode(decodeURIComponent(pm[1])) : null;
   // ?daily: js/app.js clicks the Daily button once the page is up.
   if (/[?&]daily\b/.test(q)) playDaily();
-  else if (pc && !(sv.cur && sv.cur.code === pc.code && !sv.cur.day && restore(sv.cur))) begin(pc.theme, pc.seed);
-  else if (!pc && !(sv.cur && restore(sv.cur))) playTheme(at);
+  else if (pc && !(sv.cur && sv.cur.code === pc.code && !sv.cur.day && restore(sv.cur))) begin(pc.theme, pc.seed, null, pc.look);
+  else if (!pc && !(sv.cur && restore(sv.cur))) playPuzzle(at);
   buildThemes();
 })();

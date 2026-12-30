@@ -37,9 +37,9 @@
   var TONES = ['p', 'l', 'm', 'k'];
   // diffs: [fewest, most]; area: the smallest object (square units) that may change; grow / shrink: resize.
   var STYLES = {
-    ink: { id: 'ink', name: 'Ink Sketch', palette: INK_COLS, diffs: [5, 7], area: 650, grow: 1.42, shrink: 0.6, par: 20,
+    ink: { id: 'ink', name: 'Ink Sketch', short: 'Ink Sketch', palette: INK_COLS, diffs: [5, 7], area: 650, grow: 1.42, shrink: 0.6, par: 20,
       recolour: function (c, rnd, pal) { return pick(rnd, (pal || INK_COLS).filter(function (x) { return x !== c; })); } },
-    ht: { id: 'ht', name: 'Halftone Line', palette: TONES, diffs: [5, 6], area: 560, grow: 1.3, shrink: 0.68, par: 25,
+    ht: { id: 'ht', name: 'Halftone Line', short: 'Halftone', palette: TONES, diffs: [5, 6], area: 560, grow: 1.3, shrink: 0.68, par: 25,
       recolour: function (c, rnd) { var i = TONES.indexOf(c); return pick(rnd, TONES.filter(function (x, j) { return Math.abs(j - i) >= 2; })); } }
   };
   // The new looks (spotdiff-looks.js): a new colour is one at least minDE away in that look's colours,
@@ -340,14 +340,17 @@
     var m = /^([a-z]+)-([a-z]{2,3})$/.exec(String(id || ''));
     return m && THEMES[m[1]] && STYLES[m[2]] ? { theme: m[1], look: m[2] } : null;
   }
-  // { stars: [12 x 0-3], done: n cleared, next: the first picture (1-12) not cleared, or 0 when all are }
+  // { stars: [12 x 0-3], cleared: [12 x bool], done: n cleared, next: the first picture (1-12) not
+  // cleared, or 0 when all are }. Old saves: in a theme's own look, a seed below its old "next" (the
+  // pictures it played through before puzzles) counts as cleared.
   function progress(sv, id) {
-    var p = parsePid(id), seeds = p && puzzleSeeds(id), out = { stars: [], done: 0, next: 0 };
+    var p = parsePid(id), seeds = p && puzzleSeeds(id), out = { stars: [], cleared: [], done: 0, next: 0 };
     if (!seeds) return out;
+    var old = p.look === THEMES[p.theme].style ? (sv.next && sv.next[p.theme]) || 1 : 1;
     seeds.forEach(function (sd, i) {
-      var s = sv.best[code(p.theme, sd, p.look)] || 0;
-      out.stars.push(s);
-      if (s) out.done++; else if (!out.next) out.next = i + 1;
+      var s = sv.best[code(p.theme, sd, p.look)] || 0, c = s > 0 || sd < old;
+      out.stars.push(s); out.cleared.push(c);
+      if (c) out.done++; else if (!out.next) out.next = i + 1;
     });
     return out;
   }
