@@ -2,7 +2,7 @@
    the Climb Tower, then 6 class plots (2 a row at 390 and 320): a class banner and one post a weapon (pennant on top,
    gold trophy below). Light only, after css/town.css. js/town-climb.js. */
 .cy { margin: 0 0 18px; }
-.cy-box { border: 2px solid #3a3326; border-radius: 8px; border-bottom-width: 8px; border-bottom-color: #a9a294; background: #e4efcf; overflow: hidden; }
+.cy-box { border: 2.5px solid #1f1c4d; border-radius: 8px; box-shadow: 4px 4px 0 #1f1c4d; background: #eefbd8; overflow: hidden; }
 .cy-hillw { position: relative; border-bottom: 2px solid #3a3326; background: linear-gradient(#dcebf2, #eef5e6); }
 .cy-hill { display: block; width: 100%; height: auto; }
 .cy-tw { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 700 var(--fs-min) var(--font); color: #3a3326; }

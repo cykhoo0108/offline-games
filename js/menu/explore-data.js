@@ -5,15 +5,17 @@
 // 15 games, real ids, no game twice in one list. The rules (which 4 show) are in js/menu/explore.js.
 (function (root) {
   'use strict';
-  // Pip, small, bottom left of the icon: cream body, ink line, eyes, cheeks, smile, feet (the Pip of js/town-art.js).
-  var K = '#3a3326', SW = ' stroke="' + K + '" stroke-width="1.8" stroke-linejoin="round"';
+  // Pip, small, bottom left of the icon: the Outlined Cartoon Pip of js/town-art.js (v1.286.0): cream body in an ink
+  // line, big white eyes, an open smile, pink cheeks, orange feet.
+  var K = '#1e1b1b', SW = ' stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
   function pipAt(x, y) {   // shortcut: a tiny template, not rules; the data stays tables of strings
     return '<g transform="translate(' + x + ' ' + y + ')">' +
       '<ellipse cx="-6" cy="15" rx="4.4" ry="2.6" fill="#e8a65a"' + SW + '/><ellipse cx="6" cy="15" rx="4.4" ry="2.6" fill="#e8a65a"' + SW + '/>' +
       '<circle r="14" fill="#fbf1d6"' + SW + '/>' +
-      '<circle cx="-5" cy="-3" r="1.9" fill="' + K + '"/><circle cx="5" cy="-3" r="1.9" fill="' + K + '"/>' +
-      '<circle cx="-8.5" cy="2" r="2" fill="#f3a6a0" opacity=".75"/><circle cx="8.5" cy="2" r="2" fill="#f3a6a0" opacity=".75"/>' +
-      '<path d="M-2.6 2.5q2.6 2.4 5.2 0" fill="none" stroke="' + K + '" stroke-width="1.4" stroke-linecap="round"/></g>';
+      '<ellipse cx="-4.8" cy="-3.4" rx="2.8" ry="3.3" fill="#fff" stroke="' + K + '" stroke-width="1"/><ellipse cx="4.8" cy="-3.4" rx="2.8" ry="3.3" fill="#fff" stroke="' + K + '" stroke-width="1"/>' +
+      '<circle cx="-4.2" cy="-2.8" r="1.6" fill="' + K + '"/><circle cx="5.4" cy="-2.8" r="1.6" fill="' + K + '"/>' +
+      '<ellipse cx="-9" cy="2.6" rx="2.2" ry="1.3" fill="#f6a3b6"/><ellipse cx="9" cy="2.6" rx="2.2" ry="1.3" fill="#f6a3b6"/>' +
+      '<path d="M-2.8 1.8Q0 2.6 2.8 1.8Q2.4 5.4 0 5.4Q-2.4 5.4-2.8 1.8z" fill="#8a1b1b" stroke="' + K + '" stroke-width="1" stroke-linejoin="round"/></g>';
   }
   function svg(inner) { return '<svg class="ex-ic" viewBox="0 0 64 64" aria-hidden="true">' + inner + '</svg>'; }
   var PIP = pipAt(22, 40);
