@@ -71,7 +71,18 @@ foe next to your den in quiescence means no standing pat (only a take can stop i
 as a draw in the search. Values: Elephant 1000, Lion 900, Tiger 800, Leopard 450, Rat 400, Wolf 350, Dog 300, Cat 200,
 plus a pull towards the foe den. Levels: Easy depth 1 + noise 260, Medium depth 4 + noise 40, Hard 700 ms deepening.
 
+## Learn to play
+
+A guided first game (gamer review AC-1, AC-2). On a first open (`og.animalchess.learn.v1` unset, no saved game) a card
+offers "New here? Learn in 1 minute." (Show me / Skip). Replay: **Learn to play** in How to play and in More.
+A set position (`animalchess-learn-steps.js`, pure, tested in `tests/logic-animalchess-learn.test.js`): you are Red
+against a set Blue. Seven steps, one bubble each with a ring on the square to tap, Step N of 7 and Skip: the den, pick
+the Rat, swim, the Dog takes the Cat, the Lion jumps the water, the Cat takes a Tiger in your trap, the Dog walks into
+the den. Then "You're ready!" and Play (the New game box). Only the ringed square takes a tap; Esc leaves.
+No save, no stats, no threat marks while it runs. `animalchess-learn.js` (bubble, ring, offer), `animalchess-learn.css`;
+small hooks in `animalchess-ui.js` (`learn`). Browser test: `tests/e2e-animalchess-learn.js`.
+
 ## Files
 
 `index.html`, `animalchess.css`, `animalchess.js` (rules + computer), `animalchess-draw.js` (canvas drawing),
-`animalchess-ui.js` (page), `animalchess-worker.js`. Tests: `tests/logic-animalchess.test.js`, `tests/e2e-animalchess.js`.
+`animalchess-ui.js` (page), `animalchess-worker.js`, `animalchess-learn-steps.js`, `animalchess-learn.js`, `animalchess-learn.css` (Learn to play). Tests: `tests/logic-animalchess.test.js`, `tests/e2e-animalchess.js`.

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/panels.css">
   <link rel="stylesheet" href="css/park.css">
   <link rel="stylesheet" href="css/end.css">
+  <link rel="stylesheet" href="css/learn.css">
   <link rel="stylesheet" href="../../css/rewards.css">
 </head>
 <body class="ph-body">
@@ -112,6 +113,7 @@
   <!-- How to play -->
   <section class="ph wrap how" id="v-how" hidden aria-labelledby="how-h">
     <h2 id="how-h">How to play</h2>
+    <button class="btn wide primary lr-open" id="how-learn" type="button">Learn to play <span class="sub">One guided round, about 1 minute</span></button>
     <p>Build a beast park in 3 seasons. A roll-and-write park game. Rules text, beasts, helpers, map and art are our own.</p>
     <table class="rules">
       <tr><th scope="row">Dice</th><td>Each round the dice are rolled. Take 2 dice in turn. You get what they show. The last die is for everyone, and its danger comes too.</td></tr>
@@ -136,6 +138,7 @@
       <div class="mstack">
         <button class="btn" type="button" data-fx-toggle aria-pressed="true">Effects</button>
         <button class="btn" type="button" id="m-how">How to play</button>
+        <button class="btn" type="button" id="m-learn">Learn to play</button>
         <button class="btn" type="button" id="m-new">New game</button>
         <button class="btn primary" type="button" id="m-close">Close</button>
       </div>
@@ -162,6 +165,19 @@
       <div class="row"><button class="btn" id="name-del" type="button">Remove</button><button class="btn primary" id="name-ok" type="button">OK</button></div>
     </div>
   </div>
+  <div id="lr-offer" class="overlay" role="dialog" aria-modal="true" aria-labelledby="lr-o-h">
+    <div class="panel">
+      <h2 id="lr-o-h">New here?</h2>
+      <p>Learn in 1 minute.</p>
+      <div class="row"><button class="btn primary" id="lr-yes" type="button">Show me</button><button class="btn" id="lr-no" type="button">Skip</button></div>
+    </div>
+  </div>
+  <div id="lr-ring" class="lr-ring" aria-hidden="true" hidden></div>
+  <div id="lr-bub" class="lr-bub" role="region" aria-label="Learn to play" hidden>
+    <p class="lr-n" id="lr-n"></p>
+    <p class="lr-t" id="lr-t" aria-live="polite"></p>
+    <div class="lr-row"><button class="btn primary" id="lr-next" type="button">Next</button><button class="btn primary" id="lr-play" type="button" hidden>Play</button><button class="btn" id="lr-skip" type="button">Skip</button></div>
+  </div>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
   <p id="say" class="sr-only" aria-live="assertive"></p>
   <script defer src="../../js/stats.js"></script>
@@ -179,6 +195,7 @@
   <script defer src="logic/score.js"></script>
   <script defer src="logic/game.js"></script>
   <script defer src="logic/table.js"></script>
+  <script defer src="logic/learn.js"></script>
   <script defer src="ui/art.js"></script>
   <script defer src="ui/core.js"></script>
   <script defer src="ui/fx.js"></script>
@@ -191,6 +208,7 @@
   <script defer src="ui/setup.js"></script>
   <script defer src="ui/host.js"></script>
   <script defer src="ui/main.js"></script>
+  <script defer src="ui/learn.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>
   <script defer src="../../js/link-data.js"></script>

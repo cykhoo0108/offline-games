@@ -24,6 +24,7 @@
   var think = { id: 0, on: false }, worker = null, workerBad = false;
   var set = { rotate: false, ftf: false, mode: 'two', level: 'medium', you: 'r', threat: 'arrows', ert: true };
   var s0 = null;
+  var learn = null;   // the guided first game (animalchess-learn.js): no save, no stats, Blue's moves are set
   try {
     s0 = JSON.parse(localStorage.getItem(SET_KEY));
     if (s0) {
@@ -46,6 +47,7 @@
 
   document.addEventListener('og:exit', function () { stopThink(); save(); });
   function save() {
+    if (learn) return;
     try {
       localStorage.setItem(KEY, JSON.stringify({
         v: 1, mode: meta.mode, level: meta.level, you: meta.you, ert: meta.ert,
@@ -89,7 +91,7 @@
   // a foe could take now, by whom, and foes one step from the den. Only what the move rules say now.
   function marks() {
     var out = { thr: [], den: [] }, s = st.turn;
-    if (set.threat === 'off' || st.result || paused || (cpu() && s !== meta.you)) return out;
+    if (learn || set.threat === 'off' || st.result || paused || (cpu() && s !== meta.you)) return out;
     for (var j = 0; j < 63; j++) {
       if (X.side(st.board[j]) !== s) continue;
       var by = X.attackers(st.board, j, st.opts);
@@ -295,8 +297,10 @@
       'Off (this game): the Elephant may not take the Rat.');
     boardEl.dataset.moves = String(st.moves.length);
     boardEl.dataset.threats = String(M.thr.length);
+    if (learn) undoBtn.disabled = drawBtn.disabled = resignBtn.disabled = pauseBtn.disabled = true;
     paint(performance.now());
     kick();
+    if (learn) learn.update();
   }
 
   // ---- play ----
@@ -373,6 +377,7 @@
   function finish(wait) {
     var r = st.result;
     stopThink();
+    if (learn) { render(); learn.end(); return; }
     if (!rec) {
       rec = true;
       var won = cpu() && r.winner === meta.you, lost = cpu() && r.winner && r.winner !== meta.you, ex = {
@@ -402,6 +407,11 @@
   }
   function startThink() {
     if (!cpuTurn() || paused) return;
+    if (learn) {
+      var lm = learn.reply(), lid = ++think.id;
+      if (lm) setTimeout(function () { if (learn && lid === think.id && cpuTurn()) play(lm[0], lm[1]); }, calm() ? 350 : 700);
+      return;
+    }
     var id = ++think.id;
     think.on = true; think.t0 = Date.now(); think.n = st.moves.length;
     render();
@@ -430,7 +440,7 @@
   function stopThink() { think.id++; think.on = false; }
 
   // ---- buttons ----
-  function inProgress() { return st.moves.length > 0 && !st.result; }
+  function inProgress() { return !learn && st.moves.length > 0 && !st.result; }
   function setPaused(v) {
     if (v && !inProgress()) return;
     if (!v && !paused) return;
@@ -442,6 +452,7 @@
   }
   function newGame(m) {
     stopThink();
+    learn = null;
     meta = m; st = X.create(null, { ert: m.ert }); sel = -1; paused = false; rec = false; anim = null; fxs = [];
     ov.classList.remove('show');
     focusView = 59;
@@ -554,13 +565,35 @@
     b0.forEach(function (p, k) { if (!p) return; var q = D.xy(gg, k % 7, 8 - Math.floor(k / 7)); D.piece(g, q[0], q[1], 24, X.side(p), kind(p)); });
   }
 
-  var had = load();
-  if (!had) { meta = { mode: 'two', level: set.level, you: set.you, ert: set.ert }; st = X.create(null, { ert: set.ert }); }
+  function fresh() {
+    var h = load();
+    if (!h) { meta = { mode: 'two', level: set.level, you: set.you, ert: set.ert }; st = X.create(null, { ert: set.ert }); }
+    return h;
+  }
+  var had = fresh();
   fit();
   mini();
   render();
+  // Learn to play (animalchess-learn.js): the real board from a set position, you (Red) against a set Blue.
+  var offered = window.ACLearn && ACLearn.init({
+    start: function (fen, hooks) {
+      stopThink();
+      learn = hooks; meta = { mode: 'cpu', level: 'easy', you: 'r', ert: true }; st = X.create(fen, { ert: true });
+      sel = -1; paused = false; rec = true; anim = null; fxs = []; focusView = 59;
+      ov.classList.remove('show'); setupEl.classList.remove('show');
+      render();
+    },
+    stop: function (setup) {
+      if (!learn && !setup) return;
+      learn = null; stopThink(); sel = -1; anim = null; fxs = [];
+      var h = fresh();
+      render();
+      if (setup || !h) openSetup(); else startThink();
+    },
+    st: function () { return st; }, sel: function () { return sel; }, square: function (i) { return sqs[i]; }
+  }, !had);
   if (st.result && !rec) finish();
-  else if (!had) openSetup();
+  else if (!had && !offered) openSetup();
   else startThink();
   // For the browser test.
   window.AnimalChessUI = { get st() { return st; }, get meta() { return meta; }, get thinking() { return think.on; }, get paused() { return paused; },

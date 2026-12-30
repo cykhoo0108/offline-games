@@ -46,7 +46,7 @@
   function rebuild() {
     results = [];
     for (var i = 0; i < S.hands.length; i++) {
-      var hd = S.hands[i], h = G.replay(hd.seed, hd.dealer, hd.moves);
+      var hd = S.hands[i], h = S.learn ? window.GinLearn.replay(hd.moves) : G.replay(hd.seed, hd.dealer, hd.moves);
       hd.moves = hd.moves.slice(0, h.ok);
       if (i < S.hands.length - 1 && !h.end) { S.hands = S.hands.slice(0, i + 1); }
       if (h.end) results.push(h.end);
@@ -55,7 +55,7 @@
     }
   }
   function tally() { return G.tally(results); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }
+  function save() { if (S.learn) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
@@ -80,6 +80,7 @@
     afterMove();
   }
   function nextHand() {
+    if (S.learn) { if (window.GinLearnUI) GinLearnUI.finish(); return; }
     var t = tally();
     if (t.over) { endEl.classList.remove('show'); openSetup(); return; }
     var last = cur();
@@ -205,6 +206,7 @@
     var kdw = kOk ? G.deadwood(h.hands[v].filter(function (x) { return x !== sel; })) : -1;
     knockBtn.textContent = kdw === 0 ? 'Gin!' : kOk ? 'Knock (deadwood ' + kdw + ')' : 'Knock';
     if (before) flip(before, anim);
+    document.dispatchEvent(new CustomEvent('gin:render'));
   }
   function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function bestThrow(hand, took) {
@@ -253,11 +255,15 @@
   }
   function nudge(e) { if (!e) return; e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }
   var WHY = { took: 'You just took that card from the pile: throw another one.', knock: 'To knock, your deadwood must be 10 or less after you throw.',
-    empty: 'The pile is empty: take from the stock.', turn: 'Not now.', have: 'That card is not in your hand.' };
+    empty: 'The pile is empty: take from the stock.', turn: 'Not now.', have: 'That card is not in your hand.',
+    learn: 'Tap the one in the ring.' };
+  // The guided first hand lets the learner play only the ringed move (gin-learn-ui.js).
+  function learnOk(tk) { return !S.learn || H.turn !== 0 || !window.GinLearnUI || GinLearnUI.allow(tk); }
   // Play one move token for the player to move, then draw it (cards slide from where they came from).
   function doMove(tk) {
     var h = H, p = h.turn, st = stockEl.getBoundingClientRect(), pr = pileEl.getBoundingClientRect(), oppR = oppEl.getBoundingClientRect();
     var shown = viewer() === p;
+    if (!learnOk(tk)) return 'learn';
     var why = G.play(h, tk);
     if (why) return why;
     cur().moves.push(tk);
@@ -278,7 +284,8 @@
   function afterMove() { if (cpu() && !H.end && H.turn === 1) startThink(); }
   function takeStock() {
     if (!canDraw()) { if (canThrowNow()) toast('You have your card: now throw one.'); return; }
-    doMove('s');
+    var why = doMove('s');
+    if (why) toast(WHY[why] || 'Not now.');
   }
   function takePile() {
     if (canThrowNow() && sel >= 0) { throwCard(sel, false); return; }
@@ -290,7 +297,8 @@
     if (!canThrowNow()) return;
     var why = G.canThrow(H, c, knock);
     if (why) { toast(WHY[why] || 'Not now.'); nudge(cardEls[c]); return; }
-    doMove((knock ? 'k' : 'x') + c);
+    why = doMove((knock ? 'k' : 'x') + c);
+    if (why) toast(WHY[why] || 'Not now.');
   }
   function tapCard(c) {
     var v = viewer();
@@ -299,6 +307,7 @@
     if (H.phase === 'draw') { toast('First take a card: tap the stock or the pile.'); nudge(stockEl); return; }
     if (sel === c) { throwCard(c, false); return; }
     if (c === H.took) { toast(WHY.took); nudge(cardEls[c]); return; }
+    if (!learnOk('sel' + c)) { toast(WHY.learn); return; }
     sel = c;
     render(null);
     cardEls[c].focus({ preventScroll: true });
@@ -319,6 +328,7 @@
     var id = ++think.id;
     think.on = true; think.t0 = Date.now(); think.n = cur().moves.length;
     render(null);
+    if (S.learn) { var la = window.GinLearn.think(H); setTimeout(function () { answer(id, la); }, 30); return; }
     var w = getWorker();
     if (w) w.postMessage({ id: id, view: G.view(H, 1), level: S.level });
     else runHere(id);
@@ -409,7 +419,8 @@
       var step = function (now) { if (!t0) t0 = now; var q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); b.textContent = Math.round(from + (to - from) * e); if (q < 1) requestAnimationFrame(step); };
       setTimeout(function () { requestAnimationFrame(step); }, 500);
     });
-    $('end-next').textContent = t.over ? 'New game' : 'Next hand';
+    $('end-next').textContent = S.learn ? 'Play' : t.over ? 'New game' : 'Next hand';
+    $('end-close').hidden = !!S.learn;
     S.seen = results.length;
     save();
     endEl.classList.add('show');
@@ -419,7 +430,7 @@
   }
   // One record a finished game. Against the computer: a win or a loss at its level.
   function record(t) {
-    if (S.rec || !window.Stats) return;
+    if (S.rec || S.learn || !window.Stats) return;
     S.rec = true;
     var ex = { hands: 0, gins: 0, undercuts: 0 }, me = function (p) { return !cpu() || p === 0; };
     results.forEach(function (r) {
@@ -488,7 +499,7 @@
     setupEl.querySelectorAll('.seg .btn').forEach(function (bt) { bt.setAttribute('aria-pressed', pick[bt.dataset.k] === bt.dataset.v ? 'true' : 'false'); });
     $('su-cpu').hidden = pick.mode !== 'cpu';
   }
-  function inProgress() { return S && S.started && !tally().over && (S.hands.length > 1 || cur().moves.length > 0); }
+  function inProgress() { return S && S.started && !S.learn && !tally().over && (S.hands.length > 1 || cur().moves.length > 0); }
   setupEl.addEventListener('click', function (e) {
     var bt = e.target.closest('.seg .btn');
     if (!bt) return;
@@ -531,19 +542,38 @@
   });
 
   // ---- start ----
-  S = load();
-  if (S) {
-    rebuild();
-    render(null);
-    if (H.end && S.seen < results.length) handEnd();
-    else afterMove();
-  } else {
+  // Open the saved game, or a dealt table under the New game box. play: start a new game at once (after the guide).
+  function boot(play) {
+    stopThink();
+    endEl.classList.remove('show');
+    S = load();
+    if (S) {
+      rebuild();
+      render(null);
+      if (play) { if (inProgress()) openSetup(); else newGame(set.mode, set.level); }
+      else if (H.end && S.seen < results.length) handEnd();
+      else afterMove();
+      return true;
+    }
     // A first visit: a dealt table, not saved, under the New game box.
     S = { v: 1, mode: set.mode, level: set.level, hands: [{ seed: seed(), dealer: 1, moves: [] }], cover: set.mode === 'two', rec: false, seen: 0, started: false };
     rebuild();
     render(null);
-    openSetup();
+    if (play) newGame(set.mode, set.level);
+    return false;
   }
+  // The guided first hand (gin-learn.js): never saved, never counted.
+  function startLearn() {
+    stopThink();
+    setupEl.classList.remove('show');
+    endEl.classList.remove('show');
+    S = { v: 1, mode: 'cpu', level: 'easy', hands: [{ seed: 0, dealer: 1, moves: [] }], cover: false, rec: true, seen: 0, started: true, learn: true };
+    sel = -1;
+    rebuild();
+    render({ deal: true });
+  }
+  if (!boot(false) && !(window.GinLearnUI && GinLearnUI.offer())) openSetup();
   // For the browser test.
-  window.GinUI = { get S() { return S; }, get H() { return H; }, get thinking() { return think.on; }, get sel() { return sel; } };
+  window.GinUI = { get S() { return S; }, get H() { return H; }, get thinking() { return think.on; }, get sel() { return sel; },
+    startLearn: startLearn, stopLearn: function (play) { if (!play && !boot(false)) openSetup(); else if (play) boot(true); }, openSetup: openSetup };
 })();

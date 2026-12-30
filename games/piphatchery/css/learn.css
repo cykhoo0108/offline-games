@@ -1,0 +1,17 @@
+/* Pip Hatchery "Learn to play": the step bubble, the ring and the offer. Light only, like the game. */
+.lr-ring { position: fixed; z-index: 40; pointer-events: none; border: 3px solid #2a6fd6; border-radius: 12px;
+  box-shadow: 0 0 0 3px rgba(42, 111, 214, .25); }
+.lr-ring.pulse { animation: lr-pulse 1.6s ease-in-out infinite; }
+@keyframes lr-pulse { 50% { box-shadow: 0 0 0 8px rgba(42, 111, 214, .12); } }
+@media (prefers-reduced-motion: reduce) { .lr-ring.pulse { animation: none; } }
+.lr-bub { position: fixed; z-index: 41; box-sizing: border-box; max-width: calc(100vw - 16px); padding: 10px 12px;
+  background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 14px rgba(47, 51, 80, .22); }
+.lr-bub .lr-n { margin: 0 0 2px; font-size: var(--fs-sm); color: var(--soft); font-weight: 700; }
+.lr-bub .lr-t { margin: 0 0 8px; font-size: 1rem; line-height: 1.35; }
+.lr-bub .lr-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.lr-bub .btn { min-height: 44px; min-width: 64px; padding: 4px 14px; }
+.lr-bub.end { text-align: center; }
+.lr-bub.end .lr-row { justify-content: center; }
+.ph-body .lr-open { width: 100%; margin: 0 0 12px; }
+/* While the guide runs, the panels move only when the guide turns them. */
+body.learning .track { overflow-x: hidden; }

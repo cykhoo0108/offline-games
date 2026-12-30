@@ -50,6 +50,7 @@ function check(ok, msg) {
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+  await context.addInitScript(() => localStorage.setItem('og.animalchess.learn.v1', '1'));   // Learn to play has its own test (e2e-animalchess-learn.js)
   const page = await context.newPage();
   const errors = [];
   const requested = new Set();
@@ -301,6 +302,7 @@ function check(ok, msg) {
   // ---- 320 px: the box, a move, a jump, threats ----
   {
     const nc = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, hasTouch: true });
+    await nc.addInitScript(() => localStorage.setItem('og.animalchess.learn.v1', '1'));   // Learn to play has its own test (e2e-animalchess-learn.js)
     const np = await nc.newPage();
     np.on('pageerror', (e) => errors.push(String(e)));
     np.on('dialog', (d) => d.accept());
@@ -341,6 +343,7 @@ function check(ok, msg) {
   // ---- reduced motion: each step lands at once; marks still show ----
   {
     const rc = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: 'reduce' });
+    await rc.addInitScript(() => localStorage.setItem('og.animalchess.learn.v1', '1'));   // Learn to play has its own test (e2e-animalchess-learn.js)
     const rp = await rc.newPage();
     rp.on('pageerror', (e) => errors.push(String(e)));
     rc.on('request', (r) => requested.add(r.url()));

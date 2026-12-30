@@ -6,6 +6,17 @@ the name, the map of Peninsular Malaysia, the shapes and all the art are our own
 
 Design and research: `offline-apps-design/next-station/DESIGN-malaysia.md`.
 
+## Learn to play (gamer review RAIL-2)
+
+A guided learner round (`logic/learn.js` steps, `ui/learn.js` bubble and ring, `css/learn.css`): Solo on Malaysia,
+the purple pencil, three Local cards in a fixed order (Wau, Ketupat, Bunga Raya), 8 steps, each one bubble with one
+thing to do ("Tap Flip to turn over a card.") and a ring on where to tap; it waits for the real tap (Normal Click's
+preview included), follows Undo, and takes back a Skip. The end says "You're ready!" with the line score and **Play**
+(Home, then New game, which asks first when a game is saved). Offered once on Home at a first open with no game
+under way (`og.piprails.learn.v1`; never for `navigator.webdriver`); replay from **How to play** and the **Menu**.
+The lesson game has `lesson: true` (`U.save` skips it) and `recorded: true` (no stats). Tests:
+`tests/logic-piprails-learn.test.js`, `tests/e2e-piprails-learn.js` (a part of `tests/e2e-piprails.js`).
+
 ## Kite Coast (v1.238.0, Linked games Phase 7.2)
 
 The 6th world (`data/maps/kite.js`, Night `kite-b.js`, id `kite` / `kiteb`): an 8 x 12 coast with a bay on the east,

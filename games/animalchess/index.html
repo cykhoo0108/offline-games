@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="../../css/facetoface.css">
   <link rel="stylesheet" href="animalchess.css">
   <link rel="stylesheet" href="animalchess-looks.css">
+  <link rel="stylesheet" href="animalchess-learn.css">
   <link rel="stylesheet" href="../../css/look-row.css">
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="../../css/wide.css">
@@ -50,6 +51,7 @@
       <button id="undo" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
       <button id="draw" data-more="opt" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg> Offer draw</button>
       <button id="resign" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg> Resign</button>
+      <button id="learn" data-more="learn" data-learn class="btn" type="button">Learn to play</button>
       <button id="new" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> New</button>
     </div>
     <div class="view thr-row" role="group" aria-labelledby="thr-l">
@@ -71,6 +73,7 @@
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
+        <p class="ht-learn"><button class="btn" type="button" data-learn id="ht-learn">Learn to play</button> A short guided game, step by step.</p>
         <p><b>Get one animal into the other den</b> and you win. You also win if you take every animal of the other side, or it has no move. Blue moves first.</p>
         <canvas id="mini" class="mini" width="168" height="216" aria-hidden="true"></canvas>
         <table class="rules">
@@ -149,9 +152,11 @@
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="../../js/facetoface.js"></script>
   <script defer src="animalchess.js"></script>
+  <script defer src="animalchess-learn-steps.js"></script>
   <script defer src="animalchess-draw.js"></script>
   <script defer src="../../js/collect-art.js"></script>
   <script defer src="../../js/look-row.js"></script>
+  <script defer src="animalchess-learn.js"></script>
   <script defer src="animalchess-ui.js"></script>
   <script defer src="../../js/more.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>

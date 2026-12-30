@@ -32,6 +32,7 @@ function check(ok, msg) {
   const browser = await chromium.launch(process.env.E2E_CHROME ? { executablePath: process.env.E2E_CHROME } : {});
   require('./e2e-more').patch(browser);   // v1.251.0: buttons in the More sheet stay clickable by id
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+  await context.addInitScript((() => { for (const g of ['piprails', 'piphatchery', 'animalchess', 'gin', 'pipdefenders', 'hidden']) try { localStorage.setItem('og.' + g + '.learn.v1', '1'); } catch (e) { /* about:blank */ } }));   // v1.282.0: Learn to play offers marked seen (each game has its own learn test)
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -110,6 +111,7 @@ function check(ok, msg) {
   // A page that forgot the link still gets one from js/app.js (no service worker here, so the route sees the page).
   {
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await ctx2.addInitScript((() => { for (const g of ['piprails', 'piphatchery', 'animalchess', 'gin', 'pipdefenders', 'hidden']) try { localStorage.setItem('og.' + g + '.learn.v1', '1'); } catch (e) { /* about:blank */ } }));   // v1.282.0: Learn to play offers marked seen (each game has its own learn test)
     const p2 = await ctx2.newPage();
     await p2.route(/\/games\/2048\/$/, async (r) => {
       const res = await r.fetch();

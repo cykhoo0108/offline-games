@@ -48,6 +48,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     for (const W of [390, 320]) {
       const tag = String(W);
       const context = await browser.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: 'light' });
+      await context.addInitScript((() => { for (const g of ['piprails', 'piphatchery', 'animalchess', 'gin', 'pipdefenders', 'hidden']) try { localStorage.setItem('og.' + g + '.learn.v1', '1'); } catch (e) { /* about:blank */ } }));   // v1.282.0: Learn to play offers marked seen (each game has its own learn test)
       context.on('request', (r) => requested.add(r.url()));
       const page = await context.newPage();
       page.on('pageerror', (e) => errors.push(tag + ' ' + String(e)));

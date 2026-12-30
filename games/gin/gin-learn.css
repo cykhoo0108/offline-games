@@ -1,0 +1,17 @@
+/* Gin Rummy "Learn to play": the step bubble, the ring and the first-open offer. Follows the app theme. */
+.lr-ring { position: fixed; z-index: 40; pointer-events: none; border: 3px solid var(--pencil); border-radius: 10px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pencil) 25%, transparent); }
+.lr-ring.pulse { animation: lr-pulse 1.6s ease-in-out infinite; }
+@keyframes lr-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--pencil) 12%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .lr-ring.pulse { animation: none; } }
+.lr-bub { position: fixed; z-index: 41; box-sizing: border-box; max-width: calc(100vw - 16px); padding: 10px 12px;
+  background: var(--card); color: var(--fg); border: 2px solid var(--pencil); border-radius: 10px; box-shadow: var(--shadow); }
+.lr-bub[hidden], .lr-ring[hidden] { display: none; }
+.lr-bub .lr-n { margin: 0 0 2px; font-size: var(--fs-sm); color: var(--muted); }
+.lr-bub .lr-t { margin: 0 0 8px; font-size: 1rem; line-height: 1.35; }
+.lr-bub .lr-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.lr-bub .btn { min-height: 44px; min-width: 64px; }
+.lr-bub.end { text-align: center; }
+.lr-bub.end .lr-row { justify-content: center; }
+.howto .lr-open { display: block; margin: 4px 0 10px; min-height: 44px; }
+.lr-bub .btn[hidden], #end-close[hidden] { display: none; }

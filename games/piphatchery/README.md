@@ -49,12 +49,14 @@ Seat catch-up is sim-tuned: at 4 players seats 3 and 4 start with 1 extra Fang; 
 | `logic/score.js` | Score parts, goals, ranks |
 | `logic/game.js` | A game: solo / pass / player / hostplay, draft, turns, park days, results, save check |
 | `logic/table.js` | The host's draft board |
+| `logic/learn.js` | Learn to play (`HatchLearn`): the fixed round (HATCH-2434, starter), its 8 steps and what each tap waits for |
 | `piphatchery.js` | Node entry (loads the logic parts in page order) |
 | `ui/art.js` | Icons, dice, beasts, keepers, map bits, decorations (from the static mock) |
 | `ui/core.js` | State `HatchUI`, saves (`og.piphatchery.v1`, `.settings.v1`, `.best.v1`), undo, the strip, panels, tabs, dots |
 | `ui/dice.js`, `park.js`, `lab.js`, `crew.js`, `score.js` | One panel each |
 | `ui/day.js` | Park day steps |
 | `ui/setup.js`, `host.js`, `main.js` | Home, setup, goals, hand; the host board; wiring and keys |
+| `ui/learn.js`, `css/learn.css` | Learn to play: the first-open offer (`og.piphatchery.learn.v1`), the step bubble and ring; replay from How to play and the menu. Never saved, never counted |
 | `ui/fx.js` | Dice tumble, pops, hatch wobble, ink-in, tour trace, danger shake, confetti; off with Effects or reduced motion |
 | `css/base.css`, `panels.css`, `park.css`, `end.css` | Page, panels, map, final |
 
