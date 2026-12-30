@@ -222,7 +222,8 @@ function check(ok, msg) {
   for (const g of DAILY) {
     await page.goto(BASE + g.url + '?daily');
     try {
-      await page.waitForSelector('#daily-tag:not([hidden])', { timeout: 5000 });
+      // 10 s: a loaded build machine can take over 5 s to open a big daily page (anglehunt, night batch 2026-12-30).
+      await page.waitForSelector('#daily-tag:not([hidden])', { timeout: 10000 });
       opened++;
     } catch (e) { console.log('  no Daily tag on ' + g.id); }
     check(!page.url().includes('daily'), `${g.id}: ?daily is dropped from the address`);
