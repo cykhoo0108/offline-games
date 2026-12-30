@@ -30,6 +30,7 @@
     screen = name;
     ['home', 'play', 'map', 'how'].forEach(function (n) { $('v-' + n).hidden = n !== name; });
     if (name === 'map' || name === 'how') { if (window.OGBack) OGBack.set(function () { show(backTo); }); }
+    else if (name === 'play') { if (window.OGBack) OGBack.set(leavePlay); }   // the maze: saved, to the home (Continue)
     else if (window.OGBack) OGBack.clear();
     if (name === 'home') home();
     if (name === 'play') { layout(); paint(); }
@@ -37,6 +38,7 @@
     window.scrollTo(0, 0);
     doodles();
   }
+  function leavePlay() { $('end').classList.remove('show'); save(); show('home'); }   // a maze won or lost: its end panel closes too
   function home() {
     var s = loadSave();
     $('b-cont').hidden = !(s && s.phase !== 'won');
