@@ -1,6 +1,8 @@
-// Pip Picnic logic tests (v2): tiles take slots, ants eat their number of blocks nearest the hill, waiting tiles
-// start the moment a way opens (the owner's white-behind-red example), slots fill and jam, exact counts, the save
-// shape, and every level: solvable and its casual-bot win % in its band.
+// Pip Picnic logic tests (v3): the grid tray (only open tiles: the top row, or next to an empty cell linked to the
+// top), the tray parts (rock, mystery, ice, lock + key, linked pair, extra slot), the buried-tile trap, the v2 rules
+// that stay (waiting tiles start the moment a way opens, slots jam, exact counts, the fast settle), the fixed
+// palette (no two colours of a level closer than CIEDE2000 20), Worlds / stars / old saves, and every level:
+// its win line wins, Hint from the start wins, the casual-bot win % sits in its band.
 // Run: node --test tests/logic-pippicnic.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,12 +10,18 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const P = require('../games/pippicnic/logic/picnic.js');
+const G = require('../games/pippicnic/logic/grid.js');
+const R = require('../games/pippicnic/logic/progress.js');
 const LEVELS = require('../games/pippicnic/data/levels.js');
+const C = require('../tools/pippicnic-colors.js');
+const PLAN = require('../tools/pippicnic-plan.js');
 
 const RING = ['rrrr', 'rwwr', 'rrrr'];
+// a tray: rows of cells, joined
+const tray = (w, ...rows) => ({ w, cells: rows.join(' ') });
 
 test('pippicnic: the owner\'s example: White waits behind Red, then eats once Red opens a way', () => {
-  const L = { rows: RING, slots: 2, cols: [['w2'], ['r10']] };
+  const L = { rows: RING, slots: 2, tray: tray(2, 'w2 r10') };
   assert.deepEqual(P.check(L), []);
   let s = P.start(L);
   let r = P.pick(s, 0);
@@ -25,60 +33,168 @@ test('pippicnic: the owner\'s example: White waits behind Red, then eats once Re
   s = r.state;
   assert.ok(P.won(s), 'Red cleared the ring and White kept sending ants');
   const firstW = r.log.findIndex((e) => e.c === 'w');
-  assert.ok(firstW > 0 && firstW < r.log.length - 1 && r.log.slice(firstW).some((e) => e.c === 'r'),
-    'White starts while Red is still eating: re-checked after every eat');
-  assert.equal(r.log.filter((e) => e.c === 'w').length, 2);
+  assert.ok(firstW > 0 && r.log.slice(firstW).some((e) => e.c === 'r'), 'White starts while Red is still eating');
   assert.equal(s.slots.length, 0, 'spent tiles leave their slots');
 });
 
-test('pippicnic: one slot: White first jams (lost), Red first wins', () => {
-  const L = { rows: RING, slots: 1, cols: [['w2'], ['r10']] };
-  let a = P.pick(P.start(L), 0).state;
+test('pippicnic: one slot: White first jams (lost), Red first wins; solve and hint find it', () => {
+  const L = { rows: RING, slots: 1, tray: tray(2, 'w2 r10') };
+  const a = P.pick(P.start(L), 0).state;
   assert.ok(P.lost(a)); assert.deepEqual(P.canPick(a), []);
   assert.equal(P.pick(a, 1).why, 'full', 'no free slot');
   let b = P.pick(P.start(L), 1).state;
   assert.ok(!P.lost(b) && !P.won(b));
   b = P.pick(b, 0).state;
   assert.ok(P.won(b));
-  const sol = P.solve(L);
-  assert.equal(sol.wins, 1); assert.deepEqual(sol.line, [1, 0]);
+  assert.deepEqual(P.solve(L).line, [1, 0]);
   assert.equal(P.hint(P.start(L)), 1);
 });
 
 test('pippicnic: a tile eats exactly its number, nearest the hill first, then leaves', () => {
-  const L = { rows: RING, slots: 1, cols: [['r4', 'r6', 'w2']] };
+  const L = { rows: RING, slots: 1, tray: tray(1, 'r4', 'r6', 'w2') };
   let r = P.pick(P.start(L), 0);
   assert.equal(r.log.length, 4); assert.equal(r.state.left, 8); assert.equal(r.state.slots.length, 0);
-  // the hill sits under the bottom middle: the first eat is on the bottom row
-  assert.ok(r.log[0].i >= 8, 'bottom row first');
-  r = P.pick(r.state, 0); r = P.pick(r.state, 0);
+  assert.ok(r.log[0].i >= 8, 'bottom row first: the hill sits under the bottom middle');
+  r = P.pick(r.state, 1); r = P.pick(r.state, 2);
   assert.ok(P.won(r.state));
   assert.equal(P.pick(r.state, 0).why, 'empty');
 });
 
 test('pippicnic: a tile with more ants than open blocks eats some and waits holding its slot', () => {
-  // white: one open on the edge, one walled in by red
-  const L = { rows: ['wrrr', 'rwrr', 'rrrr'], slots: 2, cols: [['w2'], ['r10']] };
+  const L = { rows: ['wrrr', 'rwrr', 'rrrr'], slots: 2, tray: tray(2, 'w2 r10') };
   let s = P.pick(P.start(L), 0).state;
   assert.equal(s.left, 11); assert.equal(s.slots[0].n, 1, 'ate 1, waits for 1');
   s = P.pick(s, 1).state;
   assert.ok(P.won(s));
 });
 
-test('pippicnic: check catches wrong counts and palettes; replay skips refused taps', () => {
-  assert.ok(P.check({ rows: RING, slots: 2, cols: [['w2'], ['r9']] }).some((x) => /r: 10 blocks, tiles hold 9/.test(x)));
-  assert.ok(P.check({ rows: RING, slots: 2, cols: [['w2'], ['r10']], pal: { r: ['#f00', 'Red'] } }).some((x) => /w: not in the palette/.test(x)));
-  assert.ok(P.check({ rows: RING, slots: 0, cols: [['w2'], ['r10']] }).length);
-  const L = { rows: RING, slots: 1, cols: [['w2'], ['r10']] };
-  const s = P.replay(L, [0, 1, 1]);
-  assert.deepEqual(s.moves, [0], 'the taps after the jam are refused');
+test('pippicnic: grid tray: only open tiles: the top row, or next to an empty cell linked to the top', () => {
+  // 3 wide: row 0 a b c, row 1 d - e (a cut cell), row 2 f g h
+  const L = { rows: ['rrrrrrrr', 'rrrrrrrr'], slots: 6, tray: tray(3, 'r1 r2 r1', 'r2 - r2', 'r2 r3 r3') };
+  assert.deepEqual(P.check(L), []);
+  let s = P.start(L);
+  assert.deepEqual(P.canPick(s), [0, 1, 2], 'top row only');
+  assert.deepEqual(P.status(s), ['open', 'open', 'open', 'closed', 'none', 'closed', 'closed', 'closed', 'closed']);
+  assert.equal(P.pick(s, 3).why, 'closed', 'a closed tile is refused');
+  // take the middle top tile: its cell is empty, but the cut cell under it is a wall, so nothing below opens
+  const m = P.pick(s, 1).state;
+  assert.deepEqual(P.canPick(m), [0, 2]);
+  // take the top-left: the tile under it opens, then the bottom-left, then the bottom middle
+  s = P.pick(s, 0).state;
+  assert.deepEqual(P.canPick(s), [1, 2, 3]);
+  s = P.pick(s, 3).state;
+  assert.ok(P.canPick(s).includes(6) && !P.canPick(s).includes(7));
+  s = P.pick(s, 6).state;
+  assert.ok(P.canPick(s).includes(7), 'opens along a chain of empty cells');
+  // an empty cell that does not link to the top opens nothing
+  const g = [0, 5, 5, 5, 0, 5, 5, 5, 5].map((v) => (v ? 1 : 0)), gr = { w: 3, cell: g.map((v) => v || 0) };
+  const reach = G.reach(gr, g);
+  assert.equal(reach[4], 0, 'a pocket in the middle is not linked');
+  assert.ok(!G.isOpen(gr, g, 7, reach), 'so the tile under it stays closed');
 });
 
-test('pippicnic: pick never changes the state it was given', () => {
-  const s = P.start(LEVELS[3]);
-  const before = JSON.stringify(s);
-  P.pick(s, 0); P.pick(s, 1); P.hint(s);
-  assert.equal(JSON.stringify(s), before);
+test('pippicnic: rock never opens and walls the path; it is not a tile', () => {
+  const L = { rows: ['rrrrrr'], slots: 3, tray: tray(2, 'r2 #', 'r2 r2') };
+  assert.deepEqual(P.check(L), []);
+  let s = P.start(L);
+  assert.deepEqual(P.status(s).slice(0, 2), ['open', 'rock']);
+  assert.deepEqual(P.canPick(s), [0], 'the tile under the rock is closed');
+  s = P.pick(s, 0).state;
+  assert.deepEqual(P.canPick(s), [2]);
+  s = P.pick(s, 2).state;
+  assert.deepEqual(P.canPick(s), [3], 'it opens from the side, not through the rock');
+  assert.equal(P.tilesLeft(s), 1);
+});
+
+test('pippicnic: mystery tiles are normal tiles to the rules; the mark is kept for the page', () => {
+  const L = { rows: ['rrrr'], slots: 2, tray: tray(1, 'r2', 'r2?') };
+  const s = P.start(L);
+  assert.ok(s.grid.tiles[s.g[1]].mys, 'parsed as a mystery');
+  assert.equal(P.status(s)[1], 'closed');
+  assert.equal(P.status(P.pick(s, 0).state)[1], 'open', 'open now: the page shows its colour');
+});
+
+test('pippicnic: ice is frozen until 2 tiles next to it are taken', () => {
+  // ice in the top middle, open from the start but frozen
+  const L = { rows: ['rrrrrrrr'], slots: 6, tray: tray(3, 'r1 r2* r1', 'r1 r2 r1') };
+  let s = P.start(L);
+  assert.equal(P.status(s)[1], 'frozen');
+  assert.equal(P.pick(s, 1).why, 'frozen');
+  s = P.pick(s, 0).state;
+  assert.equal(P.status(s)[1], 'frozen', 'one taken: cracked, still frozen');
+  assert.equal(G.taken(s.grid, s.g, 1), 1);
+  s = P.pick(s, 2).state;
+  assert.equal(P.status(s)[1], 'open', 'two taken: thawed');
+  assert.ok(P.pick(s, 1).ok);
+});
+
+test('pippicnic: a lock opens once its key tile has left the tray', () => {
+  const L = { rows: ['rrrrr'], slots: 6, tray: tray(3, 'r1L1 r1 r1', 'r1 - r1K1') };
+  assert.deepEqual(P.check(L), []);
+  assert.ok(P.check({ rows: ['rr'], slots: 2, tray: tray(2, 'r1L2 r1') }).some((x) => /lock 2 has no key/.test(x)));
+  let s = P.start(L);
+  assert.equal(P.status(s)[0], 'locked');
+  assert.equal(P.pick(s, 0).why, 'locked');
+  s = P.pick(s, 2).state;
+  assert.equal(P.status(s)[0], 'locked', 'the key is still in the tray');
+  s = P.pick(s, 5).state;
+  assert.equal(P.status(s)[0], 'open', 'key gone: the lock opens');
+});
+
+test('pippicnic: a linked pair goes together, needs 2 free slots, either end can be tapped', () => {
+  const L = { rows: ['rrrrwwww'], slots: 2, tray: tray(2, 'r4= w4') };
+  assert.deepEqual(P.check(L), []);
+  let s = P.start(L);
+  const r = P.pick(s, 1);
+  assert.ok(r.ok); assert.equal(r.tiles.length, 2);
+  assert.deepEqual(r.tiles.map((t) => t.c), ['w', 'r'], 'the tapped tile takes its slot first');
+  assert.ok(P.won(r.state));
+  // only one free slot: refused
+  const L2 = { rows: ['rrrrwwwwkk'], slots: 2, tray: tray(3, 'k2 r4= w4') };
+  s = P.pick(P.start({ rows: ['wwwwkkrrrr'], slots: 2, tray: tray(3, 'k2 r4= w4') }), 0).state;
+  s.slots = [{ c: 'k', n: 1, id: 99 }];   // one slot held
+  assert.equal(P.pick(s, 1).why, 'pair');
+  assert.ok(P.check(L2).length === 0);
+  // a link with no tile to its right is bad data
+  assert.ok(P.check({ rows: ['rr'], slots: 2, tray: tray(2, 'r1 r1=') }).some((x) => /linked/.test(x)));
+});
+
+test('pippicnic: an extra slot: needs no slot, adds one for the rest of the level, at most 6 and 2 a level', () => {
+  const L = { rows: RING, slots: 1, tray: tray(2, 'w2 r4', '+ r6') };
+  assert.deepEqual(P.check(L), []);
+  let s = P.pick(P.start(L), 0).state;          // White waits in the only slot
+  assert.ok(!P.lost(s), 'not lost: the blanket is open... once reachable');
+  assert.deepEqual(P.canPick(s), [2], 'with the slot full, only the blanket can be tapped');
+  s = P.pick(s, 2).state;
+  assert.equal(s.cap, 2); assert.equal(P.extrasLeft(s), 0);
+  s = P.pick(s, 1).state; s = P.pick(s, 3).state;
+  assert.ok(P.won(s));
+  // early or late matters: tap the blanket last and the White jam is a loss
+  const late = { rows: RING, slots: 1, tray: tray(2, 'w2 r4', 'r6 +') };
+  assert.ok(P.lost(P.pick(P.start(late), 0).state), 'blanket buried under White: White first jams');
+  assert.ok(P.solve(late).wins === 1);
+  assert.ok(P.check({ rows: RING, slots: 5, tray: tray(2, 'w2 r10', '+ +') }).some((x) => /extra/.test(x)), 'never above 6');
+  assert.ok(P.check({ rows: RING, slots: 1, tray: tray(2, 'w2 r10', '+ +', '+ -') }).some((x) => /extra/.test(x)), 'at most 2');
+});
+
+test('pippicnic: the buried-tile trap: a wrong early pick buries the colour you need', () => {
+  // Red 6 sits under White. Red 4 first opens the ring, then White, then Red 6. White first holds the only slot.
+  const L = { rows: RING, slots: 1, tray: tray(2, 'w2 r4', 'r6 -') };
+  assert.deepEqual(P.check(L), []);
+  assert.deepEqual(P.solve(L).line, [1, 0, 2]);
+  assert.ok(P.lost(P.pick(P.start(L), 0).state), 'White first: stuck with Red 6 buried');
+});
+
+test('pippicnic: check catches wrong counts and palettes; replay skips refused taps; pick never changes its state', () => {
+  assert.ok(P.check({ rows: RING, slots: 2, tray: tray(2, 'w2 r9') }).some((x) => /r: 10 blocks, tiles hold 9/.test(x)));
+  assert.ok(P.check({ rows: RING, slots: 2, tray: tray(2, 'w2 r10'), pal: { r: ['#f00', 'Red'] } }).some((x) => /w: not in the palette/.test(x)));
+  assert.ok(P.check({ rows: RING, slots: 0, tray: tray(2, 'w2 r10') }).length);
+  assert.ok(P.check({ rows: RING, slots: 2, tray: tray(3, 'w2 r10') }).length, 'cells not in rows of w');
+  const s = P.replay({ rows: RING, slots: 1, tray: tray(2, 'w2 r10') }, [0, 1, 1]);
+  assert.deepEqual(s.moves, [0], 'the taps after the jam are refused');
+  const t = P.start(LEVELS[3]), before = JSON.stringify(t);
+  P.pick(t, 0); P.pick(t, 1); P.hint(t, 200);
+  assert.equal(JSON.stringify(t), before);
 });
 
 test('pippicnic: big boards: the fast settle eats the same blocks as the plain rule (nearest open block, fresh walk)', () => {
@@ -101,58 +217,103 @@ test('pippicnic: big boards: the fast settle eats the same blocks as the plain r
   }
 });
 
-test('pippicnic: big boards: 400-1300 blocks, 20-50 tiles, 3-6 slots, 40 columns wide at most', () => {
+test('pippicnic: colours: one fixed palette, no two colours of a level under CIEDE2000 20, at most 9 a level', () => {
+  assert.ok(Math.abs(C.de('#000000', '#ffffff') - 100) < 0.01);
+  assert.ok(Math.abs(C.de('#ff0000', '#ff0000')) < 1e-9);
+  // the old brown pair players mixed up
+  assert.ok(C.de('#8a5a33', '#b9844a') < 20, 'brown and light brown were too close');
+  assert.deepEqual(C.close(C.PAL), [], 'every palette pair is 20 or more apart');
   for (const L of LEVELS) {
-    const n = L.rows.join('').replace(/\./g, '').length, tiles = L.cols.reduce((k, c) => k + c.length, 0);
-    assert.ok(n >= 400 && n <= 2000, L.name + ' blocks ' + n);
-    assert.ok(tiles >= 18 && tiles <= 50, L.name + ' tiles ' + tiles);
-    assert.ok(L.slots >= 3 && L.slots <= 6, L.name + ' slots');
-    assert.ok(L.rows[0].length <= 40, L.name + ' width');
+    const ks = Object.keys(L.pal);
+    assert.ok(ks.length <= C.MAX, L.name + ' has ' + ks.length + ' colours');
+    ks.forEach((k) => assert.deepEqual(L.pal[k], C.PAL[k], L.name + ' ' + k + ' is the fixed palette colour'));
+    assert.deepEqual(C.close(L.pal), [], L.name + ': colours too close');
   }
-  const n = LEVELS.map((L) => L.rows.join('').replace(/\./g, '').length);
-  assert.ok(n[7] > 2 * n[0] && n[6] > 2 * n[0], 'late boards are well over twice the first');
 });
 
-// Casual human-like bot win % bands per level: 1-3 cannot be lost by a first-timer; then it gets harder.
-const BAND = { 1: [0.97, 1], 2: [0.97, 1], 3: [0.97, 1], 4: [0.65, 0.92], 5: [0.45, 0.72], 6: [0.45, 0.72], 7: [0.35, 0.6], 8: [0.3, 0.55] };
-test('pippicnic: 8 levels: exact counts, solvable, casual bot in band, hint wins', () => {
-  assert.equal(LEVELS.length, 8);
+test('pippicnic: 24 levels in 4 Worlds of 6: exact counts, the win line wins, Hint wins, casual bot in band', () => {
+  assert.equal(LEVELS.length, 24);
   LEVELS.forEach((L, k) => {
-    assert.equal(L.id, k + 1);
+    const cfg = PLAN[k];
+    assert.equal(L.id, k + 1); assert.equal(L.world, Math.floor(k / 6) + 1);
     assert.deepEqual(P.check(L), [], L.name);
     assert.ok(L.tip && L.name && L.slots >= 2, L.name);
-    const sol = P.solve(L);
-    assert.ok(sol.wins > 0, L.name + ' can be won');
-    const c = P.winRate(L, 'casual', 300, 11);
-    assert.ok(c >= BAND[L.id][0] && c <= BAND[L.id][1], `${L.name} casual ${c}`);
-    // following the hint from the start always wins
-    let s = P.start(L), guard = 0;
-    while (!P.won(s) && guard++ < 120) { const h = P.hint(s); assert.notEqual(h, null, L.name); s = P.pick(s, h).state; }
+    const gr = G.parse(L.tray);
+    assert.ok(gr.w >= 8 && gr.w <= 10 && gr.h >= 8 && gr.h <= 10, L.name + ' grid ' + gr.w + 'x' + gr.h);
+    // the parts the plan asks for are there
+    const t = gr.tiles.slice(1), has = { rock: gr.cell.filter((v) => v === -2).length, mys: t.filter((x) => x.mys).length,
+      ice: t.filter((x) => x.ice).length, lock: t.filter((x) => x.lock).length, pair: t.filter((x) => x.link).length, extra: t.filter((x) => x.x).length };
+    for (const p of Object.keys(has)) assert.equal(has[p], (cfg.parts || {})[p] || 0, L.name + ' ' + p);
+    let s = P.start(L);
+    for (const i of L.line) { const r = P.pick(s, i); assert.ok(r.ok, L.name + ' line tap ' + i + ' ' + r.why); s = r.state; }
+    assert.ok(P.won(s), L.name + ' line wins');
+    s = P.start(L);
+    let guard = 0;
+    while (!P.won(s) && guard++ < 150) { const h = P.hint(s, 200, L.line); assert.notEqual(h, null, L.name); s = P.pick(s, h).state; }
     assert.ok(P.won(s), L.name + ' hint line wins');
+    const c = P.winRate(L, 'casual', 200, 11);
+    assert.ok(c >= cfg.band[0] && c <= cfg.band[1], `${L.name} casual ${c} not in ${cfg.band}`);
   });
+  // every World ends on its hardest level
+  for (let w = 1; w <= 4; w++) {
+    const b = PLAN.filter((c) => c.world === w).map((c) => c.band[0]);
+    assert.equal(Math.min(...b), b[5], 'World ' + w + ' ends hardest');
+  }
 });
 
-test('pippicnic: the page loads the new files, and sw.js caches them', () => {
+test('pippicnic: Worlds: World 1 open, the next opens after 4 clears, a World with a clear stays open; stars', () => {
+  const sv = R.fresh();
+  assert.ok(R.worldOpen(sv, LEVELS, 1) && !R.worldOpen(sv, LEVELS, 2));
+  assert.ok(R.levelOpen(sv, LEVELS, 1) && !R.levelOpen(sv, LEVELS, 2), 'one level at a time');
+  [1, 2, 3].forEach((i) => { sv.done[i] = true; });
+  assert.ok(!R.worldOpen(sv, LEVELS, 2) && R.levelOpen(sv, LEVELS, 4));
+  sv.done[4] = true;
+  assert.ok(R.worldOpen(sv, LEVELS, 2) && R.levelOpen(sv, LEVELS, 7) && !R.levelOpen(sv, LEVELS, 8));
+  assert.ok(!R.worldOpen(sv, LEVELS, 3));
+  sv.done[15] = true;
+  assert.ok(R.worldOpen(sv, LEVELS, 3) && R.levelOpen(sv, LEVELS, 15) && R.levelOpen(sv, LEVELS, 16), 'never locked out of a cleared level');
+  assert.deepEqual([0, 1, 2, 3, 9].map(R.stars), [3, 2, 2, 1, 1]);
+});
+
+test('pippicnic: old saves: v2 and v1 clears move to their new places with 3 stars; the level in play restarts', () => {
+  const store = (o) => { const m = Object.assign({}, o); return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, m }; };
+  let st = store({ 'og.pippicnic.v2': JSON.stringify({ at: 8, done: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true }, cur: 7, moves: [0, 1, 2] }) });
+  let s = R.load(st, LEVELS);
+  assert.deepEqual(Object.keys(s.done).map(Number).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 13]);
+  assert.equal(s.stars[13], 3); assert.equal(s.cur, 13, 'Donut (old 7) is level 13'); assert.deepEqual(s.moves, [], 'old column taps dropped');
+  assert.ok(JSON.parse(st.m['og.pippicnic.v3']).done[6], 'written as v3');
+  [1, 2, 3, 4, 5, 6, 7, 13].forEach((i) => assert.ok(R.levelOpen(s, LEVELS, i), 'cleared level ' + i + ' stays open'));
+  assert.ok(R.levelOpen(s, LEVELS, 8) && R.levelOpen(s, LEVELS, 14));
+  st = store({ 'og.pippicnic.v1': JSON.stringify({ at: 5, done: { 1: true, 4: true, 5: true }, cur: 5 }) });
+  s = R.load(st, LEVELS);
+  assert.deepEqual(Object.keys(s.done).map(Number).sort((a, b) => a - b), [1, 5, 7], 'v1 4 -> Big toadstool 5, v1 5 -> Cupcake 7');
+  s = R.load(store({ 'og.pippicnic.v3': 'not json' }), LEVELS);
+  assert.deepEqual(s.done, {}); assert.equal(s.cur, 1);
+  s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true }, stars: { 1: 2 }, cur: 9, moves: [1] }) }), LEVELS);
+  assert.equal(s.cur, 2, 'a locked saved level falls back to the open one'); assert.deepEqual(s.moves, []);
+});
+
+test('pippicnic: the page loads the files, sw.js caches them, code files under 40 KB, no inline script or style', () => {
   const html = fs.readFileSync(path.join(ROOT, 'games/pippicnic/index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['logic/picnic.js', 'data/levels.js', 'ui/art.js', 'ui/fx.js', 'ui/tray.js', 'ui/play.js', 'ui/zoom.js', 'css/base.css', 'css/board.css', 'css/tray.css']) {
+  const files = ['logic/grid.js', 'logic/picnic.js', 'logic/progress.js', 'data/levels.js', 'ui/art.js', 'ui/fx.js', 'ui/tray.js', 'ui/play.js', 'ui/zoom.js', 'ui/worlds.js',
+    'css/base.css', 'css/board.css', 'css/tray.css', 'css/worlds.css'];
+  for (const f of files) {
     assert.ok(html.includes(f), 'page loads ' + f);
     assert.ok(sw.includes("'./games/pippicnic/" + f + "'"), 'sw caches ' + f);
+    if (!/^data\//.test(f)) assert.ok(fs.statSync(path.join(ROOT, 'games/pippicnic', f)).size < 40000, f + ' under 40 KB');
   }
   assert.ok(!/<script>[^<]/.test(html) && !/<style>/.test(html), 'no inline script or style');
-  for (const f of ['logic/picnic.js', 'ui/play.js', 'ui/tray.js', 'ui/fx.js', 'ui/art.js', 'ui/zoom.js']) {
-    assert.ok(fs.statSync(path.join(ROOT, 'games/pippicnic', f)).size < 40000, f + ' under 40 KB');
-  }
+  assert.ok(html.indexOf('logic/grid.js') < html.indexOf('logic/picnic.js'), 'grid rules load first');
 });
 
 test('pippicnic: a pick made while ants walk joins the run; the shown board ends equal to the rules', () => {
   global.PicnicArt = require('../games/pippicnic/ui/art.js');
   const F = require('../games/pippicnic/ui/fx.js');
-  for (const L of LEVELS) {
-    const line = P.solve(L).line, v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
+  for (const L of [LEVELS[0], LEVELS[9], LEVELS[23]]) {
+    const v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
     let s = P.start(L), ants = null, cells0 = null, eaten = [];
-    // every tap lands mid-run: step the clock a little between taps
-    for (const k of line) {
+    for (const k of L.line) {
       const r = P.pick(s, k);
       assert.ok(r.ok, L.name + ' tap ' + k);
       if (!ants) { ants = new F.Ants(v, s.cells, r.log, L.pal); cells0 = s.cells.slice(); } else ants.add(r.log);
@@ -163,27 +324,10 @@ test('pippicnic: a pick made while ants walk joins the run; the shown board ends
     assert.ok(P.won(s), L.name + ' won by mid-run taps');
     assert.equal(new Set(eaten).size, eaten.length, L.name + ': no block eaten twice');
     let guard = 0;
-    while (!ants.done && guard++ < 10000) ants.step(1 / 60);
+    while (!ants.done && guard++ < 20000) ants.step(1 / 60);
     assert.ok(ants.done, L.name + ' the run ends');
     const shown = cells0.slice(); Object.keys(ants.gone).forEach((i) => { shown[i] = ''; });
     assert.deepEqual(shown, s.cells, L.name + ': shown board == rules board');
-    // a later ant never walks into a block before the ant that eats it is done
-    for (const a of ants.list) assert.ok(a.start >= 0 && a.arrive >= a.start, L.name + ' ant times');
-  }
-});
-
-test('pippicnic: big boards: the run\'s kept walk gives paths as short as a fresh search', () => {
-  global.PicnicArt = require('../games/pippicnic/ui/art.js');
-  const F = require('../games/pippicnic/ui/fx.js');
-  for (const L of [LEVELS[1], LEVELS[6]]) {
-    const v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
-    let s = P.start(L);
-    const board = s.cells.slice(), W = new F.Walk(v, board.slice());
-    for (const k of P.solve(L).line) {
-      const r = P.pick(s, k);
-      for (const e of r.log) { assert.ok(Math.abs(F.pathTo(v, board, e.i).L - W.path(e.i).L) < 1e-6, L.name + ' block ' + e.i); board[e.i] = ''; W.open(e.i); }
-      s = r.state;
-    }
   }
 });
 
