@@ -1,7 +1,7 @@
 // Spot the Difference UI: the two pictures (SpotDiffArt.panelSVG), taps, Hint, the clock with
 // penalties, pause (hides the pictures), themes in order + codes (?p=park-0123) + Daily (?daily),
 // stars, and the save og.spotdiff.v1 (SpotDiff.readSave; a game in progress reopens paused).
-// Puzzles: a theme in one look, 12 fixed pictures (SpotDiff.progress); the list is in spotdiff-list.js.
+// Puzzles: a theme in one look, 8 fixed pictures (SpotDiff.progress); the list is in spotdiff-list.js.
 (function () {
   'use strict';
   var KEY = 'og.spotdiff.v1';
@@ -28,7 +28,7 @@
   function stopClock() { if (runFrom) { elapsed += now() - runFrom; runFrom = 0; } }
   function mmss(ms) { var t = Math.floor(ms / 1000), m = Math.floor(t / 60), s = t % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
   function today() { return S.dayKey(new Date()); }
-  // "Park 5/12" for a puzzle picture, "Park 815" for any other seed (a code).
+  // "Park 5/8" for a puzzle picture, "Park 815" for any other seed (a code).
   function picNo(l) { return S.pictureNo(l); }
   function label(l) { var n = picNo(l); return S.THEMES[l.theme].label + ' ' + (n ? n + '/' + S.PER_PUZZLE : l.seed); }
   function name() { return day ? 'Daily' : label(lv); }
@@ -58,7 +58,7 @@
     draw();
     setMode('ready');
   }
-  // A puzzle's picture n (1-12), or its first picture not cleared (picture 1 when all are).
+  // A puzzle's picture n (1-8), or its first picture not cleared (picture 1 when all are).
   function playPuzzle(id, n) {
     var p = S.parsePid(id), seeds = S.puzzleSeeds(id);
     if (!p || !seeds) return;

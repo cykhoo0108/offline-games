@@ -1,5 +1,5 @@
-// Spot the Difference: the Pictures list. A row of look chips, the current puzzle's 12 pictures (numbered
-// cells with stars, tap to play one), and the chosen look's 16 puzzles (name, n/12, a done tick).
+// Spot the Difference: the Pictures list. A row of look chips, the current puzzle's 8 pictures (numbered
+// cells with stars, tap to play one), and the chosen look's 16 puzzles (name, n/8, a done tick).
 // SpotDiffList.build(host, { sv, tab, cur: puzzle id, curPic: picture no, onTab, onPuzzle, onPicture }).
 (function (root) {
   'use strict';
@@ -52,7 +52,7 @@
       var sm = el('small', null, pr.done + '/' + S.PER_PUZZLE + (p.look === S.THEMES[p.theme].style ? ' \u00b7 its own look' : ''));
       b.appendChild(sm);
       if (pr.done === S.PER_PUZZLE) b.appendChild(el('span', 'tick', '\u2713'));
-      b.setAttribute('aria-label', title(id) + ', ' + pr.done + ' of 12 cleared' + (pr.done === S.PER_PUZZLE ? ', done' : ''));
+      b.setAttribute('aria-label', title(id) + ', ' + pr.done + ' of ' + S.PER_PUZZLE + ' cleared' + (pr.done === S.PER_PUZZLE ? ', done' : ''));
       b.addEventListener('click', function () { o.onPuzzle(id); });
       gr.appendChild(b);
     });

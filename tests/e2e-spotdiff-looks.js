@@ -1,7 +1,7 @@
 // Browser test for Spot the Difference looks and puzzles. Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-spotdiff-looks.js [--all] [--json out.json] [--skip]
 // --skip adds the pictures that fail to tools/spotdiff-skip.json (then run node tools/spotdiff-puzzles.js again).
-// Every puzzle picture (16 themes x 7 looks x 12; without --all: pictures 1, 6 and 12 of each) is drawn as
+// Every puzzle picture (16 themes x 7 looks x 8; without --all: pictures 1, 4 and 8 of each) is drawn as
 // both pictures without circles, turned into pixels (400 x 300), and compared: each difference must change
 // enough pixels inside its own box (a moved thing: in its old and its new place), and nothing outside the
 // circles may change. This is the fairness check that every change kind shows in every look.
@@ -40,8 +40,8 @@ function check(ok, msg) {
   const jobs = [];
   for (const t of S.THEME_LIST) for (const look of S.LOOK_LIST) {
     const seeds = S.puzzleSeeds(S.pid(t, look));
-    check(seeds && seeds.length === 12 && new Set(seeds).size === 12, S.pid(t, look) + ': 12 pictures');
-    (ALL ? seeds : [seeds[0], seeds[5], seeds[11]]).forEach((sd) => jobs.push([t, sd, look]));
+    check(seeds && seeds.length === S.PER_PUZZLE && new Set(seeds).size === S.PER_PUZZLE, S.pid(t, look) + ': ' + S.PER_PUZZLE + ' pictures');
+    (ALL ? seeds : [seeds[0], seeds[3], seeds[7]]).forEach((sd) => jobs.push([t, sd, look]));
   }
   const t0 = Date.now();
   const res = await page.evaluate(async ({ jobs, css, defs }) => {

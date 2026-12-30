@@ -327,9 +327,9 @@
     return { theme: t, seed: n, look: look, code: code(t, n, look) };
   }
 
-  // ---- puzzles: one theme in one look, 12 fixed pictures (spotdiff-puzzles.js) ----
+  // ---- puzzles: one theme in one look, 8 fixed pictures (spotdiff-puzzles.js) ----
   // A puzzle id is "<theme>-<look>". Its pictures are cleared when their codes are in save.best.
-  var PER_PUZZLE = 12;
+  var PER_PUZZLE = 8;
   function pid(theme, look) { return theme + '-' + (look || THEMES[theme].style); }
   function puzzleSeeds(id) { return PZ.SEEDS[id] || null; }
   function puzzlesOf(look) {   // the puzzles in a look: the themes whose own look it is come first
@@ -340,7 +340,7 @@
     var m = /^([a-z]+)-([a-z]{2,3})$/.exec(String(id || ''));
     return m && THEMES[m[1]] && STYLES[m[2]] ? { theme: m[1], look: m[2] } : null;
   }
-  // { stars: [12 x 0-3], cleared: [12 x bool], done: n cleared, next: the first picture (1-12) not
+  // { stars: [8 x 0-3], cleared: [8 x bool], done: n cleared, next: the first picture (1-8) not
   // cleared, or 0 when all are }. Old saves: in a theme's own look, a seed below its old "next" (the
   // pictures it played through before puzzles) counts as cleared.
   function progress(sv, id) {
@@ -354,7 +354,7 @@
     });
     return out;
   }
-  // Which puzzle picture (1-12) a level is, or 0.
+  // Which puzzle picture (1-8) a level is, or 0.
   function pictureNo(level) {
     var seeds = puzzleSeeds(pid(level.theme, level.style));
     return seeds ? seeds.indexOf(level.seed) + 1 : 0;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Spot the Difference puzzles: writes games/spotdiff/spotdiff-puzzles.js, the 12 fixed pictures of each
+// Spot the Difference puzzles: writes games/spotdiff/spotdiff-puzzles.js, the 8 fixed pictures of each
 // puzzle (a theme in one look). Dev-only, not shipped. Run: node tools/spotdiff-puzzles.js
-// A theme in its own look keeps pictures 1-12 = seeds 1-12 (so old progress maps straight onto it).
+// A theme in its own look keeps pictures 1-8 = seeds 1-8 (so old progress maps straight onto it).
 // Any other look: seeds from a spot set by the puzzle's name, each kept only when it passes the checks
 // (at least 4 kinds of change, a new colour far enough apart in that look), then put in order so the set
 // starts easier (fewer differences, bigger ones first). tests/e2e-spotdiff-looks.js then checks the
@@ -50,8 +50,8 @@ for (const t of S.THEME_LIST) {
   }
 }
 const lines = Object.keys(out).map((k) => '    ' + JSON.stringify(k) + ': [' + out[k].join(', ') + ']');
-const src = '// Spot the Difference puzzles (data, written by tools/spotdiff-puzzles.js): the 12 seeds of each puzzle,\n' +
-  '// "<theme>-<look>", picture 1 first. A theme in its own look is seeds 1-12.\n' +
+const src = '// Spot the Difference puzzles (data, written by tools/spotdiff-puzzles.js): the 8 seeds of each puzzle,\n' +
+  '// "<theme>-<look>", picture 1 first. A theme in its own look is seeds 1-8.\n' +
   '(function (root) {\n  \'use strict\';\n  var P = { SEEDS: {\n' + lines.join(',\n') + '\n  } };\n' +
   '  if (typeof module !== \'undefined\' && module.exports) module.exports = P;\n  else root.SpotDiffPuzzles = P;\n})(this);\n';
 fs.writeFileSync(path.join(__dirname, '..', 'games', 'spotdiff', 'spotdiff-puzzles.js'), src);

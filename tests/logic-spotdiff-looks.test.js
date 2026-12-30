@@ -1,6 +1,6 @@
 // Spot the Difference looks and puzzles (v1.287.0): every theme draws in every look, the new looks keep
 // every change kind fair (new colours far apart, flips that show, sizes, moves), look codes, the 112
-// puzzles of 12 fixed pictures, progress, old saves, and the Daily look from 2027. The pixel check of
+// puzzles of 8 fixed pictures, progress, old saves, and the Daily look from 2027. The pixel check of
 // every puzzle picture is tests/e2e-spotdiff-looks.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -98,7 +98,7 @@ test('looks: every new look draws every theme, light colours written in, no Roug
   }
 });
 
-test('puzzles: 112 puzzles of 12 fixed pictures, own look = seeds 1-12 but for 2 skipped', () => {
+test('puzzles: 112 puzzles of 8 fixed pictures, own look = seeds 1-8 but for the skipped', () => {
   let n = 0;
   for (const look of S.LOOK_LIST) {
     const list = S.puzzlesOf(look);
@@ -110,7 +110,7 @@ test('puzzles: 112 puzzles of 12 fixed pictures, own look = seeds 1-12 but for 2
     for (const id of list) {
       const seeds = S.puzzleSeeds(id), p = S.parsePid(id);
       assert.equal(seeds.length, S.PER_PUZZLE, id);
-      assert.equal(new Set(seeds).size, 12, id + ' 12 different');
+      assert.equal(new Set(seeds).size, 8, id + ' 8 different');
       seeds.forEach((sd, i) => {
         const lv = S.makeLevel(p.theme, sd, p.look);
         assert.ok(lv && lv.diffs.length >= S.STYLES[p.look].diffs[0], id + ' ' + sd);
@@ -123,8 +123,8 @@ test('puzzles: 112 puzzles of 12 fixed pictures, own look = seeds 1-12 but for 2
   const skip = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'spotdiff-skip.json'), 'utf8'));
   for (const t of S.THEME_LIST) {
     const seeds = S.puzzleSeeds(S.pid(t)), want = [];
-    for (let sd = 1; want.length < 12; sd++) if (skip.indexOf(S.code(t, sd)) < 0) want.push(sd);
-    assert.deepEqual(seeds, want, t + ': seeds 1-12 minus the skipped ones');
+    for (let sd = 1; want.length < 8; sd++) if (skip.indexOf(S.code(t, sd)) < 0) want.push(sd);
+    assert.deepEqual(seeds, want, t + ': seeds 1-8 minus the skipped ones');
   }
   for (const id of Object.keys(require('../games/spotdiff/spotdiff-puzzles.js').SEEDS))
     for (const sd of S.puzzleSeeds(id)) { const p = S.parsePid(id); assert.ok(skip.indexOf(S.code(p.theme, sd, p.look)) < 0, id + ' skips hard pictures'); }
@@ -133,10 +133,10 @@ test('puzzles: 112 puzzles of 12 fixed pictures, own look = seeds 1-12 but for 2
   assert.equal(S.parsePid('moon-fl'), null);
 });
 
-test('puzzles: progress of 12, stars per picture, done mark', () => {
+test('puzzles: progress of 8, stars per picture, done mark', () => {
   const id = 'garden-bp', seeds = S.puzzleSeeds(id), sv = S.blankSave();
   let pr = S.progress(sv, id);
-  assert.deepEqual([pr.done, pr.next, pr.stars.length], [0, 1, 12]);
+  assert.deepEqual([pr.done, pr.next, pr.stars.length], [0, 1, 8]);
   for (let i = 0; i < 5; i++) {
     const lv = S.makeLevel('garden', seeds[i], 'bp');
     assert.equal(S.clear(sv, lv, lv.par * 1000 * (i === 0 ? 1.5 : 1)), i === 0 ? 2 : 3);
@@ -145,15 +145,15 @@ test('puzzles: progress of 12, stars per picture, done mark', () => {
   assert.deepEqual([pr.done, pr.next], [5, 6]);
   assert.deepEqual(pr.stars.slice(0, 6), [2, 3, 3, 3, 3, 0]);
   assert.equal(sv.next.garden, undefined, 'another look does not move the old theme counter');
-  const lv9 = S.makeLevel('garden', seeds[8], 'bp');
-  S.clear(sv, lv9, 1000);
+  const lv8 = S.makeLevel('garden', seeds[7], 'bp');
+  S.clear(sv, lv8, 1000);
   assert.equal(S.progress(sv, id).next, 6, 'next is the first one not cleared');
   for (const sd of seeds) S.clear(sv, S.makeLevel('garden', sd, 'bp'), 1000);
   pr = S.progress(sv, id);
-  assert.deepEqual([pr.done, pr.next], [12, 0], 'done');
+  assert.deepEqual([pr.done, pr.next], [8, 0], 'done');
   assert.equal(S.progress(sv, 'garden-ink').done, 0, 'own look is its own puzzle');
   const saved = S.readSave(JSON.stringify({ v: 1, best: sv.best, next: sv.next, days: {}, cur: null }));
-  assert.equal(S.progress(saved, id).done, 12, 'kept after save and load');
+  assert.equal(S.progress(saved, id).done, 8, 'kept after save and load');
 });
 
 test('puzzles: old saves map onto the own-look puzzle and never crash', () => {
@@ -165,7 +165,7 @@ test('puzzles: old saves map onto the own-look puzzle and never crash', () => {
   assert.deepEqual(park.stars.slice(0, 8), [3, 2, 0, 0, 1, 0, 0, 0]);
   assert.deepEqual(park.cleared.slice(0, 8), [true, true, true, true, true, true, true, false], 'seeds below the old next count');
   assert.deepEqual([park.done, park.next], [7, 8]);
-  assert.equal(S.progress(sv, 'beach-ht').done, 12, 'played past 12: done');
+  assert.equal(S.progress(sv, 'beach-ht').done, 8, 'played past 8: done');
   assert.equal(S.progress(sv, 'park-fl').done, 0, 'other looks start fresh');
   assert.equal(sv.best['park-0815'], 3, 'codes outside the set are kept');
   assert.equal(sv.cur.code, 'park-0008');
