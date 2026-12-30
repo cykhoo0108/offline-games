@@ -116,7 +116,7 @@
     tower: [
       ['Wall', ['Light Plate', { noplate: 1 }, 'No Heavy Plate curse.'],
         ['Bulwark', { blk: 1 }, 'The Tower Shield blocks 1 more.'], ['Spiked Wall', { thorns: 2, blk: 1 }, 'The Tower Shield gives Thorns +2 more and blocks 1 more.'],
-        ['Fortress', { keep: 1 }, 'A turn you use it: block left after the foe\u2019s move stays (6 at most).']],
+        ['Fortress', { keep: 1, keepMax: 14 }, 'A turn you use it: block left after the foe\u2019s move stays (14 at most).']],
       ['Counter', ['Shield Edge', { hit: 1 }, 'The Tower Shield also hits for 1.'],
         ['Grudge Wall', { ghalf: 1 }, 'It also hits for a quarter of your Grudge (you keep it).'], ['Low Wall', { lo: 1, blk: 2 }, 'The Tower Shield takes 1 lower (3\u20136, +: 2\u20136) and blocks 2 more.'],
         ['Twin Walls', { per: 1, perOff: 1, less: 5 }, 'Every other turn (turns 1, 3, 5...) the Tower Shield takes 2 dice; the 2nd blocks 5 less.']]

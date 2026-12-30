@@ -116,7 +116,7 @@
     // shot has barbs % to give the foe Corrode +1 (stacks, up to its cap). Each roll is its own, on the run's seed (wRoll).
     if (W(s, 'duck4') && v === 4 && wRoll(s, f) < W(s, 'duck4') / 100 && !f.evade) { f.evade = true; ev.push({ k: 'evade', side: true }); }
     if (W(s, 'barbs') && v <= 2 && wRoll(s, f) < W(s, 'barbs') / 100) { var bw0 = f.corrode || 0; f.corrode = Math.min(corCap(f), bw0 + 1); if (f.corrode > bw0) ev.push({ k: 'corrode', n: 1, total: f.corrode, barbs: true }); }
-    if (W(s, 'keep') && f.thorns != null) { f.hold = true; ev.push({ k: 'hold' }); }
+    if (W(s, 'keep') && f.thorns != null) { f.hold = true; f.holdCap = Math.max(f.holdCap || 0, W(s, 'keepMax') || D.GTUNE.holdMax); ev.push({ k: 'hold' }); }   // v1.299.0 keepMax: Fortress keeps up to this much (was GTUNE.holdMax 6)
     // ghalf: quarters of your Grudge (2: half, 1: a quarter), round down.
     var xh = W(s, 'hit') + (W(s, 'ghalf') ? Math.floor(grudgeUse(f) * W(s, 'ghalf') / 4) : 0);
     if (xh && f.hp > 0) ev.push({ k: 'dmg', n: hitFoe(f, xh) });
