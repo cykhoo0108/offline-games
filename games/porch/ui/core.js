@@ -70,12 +70,16 @@
     ui.$('title').textContent = v === 'journal' ? 'Journal' : v === 'how' ? 'How to play' : 'Pip Porch';
     ui.$('b-how').hidden = v === 'how';
     var B = root.OGBack;
-    if (B) { if (v === 'journal' || v === 'how') B.set(function () { ui.back(); }); else B.clear(); }
+    if (B) { if (v !== 'setup') B.set(function () { ui.back(); }); else B.clear(); }
     root.scrollTo(0, 0);
   };
-  // One level back from a deep screen: How to play goes to where it came from, the journal to setup.
+  // One level back from a deep screen: How to play goes to where it came from, a journal day's end to the journal,
+  // the rest to setup (a talk is saved first, as on Exit; setup's Go on opens it again).
   ui.back = function () {
     if (ui.view === 'how' && ui.howFrom && ui.howFrom !== 'how') { var f = ui.howFrom; ui.howFrom = ''; ui.go(f); return; }
+    if (ui.view === 'end' && ui.endKind === 'journal') { ui.go('journal'); return; }
+    ui.$('pass').classList.remove('show'); ui.closeAsk();
+    ui.save();
     ui.go('setup');
   };
   ui.go = function (v) { if (ui.render[v]) ui.render[v](); ui.show(v); };
