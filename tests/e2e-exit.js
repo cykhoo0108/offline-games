@@ -93,8 +93,10 @@ function check(ok, msg) {
     const ref = boxes.sudoku || {};
     const off = Menu.GAMES.filter((g) => !OWN[g.id]).filter((g) => { const b = boxes[g.id]; return !b || Math.abs(b.x - ref.x) > 1 || Math.abs(b.y - ref.y) > 1 || Math.abs(b.w - ref.w) > 1 || Math.abs(b.h - ref.h) > 1; }).map((g) => g.id);
     check(!off.length, `${w}px: Exit sits at the same spot and size in all ${Menu.GAMES.length - Object.keys(OWN).length} games with the shared header (x ${ref.x}, y ${ref.y}, ${Math.round(ref.w)} x ${Math.round(ref.h)})` + (off.length ? ': off in ' + off : ''));
-    const bad = Object.keys(boxes).filter((id) => { const b = boxes[id]; return !b || !b.first || b.text !== 'Exit' || b.label !== 'Exit to menu' || !b.svg || b.w < 44 || b.h < 44 || b.href !== '../../' || b.sw > w; });
-    check(!bad.length, `${w}px: Exit is first in the header, icon + "Exit", label "Exit to menu", 44 px or more, no sideways scroll` + (bad.length ? ': not in ' + bad : ''));
+    // The back audit: a Bug Path stage is not the game's home, so its top-left reads Back (one level up, to Bug Path's Home).
+    const want = (id) => /\bstage$/.test(id) ? ['Back', 'Back'] : ['Exit', 'Exit to menu'];
+    const bad = Object.keys(boxes).filter((id) => { const b = boxes[id]; return !b || !b.first || b.text !== want(id)[0] || b.label !== want(id)[1] || !b.svg || b.w < 44 || b.h < 44 || b.href !== '../../' || b.sw > w; });
+    check(!bad.length, `${w}px: Exit is first in the header, icon + "Exit", label "Exit to menu" (Back on a Bug Path stage), 44 px or more, no sideways scroll` + (bad.length ? ': not in ' + bad : ''));
     check(ref.x <= 16 && ref.y <= 16, `${w}px: Exit is top-left (${ref.x}, ${ref.y})`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
