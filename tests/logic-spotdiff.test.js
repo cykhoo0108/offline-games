@@ -200,6 +200,13 @@ test('spotdiff: in the menu, Stats and the offline list, small, no outside addre
   assert.deepEqual(g.open(() => ({ v: 1, cur: { code: 'park-0012', found: [1], t: 65000 } })), { code: 'Park 12', time: '01:05' });
   assert.deepEqual(g.open(() => ({ v: 1, cur: { code: 'cafe-0012', day: '2026-12-08', found: [], t: 3000 } })), { code: 'Daily', time: '00:03' });
   assert.equal(g.open(() => ({ v: 1, cur: { code: 'park-0012', found: [], t: 0 } })), null, 'nothing played: no Continue');
+  // v1.291.0 a theme in another look: Continue names the look, never the raw code.
+  const S = require('../games/spotdiff/spotdiff.js');
+  for (const lk of S.LOOK_LIST) {
+    const c = S.code('park', 12, lk), o = g.open(() => ({ v: 1, cur: { code: c, found: [1], t: 1000 } }));
+    assert.ok(o.code.indexOf('Park 12') === 0 && !/-|\d{4}/.test(o.code), c + ': ' + o.code);
+    if (lk !== S.THEMES.park.style) assert.equal(o.code, 'Park 12 ' + S.STYLES[lk].short, c);
+  }
   assert.equal(g.open(() => null), null);
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   for (const f of ['', 'index.html', 'spotdiff.css', 'spotdiff.js', 'spotdiff-ui.js'].concat(ART, DATA)) assert.ok(sw.includes(`'./games/spotdiff/${f}'`), 'precached: ' + f);
@@ -212,6 +219,10 @@ test('spotdiff: in the menu, Stats and the offline list, small, no outside addre
   assert.ok(!fs.existsSync(path.join(ROOT, 'games/spotdiff/rough.min.js')), 'no second copy');
   const stats = fs.readFileSync(path.join(ROOT, 'js', 'stats.js'), 'utf8');
   assert.ok(stats.includes("id: 'spotdiff'"));
+  // v1.291.0 Stats lists a best time for every look, and the game's STATS says the same.
+  const lv = (S.STATS.levels || []).map((l) => l.id);
+  assert.deepEqual(lv, S.LOOK_LIST.concat(['daily']), 'game STATS: every look + Daily');
+  for (const lk of S.LOOK_LIST) assert.ok(stats.includes("{ id: '" + lk + "', label: '" + S.STYLES[lk].name + "' }"), 'js/stats.js lists ' + lk);
   const dir = path.join(ROOT, 'games', 'spotdiff');
   let size = 0;
   for (const f of fs.readdirSync(dir).concat(fs.readdirSync(path.join(dir, 'art')).map((a) => 'art/' + a), fs.readdirSync(path.join(dir, 'looks')).map((a) => 'looks/' + a))) {

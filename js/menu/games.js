@@ -5,6 +5,8 @@
   var ICONS = priv.ICONS, PipFmt = priv.PipFmt, hints = priv.hints, mmss = priv.mmss, timed = priv.timed;
   // Hidden search words (Categories search only, never shown).
   var TWO = '2 players two players friend pass and play';
+  // Spot the Difference look codes (games/spotdiff/spotdiff-looks.js short names), for its Continue line.
+  var SPOT_LOOKS = { ink: 'Ink Sketch', ht: 'Halftone', fl: 'Flat', oc: 'Cartoon', bp: 'Bold Pop', li: 'Line', fb: 'Flat Black' };
   var TAGS = {
     sudoku: 'numbers logic', calcudoku: 'numbers maths cages', futoshiki: 'numbers logic', skyscrapers: 'numbers logic towers', tiptoe: 'mines minesweeper logic',
     nonogram: 'picture logic paint', dotlanes: 'lines pairs paths', spotdiff: 'differences picture find', pippicnic: 'ants colours colors pixel picture food order levels',
@@ -46,8 +48,9 @@
       open: function (get) {
         var s = get('og.spotdiff.v1'), c = s && s.cur;
         if (!c || typeof c.code !== 'string' || !((c.found && c.found.length) || c.t >= 1000)) return null;
-        var m = /^([a-z]+)-(\d{4})$/.exec(c.code);
-        return { code: c.day ? 'Daily' : m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + (+m[2]) : c.code, time: mmss(c.t) };
+        // v1.291.0 'park-0123-fl' (a theme in another look) shows 'Park 123 Flat', not the raw look code.
+        var m = /^([a-z]+)-(\d{4})(?:-([a-z]{2,3}))?$/.exec(c.code), lk = m && m[3] ? SPOT_LOOKS[m[3]] || m[3] : '';
+        return { code: c.day ? 'Daily' : m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + (+m[2]) + (lk ? ' ' + lk : '') : c.code, time: mmss(c.t) };
       } },
     { id: 'pippicnic', name: 'Pip Picnic', sub: 'Tap ant nests in the right order to eat a pixel picnic.', group: 'pics',
       open: function (get) {
