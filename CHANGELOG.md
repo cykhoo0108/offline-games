@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.290.0
+
+- Pip Picnic small trays (it_0597dbf1; report: offline-apps-design/new-ideas/picnic/v3-tray-trim/). Game-only.
+  - No numbers on tray tiles (open or closed), no "N of 3 used" or "N tiles left". The tile in a slot still counts down.
+  - Tray size rule: 5x5; only walled levels (rocks + holes >= 30%) are bigger, 6 wide and 8-10 rows. 19 levels 5x5,
+    5 walled (9, 11, 18, 21, 24). All 24 re-authored (`tools/pippicnic-plan.js`), casual-bot bands kept.
+  - Tray cells 47-60 px (52 on short screens): tiles 44 px or more at 320 wide.
+  - Save gets `tray: 2`; an older v3 save keeps clears and stars, the level in play restarts.
+
 ## v1.288.0
 
 - Pip Farm Bold Pop look (it_65707594; design, mocks, shots and report: offline-apps-design/new-ideas/art-restyle/pipfarm/).

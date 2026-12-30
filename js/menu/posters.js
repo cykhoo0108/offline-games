@@ -2,7 +2,7 @@
 // files: game id -> its poster; none: strip games with no poster yet (they show their icon).
 (function (root) {
   'use strict';
-  var Posters = {"files":{"spotdiff":"spotdiff-v1.289.0.webp","pipfarm":"pipfarm-v1.288.0.webp","pippicnic":"pippicnic-v1.287.0.webp","sudoku":"sudoku.webp","xiangqi":"xiangqi.webp","mancala":"mancala.webp","fivemoves":"fivemoves.webp"},"none":[]};
+  var Posters = {"files":{"pippicnic":"pippicnic-v1.290.0.webp","spotdiff":"spotdiff-v1.289.0.webp","pipfarm":"pipfarm-v1.288.0.webp","sudoku":"sudoku.webp","xiangqi":"xiangqi.webp","mancala":"mancala.webp","fivemoves":"fivemoves.webp"},"none":[]};
   if (typeof module !== 'undefined' && module.exports) module.exports = Posters;
   else root.Posters = Posters;
 })(typeof window !== 'undefined' ? window : globalThis);
