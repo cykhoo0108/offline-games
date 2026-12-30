@@ -212,15 +212,23 @@ async function pickPort() {
     await page.click('#pick');
     await page.click('.thb[data-pid="kitchen-ink"]');
     check((await ui(page)).code === 'kitchen-0002', 'back to Kitchen: picture 2');
-    for (const [W, H] of [[320, 640], [390, 800]]) {
+    for (const [W, H, th] of [[320, 640, 'light'], [320, 640, 'dark'], [390, 800, 'light'], [390, 800, 'dark']]) {
       await page.setViewportSize({ width: W, height: H });
+      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), th);
+      await noToast(page);
+      const nb = await page.evaluate(() => { const e = document.querySelector('#pick small span'), b = document.getElementById('lv'); return e.scrollWidth <= e.clientWidth + 1 && b.scrollWidth <= b.clientWidth + 1; });
+      check(nb, W + ' px ' + th + ': Ink Sketch and Kitchen 2 fit the Puzzles button');
       await page.click('#pick');
       const f = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
         s: document.getElementById('levels').getBoundingClientRect(), t: [...document.querySelectorAll('#levels button, #levels input')].filter((b) => b.offsetParent).every((b) => b.getBoundingClientRect().height >= 44) }));
       check(f.sw <= f.cw && f.s.right <= W && f.s.left >= 0 && f.t, W + ' px: the sheet fits, every tap target 44 px+');
-      await page.screenshot({ path: path.join(OUT, 'picker-' + W + '.png') });
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(OUT, 'picker-' + W + '-' + th + '.png') });
       await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(OUT, 'top-' + W + '-' + th + '.png') });
     }
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
     await page.setViewportSize({ width: 390, height: 844 });
 
     // ---- picture list ----

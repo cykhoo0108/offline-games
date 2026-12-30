@@ -197,6 +197,13 @@ svg.st-ht { background: var(--sd-paper); }
 .sd-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 @media (hover: none) { .hint { display: none; } }
 @media (max-width: 360px) { .score small { font-size: var(--fs-min); letter-spacing: .02em; } .score b { font-size: 1.05rem; } }
+/* a narrow phone: the Puzzles button takes more of the row, so the look and the picture stay readable */
+@media (max-width: 380px) {
+  .score.name.pick { flex: 2; padding: 4px 5px; }
+  .pick b { font-size: .95rem; }
+  .score:not(.name) { padding: 4px 3px; }
+  .pause-btn { min-width: 46px; }
+}
 /* The long title may wrap on a phone: keep Exit at the same spot as in every game. */
 header.bar { align-items: start; }
 header.bar h1 { font-size: 1.4rem; line-height: 1.15; align-self: center; }
