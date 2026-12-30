@@ -182,8 +182,47 @@ async function pickPort() {
     await page.click('#go');
     check((await ui(page)).code === 'kitchen-0002' && await mode(page) === 'ready', 'Next: kitchen-0002');
 
+    // ---- the Puzzles button at the top (v1.292.0): opens the sheet over the pictures; Esc closes; a pick loads ----
+    const box = () => page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect();
+      return { pick: r('pick'), wrap: r('wrap'), sheet: r('levels'), sy: scrollY }; });
+    const g0 = await box();
+    check(g0.pick.bottom <= g0.wrap.top && g0.pick.height >= 44, 'Puzzles button at the top, above the pictures, 44 px+ tall');
+    check(await page.locator('details#levels, .levels summary').count() === 0, 'no old Pictures box below the board');
+    check(await page.isVisible('#pick2') && !(await page.isVisible('#levels')), 'start panel: Pick a puzzle shown; sheet closed');
+    check((await page.getAttribute('#pick', 'aria-label')).includes('Ink Sketch, Kitchen 2/8'), 'Puzzles button names the look and picture: ' + await page.getAttribute('#pick', 'aria-label'));
+    await page.click('#pick2');
+    const g1 = await box();
+    check(await page.isVisible('#levels') && (await page.getAttribute('#pick', 'aria-expanded')) === 'true', 'Pick a puzzle opens the sheet');
+    check(g1.sheet.top < g1.wrap.top && Math.abs(g1.wrap.top - g0.wrap.top) < 1 && g1.sy === g0.sy, 'the sheet drops from the top over the pictures; the board does not move');
+    check(await page.evaluate(() => document.activeElement.classList.contains('lk-chip')), 'focus goes to the look chips');
+    await page.keyboard.press('Escape');
+    check(!(await page.isVisible('#levels')) && await page.evaluate(() => document.activeElement.id) === 'pick' && await mode(page) === 'ready', 'Esc closes the sheet, focus back on the Puzzles button');
+    await page.click('#go');
+    check(await mode(page) === 'playing' && !(await page.isVisible('#pick2')), 'playing: no Pick a puzzle on the board');
+    await page.click('#pick');
+    check(await mode(page) === 'paused' && await page.isVisible('#levels'), 'the Puzzles button opens the sheet in play and pauses');
+    await page.click('#levels-x');
+    check(!(await page.isVisible('#levels')) && await mode(page) === 'paused', 'X closes the sheet');
+    await page.click('#pick');
+    await page.click('.thb[data-pid="park-ink"]');
+    check((await ui(page)).code === S.code('park', S.puzzleSeeds('park-ink')[0]) && await mode(page) === 'ready' && !(await page.isVisible('#levels'))
+      && (await page.textContent('#lv')) === 'Park 1', 'pick Park from the top sheet: it loads, the sheet closes');
+    await page.click('#pick');
+    await page.click('.thb[data-pid="kitchen-ink"]');
+    check((await ui(page)).code === 'kitchen-0002', 'back to Kitchen: picture 2');
+    for (const [W, H] of [[320, 640], [390, 800]]) {
+      await page.setViewportSize({ width: W, height: H });
+      await page.click('#pick');
+      const f = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+        s: document.getElementById('levels').getBoundingClientRect(), t: [...document.querySelectorAll('#levels button, #levels input')].filter((b) => b.offsetParent).every((b) => b.getBoundingClientRect().height >= 44) }));
+      check(f.sw <= f.cw && f.s.right <= W && f.s.left >= 0 && f.t, W + ' px: the sheet fits, every tap target 44 px+');
+      await page.screenshot({ path: path.join(OUT, 'picker-' + W + '.png') });
+      await page.keyboard.press('Escape');
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+
     // ---- picture list ----
-    await page.click('#levels summary');
+    await page.click('#pick');
     // v1.289.0: look chips, the current puzzle's 8 pictures, the look's 16 puzzles
     const chips = await page.$$eval('.lk-chip', (bs) => bs.map((b) => b.dataset.look + (b.classList.contains('on') ? '*' : '')));
     check(chips.join(',') === 'ink*,ht,fl,oc,bp,li,fb', '7 look chips, Ink Sketch on: ' + chips.join(','));
@@ -206,13 +245,13 @@ async function pickPort() {
     await page.waitForTimeout(100);
     await page.screenshot({ path: path.join(OUT, 'halftone-390.png') });
     // a new look: Park in Flat, picture 3 from the cells, won; the puzzle shows 1/8
-    await page.click('#levels summary');
+    await page.click('#pick');
     await page.click('.lk-chip[data-look="fl"]');
     await page.click('.thb[data-theme="park"]');
     const fseeds = S.puzzleSeeds('park-fl');
     check((await ui(page)).code === S.code('park', fseeds[0], 'fl') && (await page.textContent('#style-name')) === 'Flat' && await panelShown(page, 'Park 1/8'), 'pick Flat, Park: picture 1 of its 8');
     check(await page.evaluate(() => document.querySelector('svg.sc').classList.contains('st-new') && !document.querySelector('svg.sc g[filter]')), 'Flat pictures: a new look, no wobble');
-    await page.click('#levels summary');
+    await page.click('#pick');
     await page.click('.pz-cell[data-n="3"]');
     check((await ui(page)).code === S.code('park', fseeds[2], 'fl') && await panelShown(page, 'Park 3/8'), 'cell 3 opens picture 3');
     await page.click('#go');
@@ -222,19 +261,19 @@ async function pickPort() {
     s = await saved(page);
     check(s.best[S.code('park', fseeds[2], 'fl')] >= 1 && s.at === 'park-fl' && s.tab === 'fl', 'saved: stars under the look code, current puzzle and tab');
     await page.screenshot({ path: path.join(OUT, 'flat-win-390.png') });
-    await page.click('#levels summary');
+    await page.click('#pick');
     check((await page.textContent('.thb[data-pid="park-fl"] small')).startsWith('1/8') && await page.locator('.pz-cell.clr').count() === 1, 'Park in Flat: 1/8');
     await page.screenshot({ path: path.join(OUT, 'list-flat-390.png'), fullPage: true });
-    await page.click('#levels summary');
+    await page.click('#pick');
     // code form
-    await page.click('#levels summary');
+    await page.click('#pick');
     await page.fill('#code-in', 'moon-3');
     await page.click('#code-form button');
     check((await page.textContent('#code-msg')).includes('park-0123'), 'a bad code says what a code looks like');
     await page.fill('#code-in', 'Market 9061');
     await page.click('#code-form button');
     check((await ui(page)).code === 'market-9061', 'a code opens its picture');
-    await page.click('#levels summary');
+    await page.click('#pick');
     await page.fill('#code-in', 'Park 12 bp');
     await page.click('#code-form button');
     check((await ui(page)).code === 'park-0012-bp' && (await page.textContent('#style-name')) === 'Bold Pop', 'a code with a look opens it in that look');
@@ -253,7 +292,7 @@ async function pickPort() {
     await page.goto(GAME);
     await page.waitForSelector('svg.sc', { state: 'attached' });
     check((await ui(page)).code === 'park-0008' && await panelShown(page, 'Park 8/8'), 'old save: Park\u2019s own-look puzzle, picture 8');
-    await page.click('#levels summary');
+    await page.click('#pick');
     check((await page.textContent('.thb[data-pid="park-ink"] small')).startsWith('7/8') && (await page.textContent('#levels-sum')) === '1 of 112 puzzles done', 'old save: Park 7/8, Beach done');
     await page.click('.lk-chip[data-look="ht"]');
     check((await page.textContent('.thb[data-pid="beach-ht"] small')).startsWith('8/8') && await page.locator('.thb[data-pid="beach-ht"] .tick').count() === 1, 'old save: Beach played past 8 is done');
@@ -343,7 +382,7 @@ async function pickPort() {
         await p3.screenshot({ path: path.join(OUT, 'play-320-dark.png') });
         // the puzzle list at 320, Flat chip: themed cards fit, no sideways scroll
         await p3.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-        await p3.evaluate(() => { document.getElementById('levels').open = true; });
+        await p3.click('#pick');
         await p3.click('.lk-chip[data-look="fl"]');
         const l320 = await p3.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
           cards: [...document.querySelectorAll('.thb.bg')].every((b) => b.getBoundingClientRect().right <= innerWidth && b.querySelector('.lbl').scrollWidth <= b.clientWidth) }));
