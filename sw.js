@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.285.0';
+const CACHE_VERSION = 'v1.286.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -156,13 +156,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/sudoku.webp',
   './img/posters/xiangqi.webp',
   './img/posters/mancala.webp',
   './img/posters/fivemoves.webp',
   './img/posters/dice.webp',
   './img/posters/piprows.webp',
   './img/posters/pipparade.webp',
-  './img/posters/pipfarm.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -172,10 +172,13 @@ const PRECACHE = [
   './games/sudoku/sudoku-ui.js',
   './games/sudoku/sudoku-steps.js',
   './games/sudoku/sudoku-learn.js',
+  './games/sudoku/sudoku-ring.js',
+  './games/sudoku/sudoku-ur.js',
   './games/sudoku/sudoku-learn-board.js',
   './games/sudoku/sudoku-learn-list.js',
   './games/sudoku/sudoku-learn-lesson.js',
   './games/sudoku/sudoku-trick-ui.js',
+  './games/sudoku/sudoku-helpers-ui.js',
   './games/sudoku/sudoku-learn.css',
   './games/sudoku/data/lesson-text.js',
   './games/sudoku/data/lesson-grids.js',

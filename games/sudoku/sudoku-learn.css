@@ -74,10 +74,11 @@
 /* tally strip (Phistomefel ring) */
 .l-tally { width: 100%; display: grid; grid-template-columns: auto repeat(9, 1fr); gap: 2px; font-size: .8rem; text-align: center; font-variant-numeric: tabular-nums; }
 .l-tally[hidden] { display: none; }
-.l-tally span { padding: 2px 0; line-height: 1.25; border-radius: 3px; }
+.l-tally > span { padding: 2px 0; line-height: 1.25; border-radius: 3px; }
 .l-tally b { display: block; border-bottom: 1px solid var(--line); }
 .l-tl { text-align: right; padding-right: 4px !important; color: var(--muted); }
-.l-tl::first-line { color: var(--l-blue); }
+.l-tl b { border-bottom-color: transparent; }
+.l-tla { color: var(--l-blue); }
 .l-tc-on { background: var(--l-gold-soft); font-weight: 700; }
 
 /* ---- marks on a lesson board (and their shapes) ---- */

@@ -57,6 +57,7 @@
         <button id="resume" class="btn primary resume" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Resume</button>
       </div>
     </div>
+    <div id="ring-strip" class="l-tally ring-strip" role="img" hidden></div>
     <p class="cross-line" id="cross-line" hidden>Cross: both long diagonals hold 1 to 9 too.</p>
     <div data-more-row class="tools">
       <button id="undo" class="btn" type="button" title="Undo (U or Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Undo</button>
@@ -73,12 +74,15 @@
     <div class="hint-pair">
       <div class="ln-hint-row" id="ln-hint-row" hidden><button id="ln-hint" class="btn ln-hint" type="button">Pip hint</button></div>
       <div class="ln-hint-row tr-row" id="tr-row" hidden><button id="trick" class="btn tr-btn" type="button" title="Names the next solving trick; tap again to light it, again to play it (counts as Assist)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg> Next trick</button></div>
+      <div class="ln-hint-row ur-row" id="ur-row" hidden><button id="ur-find" class="btn tr-btn" type="button" title="Finds a unique rectangle in your own notes and lights it; tap again for the next">Find UR</button></div>
     </div>
     <p id="tr-line" class="tr-line" aria-live="polite" hidden></p>
     <div class="settings">
       <button id="learn-btn" data-more="learn" class="btn" type="button" title="Learn the solving tricks, one at a time">Learn</button>
       <button id="challenge" data-more="opt" class="btn" type="button" title="A shuffled Master or Extreme puzzle: Assist off, 2 mistakes at most, first try">Challenge</button>
       <button id="assist" data-more="opt" class="btn" type="button" aria-pressed="false" title="Shade full rows, columns and boxes, and where the chosen digit cannot go">Assist</button>
+      <button id="ring-btn" data-more="opt" class="btn" type="button" title="Learn Phistomefel ring to unlock">Ring count</button>
+      <button id="ur-btn" data-more="opt" class="btn" type="button" title="Learn Unique rectangle to unlock">UR finder</button>
       <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
     <div class="looks lk-page" data-look-game="sudoku" data-look-key="og.sudoku.looks.v1" data-look-rec="sudoku"></div>
@@ -162,10 +166,13 @@
   <script defer src="data/lesson-text.js"></script>
   <script defer src="data/lesson-grids.js"></script>
   <script defer src="sudoku-learn.js"></script>
+  <script defer src="sudoku-ring.js"></script>
+  <script defer src="sudoku-ur.js"></script>
   <script defer src="sudoku-learn-board.js"></script>
   <script defer src="sudoku-learn-list.js"></script>
   <script defer src="sudoku-trick-ui.js"></script>
   <script defer src="sudoku-learn-lesson.js"></script>
+  <script defer src="sudoku-helpers-ui.js"></script>
   <script defer src="../../js/more.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>

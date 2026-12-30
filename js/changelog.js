@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.286.0', date: '2026-12-30', items: [
+      { g: ['sudoku'], h: 'Ring count, earned in Learn', t: 'Sudoku: finish the Phistomefel ring lesson to open Ring count. Turn it on in More: under the board it counts each digit in the 4 corner boxes and in the ring.' },
+      { g: ['sudoku'], h: 'Find a unique rectangle', t: 'Sudoku: finish the Unique rectangle lesson to open UR finder. Find UR lights a rectangle in your own notes and the cell that can lose the pair. You clear the notes.' },
+      { g: ['sudoku'], h: 'Ring labels fixed', t: 'Sudoku Learn: in the Phistomefel ring lesson, Corners and Ring now sit beside their own counts.' }
+    ] },
     { version: 'v1.285.0', date: '2026-12-30', items: [
       { g: ['mancala', 'xiangqi'], h: 'Medium Mancala, Big pieces', t: 'Mancala: a Medium computer between Easy and Hard. Chinese Chess: Big pieces in View makes the pieces bigger, and Black\u2019s solid dark.' },
       { g: ['fivemoves', 'dice'], h: 'Bigger cards, easier dice', t: 'Five Moves: bigger move pictures; tap the spare or hold a card to see it big. Pip Climb on small phones: a tap just beside a die picks it.' },
@@ -46,11 +51,6 @@
     { version: 'v1.277.0', date: '2026-12-30', items: [
       { g: ['pipdelve'], h: 'Daily you can win', t: 'Pip Delve: the Daily is now on Easy rules, and every Daily deal can be won. Want the real rules? Tap Hard Daily in More: its own deal, also one you can win.' },
       { g: ['pipdelve'], np: 1, h: 'Daily in Stats', t: 'Pip Delve: Stats keep your best Daily and Hard Daily scores apart from Easy and Normal.' }
-    ] },
-    { version: 'v1.276.0', date: '2026-12-30', items: [
-      { g: ['pippicnic'], h: 'Picnic: tiles and slots', t: 'Pip Picnic plays a new way. Tap the front tile of a column to put it in an active slot. Its ants eat that many blocks of their colour.' },
-      { g: ['pippicnic'], h: 'Ants wait, then go', t: 'Pip Picnic: a tile whose blocks are walled in waits in its slot. Its ants start the moment another colour opens a way. If every slot waits, you are stuck: tap Retry.' },
-      { g: ['pippicnic'], h: '8 picnics to clear', t: 'Pip Picnic: 8 levels, with a new Melon, Donut and Basket. Pictures you cleared stay cleared.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

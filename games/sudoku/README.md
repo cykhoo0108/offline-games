@@ -166,3 +166,13 @@ Check. Hint: area, then trick cells, then plays it. Progress: `og.sudoku.learn` 
   right digits (never the player's notes), less the notes it cleared before (`tk` in the save). A wrong digit is
   shown first. Counts as Assist (`extra.tricks`). Not in a daily, Challenge, Cross, paused or solved.
 - Passport: Chalk board paper (10 lessons tried), and Cross opens when every chapter 4 lesson is tried.
+- **Helpers earned in Learn** (v1.286.0, `sudoku-helpers-ui.js`, in More). Locked, the button says which lesson opens
+  it and opens that lesson. Open, it is a toggle, off until turned on; the first time back in play a toast says it
+  opened. Neither counts as Assist.
+  - **Ring count** (lesson 28, Phistomefel ring; `sudoku-ring.js`, pure): a strip under the board with each digit's
+    count in the 4 corner boxes and in the ring; a column lights when they differ and cells are open. Placed digits
+    only. `og.sudoku.ring`. On a short phone it takes its room from the gaps and the keys (44 px), so the keys stay on.
+  - **UR finder** (lesson Unique rectangle; `sudoku-ur.js`, pure): a Find UR button under the pad lights a type 1
+    unique rectangle in the player's OWN notes (never solver candidates) and strikes the pair in the cell that can
+    lose it; tap again for the next. Changes nothing. None: "No unique rectangle in your notes", plus "add notes
+    first" when empty cells have no notes. Off in a Challenge. `og.sudoku.ur`.

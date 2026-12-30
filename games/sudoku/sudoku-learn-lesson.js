@@ -59,7 +59,7 @@
       o.tally = les.trick === 'ring' ? (A.phase === 'right' ? 'on' : 'plain') : false;   // no answer before it is found
       if (les.kind === 'place' && A.phase !== 'right') o.digit = 0;
       tryMarks(o);
-      say(A.phase === 'right' ? w(les.yes) : A.phase === 'wrong' ? A.why : A.phase === 'then' ? A.why || 'Now a single shows up. Place it.' : w(les.q));
+      say(A.phase === 'right' ? w(les.yes) + (A.unlock ? ' New in play: ' + A.unlock + ', in More.' : '') : A.phase === 'wrong' ? A.why : A.phase === 'then' ? A.why || 'Now a single shows up. Place it.' : w(les.q));
     }
     see(A.step === 'show' ? les.frames[A.frame].see : null);
     U.draw(P, o);
@@ -127,9 +127,10 @@
   // ---- doing ----
   function right() {
     A.phase = 'right';
-    var s = U.load();
+    var s = U.load(), HP = root.SudokuHelpers, was = HP ? HP.openList(s) : '';
     if (A.step === 'try') LN.tryDone(s, A.les.id);
     else LN.practiceDone(s, A.les.id, A.k);
+    A.unlock = HP && HP.openList(s) !== was ? HP.NAME[A.les.id] : '';   // v1.286.0 a lesson that opens a helper in play
     s.at = A.les.id; U.save(s);
     render();
     var go = btnsEl.querySelector('[data-a="go"]'); if (go) go.focus();

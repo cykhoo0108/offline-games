@@ -112,9 +112,8 @@
   function drawTally(P, on) {
     tallyEl.hidden = !on;
     if (!on) return;
-    var t = St.ringTally(P.g), d = on !== 'plain' && P.mv && P.mv.place ? P.mv.place[1] : 0, s = '<span class="l-tl">Corners<br>Ring</span>';
-    t.forEach(function (ab, n) { s += '<span class="l-tc' + (n + 1 === d ? ' l-tc-on' : '') + '"><b>' + (n + 1) + '</b>' + ab[0] + '<br>' + ab[1] + '</span>'; });
-    tallyEl.innerHTML = s;
-    tallyEl.setAttribute('aria-label', 'Count: ' + t.map(function (ab, n) { return (n + 1) + ': corners ' + ab[0] + ', ring ' + ab[1]; }).join('; '));
+    var R = root.SudokuRing, rows = R.rows(P.g), d = on !== 'plain' && P.mv && P.mv.place ? P.mv.place[1] : 0;
+    tallyEl.innerHTML = R.html(rows, function (r) { return r.d === d; });   // v1.286.0 labels on their own rows
+    tallyEl.setAttribute('aria-label', R.label(rows));
   }
 })(typeof window !== 'undefined' ? window : globalThis);
