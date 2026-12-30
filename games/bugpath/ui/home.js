@@ -462,11 +462,24 @@
     $('home').classList.toggle('sub', sub);
     document.querySelector('#home .hexit').hidden = sub; $('home-back').hidden = !sub; $('hr2').hidden = sub;
     // v1.169.1 the tree and the loadout: Esc and the phone's back go Home too (js/app.js OGBack; #home-back is the button)
-    if (window.OGBack) { if (sub) OGBack.set($('home-back').onclick, { header: false }); else if (OGBack.on) OGBack.clear(); }
+    // Back audit: the stage (play, paused, the result) has the page header's Back, to Home with the run saved (Continue).
+    // In play and paused the game keeps Esc (pause / resume).
+    if (window.OGBack) {
+      if (sub) OGBack.set($('home-back').onclick, { header: false });
+      else if (m === 'play' || m === 'paused' || m === 'over') OGBack.set(stageBack, { esc: m === 'over' });
+      else if (OGBack.on) OGBack.clear();
+    }
     $('home-h').textContent = m === 'tree' ? 'Tower tree' : m === 'kit' ? 'Pick your towers' : 'Bug Path';
     if (sub) { if (panel.parentNode !== $('home-body')) { $('home-body').innerHTML = ''; $('home-body').appendChild(panel); } panel.classList.add('page'); window.scrollTo(0, 0); }
     else if (panel.parentNode !== wrap) { wrap.insertBefore(panel, $('toast')); panel.classList.remove('page'); }
     if (!on) { closeLeave(); House.unmount(); if (raf) cancelAnimationFrame(raf); raf = 0; if (was && UI.fit) { window.scrollTo(0, 0); UI.fit(); if (m === 'play') $('board').focus({ preventScroll: true }); } }
+  }
+  function stageBack() {
+    // a phone back with the Library open closes just the Library (one step), then Back is armed again
+    if (window.BugPathLib && BugPathLib.isOpen) { BugPathLib.back(); OGBack.set(stageBack, { esc: UI.mode === 'over' }); return; }
+    closeHelp();
+    if (UI.mode === 'play') UI.pause();   // saves the run, as on Exit; a Pantry Raid is kept too (Continue)
+    UI.setMode('pick');
   }
   UI.renderHome = renderHome; UI.showHome = showHome;
   UI.homeTest = { get frames() { return frames; }, get animating() { return !!raf; }, get taps() { return taps; }, lockText: lockText, frameAt: frameAt };

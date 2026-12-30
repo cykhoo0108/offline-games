@@ -42,16 +42,18 @@ const BOSS = [[5, 'desk-boss'], [10, 'garden-boss'], [15, 'kitchen-boss'], [20, 
     return { context, page };
   }
   // a stage mid-wave with towers by the road (the same setup as the design shots)
-  const midWave = (page, m) => page.evaluate((m) => {
-    const U = BugPath.ui, B = BugPath; U.setMode('pick'); U.begin(m, ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling']);
+  // back audit: Home first in its own step (its OGBack.clear() steps history back; js/app.js must see that before the stage's Back)
+  const home = async (page) => { await page.evaluate(() => BugPath.ui.setMode('pick')); await page.waitForTimeout(30); };
+  const midWave = async (page, m) => { await home(page); return page.evaluate((m) => {
+    const U = BugPath.ui, B = BugPath; U.begin(m, ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling']);
     const s = U.s; s.gold = 5000; const near = [];
     for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) { if (s.pathTiles[c + ',' + r]) continue; let adj = 0; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (s.pathTiles[(c + dc) + ',' + (r + dr)]) adj++; if (adj) near.push([c, r]); }
     const want = s.dark ? ['lamp', 'pin', 'lamp', 'ink', 'sling', 'lamp'] : ['pin', 'ink', 'sling', 'glue', 'pin', 'stamp'], step = Math.max(1, Math.floor(near.length / want.length));
     want.forEach((k, i) => { for (let j = 0; j < near.length; j++) { const q = near[(i * step + j) % near.length]; if (B.canBuild(s, q[0], q[1], null, k) && B.build(s, k, q[0], q[1])) break; } });
     s.wave = 3; U.start(); U.step(70); let g = 0; while (s.bugs.length < 5 && s.running && g++ < 20) U.step(10);
     U.draw(); document.getElementById('toast').style.visibility = 'hidden'; if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0);
-  }, m);
-  const fresh = (page, m) => page.evaluate((m) => { const U = BugPath.ui; U.setMode('pick'); U.begin(m, ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling']); U.s.gold = 5000; U.draw(); window.scrollTo(0, 0); }, m);
+  }, m); };
+  const fresh = async (page, m) => { await home(page); return page.evaluate((m) => { const U = BugPath.ui; U.begin(m, ['pin', 'ink', 'glue', 'lamp', 'stamp', 'sling']); U.s.gold = 5000; U.draw(); window.scrollTo(0, 0); }, m); };
   const info = (page) => page.evaluate(() => { const UI = window.BugPathUI, el = document.getElementById('bpbg'), sv = el && el.querySelector('svg');
     return { amb: UI.ambN, pages: UI.pageBgs, svg: !!sv, w: sv ? +sv.getAttribute('width') : 0, h: el ? el.offsetHeight : 0, docH: document.documentElement.scrollHeight, vw: document.documentElement.clientWidth, shown: el ? getComputedStyle(el).display !== 'none' : false }; });
   const hash = (page) => page.evaluate(() => { const c = document.getElementById('board'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d[i]) | 0; return h; });
