@@ -87,9 +87,17 @@
       // U.backFn: this screen's Back (a sheet over it, as the map preview, takes Back while open and gives it back)
       U.backFn = function () { U.show(backTo || (U.G && !U.G.over ? U.playView() : 'v-home')); if (U.view === 'v-home') U.home(); else U.refresh(); };
       if (id === 'v-setup' || id === 'v-how' || id === 'v-lib' || id === 'v-end') OGBack.set(U.backFn);
+      else if (id === 'v-play' || id === 'v-host') OGBack.set(U.backFn = U.playBack);
       else { U.backFn = null; OGBack.clear(); }
     }
     window.scrollTo(0, 0);
+  };
+  // A play screen's Back: Home, where Continue picks the game up (saved as on Exit). A lesson ends as its Skip does.
+  U.playBack = function () {
+    var sk = U.$('learn-skip');
+    if (U.G && U.G.lesson && sk) { sk.click(); return; }
+    ['menu', 'bigcard', 'ask', 'quests', 'hist', 'sheet'].forEach(U.close);
+    U.save(); U.home();
   };
   U.playView = function () { return U.G && U.G.role === 'host' ? 'v-host' : 'v-play'; };
   U.refresh = function () {
