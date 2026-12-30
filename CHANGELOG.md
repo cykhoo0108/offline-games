@@ -9,6 +9,17 @@ in the menu footer):
 
 
 
+## v1.286.0
+
+- Sudoku helpers earned in Learn (it_0b387dd8; report: offline-apps-design/new-ideas/sudoku-ring-count/REPORT.md).
+  - Fix: the Phistomefel ring lesson tally had Corners beside the digit row and no label on the ring row. The label
+    column now has a blank by the digits, then Corners, then Ring (`sudoku-ring.js` builds the strip for both screens).
+  - Ring count (after lesson 28): a More toggle for a strip under the board, each digit's count in the corner boxes
+    and the ring, columns lit where they differ with cells open. Fits 320 x 568 with the keys on screen.
+  - UR finder (after the Unique rectangle lesson): a More toggle for Find UR, which lights a type 1 unique rectangle
+    in the player's own notes and cycles through them; never changes the board. `sudoku-ur.js`, `sudoku-helpers-ui.js`.
+  - Tests: `tests/logic-sudoku-ring.test.js`, `tests/logic-sudoku-ur.test.js`, `tests/e2e-sudoku-ring.js`.
+
 ## v1.285.0
 
 Gamer review 2026-12-30, small fixes A (it_8e0e47b3). Game-only: no shared file changes.

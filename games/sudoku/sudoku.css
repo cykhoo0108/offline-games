@@ -214,3 +214,19 @@
 :where(.board.cross) .dg { background-color: var(--dg); }
 .cross-line { margin: 4px 2px 0; text-align: center; font-size: .85rem; color: var(--muted); }
 .cross-line[hidden] { display: none; }
+
+/* v1.286.0 Ring count (sudoku-helpers-ui.js): the Phistomefel tally under the board, earned in Learn lesson 28.
+   Its strip classes (l-tally, l-tl, l-tc, l-tc-on) come from sudoku-learn.css. On, the board gives up 44 px of
+   height so the keys stay on screen. */
+.sudoku.ring-on { --board: min(94vw, 460px, calc(100vh - 394px)); --board: min(94vw, 460px, calc(100dvh - 394px)); }
+.ring-strip { width: var(--board); margin-top: 2px; font-size: var(--fs-min); }
+.ring-strip > span { padding: 0; line-height: 1.1; }
+/* A short phone (320 x 568): the board is at its 270 px floor, so the strip takes its room from the gaps and the
+   keys (44 px, the tap floor) instead, and the keys stay on screen. */
+@media (max-height: 640px) {
+  .sudoku.ring-on .ring-strip { margin-top: -8px; margin-bottom: -8px; }
+  .sudoku.ring-on .ring-strip > span { line-height: 1.05; }
+  .sudoku.ring-on .pad .btn { min-height: 44px; }
+  .sudoku.ring-on .tools .btn { padding-top: 4px; padding-bottom: 4px; min-height: 44px; }
+}
+.help-locked .ic { width: 1em; height: 1em; }
