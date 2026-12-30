@@ -31,5 +31,5 @@ module.exports = [
   L(21, 4, 'cheese', 'Cheese', [10, 10], 'arch', 3, { pair: 3, rock: 5 }, [0.55, 0.74], 'Chains and rocks. Count your free slots.', { dig0: 0.3 }),
   L(22, 4, 'lollipop', 'Lollipop', [10, 10], 'waist', 3, { extra: 1, mys: 10, lock: 1 }, [0.48, 0.66], 'A lock, a key and hidden tiles. The blanket helps.', { dig0: 0.3 }),
   L(23, 4, 'cookie', 'Cookie', [10, 10], 'heart', 3, { pair: 2, lock: 1, ice: 3 }, [0.42, 0.6], 'Ice, a lock and chains. Think two taps ahead.', { dig0: 0.3 }),
-  L(24, 4, 'honeyjar', 'Honey jar', [10, 10], 'gaps', 3, { extra: 2, pair: 2, lock: 1, rock: 4 }, [0.38, 0.56], 'The last picnic. Every part at once.', { dig0: 0.3 })
+  L(24, 4, 'honeyjar', 'Honey jar', [10, 10], 'gaps', 4, { extra: 2, pair: 2, lock: 1, rock: 4 }, [0.38, 0.56], 'The last picnic. Every part at once.', { dig0: 0.3 })
 ];

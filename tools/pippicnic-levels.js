@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const P = require('../games/pippicnic/logic/picnic.js');
 const G = require('../games/pippicnic/logic/grid.js');
+const C = require('./pippicnic-colors.js');
 const { PICS } = require('./pippicnic-art.js');
 let PICS2 = {};
 try { PICS2 = require('./pippicnic-art2.js').PICS2; } catch (e) { /* new pictures not drawn yet */ }
@@ -169,12 +170,13 @@ function peel(cfg, base, seq, r, dig) {
 }
 
 function build(cfg, tries) {
-  const pics = Object.assign({}, PICS, PICS2), art = pics[cfg.pic] && pics[cfg.pic]();
-  if (!art) return null;
+  const pics = Object.assign({}, PICS, PICS2), raw = pics[cfg.pic] && pics[cfg.pic]();
+  if (!raw) return null;
+  const art = C.remap(raw);
   const [w, h] = cfg.grid;
   for (let d = cfg.d0 || 0; d <= 30; d++) {
     const pw = Math.min(0.8, (cfg.pw0 || 0.05) + 0.03 * d), dig = Math.min(1, (cfg.dig0 || 0) + 0.07 * d);
-    for (let seed = 1; seed <= (tries || 4); seed++) {
+    for (let seed = 1; seed <= (tries || 8); seed++) {
       const r = P.rng(seed * 7919 + cfg.id * 31 + d * 101);
       const base = shape(cfg.shape || 'full', w, h, (cfg.parts || {}).rock || 0, r);
       const cells = base.filter((v) => v === 0).length, ntiles = cells - ((cfg.parts || {}).extra || 0);
