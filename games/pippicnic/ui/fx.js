@@ -1,7 +1,8 @@
 // Pip Picnic motion (v2): one ant for every eat in a pick's log, in the rules' order. Each ant walks from the hill
 // along open cells to its block, bites it, and carries it home. An ant never walks through a block that is still
 // on show: it starts late enough to meet each cell after the ant before has eaten it. Reads no rules; the board
-// state is already updated when this runs (cells = the board as it was before the pick).
+// state is already updated when this runs (cells = the board as it was before the pick). Ants.add merges a later
+// pick into a live run, so one run draws every walking ant.
 (function (root) {
   'use strict';
   var Art = root.PicnicArt || (typeof require === 'function' ? require('./art.js') : null);
@@ -48,25 +49,30 @@
     return { x: pts[0].x, y: pts[0].y, ang: -Math.PI / 2 };
   }
 
-  // log: [{ c, i, id }] from Picnic.pick. pal: letter -> [colour, name].
+  // log: [{ c, i, id }] from Picnic.pick. pal: letter -> [colour, name]. cells: the board before that pick.
   function Ants(v, cells, log, pal) {
     this.v = v; this.t = 0; this.pal = pal; this.list = []; this.gone = {}; this.started = {};
-    var sp = SPEED * v.cell, board = cells.slice(), goneAt = {}, self = this, t0 = 0.15;
-    // a long walk (a big picture) speeds up so a pick never takes much over 4 s
-    this.end = 0;
+    this.board = cells.slice(); this.goneAt = {}; this.end = 0; this.rate = 1; this.done = true;
+    this.add(log);
+  }
+  // A pick made while this run walks joins it: its ants start from now, path over the board the rules already
+  // have (blocks earlier picks ate are open), and wait at any cell an earlier ant has not eaten yet.
+  Ants.prototype.add = function (log) {
+    var v = this.v, sp = SPEED * v.cell, board = this.board, goneAt = this.goneAt, self = this, t0 = this.t + 0.15;
     log.forEach(function (e, n) {
       var r = pathTo(v, board, e.i); board[e.i] = '';
       var start = t0 + n * GAP, openAt = start;
       r.cells.forEach(function (c, j) { if (goneAt[c] != null) { start = Math.max(start, goneAt[c] - r.d[j] / sp + 0.02); openAt = Math.max(openAt, goneAt[c]); } });
-      var go = r.L / sp, a = { e: e, pts: r.pts, L: r.L, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: n };
+      var go = r.L / sp, a = { e: e, pts: r.pts, L: r.L, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: self.list.length };
       goneAt[e.i] = a.arrive + BITE;
       self.end = Math.max(self.end, a.back);
       self.list.push(a);
     });
+    // a long walk (a big picture) speeds up so what is left never takes much over 4 s
     var cap = 4.2;
-    this.rate = this.end > cap ? this.end / cap : 1;
-    this.done = !log.length;
-  }
+    this.rate = this.end - this.t > cap ? (this.end - this.t) / cap : 1;
+    if (log.length) this.done = false;
+  };
   // Moves the clock. Returns { gone: [eats whose block just left], started: [slot ids that just began eating] }.
   Ants.prototype.step = function (dt) {
     this.t += dt * this.rate;

@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.271.0', date: '2026-12-30', items: [
+      { g: ['snake'], h: 'A gentle Snake start', t: 'Snake: a 3-2-1 count before the snake moves, and it goes slower until your first apple. New players start on Slow.' },
+      { g: ['hive'], h: 'Hints in one tap', t: 'Middle Letter: Hints sits beside Pause, one tap away. The hive\u2019s level, Easy or Classic, shows by its code.' },
+      { g: ['mancala', 'gomoku'], h: 'Clearer New game boxes', t: 'Mancala: New asks who plays: 2 players, Computer Easy or Computer Hard. Gomoku: the One tap switch is in New game too.' },
+      { g: ['xiangqi'], h: 'Threats in plain words', t: 'Chinese Chess: the turn line says \u20181 piece can be taken\u2019 instead of \u2018! 1 free\u2019.' },
+      { g: ['porch', 'pipflip', 'piprows'], h: 'Bigger taps, clearer text', t: 'Pip Porch and Pip Flip buttons are easier to tap, and Pip Flip\u2019s small text is bigger. Pip Rows\u2019 Sun numbers are darker.' }
+    ] },
     { version: 'v1.270.0', date: '2026-12-30', items: [
       { g: ['klondike', 'golf', 'spider', 'suitsort'], h: 'Easier card taps', t: 'Klondike and Golf use the full phone width, so each column is an easy tap. Spider and Free Cells on a phone: tap a column, then tap its big card at the bottom.' },
       { g: ['wordhunt'], h: 'The clock waits', t: 'Word Hunt: the clock starts on your first letter, and stops while How to play is open.' },

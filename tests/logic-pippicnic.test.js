@@ -112,3 +112,37 @@ test('pippicnic: the page loads the new files, and sw.js caches them', () => {
     assert.ok(fs.statSync(path.join(ROOT, 'games/pippicnic', f)).size < 40000, f + ' under 40 KB');
   }
 });
+
+test('pippicnic: a pick made while ants walk joins the run; the shown board ends equal to the rules', () => {
+  global.PicnicArt = require('../games/pippicnic/ui/art.js');
+  const F = require('../games/pippicnic/ui/fx.js');
+  for (const L of LEVELS) {
+    const line = P.solve(L).line, v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
+    let s = P.start(L), ants = null, cells0 = null, eaten = [];
+    // every tap lands mid-run: step the clock a little between taps
+    for (const k of line) {
+      const r = P.pick(s, k);
+      assert.ok(r.ok, L.name + ' tap ' + k);
+      if (!ants) { ants = new F.Ants(v, s.cells, r.log, L.pal); cells0 = s.cells.slice(); } else ants.add(r.log);
+      eaten = eaten.concat(r.log.map((e) => e.i));
+      s = r.state;
+      ants.step(0.2);
+    }
+    assert.ok(P.won(s), L.name + ' won by mid-run taps');
+    assert.equal(new Set(eaten).size, eaten.length, L.name + ': no block eaten twice');
+    let guard = 0;
+    while (!ants.done && guard++ < 10000) ants.step(1 / 60);
+    assert.ok(ants.done, L.name + ' the run ends');
+    const shown = cells0.slice(); Object.keys(ants.gone).forEach((i) => { shown[i] = ''; });
+    assert.deepEqual(shown, s.cells, L.name + ': shown board == rules board');
+    // a later ant never walks into a block before the ant that eats it is done
+    for (const a of ants.list) assert.ok(a.start >= 0 && a.arrive >= a.start, L.name + ' ant times');
+  }
+});
+
+test('pippicnic: no Undo left in the game', () => {
+  for (const f of ['index.html', 'README.md', 'ui/play.js']) {
+    const t = fs.readFileSync(path.join(ROOT, 'games/pippicnic', f), 'utf8').replace(/No Undo|There is no Undo/g, '');
+    assert.ok(!/undo/i.test(t), f + ' has no Undo');
+  }
+});

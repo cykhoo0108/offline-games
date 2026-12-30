@@ -1,7 +1,8 @@
-// Pip Picnic screen (v2): the board canvas, the active slots, the tray, Undo / Retry / Hint, the level dots, the
+// Pip Picnic screen (v2): the board canvas, the active slots, the tray, Retry / Hint, the level dots, the
 // win and stuck cards, and the save og.pippicnic.v2 ({ at: highest open level, done: { id: true }, cur: level id,
-// moves: [column taps] }). A v1 save is moved over once (cleared levels kept by picture). Taps made while ants
-// walk wait their turn. Effects off or reduced motion: a tap eats at once, no ants walk.
+// moves: [column taps] }). A v1 save is moved over once (cleared levels kept by picture). A tap made while ants
+// walk acts at once: the rules run, the tile takes its slot and its ants join the live run (PicnicFx Ants.add).
+// No Undo: Retry starts the level again. Effects off or reduced motion: a tap eats at once, no ants walk.
 (function () {
   'use strict';
   var KEY = 'og.pippicnic.v2', OLD = 'og.pippicnic.v1';
@@ -9,13 +10,13 @@
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('board'), g = canvas.getContext('2d'), wrap = $('wrap');
   var msgEl = $('msg'), slotsEl = $('slots'), trayEl = $('tray'), dotsEl = $('lv-dots'), live = $('live');
-  var panel = $('panel'), pnTitle = $('pn-title'), pnText = $('pn-text'), pnNext = $('pn-next'), pnAgain = $('pn-again'), pnUndo = $('pn-undo');
+  var panel = $('panel'), pnTitle = $('pn-title'), pnText = $('pn-text'), pnNext = $('pn-next'), pnAgain = $('pn-again');
 
   var STATS = {
     id: 'pippicnic', name: 'Pip Picnic', href: 'games/pippicnic/',
     fields: [{ id: 'played', label: 'Levels cleared' }, 'streak', 'bestStreak'],
     best: 'score', levels: [{ id: 'all', label: 'Highest level cleared' }],
-    sums: [{ key: 'taps', label: 'Tiles placed' }, { key: 'undos', label: 'Undos' }]
+    sums: [{ key: 'taps', label: 'Tiles placed' }]
   };
   if (window.Stats && !Stats.get(STATS.id)) Stats.register(STATS);
 
@@ -50,16 +51,17 @@
     try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) { /* not saved */ }
   }
 
-  var sv = load(), lv = null, st = null, hist = [], undos = 0, view = null, crumbs = new PF.Crumbs();
-  var anim = null;          // { ants, cells (shown board before the pick), slots (shown) } while ants walk
-  var queue = [];           // taps made while ants walk
+  var sv = load(), lv = null, st = null, view = null, crumbs = new PF.Crumbs();
+  // While ants walk: { ants (one run, later picks merged in), cells (shown board before the run's first pick),
+  // slots (shown) }. st is always the truth; the run ends with the shown board equal to st.cells.
+  var anim = null;
   var hintCol = null, mode = 'play', marks = null;   // play | stuck | won
 
   // ---- level ----
   function start(id, moves) {
     lv = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, id - 1))];
-    st = P.start(lv); hist = []; anim = null; queue = []; hintCol = null; mode = 'play'; marks = null; crumbs.list = [];
-    (moves || []).forEach(function (k) { var r = P.pick(st, k); if (r.ok) { hist.push(st); st = r.state; } });
+    st = P.start(lv); anim = null; hintCol = null; mode = 'play'; marks = null; crumbs.list = [];
+    (moves || []).forEach(function (k) { var r = P.pick(st, k); if (r.ok) st = r.state; });
     $('lv-num').textContent = lv.id; $('lv-of').textContent = LEVELS.length; $('lv-title').textContent = lv.name;
     panel.hidden = true;
     buildDots(); paintTray(); paintSlots(); size();
@@ -110,23 +112,31 @@
         anim.slots.forEach(function (x) { if (x.id === e.id) x.n--; }); changed = true;
         var p = Art.cellXY(view, e.i); crumbs.add(p.x, p.y, lv.pal[e.c][0], e.i);
       });
-      if (changed) { anim.slots = anim.slots.filter(function (x) { return x.n > 0; }); T.slots(slotsEl, anim.slots, st.cap, lv.pal); }
-      if (anim.ants.done) { anim = null; paintSlots(); after(null, false, true); next(); }
+      if (changed) { anim.slots = anim.slots.filter(function (x) { return x.n > 0; }); animSlots(); }
+      if (anim.ants.done) { anim = null; paintSlots(); after(null, false, true); }
     }
     var moving = crumbs.step(dt);
     draw();
     if (anim || moving) kick(); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  function finishAnim() { if (anim) { anim = null; queue = []; crumbs.list = []; paintSlots(); after(null, true, true); draw(); } }
-  function next() { if (queue.length && mode === 'play') pick(queue.shift()); }
+  function finishAnim() { if (anim) { anim = null; crumbs.list = []; paintSlots(); after(null, true, true); draw(); } }
 
   // ---- tray, slots, dots ----
+  // The shown slots mid-run. A tile the rules have finished may still count down here; when the row is over the
+  // cap, the oldest such tiles leave first (the rules freed their slot), so a new tile always shows.
+  function animSlots(o) {
+    var live = {}, list = anim.slots, over;
+    st.slots.forEach(function (t) { live[t.id] = 1; });
+    over = list.length - st.cap;
+    if (over > 0) list = list.filter(function (x) { if (over > 0 && !live[x.id]) { over--; return false; } return true; });
+    T.slots(slotsEl, list, st.cap, lv.pal, o);
+  }
   function slotList(s) { return s.slots.map(function (t) { return { c: t.c, n: t.n, id: t.id, state: 'wait' }; }); }
   function paintSlots(o) { T.slots(slotsEl, slotList(st), st.cap, lv.pal, o || { shake: mode === 'stuck' }); paintCounts(); }
   function paintTray() { T.tray(trayEl, st.tray, st.at, lv.pal, { hint: hintCol, onPick: pick, small: window.innerHeight < 700 }); paintCounts(); }
   function paintCounts() {
-    var used = anim ? anim.slots.length : st.slots.length, n = 0;
+    var used = st.slots.length, n = 0;   // the rules' count: what a tap can use
     st.tray.forEach(function (c, k) { n += c.length - st.at[k]; });
     $('slot-ct').textContent = used + ' of ' + st.cap + ' used';
     $('tray-ct').textContent = n + (n === 1 ? ' tile left' : ' tiles left');
@@ -149,22 +159,24 @@
   function name(c) { return lv.pal[c][1]; }
   function pick(k) {
     if (mode !== 'play') return;
-    if (anim) { if (queue.length < 3 && P.front(st, k)) { queue.push(k); sfx('tap'); } return; }
     var r = P.pick(st, k);
     if (!r.ok) {
       sfx('error');
-      say(r.why === 'full' ? 'No free slot. Wait for a tile to finish, or Undo.' : 'That column is empty.');
+      say(r.why === 'full' ? 'No free slot. Wait for a tile to finish, or Retry.' : 'That column is empty.');
       Array.prototype.forEach.call(slotsEl.querySelectorAll('.tile'), function (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); setTimeout(function () { e.classList.remove('shake'); }, 600); });
       return;
     }
     sfx('tap');
     var from = T.frontRect(trayEl, k), prev = st;
-    hist.push(st); st = r.state; hintCol = null; marks = null;
-    var shown = slotList(prev).concat([{ c: r.tile.c, n: r.tile.n, id: r.tile.id, state: 'wait' }]);
+    st = r.state; hintCol = null; marks = null;
+    var tile = { c: r.tile.c, n: r.tile.n, id: r.tile.id, state: 'wait' };
     paintTray();
-    if (!calm() && r.log.length) {
-      anim = { ants: new PF.Ants(view, prev.cells, r.log, lv.pal), cells: prev.cells, slots: shown };
-      T.slots(slotsEl, shown, st.cap, lv.pal, { fly: r.tile.id, from: from });
+    if (anim) {                          // ants already walk: this pick joins the run
+      anim.slots.push(tile); anim.ants.add(r.log);
+      animSlots({ fly: r.tile.id, from: from }); paintCounts(); kick();
+    } else if (!calm() && r.log.length) {
+      anim = { ants: new PF.Ants(view, prev.cells, r.log, lv.pal), cells: prev.cells, slots: slotList(prev).concat([tile]) };
+      animSlots({ fly: r.tile.id, from: from });
       paintCounts(); kick();
     } else {
       paintSlots({ fly: r.tile.id, from: from });
@@ -172,6 +184,7 @@
     }
     report(r);
     if (!anim) after(r);
+    else { canvas.dataset.moves = st.moves.join(''); }
     save();
   }
   // What the last pick did, in words.
@@ -194,16 +207,16 @@
       st.cells.forEach(function (ch, i) { if (wait[ch]) marks[i] = 1; });
       paintSlots({ shake: true });
       var names = st.slots.map(function (t) { return name(t.c); });
-      say('Stuck: every slot waits (' + names.join(', ') + ') and no ant can reach its colour.');
+      say('Stuck: every slot waits (' + names.join(', ') + ') and no ant can reach its colour. Tap Retry.');
       pnTitle.textContent = 'Slots are full';
-      pnText.textContent = names.join(', ') + ' wait. Undo a tap, or Retry.';
-      pnNext.hidden = true; pnUndo.hidden = false; pnAgain.textContent = 'Retry';
+      pnText.textContent = names.join(', ') + ' wait. Tap Retry to start the level again.';
+      pnNext.hidden = true; pnAgain.textContent = 'Retry';
       panel.hidden = false; panel.classList.add('stuck');
       if (!quiet) sfx('lose');
-      if (!quiet) pnUndo.focus({ preventScroll: true });
+      if (!quiet) pnAgain.focus({ preventScroll: true });
     } else { panel.classList.remove('stuck'); if (mode === 'play') panel.hidden = true; }
     draw();
-    $('undo').disabled = !hist.length; $('hint').disabled = mode !== 'play';
+    $('hint').disabled = mode !== 'play';
     canvas.dataset.mode = mode; canvas.dataset.moves = st.moves.join('');
     if (mode === 'won') { if (r || done) won(); else showWin(); }
   }
@@ -212,7 +225,7 @@
     pnTitle.textContent = all ? 'All ' + LEVELS.length + ' picnics cleared!' : 'Picnic cleared!';
     pnText.textContent = all ? 'That is every level. Thank you for playing Pip Picnic.' :
       'Level ' + lv.id + ', ' + lv.name + ': every block eaten with ' + st.moves.length + ' tiles.';
-    pnNext.hidden = all; pnUndo.hidden = true; pnAgain.textContent = 'Play again';
+    pnNext.hidden = all; pnAgain.textContent = 'Play again';
     panel.hidden = false;
     (pnNext.hidden ? pnAgain : pnNext).focus({ preventScroll: true });
   }
@@ -220,41 +233,32 @@
     var first = !sv.done[lv.id];
     sv.done[lv.id] = true; sv.at = Math.max(sv.at, Math.min(LEVELS.length, lv.id + 1));
     buildDots();
-    if (window.Stats) Stats.record('pippicnic', { result: 'win', score: lv.id, level: 'all', extra: { taps: st.moves.length, undos: undos } });
-    undos = 0;
+    if (window.Stats) Stats.record('pippicnic', { result: 'win', score: lv.id, level: 'all', extra: { taps: st.moves.length } });
     sfx('win');
     if (window.FX && !calm() && FX.confetti) FX.confetti(first ? 50 : 24);
     showWin(); save();
   }
-  function undo() {
-    if (!hist.length || mode === 'won') return;
-    anim = null; queue = []; crumbs.list = [];
-    st = hist.pop(); undos++; marks = null; hintCol = null; mode = 'play';
-    panel.hidden = true; paintTray(); paintSlots(); after(null, true, true); say('Took back a tap.'); save();
-  }
+  // Retry is the only way back: it snaps any walking ants away and starts the level again.
   function retry() { start(lv.id); say('A fresh picnic. ' + lv.tip); }
   function hint() {
     if (mode !== 'play') return;
     finishAnim();
     if (mode !== 'play') return;
     var h = P.hint(st);
-    if (h == null) { say('No way to clear it from here. Undo or Retry.'); return; }
+    if (h == null) { say('No way to clear it from here. Tap Retry.'); return; }
     hintCol = h; paintTray(); var t = P.front(st, h);
     say('Try ' + name(t.c) + ' ' + t.n + ' (column ' + (h + 1) + ').');
   }
 
-  $('undo').addEventListener('click', undo);
   $('retry').addEventListener('click', retry);
   $('hint').addEventListener('click', hint);
   pnNext.addEventListener('click', function () { start(lv.id + 1); });
   pnAgain.addEventListener('click', function () { start(lv.id); });
-  pnUndo.addEventListener('click', undo);
   $('b-how').addEventListener('click', function () { var d = $('howto'); d.open = true; d.scrollIntoView({ block: 'nearest' }); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key;
     if (/^[1-9]$/.test(k)) { if (+k <= st.tray.length) { pick(+k - 1); e.preventDefault(); } }
-    else if (k === 'u' || k === 'U') undo();
     else if (k === 'r' || k === 'R') retry();
     else if (k === 'h' || k === 'H') hint();
   });
@@ -262,8 +266,9 @@
   window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { finishAnim(); paintTray(); size(); }, 120); });
 
   // Tests read these.
-  window.PicnicUI = { pick: pick, undo: undo, retry: retry, hint: hint, start: start, state: function () { return st; },
-    level: function () { return lv; }, mode: function () { return mode; }, busy: function () { return !!anim || queue.length > 0; } };
+  window.PicnicUI = { pick: pick, retry: retry, hint: hint, start: start, state: function () { return st; },
+    level: function () { return lv; }, mode: function () { return mode; }, busy: function () { return !!anim; },
+    shown: function () { return shownCells(); }, shownSlots: function () { return anim ? anim.slots.length : st.slots.length; } };
 
   var q = /[?&]level=(\d)/.exec(location.search);
   if (q && +q[1] <= sv.at) start(+q[1]);
