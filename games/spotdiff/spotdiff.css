@@ -52,7 +52,12 @@
 svg.sc { display: block; width: 100%; height: auto; border: 2px solid var(--fg); border-radius: 2px; cursor: crosshair; touch-action: manipulation; }
 svg.st-ink { background: var(--sd-wall); }
 svg.st-ht { background: var(--sd-paper); }
-.sc path { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+/* the Rough.js looks drawn on a theme of the other look (codes such as beach-0001-ink) */
+.st-ink .f-p { fill: var(--sd-white); } .st-ink .f-l { fill: var(--sd-woodl); } .st-ink .f-m { fill: var(--sd-metal); } .st-ink .f-k { fill: var(--sd-dark); }
+.st-ink path, .st-ht path { fill: none; stroke: none; }
+.sc path, .sc ellipse { stroke-linecap: round; stroke-linejoin: round; }
+/* the new looks write their colours on each shape (light pictures in dark mode too) */
+.sc .hit path { fill: none; }
 .sc .f-K { fill: var(--sd-ink); } .sc .s-K { stroke: var(--sd-ink); }
 .st-ht .f-K { fill: var(--sd-htink); } .st-ht .s-K { stroke: var(--sd-htink); }
 .sc .f-P { fill: var(--sd-paper); } .sc .f-HL { fill: url(#sd-htl); } .sc .f-HM { fill: url(#sd-htm); }
