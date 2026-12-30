@@ -22,7 +22,7 @@
 .wd-card.w4 { background: linear-gradient(160deg, #eee8f7, #d9d3ee); }
 .wd-card.here { border-color: #5b3a26; }
 .wd-card:focus-visible, .wd-lv:focus-visible { outline: 3px solid #3b2a20; outline-offset: 2px; }
-.wd-deco { position: absolute; right: 4px; bottom: 4px; width: 64px; height: 56px; opacity: .9; }
+.wd-deco { position: absolute; right: 6px; top: 6px; width: 56px; height: 48px; opacity: .9; }
 .wd-n { font: 700 var(--fs-min, 12px)/1.2 var(--sans, system-ui); letter-spacing: .05em; text-transform: uppercase; color: #6b5444; }
 .wd-name { font-family: var(--serif); font-size: 1.2rem; line-height: 1.1; }
 .wd-blurb { font-size: var(--fs-sm, 13px); color: #5b4636; max-width: 16ch; }
@@ -52,3 +52,7 @@
 .wd-lv:disabled .wd-st { color: #6f665d; }
 @media (max-width: 340px) { .wd-card { min-height: 140px; padding: 10px; } .wd-deco { width: 52px; height: 46px; } }
 @media (prefers-reduced-motion: reduce) { .wd-card.nope, .wd-card.popping, .wd-card.popping .wd-meta { animation: none; } }
+.wd-n, .wd-name { padding-right: 40px; }
+.lv-row { flex-wrap: nowrap; }
+.lv-name { flex: 1 1 auto; }
+@media (max-width: 380px) { .wd-word { display: none; } .wd-open { min-width: 44px; padding: 6px 10px; } }
