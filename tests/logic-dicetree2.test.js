@@ -227,3 +227,17 @@ test('v1.299.0 Calm Shot (Short Bow tree): +1 max health a threat point, on a le
   assert.equal(run(calm, all, 0).maxHp, base, 'level 0: threats do not apply');
   assert.equal(run(calm, all, 3, 'AA').maxHp, run([], all, 3, 'AA').maxHp, 'another bow: none');
 });
+
+test('v1.300.0 Quiver of Four (Long Bow) and Last Bolt (Crossbow): +1 max health a threat point, threat runs only', () => {
+  const all = {}; M.THREATS.forEach((x) => { all[x.id] = x.ranks; });
+  const run = (own, thr, lv, w) => M.apply(D.newRun('R' + lv + w + 'N-00001'), own, thr);
+  [['AL', 'longbow-b3', 'Quiver of Four'], ['AX', 'cross-b3', 'Last Bolt']].forEach(([w, id, name]) => {
+    const base = run([], null, 3, w).maxHp;
+    assert.equal(M.node(id).name, name);
+    assert.equal(run([id], null, 3, w).maxHp, base, name + ': no threats, none');
+    assert.equal(run([id], all, 3, w).maxHp, run([], all, 3, w).maxHp + 23, name + ': every threat, +23');
+    assert.equal(run([id], { hp: 1 }, 3, w).maxHp, run([], { hp: 1 }, 3, w).maxHp + 1, name + ': 1 point, +1');
+    assert.equal(run([id], all, 0, w).maxHp, run([], all, 0, w).maxHp, name + ': level 0, none');
+    assert.equal(run([id], all, 3, 'AS').maxHp, run([], all, 3, 'AS').maxHp, name + ': on the Short Bow, none');
+  });
+});
