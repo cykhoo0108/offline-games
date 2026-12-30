@@ -1,4 +1,4 @@
-// Your Pip and its looks (v1.228.0, Linked games Phase 4; v1.286.0 the Outlined Cartoon look, offline-apps-design/
+// Your Pip and its looks (v1.228.0, Linked games Phase 4; v1.287.0 the Outlined Cartoon look, offline-apps-design/
 // new-ideas/art-restyle/pip-town/DESIGN.md; style ideas from MengTo/Skills illustration-outlined-cartoon, MIT, no code or
 // images). Inline SVG strings only, no rules. Pip is 64 x 72: the same round cream body, orange feet and rosy cheeks,
 // now in a warm near-black ink line of three weights (body 2.2, hats and feet 1.7, eyes 1.2), with big white eyes, thick

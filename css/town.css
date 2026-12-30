@@ -1,6 +1,6 @@
 /* Pip Town (v1.228.0, Linked games Phase 4): the page, the lot sheet and the wardrobe. Light only (an art-led page),
    after css/common.css and css/rewards.css. 390 and 320 wide: 3 lots a row at 390, 3 smaller at 320. js/town-ui.js. */
-.tw-body { background: #fff4d8 radial-gradient(circle at 18% 12%, #f3dfae 0 1.6px, transparent 2.4px) 0 0 / 22px 22px; }   /* v1.286.0 Bold Pop: cream with dots */
+.tw-body { background: #fff4d8 radial-gradient(circle at 18% 12%, #f3dfae 0 1.6px, transparent 2.4px) 0 0 / 22px 22px; }   /* v1.287.0 Bold Pop: cream with dots */
 .tw-body .bar { background: #dcebf2; border-bottom: 2px solid #3a3326; }
 .tw-coins { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px 0 5px; border: 1.5px solid #3a3326; border-radius: 99px; background: #fffaf0; color: #3a3326; font-weight: 800; text-decoration: none; font-variant-numeric: tabular-nums; }
 .tw-coins .ln-coin svg { width: 26px; height: 26px; display: block; }

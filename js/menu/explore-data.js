@@ -5,7 +5,7 @@
 // 15 games, real ids, no game twice in one list. The rules (which 4 show) are in js/menu/explore.js.
 (function (root) {
   'use strict';
-  // Pip, small, bottom left of the icon: the Outlined Cartoon Pip of js/town-art.js (v1.286.0): cream body in an ink
+  // Pip, small, bottom left of the icon: the Outlined Cartoon Pip of js/town-art.js (v1.287.0): cream body in an ink
   // line, big white eyes, an open smile, pink cheeks, orange feet.
   var K = '#1e1b1b', SW = ' stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
   function pipAt(x, y) {   // shortcut: a tiny template, not rules; the data stays tables of strings
