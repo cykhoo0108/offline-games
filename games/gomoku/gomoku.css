@@ -194,3 +194,9 @@
   .tools .btn, .view .btn { font-size: .82rem; padding-left: 3px; padding-right: 3px; }
 }
 :root[data-theme="dark"] .turn .dot { box-shadow: 0 0 0 1px #6d6a62; }
+/* GO-2: the box grew a One tap switch. On a short phone the two switches drop their small lines so Start stays on screen. */
+@media (max-height: 600px) {
+  .setup .tgl-l small { display: none; }
+  .setup .tgl { margin-top: 4px; }
+  .setup .tgl + .tgl { margin-top: 0; }
+}

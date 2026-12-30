@@ -36,6 +36,14 @@ the three source files (URLs in `tools/word-lists/build.js`) and run
 `node tools/word-lists/build.js <folder>`: it keeps every answer in place and
 appends new ones. Removing an answer is a MAJOR bump.
 
+**Kid-safe answers** (gamer review 2026-12-30, W-1): 53 answers (ABUSE, BLOOD, DEATH,
+DRUNK, NAKED, SHOOT, SMOKE, VODKA and the like, listed in `tools/word-lists/deny.txt`) are
+**retired** (`retired` in `words.js`): never a new game and never a daily after 2026-12-30
+(`KEEP_DAY` in `word.js`). A retired day takes the word half the cycle away (the next one not
+retired), so every other day keeps its word and a moved word does not come back for years.
+They stay accepted guesses and their codes stay in place; a saved game keeps its word, a typed
+code or link to one says it is no longer played. `tests/logic-kidsafe.test.js` checks it.
+
 ## Files
 
 ```

@@ -1,6 +1,7 @@
 // Snake UI: canvas drawing, a fixed-step requestAnimationFrame loop, swipe and
 // keys, pause (button, P, Esc, and on its own when the page is hidden),
 // settings (speed, walls or wrap, speeds up), best score per speed via Stats.
+// Each start and resume counts 3-2-1 first; new players start on Slow.
 (function () {
   'use strict';
   var KEY = 'og.snake.v1';
@@ -13,9 +14,10 @@
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
 
-  var set = { speed: 'normal', wrap: false, grow: false };
+  var set = { speed: 'slow', wrap: false, grow: false };  // new players start gentle
   var st = null;            // Snake state
-  var mode = 'ready';       // ready | running | paused | over
+  var mode = 'ready';       // ready | count | running | paused | over
+  var countEl = $('count'), countEnd = 0, countShown = 0;
   var acc = 0, last = 0;
   var colors = {};
 
@@ -76,7 +78,9 @@
     pauseBtn.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
     pauseBtn.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
     pauseBtn.disabled = m === 'ready' || m === 'over';
-    panel.hidden = m === 'running';
+    panel.hidden = m === 'running' || m === 'count';
+    countEl.hidden = m !== 'count';
+    if (m === 'count') { countEnd = 0; countShown = 0; showCount(Snake.COUNT); canvas.focus({ preventScroll: true }); }
     if (m === 'ready') { pnTitle.textContent = 'Snake'; pnText.textContent = 'Eat the red apples. Do not hit ' + (set.wrap ? 'yourself.' : 'the walls or yourself.'); goLabel.textContent = 'Start'; }
     if (m === 'paused') { pnTitle.textContent = 'Paused'; pnText.textContent = 'Score ' + st.apples + '.'; goLabel.textContent = 'Resume'; }
     if (m === 'over') {
@@ -85,25 +89,39 @@
       pnText.textContent = 'Score ' + st.apples + '. Best ' + b + ' (' + speedSel.options[speedSel.selectedIndex].text + ').';
       goLabel.textContent = 'Play again';
     }
-    if (m !== 'running' && document.activeElement !== speedSel && document.activeElement !== edgesSel) goBtn.focus({ preventScroll: true });
+    if (m !== 'running' && m !== 'count' && document.activeElement !== speedSel && document.activeElement !== edgesSel) goBtn.focus({ preventScroll: true });
     if (m === 'running') { last = 0; acc = 0; canvas.focus({ preventScroll: true }); }
-    live.textContent = m === 'running' ? '' : pnTitle.textContent + '. ' + pnText.textContent;
+    live.textContent = m === 'running' || m === 'count' ? '' : pnTitle.textContent + '. ' + pnText.textContent;
     saveGame();
     renderScore();
     draw();
   }
 
-  function start() { if (mode === 'ready' || mode === 'paused') setMode('running'); else if (mode === 'over') { newGame(); setMode('running'); } }
-  function pause() { if (mode === 'running') setMode('paused'); }
+  function start() { if (mode === 'ready' || mode === 'paused') setMode('count'); else if (mode === 'over') { newGame(); setMode('count'); } }
+  function pause() { if (mode === 'running' || mode === 'count') setMode('paused'); }
+  function showCount(n) {
+    if (n === countShown) return;
+    countShown = n;
+    countEl.textContent = String(n);
+    countEl.classList.remove('pop'); void countEl.offsetWidth; countEl.classList.add('pop');
+  }
 
   function tick(t) {
     requestAnimationFrame(tick);
+    if (mode === 'count') {
+      // 3-2-1 on the frame clock, then the snake moves.
+      if (!countEnd) countEnd = t + Snake.COUNT * Snake.COUNT_MS;
+      var left = countEnd - t;
+      if (left <= 0) setMode('running');
+      else showCount(Math.ceil(left / Snake.COUNT_MS));
+      return;
+    }
     if (mode !== 'running') return;
     if (!last) { last = t; return; }
     // Fixed step: the snake moves every stepMs, whatever the frame rate.
     acc += Math.min(250, t - last);
     last = t;
-    var ms = Snake.stepMs(set.speed, set.grow, st.apples), moved = false;
+    var ms = Snake.pace(set.speed, set.grow, st.apples), moved = false;
     while (acc >= ms && mode === 'running') {
       acc -= ms;
       var ev = Snake.step(st);
@@ -111,7 +129,7 @@
       canvas.dataset.steps = String(st.steps);
       if (ev === 'eat') { renderScore(); ate(); }
       if (ev === 'die' || ev === 'full') { recordGame(); setMode('over'); }
-      ms = Snake.stepMs(set.speed, set.grow, st.apples);
+      ms = Snake.pace(set.speed, set.grow, st.apples);
     }
     if (moved) draw();
   }
@@ -163,14 +181,14 @@
   var KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
   function steer(dir) {
     if (mode === 'paused') return;
-    if (mode !== 'running') start();
+    if (mode !== 'running' && mode !== 'count') start();
     Snake.turn(st, dir);
   }
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.tagName === 'SELECT') return;
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (k === 'p' || k === 'Escape') { e.preventDefault(); if (mode === 'running') pause(); else if (mode === 'paused') start(); return; }
+    if (k === 'p' || k === 'Escape') { e.preventDefault(); if (mode === 'running' || mode === 'count') pause(); else if (mode === 'paused') start(); return; }
     var dir = KEYS[k];
     if (dir) { e.preventDefault(); steer(dir); }
   });
@@ -190,7 +208,7 @@
   ['pointerup', 'pointercancel'].forEach(function (t) { wrapEl.addEventListener(t, function () { sp = null; }); });
 
   goBtn.addEventListener('click', start);
-  pauseBtn.addEventListener('click', function () { if (mode === 'running') pause(); else start(); });
+  pauseBtn.addEventListener('click', function () { if (mode === 'running' || mode === 'count') pause(); else start(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); });
   window.addEventListener('blur', pause);
   window.addEventListener('pagehide', pause);

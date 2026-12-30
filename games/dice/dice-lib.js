@@ -61,7 +61,7 @@
     if (c.cool) t.push('rests ' + c.rest + (c.rest === 1 ? ' turn' : ' turns'));
     return t.join(', ');
   }
-  function cardLine(g) { var k = D.costText(g); return (k ? 'Takes ' + k + ': ' : '') + D.cardText(g); }
+  function cardLine(g) { var k = D.costText(g); return (k ? 'Takes ' + k + ': ' : '') + D.fullText(g); }   // v1.268.6 the whole rule (Magic Quiver's arrows)
   function types(id) { return D.cardTypes({ id: id }).map(function (x) { return D.TYPES[x].name; }); }
   var WEAPON = {};
   D.CLASSES.forEach(function (k) { k.weapons.forEach(function (w) { WEAPON[w.id] = w; }); });

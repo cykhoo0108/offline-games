@@ -64,6 +64,7 @@
         padEl.appendChild(pb);
         padBtns.push(pb);
       }
+      if (zoom) zoom.update();   // v1.269.0 phone Zoom (js/grid-zoom.js): measure the new board
     }
 
     // ---- state ----
@@ -501,6 +502,8 @@
       enter: function () { Sim.enter(S, ['values', 'notes']); save(); render(); },
       reset: function () { Sim.reset(S); sel = Math.min(sel, n * n - 1); save(); render(); toast('Clone reset. Your board is as it was.'); },
       submit: simSubmit, fill: simFill, fillBox: false }) : null;
+    // v1.269.0 Zoom: squares under 44 px get a Zoom by the timer; the board pans in its place (review SUD-01 etc.).
+    var zoom = window.GridZoom ? GridZoom.mount({ id: cfg.id, content: boardEl, sel: '.cell.sel', cell: '[role="gridcell"]' }) : null;
 
 
     // ---- start ----

@@ -770,6 +770,17 @@ test('snake: step time per speed, and "speeds up" gets faster per apple down to 
   assert.equal(Snake.stepMs('nope', false, 0), 100, 'unknown speed falls back to normal');
 });
 
+test('snake: gentle start, steps are slower until the first apple, then full speed (SN-02)', () => {
+  for (const s of ['slow', 'normal', 'fast']) {
+    const base = Snake.stepMs(s, false, 0);
+    assert.equal(Snake.pace(s, false, 0), Math.round(base * Snake.WARM), `${s}: slower before the first apple`);
+    assert.ok(Snake.pace(s, false, 0) > base);
+    assert.equal(Snake.pace(s, false, 1), base, `${s}: full speed after it`);
+    assert.equal(Snake.pace(s, true, 5), Snake.stepMs(s, true, 5), 'speeds up is unchanged after the first apple');
+  }
+  assert.equal(Snake.COUNT, 3, 'counts 3-2-1');
+});
+
 // ---------- Chinese chess (Xiangqi) ----------
 const X = require('../games/xiangqi/xiangqi.js');
 const at = (r, c) => r * 9 + c;

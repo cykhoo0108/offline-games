@@ -401,7 +401,7 @@
   function showResult(note) {
     $('ov-title').textContent = 'Solved!';
     var lv = Codewords.LEVELS[S.level];
-    $('ov-text').textContent = 'You cracked ' + (S.daily ? "today's " : 'a ') + lv.label + ' ' + lv.note + ' Codewords.';
+    $('ov-text').textContent = 'You cracked ' + (S.daily ? "today's " : /^[AEIOU]/.test(lv.label) ? 'an ' : 'a ') + lv.label + ' ' + lv.note + ' Codewords.';
     $('ov-time').textContent = K.fmt(S.elapsed);
     $('ov-mis').textContent = String(S.mistakes);
     $('ov-hints').textContent = String(S.hints);
@@ -437,6 +437,8 @@
     var c = Codewords.parseCode(code);
     if (!c) return false;
     if (!c.known) { K.toast(c.code + ' is not in this version. Update the app to play it.'); return false; }
+    // A retired grid (retired.js) opens only as a saved game or a daily, never from a typed code or link.
+    if (c.retired && !daily && !(S && S.code === c.code)) { K.toast(c.code + ' is no longer played. Try another puzzle.'); return false; }
     if (S && S.code === c.code) { overlay.classList.remove('show'); if (S.solved) showResult(''); return true; }
     if (started() && !window.confirm('Play puzzle ' + c.code + '? Your current game will be lost.')) return false;
     newGame(c.code, daily);

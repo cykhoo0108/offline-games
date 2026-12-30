@@ -40,10 +40,11 @@ Pip Climb and Bug Path. Offline: everything is drawn on canvas; nothing comes fr
 | Pick up | Press any orb (not a hedge or a hidden orb). Nothing counts yet. |
 | Move | 8 ways (the Straight Maze: 4). Entering a cell swaps the orb there. A fast finger that skips cells walks through them. |
 | Timer 5 s | Starts at the **first swap**. Let go, or the time runs out. Sprout leads: +2 s (Lv 3: +3 s). Still Air: +3 s once. |
-| Calm | No clock, 20 steps (Sprout leads +5 / +8, Still Air +8), then the orb drops. |
+| Calm | No clock, 20 steps (Sprout leads +5 / +8, Still Air +8), then the orb drops. A new save starts in Calm (v1.272.0); the drag pick is saved. |
 | Tap path | Tap an orb, then cells next to it; numbers on the board; Undo; Go. 20 steps. |
 | Keyboard | Arrows move the cursor; Space or Enter picks up; arrows and Q E Z C move the orb; Space or Enter drops; Backspace undoes (Calm, Tap); Escape before a swap puts it back. |
 | No swap | Not a turn: the foes do not count down. |
+| Tap size | Every fight control has a 44 px hit box: an invisible `::after` grows it into the gaps, never over the board (v1.272.0). |
 
 ## Sets, combos, damage
 

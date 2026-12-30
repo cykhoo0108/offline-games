@@ -62,21 +62,21 @@
       : st.shots + ' needles at ' + st.shots + ' bugs, hit ' + st.dmg + ' each, every ' + st.rate + ' s. Range ' + st.range + '.';
     if (k === 'ink') return a ? 'Hit ' + st.dmg + ' to all near, every ' + st.rate + ' s.' : 'Hit ' + st.dmg + '. Inked bugs take +' + Math.round(BP.WELL * 100) + '% (at most +' + BP.WELL_MAX + ') from every tower\u2019s hits for ' + BP.STATUS.ink + ' s.';
     if (k === 'glue') return a ? 'Stuck bugs take ' + st.acid + ' a second.' : 'Each blob stops the bug ' + st.freeze + ' s' + (t.mods && t.mods.glueBoss ? '' : ', bosses half') + '. Sticks ' + st.slowT + ' s.';
-    if (k === 'lamp') return a ? 'Light ' + st.range + ': every tower hits hidden bugs in it. Spark hit ' + st.dmg + '.' : 'Towers in its light fire ' + pc(st.glow) + ' faster (the best glow counts, they do not add up). Any tower hits hidden bugs in its light.';
+    if (k === 'lamp') return a ? 'Light ' + st.range + ': every tower hits hidden bugs in it. Its own spark stays hit ' + st.dmg + ': no more damage.' : 'Towers in its light fire ' + pc(st.glow) + ' faster (the best glow counts, they do not add up). Any tower hits hidden bugs in its light. Its own spark: no more damage.';
     if (k === 'stamp') return a ? 'Hits all within ' + st.splash + ', every ' + st.rate + ' s.' : 'Hit ' + st.dmg + ' every ' + st.rate + ' s, +' + pc(st.bossX) + ' on bosses.';
     if (k === 'sprinkler') return a ? 'Pushes ' + st.push + ' back, every ' + st.rate + ' s.' : 'No push. Soaks up to ' + st.multi + ' ground bugs: ' + pc(st.flood) + ' slower for 2 s.';
     if (k === 'tack') return a ? 'Every ' + st.rate + ' s, range ' + st.range + '.' : 'Hit ' + st.dmg + ' every ' + st.rate + ' s, range ' + st.range + '. Goes through shells.';
     if (k === 'pepper') return a ? 'A cloud ' + st.cloud + ' wide, every ' + st.rate + ' s.' : 'A small cloud ' + st.cloud + ' wide, ' + st.dps + ' a second.';
     if (k === 'mirror') return a ? 'A bounced spark jumps ' + st.bonus + ' more.' : 'Towers within ' + st.lensR + ' get +' + st.lens + ' range (not Mirrors; the best Lens counts). Still bounces sparks.';
-    if (k === 'rod') return a ? 'Hit ' + st.dmg + ' every ' + st.rate + ' s, stuns ' + st.stun + ' s.' : 'Hit ' + st.dmg + ', jumps to ' + st.jumps + ' bugs near, wet or not.';
+    if (k === 'rod') return a ? 'Hit ' + st.dmg + ' every ' + st.rate + ' s, stuns ' + st.stun + ' s. Jumps only to Wet bugs (Rain Barrel).' : 'Hit ' + st.dmg + ', jumps to ' + st.jumps + ' bugs near, wet or not.';
     if (k === 'barrel') return a ? 'Every ' + st.rate + ' s, splash ' + st.splash + '.' : 'Wet bugs in the splash ' + pc(st.cold) + ' slower for 2 s.';
     if (k === 'torch') return a ? 'Hit ' + st.dmg + ' to one bug every ' + st.rate + ' s.' : 'Hit ' + st.dmg + ' to all within ' + st.splash + '. Each hit oils the bug ' + BP.STATUS.oil + ' s: the next fire does x' + BP.COMBO.oilFire + '.';
     if (k === 'sugar') return a ? 'Health ' + st.hp + ': it holds bugs longer.' : 'Health ' + st.hp + '; each bug chewing it takes ' + st.sour + ' a second.';
     if (k === 'candle') return a ? 'Flame ' + st.range + ': lit shots burn ' + st.burn + ' a second for ' + st.burnT + ' s.' : 'Flame ' + st.range + ': burning bugs walk ' + pc(st.wax) + ' slower.';
-    if (k === 'honey') return a ? 'Pays ' + st.pay + ' a wave, ' + st.hold + ' in all.' : 'Pays ' + st.pay + ' a wave, ' + st.hold + ' in all; towers within ' + st.keeperR + ' pay ' + pc(st.keeper) + ' less for upgrades.';
+    if (k === 'honey') return a ? 'Gold, not damage: pays ' + st.pay + ' a wave, ' + st.hold + ' in all.' : 'Gold, not damage: pays ' + st.pay + ' a wave, ' + st.hold + ' in all; towers within ' + st.keeperR + ' pay ' + pc(st.keeper) + ' less for upgrades.';
     if (k === 'flytrap') return a ? 'Eats ' + st.eat + ' bugs at once, digests ' + st.rate + ' s.' : 'Bites bosses, Elites and Leaders for ' + st.bite + '.';
-    if (k === 'factory') return a ? 'Every ' + st.drop + ' s a mix on the road at the flag for ' + st.life + ' s (2 at most): Water slows and wets, Ink, or Oil.' : 'Every ' + st.drop + ' s a mini Sugar Cube (' + st.mini + ' bites) 1 square before the flag (2 at most). Bugs chew it first.';   // v1.146.0
-    if (k === 'sniper') return a ? 'Hit ' + st.dmg + ' to every bug on its line, every ' + st.rate + ' s.' : 'Hit ' + st.dmg + '. The bug takes +' + pc(st.markX) + ' from every tower for ' + UI.num(st.markS + ((t.mods && t.mods.snMarkL) || 0)) + ' s.';
+    if (k === 'factory') return (a ? 'Every ' + st.drop + ' s a mix on the road at the flag for ' + st.life + ' s (2 at most): Water slows and wets, Ink, or Oil.' : 'Every ' + st.drop + ' s a mini Sugar Cube (' + st.mini + ' bites) 1 square before the flag (2 at most). Bugs chew it first.') + ' Soldiers hit the same: no more damage.';   // v1.146.0; v1.269.0 the no-damage note
+    if (k === 'sniper') return a ? 'Hit ' + st.dmg + ' to its bug and ' + (st.lineDmg || st.dmg) + ' to every other bug on its line, every ' + st.rate + ' s.' : 'Hit ' + st.dmg + '. The bug takes +' + pc(st.markX) + ' from every tower for ' + UI.num(st.markS + ((t.mods && t.mods.snMarkL) || 0)) + ' s.';
     if (k === 'sling') return a ? 'Hit ' + st.dmg + ' to every flyer within ' + st.splash + ', every ' + st.rate + ' s.' : 'Hit ' + st.dmg + ' every ' + st.rate + ' s. The flyer falls in a net for ' + UI.num(st.net + ((t.mods && t.mods.slNet) || 0)) + ' s (bosses half): it walks, so ground towers hit it.';
     if (k === 'fan') return a ? 'Blows flyers ' + st.push + ' back, every ' + st.rate + ' s.' : 'No push. Torches within ' + st.bellows + ' hit x' + st.bellowsX + ' with +' + st.bellowsR + ' range.';
     return a ? 'Resets in ' + st.rate + ' s.' : 'Hit ' + st.dmg + ', holds the bug ' + st.hold + ' s, resets in ' + st.rate + ' s.';
@@ -93,7 +93,7 @@
     lamp: 'The light tower: hidden bugs in its light can be hit. A small spark.', stamp: 'One big, slow hit: x1.5 on big bugs.', tack: 'Small and cheap: fits a quarter. Shells block it.',
     pepper: 'A pepper cloud: hurts ground bugs, stops healing.', mirror: 'Small. Bounces Lamp sparks on at full power.',
     trap: 'On the road: snaps the first ground bug.', torch: 'Fire: x2 on oiled bugs, gets past shells.', fan: 'No damage: blows flyers back.',
-    rod: 'A bolt that jumps to wet bugs. Hits flyers.', barrel: 'No damage: splashes bugs and makes them wet.', sprinkler: 'No damage: pushes ground bugs back.',
+    rod: 'A bolt that jumps only to Wet bugs: build a Rain Barrel by it. Hits flyers.', barrel: 'No damage: splashes bugs and makes them wet.', sprinkler: 'No damage: pushes ground bugs back.',
     sling: 'Anti-air: hits flyers first, and every flyer near them. Weak on the ground.',
     sugar: 'On the road: ground bugs stop to chew it (health 20). No damage.', candle: 'No shot: Pin, Tack and Ink shots through its flame set bugs burning.',
     honey: 'Gold: 20 at each wave held, 120 in all: 40 more than it cost. One a map.', flytrap: 'Eats one ground bug whole (not bosses), then digests 4 s.',

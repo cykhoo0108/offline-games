@@ -45,3 +45,12 @@
 .hint { color: var(--muted); font-size: .8rem; margin: 2px 0 0; text-align: center; max-width: 44ch; }
 @media (hover: none) { .hint { display: none; } }
 @media (max-width: 360px) { .opts { gap: 6px; } .opts .btn { padding-left: 8px; padding-right: 8px; font-size: .9rem; } }
+/* 3-2-1 before the snake moves. */
+.count-ov {
+  position: absolute; inset: 3px; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font-family: var(--serif); font-size: 5rem; font-weight: 700; color: var(--fg);
+}
+.count-ov[hidden] { display: none; }
+.count-ov.pop { animation: snake-count .7s ease-out; }
+@keyframes snake-count { from { transform: scale(1.4); opacity: .2; } 30% { opacity: 1; } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .count-ov.pop { animation: none; } }

@@ -46,7 +46,7 @@
     torHaze: '{wing} in range: 15% slower', torCan: 'Wave start: pours 1 oil square', torWhite: 'Red {bug}: full fire', torFocus: 'Same {bug}: up to 30% faster', torTrail: 'Oiled bugs drip oil 3 s',
     fanCross: 'Pushed {wing} push {wing} near', fanDrop: '3 pushes: {wing} drops 1 s', fanWall: 'Pushes each {bug} 1 more time', fanForge: 'Fire towers in it: 15% faster',
     snUnder: 'Hits under bridges, tunnels', snSteady: '1st shot of a wave: x2', snSky: 'Pierce hits {wing} x1.5', snTwoMark: 'Marker marks 2 {bug}',
-    rodLight: 'Lamp spark near it: +2 jumps', rodRain: 'Bolt makes 1st {bug} {wet} 2 s', rodDry: 'Not {wet}: bolt x1.5', rodClap: 'Stun hits all within 0.5', rodOver: 'Last {bug} of a chain: x2',
+    rodLight: 'Lamp spark near it: +2 jumps', rodRain: 'Bolt makes 1st {bug} {wet} 2 s', rodDry: 'Not {wet}: bolt x1.5 (no Barrel)', rodClap: 'Stun hits all within 0.5', rodOver: 'Last {bug} of a chain: x2',
     barPuddle: 'Pour leaves a pool 3 s', barDrum: 'Every 4th: wets all in range', barFlash: 'Pours push back 0.2', barFreeze: '3 s in cold: {stun} 0.5 s',
     honGuard: 'Bees sting 1/s within 1.2', honJelly: 'Empty pot: +1 {heart}',
     // v1.146.0 the Factory
@@ -110,7 +110,7 @@
     if (b.trail) out.push('trail {snail} ' + Math.round(b.trail * 100) + '%');
     if (b.big) out.push('eats {crown} bites ' + b.bite);
     else if (d('bite')) out.push('bite +' + d('bite') + ' {fist}');
-    if (b.line) out.push('a line: all on it');
+    if (b.line) out.push('a line: all on it' + (b.lineDmg ? ', ' + b.lineDmg + ' {fist}' : ''));
     if (b.markS) out.push('mark +' + Math.round(b.markX * 100) + '% {fist}, ' + b.markS + ' s');
     if (b.net) out.push('{wing} net ' + b.net + ' s');
     if (b.pierce) out.push('through {shell}');
@@ -120,6 +120,9 @@
     if (b.mix) out.push('every ' + b.drop + ' s: a mix, ' + b.life + ' s');
     if (b.mini) out.push('every ' + b.drop + ' s: a cube, ' + b.mini + ' {heart}');
     if (b.lure) out.push('{wing} {snail} ' + Math.round(b.lure * 100) + '%');
+    // v1.269.0 (tower-dps report, Surprise 6): a level that adds no damage says so (Lamp, Factory picks, Honey Pot)
+    if ((a.dmg > 0 || k === 'honey') && !['dmg', 'rate', 'shots', 'splash', 'multi', 'chain', 'jumps', 'eat', 'dps', 'burn', 'men', 'manHp'].some(function (f) { return d(f); }) &&
+      !['airX', 'bossX', 'acid', 'line', 'well', 'markS', 'any', 'pierce', 'big'].some(function (f) { return b[f] && !a[f]; })) out.push('same {fist}');
     return out.join(' \u00b7 ') || '(same)';
   }
   // a tower's level 1 numbers (the build ring caption): cost, hit, range, rate, and what it can and cannot hit

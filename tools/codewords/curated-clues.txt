@@ -19,7 +19,7 @@ agency n Office that acts for others
 agent n Spy or someone acting for you
 air n What we breathe
 alley n Narrow lane between buildings
-anemia x Lack of red blood cells
+anemia x Being pale and tired from low iron
 angel n Heavenly being with wings
 angle n Corner between two lines
 ant n Tiny insect in a colony
@@ -118,7 +118,7 @@ cash x Notes and coins
 cast n Actors in a play
 cat n Purring pet
 cave n Hollow in a rocky hill
-cell n Tiny unit of life, or a jail room
+cell n Tiny unit of life
 cement x Builder's grey powder
 center n Middle point
 chain n Linked metal rings
@@ -376,7 +376,7 @@ happy x Glad
 hat n Something worn on the head
 have v Own
 hawk n Bird of prey
-heart n Organ that pumps blood
+heart n Organ that beats in your chest
 heat n Warmth
 heater n Device that warms a room
 heave v Lift with effort
@@ -427,7 +427,7 @@ jumbo x Extra large
 junior x Younger
 junk x Rubbish
 kick v Strike with the foot
-kidney n Organ that cleans the blood
+kidney n Bean-shaped organ
 king n Male ruler
 kitty n Young cat, or a shared pot of money
 knee n Joint in the middle of the leg
@@ -471,7 +471,7 @@ lip n Edge of the mouth
 list n Names written one under another
 little x Small
 live v Be alive
-liver n Organ that cleans blood
+liver n Big organ under your ribs
 living x Alive
 local x Nearby
 lock n It needs a key
@@ -634,7 +634,7 @@ ply n Layer of wood
 pocket n Pouch in your trousers
 poetic x Like a poem
 point n Sharp tip
-poison n Deadly substance
+poison n Harmful stuff, never eat it
 poker n Card game
 polar x Of the North or South Pole
 pole n Long stick
@@ -1072,3 +1072,217 @@ heirs x People who will inherit
 knobby x Bumpy, lumpy
 barnyard x Yard by a farm shed
 neatly x In a tidy way
+# Kid-safe review (2026-12-30, CW-4): plain, concrete Easy clues for words whose made form or WordNet sense read badly.
+acid x Sour chemical, like in lemons
+acids x Sour chemicals
+agents x Spies, or people acting for you
+airs x Tunes, or showy manners
+angled x Tilted
+arcs x Curved lines
+ashes x What is left after fires
+awes x Fills with wonder
+bald x With no hair on top
+bared x Uncovered
+basics x Simple first steps
+bated x Held in, like a breath
+bed x Place to sleep
+bells x They ring in a tower
+birds x Animals with feathers
+blanks x Empty spaces
+blocks x Toy bricks
+boards x Flat pieces of wood
+books x Sets of bound pages to read
+broad x Wide
+browns x Cooks until golden
+bucked x Jumped like a wild horse
+bucks x Male deer or rabbits
+bused x Went by bus
+camped x Slept in a tent
+capes x Cloaks, or headlands
+cashed x Changed a cheque for money
+cashes x Changes into money
+casts x Throws, or actors in plays
+chills x Makes cold
+chins x Bottoms of faces
+clocks x They show the time
+cod x Big sea fish
+cods x Big sea fish
+coded x Written in secret signs
+cold x Not hot
+coped x Managed
+copes x Manages
+corns x Grains on the cob
+crews x Teams on ships
+cribs x Babies' cots
+depths x Deep places
+doted x Loved very much
+dreams x Stories you see in your sleep
+dues x Money owed to a club
+dusts x Wipes clean
+ears x You hear with them
+eggs x Hens lay them
+equals x Is the same as
+evens x Makes level
+evils x Very bad things
+facts x True things
+fares x Ticket prices
+fields x Grassy places on a farm
+filed x Put in a folder
+find x Come upon
+firsts x Number ones
+floods x Overflows of water
+fluid x Liquid
+fluids x Liquids
+fouled x Broke a rule in a game
+fouls x Breaks rules in a game
+fours x Groups of 4
+funds x Money saved for a use
+gas x Air-like stuff, like steam
+gases x Air-like stuffs, like steam
+germs x Tiny bugs that make you ill
+gifted x Very talented
+glad x Pleased
+glades x Open spaces in a wood
+goals x Targets, or scores in football
+golds x Top medals
+good x Nice, well done
+goods x Things to sell
+groups x Bunches, sets
+guys x Men, fellows
+hand x End of your arm
+head x Top part of the body
+heads x Top parts of bodies
+heels x Backs of the feet
+holes x Gaps or openings
+homes x Places where people live
+hooks x Bent metal for hanging things
+hounds x Hunting dogs
+hours x Sixty minutes each
+humors x Moods
+ills x Troubles
+jobs x Kinds of work
+joys x Happy things
+junks x Throws away
+kind x Nice and caring
+kinds x Sorts, types
+kiss x Peck on the cheek
+kissed x Gave a peck on the cheek
+lanced x Pierced
+laps x Times round a track
+lefts x Turns away from the right
+lists x Lines of things written down
+load x Weight to carry
+loaded x Filled up
+majors x Army officers
+males x Boys and men
+marks x Spots, or scores on a test
+messes x Untidy heaps
+method x Way of doing something
+mind x Thinking part of you
+minds x Thinking parts of people
+minors x Children, not adults
+months x There are twelve in a year
+moons x They go round planets
+moss x Soft green plant on rocks
+mouths x You eat with them
+mules x Half donkeys, half horses
+necks x They join heads to bodies
+nests x Birds' homes
+news x Report of what just happened
+nosed x Pushed with the snout
+nurses x Hospital helpers
+old x Not new
+olives x Small green or black fruits
+operas x Plays set to music
+pad x Block of paper
+pads x Blocks of paper
+palms x Insides of hands, or trees
+peaked x Reached the top
+phoned x Called
+plus x And, added to
+pluses x Good points
+posts x Sends by mail
+pound x Unit of weight
+pounds x Units of weight
+powers x Strengths
+preyed x Hunted for food
+preys x Hunts for food
+prod x Poke gently
+racked x Hung on a frame
+radars x Machines that spot planes
+rages x Gets very angry
+record x Best result ever
+red x Colour of a tomato
+reeds x Tall grasses by water
+reefed x Rolled up a sail
+resins x Sticky tree saps
+rifled x Searched roughly
+rights x Fair things for all
+ringed x Circled
+roads x Ways for cars
+rod x Long thin pole
+rods x Long thin poles
+roughs x Long grass by a golf course
+royals x Kings and queens
+ruled x Was king or queen
+sand x Grains on a beach
+sauces x Ketchup and gravy
+scaled x Climbed up
+seed x Tiny thing that grows a plant
+sends x Mails, posts
+series x Set of things in a row
+sicked x Urged a dog to chase
+sicks x Throws up
+sights x Things worth seeing
+sixes x Top hits in cricket
+sized x Measured
+skied x Went down snow on skis
+slowed x Went less fast
+slows x Goes less fast
+snaked x Wound in curves
+snows x Falls as white flakes
+spaces x Gaps
+spines x Backbones
+squad x Small team
+stand x Be on your feet
+steams x Cooks with hot vapour
+steels x Strong metals
+storms x Wild weather
+sweats x Drips when hot
+tanks x Big water containers
+tars x Sailors
+taxed x Made to pay money to the state
+taxes x Money paid to the state
+teas x Hot drinks from leaves
+tides x Rises and falls of the sea
+tied x Knotted
+toed x Stood at the line
+toes x Five on each foot
+tuned x Set the pitch of
+twined x Twisted together
+twos x Pairs
+threes x Groups of 3
+types x Kinds, sorts
+uncles x Brothers of your mum or dad
+units x Single things in a set
+uppers x Tops of shoes
+users x People who work a thing
+viewed x Looked at
+views x Things you can see
+voices x Sounds of talking
+ward x Room in a hospital
+wares x Goods for sale
+webs x Spiders' traps
+wholes x Complete things
+widows x Women whose husbands died
+wild x Not tame
+wind x Moving air
+winded x Out of breath
+winged x Flew
+wings x Birds' arms
+wired x Fitted with cables
+worded x Phrased
+wormed x Wriggled
+yards x Gardens, or lengths of 3 feet
+years x Lots of twelve months
+zoned x Split into areas

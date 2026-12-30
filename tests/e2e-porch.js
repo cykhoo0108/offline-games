@@ -331,6 +331,18 @@ function check(ok, msg) {
         check(fit.sw <= fit.w, `${name} ${W} ${th}: no sideways scroll`);
         check(fit.theme === th, `${name} ${W} ${th}: theme ${fit.theme}`);
         if (name === 'cats') check(await p.isVisible('#cats-short') && await p.locator('#cats .cat').count() === 13, `cats ${W} ${th}: 13 chips, the short note`);
+        // PO-01: 44 px hit areas. A switch keeps its 50 x 30 look: its whole row (52 px tall) toggles it.
+        const tiny = (sels) => p.evaluate((ss) => {
+          const bad = [];
+          for (const q of ss) for (const el of document.querySelectorAll(q)) {
+            const r = el.getBoundingClientRect(); if (!r.width) continue;
+            if (q === '.sw-row') { if (r.height < 44) bad.push(q + ' ' + Math.round(r.height)); }
+            else if (r.height < 44 || r.width < 44) bad.push(q + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+          }
+          return bad;
+        }, sels);
+        if (name === 'cats') { const b = await tiny(['#cats .cat', '#names .chip button', '.sw-row']); check(!b.length, `cats ${W} ${th}: chips, name x and switches have 44 px hit areas ${b.join(', ')}`); }
+        if (name === 'card' || name === 'face') { const b = await tiny(['#steps button']); check(!b.length && await p.locator('#steps button').count() === 3, `${name} ${W} ${th}: level steps have 44 px hit areas ${b.join(', ')}`); }
         if (name === 'group') {
           const rr = await p.locator('#round').boundingBox();
           check(rr && rr.y + rr.height <= fit.h && await p.locator('#round li.now').count() === 1, `group ${W} ${th}: the round on screen, one now`);

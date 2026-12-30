@@ -47,7 +47,7 @@
         <button id="resume" class="btn primary resume" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Resume</button>
       </div>
     </div>
-    <p id="hint-text" class="hint-text" aria-live="polite">Each letter is a different digit. Tap a letter, then a digit.</p>
+    <p id="hint-text" class="hint-text" aria-live="polite">Each letter is a different digit; no number starts with 0. Tap a letter, then a digit.</p>
     <div class="key-dock">
     <div id="keys" class="keys no-zoom" role="group" aria-label="Letters"></div>
     <div id="pad" class="pad" role="group" aria-label="Digits"></div>
@@ -72,6 +72,26 @@
       <button id="twist" data-more="opt" class="btn" type="button" aria-pressed="false" title="About 1 in 6 new puzzles has no answer; press No solution to win">No-solution twist</button>
       <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
+    <details class="howto">
+      <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
+      <div class="howto-body">
+        <p>The sum is written in letters. Find the digit for each letter so the sum is right.</p>
+        <ul class="rules">
+          <li>The <b>same letter</b> is always the <b>same digit</b>.</li>
+          <li><b>Different letters</b> are <b>different digits</b>.</li>
+          <li>The <b>first letter</b> of a number <b>can't be 0</b>.</li>
+        </ul>
+        <div class="worked" role="img" aria-label="Example: SEND plus MORE equals MONEY is 9567 plus 1085 equals 10652.">
+          <pre class="ex-sum" aria-hidden="true">  SEND      9567
++ MORE    + 1085
+------    ------
+ MONEY     10652</pre>
+        </div>
+        <p><b>Example:</b> S = 9, E = 5, N = 6, D = 7, M = 1, O = 0, R = 8, Y = 2. Two 4-digit numbers make at most 19998, so the M in front of MONEY must be 1. M is 1 in MORE too.</p>
+        <p>Tap a letter, then a digit. A digit another letter has is grey; tap it to move it. <b>Check</b> says how many letters are wrong. <b>Hint</b> rules out digits a column can't take; <b>Reveal</b> shows one letter.</p>
+        <p class="muted">Levels 1 to 4 add more letters and longer numbers; level 4 adds three rows. Every puzzle has exactly one answer. With the <b>No-solution twist</b> on, some puzzles have none: press <b>No solution</b> to win.</p>
+      </div>
+    </details>
     <p class="hint">Keys: A–J pick a letter, 0–9 set it, Backspace clears, Enter checks, U undo, P pause, Esc resume.</p>
   </main>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">

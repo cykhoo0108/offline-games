@@ -1,0 +1,44 @@
+/* Grid Zoom (v1.269.0): the phone Zoom for Sudoku, CalcuDoku, Futoshiki, Skyscrapers and Hidden Sums
+   (js/grid-zoom.js). Light and dark from the theme colours; no motion with reduced motion. */
+
+/* The button: icon over a small word, 44 px, first in the timer's row (like Simulate beside it). */
+.gz-btn { flex-direction: column; gap: 1px; min-height: 44px; min-width: 44px; padding: 3px 6px; font-size: var(--fs-min); line-height: 1; }
+.gz-btn[hidden] { display: none; }
+.gz-btn .ic { width: 18px; height: 18px; }
+.gz-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.gz-btn[aria-pressed="true"] .gz-plus { display: none; }   /* a minus while zoomed: tap to zoom out */
+.has-gz { gap: 6px !important; }
+/* Room for it on a phone: the puzzle code takes its own line ("Puzzle F7-01234"), the counts and the buttons
+   share the next, so the code is never cut and the row is no taller. */
+@media (max-width: 430px) {
+  .info:has(.gz-btn:not([hidden])) { grid-template-areas: "code code" "mis time"; row-gap: 2px; }
+  .hidden-sums .info:has(.gz-btn:not([hidden])) { grid-template-areas: "code code" "cnt time"; }
+  .info:has(.gz-btn:not([hidden])) .code-wrap { flex-direction: row; align-items: baseline; gap: 8px; }
+}
+@media (max-width: 340px) { .has-gz .timer { font-size: 1.3rem; } .has-gz .sim-go, .has-gz .gz-btn { padding: 3px 4px; } }
+.sim-bar .gz-btn { min-height: 44px; padding: 3px 6px; font-size: var(--fs-min); background: transparent; color: var(--sim-fg); border-color: currentColor; }
+.sim-bar .gz-btn[aria-pressed="true"] { background: var(--sim-fg); color: var(--sim); border-color: var(--sim-fg); }
+/* With Zoom in the bar on a phone, Submit says just "Submit", so the bar stays one row. */
+@media (max-width: 430px) { .sim-bar:has(.gz-btn:not([hidden])) .sim-long { display: none; } .sim-bar:has(.gz-btn:not([hidden])) .sim-short { display: inline; } }
+
+/* The view: the board's own place on the page. Zoomed, it keeps that size and the bigger board pans inside. */
+.gz-view { position: relative; }
+.gz-view.gz-on { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+  outline: 1px solid var(--line); outline-offset: 2px; scrollbar-width: thin; }
+.gz-view.gz-on > .board { --board: var(--gz-w); --bw: var(--gz-w); }
+.gz-view.gz-on > .sheet { width: max-content; min-width: 100%; overflow: visible; box-sizing: border-box; }
+.simulating .gz-view.gz-on { outline: 3px dashed var(--sim); outline-offset: 3px; }   /* the board's own Simulate edge is clipped: the view shows it */
+
+/* The tip: its own line just under the board, never over a square. v1.275.1: it was over the top of the board and
+   took the taps meant for the squares under it. As wide as the board, never wider (width 0, min-width 100%); the
+   words wrap before the buttons do. Once closed it keeps its room for the visit (.gz-spent), so nothing jumps. */
+.gz-tip { position: relative; margin: 6px 0 0; width: 0; min-width: 100%; justify-content: center;
+  display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 8px; box-sizing: border-box;
+  background: var(--card); color: var(--fg); border: 1px solid var(--fg); border-radius: var(--radius); box-shadow: var(--shadow);
+  font-size: var(--fs-play); }
+.gz-tip.gz-spent { visibility: hidden; }
+.gz-tip[hidden] { display: none; }
+.gz-tip > span { flex: 0 1 auto; min-width: 0; line-height: 1.2; }   /* the words wrap before the buttons do */
+.gz-tip .btn { min-height: 44px; padding: 4px 8px; font-size: var(--fs-play); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { .gz-tip:not([hidden]) { animation: gz-in .2s ease-out; } }
+@keyframes gz-in { from { opacity: 0; transform: translateY(-6px); } }

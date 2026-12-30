@@ -134,6 +134,14 @@ function codeOf(level, kind) {
   await page.click('#pad [data-k="back"]'); if (String(L6[0].a + 1).length > 1) await page.click('#pad [data-k="back"]');
   for (const l of L6) { await type(String(l.a)); await ok(); }
   check((await page.locator('#lines li.done').count()) === L6.length, 'P6: both lines typed');
+  // FR-1: the two groups are told apart without colour: stripes, a name and a count each, and the figure label says it.
+  const kR = pr.bits / (pr.ratio[0] + pr.ratio[1]), nR = pr.ratio[0] * kR, nB = pr.ratio[1] * kR;
+  const fig = await page.$eval('svg[aria-label^="A bar of"]', (e) => ({ label: e.getAttribute('aria-label'), text: [...e.querySelectorAll('text')].map((t) => t.textContent),
+    stripe: !!e.querySelector('rect[fill="url(#fr-stripe)"]') && !!e.querySelector('#fr-stripe') }));
+  check(fig.stripe && fig.text.includes('Red') && fig.text.includes('Blue') && !fig.text.includes('Red ' + nR) &&
+    fig.label.includes(pr.ratio[0] + ' : ' + pr.ratio[1]) && /red bits striped/.test(fig.label) && !fig.label.includes(nR + ' red'),
+    'P6 ratio figure before the answer: striped red group, "Red" and "Blue" names, no counts; label: ' + fig.label);
+  await page.screenshot({ path: path.join(OUT, 'fractions-ratio-labels.png') });
   // Hints: ring, then glow + why, then it fills the answer in.
   await page.click('#hint');
   check(await page.locator('.ringed').count() === 1, 'hint 1: a dashed red ring on the next part');
@@ -143,6 +151,9 @@ function codeOf(level, kind) {
   check((await page.textContent('#ans-t')) === String(pr.ans.n), 'hint 3: the answer is filled in: ' + await page.textContent('#ans-t'));
   await ok();
   await page.waitForSelector('#overlay.show');
+  const fig2 = await page.$eval('svg[aria-label^="A bar of"]', (e) => ({ label: e.getAttribute('aria-label'), text: [...e.querySelectorAll('text')].map((t) => t.textContent) }));
+  check(fig2.text.includes('Red ' + nR) && fig2.text.includes('Blue ' + nB) && fig2.label.includes(nR + ' red bits (striped) and ' + nB + ' blue bits'),
+    'P6 ratio figure solved: "Red ' + nR + '", "Blue ' + nB + '"; label: ' + fig2.label);
   check((await stats()).sums.hints === 3, 'hints counted in stats');
   await page.click('#ov-close');
 

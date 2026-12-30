@@ -55,15 +55,19 @@ const rnd = mulberry32(20261202 + answers.length);
 for (let i = add.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [add[i], add[j]] = [add[j], add[i]]; }
 answers = answers.concat(add);
 const ansSet = new Set(answers);
+// Answers kept in place (append-only) but now in deny.txt: never a daily or a new game.
+const retired = answers.filter((w) => notAnswer.has(w));
 const guesses = [...new Set([...count.keys(), ...esl, ...brif])].filter((w) => !never.has(w) && !ansSet.has(w)).sort();
 
 fs.writeFileSync(OUT, `// Word lists, from the public-domain 12dicts lists (see README "Word" and LICENSES.md).
 // Built by tools/word-lists/build.js. answers: ${answers.length} words, 5 letters each, no separators.
 // APPEND-ONLY: a code W-<n> is answer number n. Never reorder, remove or edit an answer.
 // guesses: other accepted words (${guesses.length}), sorted.
+// retired: answers in tools/word-lists/deny.txt (${retired.length}): still a guess and a code, never a daily or a new game.
 (function (root) {
   var L = {
     answers: '${answers.join('')}',
+    retired: '${retired.join('')}',
     guesses: '${guesses.join('')}'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;

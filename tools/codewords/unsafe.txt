@@ -1,0 +1,20 @@
+# Codewords: words no grid we hand out may hold (kids play these games).
+# A grid with one of these words is retired: never a new game or a future daily
+# (games/codewords/retired.js, made by: node tools/codewords/retire.js).
+# A saved game or a past daily on it still opens; a typed code or a link does not.
+# One word a line, any case. Also used by tests/logic-kidsafe.test.js to scan clues.
+# violence and weapons
+abduct abducted abductions arson assaulting blood bloodstains bomb bombed bombs
+bombardments bullets executed executioners gun guns gunpowder gunshots shotgun
+hanged hostages kidnap kidnapped rifle rifles slaughtered slay slaying slays
+stab stabbed stabbings stabs warheads weapon weapons
+# abuse, death, illness
+abuse abused abuses abusing death dying drowns tumors cadaver
+# drink, drugs, smoking
+alcoholic beer beers binge bingeing binges brandies opium rehab smoke smoked
+smoker smokes tobacconist vodka whiskeys
+# body, sex and adult themes
+abort abortions adultery bosoms brassieres buxom erect mistress mooned nymph
+nymphs ovary pimp pimps pinup prude virgin
+# insults and crude words
+lurid luridly obese penal screwballs sexism sexist tramp tramps vulgar vulgarity

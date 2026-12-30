@@ -41,6 +41,8 @@ function check(ok, msg) {
   const save = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('og.pipdelve.v1')));
   const shot = (p, name) => p.screenshot({ path: path.join(OUT, name + '.png') });
   const theme = (p, t) => p.evaluate((t) => { localStorage.setItem('og.theme.v1', t); document.documentElement.setAttribute('data-theme', t); }, t);
+  // The first deal ever asks Easy or Normal (review DELVE-2).
+  const pick = async (p, which) => { await p.waitForSelector('#mode-ov.show', { timeout: 4000 }); await p.click('#mode-' + which); };
   const state = async (p) => { const s = await save(p); return D.replay(s.code, s.mode, s.moves); };
 
   // One move by taps. Returns the move made.
@@ -81,6 +83,12 @@ function check(ok, msg) {
       const { c, p } = await ctx(w);
       await p.goto(GAME + '?p=D-0' + (w === 390 ? 1 : 2) + (t === 'light' ? 34 : 56));
       await theme(p, t);
+      await p.waitForSelector('#mode-ov.show');
+      check(!(await p.$('#room .dc')), tag + ': no deal before the mode is picked');
+      const mfit = await p.evaluate(() => ['mode-easy', 'mode-normal'].every((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.height >= 44 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+      check(mfit && (await p.textContent('#mode-easy')).includes('New players'), tag + ': the mode ask fits, Easy says New players');
+      await shot(p, `mode-${w}-${t}`);
+      await pick(p, 'normal');
       await p.waitForSelector('#room .dc');
       check((await p.$$('#room button.dc')).length === 4, tag + ': a room of 4 cards');
       check((await p.textContent('#hp-text')).trim() === '20 / 20', tag + ': 20 / 20 health');
@@ -108,7 +116,11 @@ function check(ok, msg) {
       await shot(p, `end-${w}-${t}`);
       const st = await p.evaluate(() => JSON.parse(localStorage.getItem('og.stats.v1') || '{}'));
       const gs = st.games && st.games.pipdelve;
-      check(gs && gs.played === 1 && gs.best && gs.best.normal && gs.best.normal.score === D.score(G), tag + ': stats: 1 played, best score per mode');
+      check(gs && gs.played === 1 && (G.won ? gs.best.normal.score === D.score(G) : !(gs.best && gs.best.normal)), tag + ': stats: 1 played, best score is a win score only');
+      if (!G.won) check((await p.textContent('#ov-best')).trim() === 'No win yet', tag + ': a loss shows No win yet, not a minus best');
+      const mb = await p.evaluate(() => { const b = document.getElementById('opt-easy'), r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after');
+        return r.height + 2 * -parseFloat(a.top) >= 44 && r.width >= 44 && r.right <= innerWidth; });
+      check(mb && (await p.textContent('#opt-easy')).trim() === 'Normal', tag + ': the Mode switch is on screen, 44 px, says Normal');
       await c.close();
     }
   }
@@ -117,6 +129,7 @@ function check(ok, msg) {
   {
     const { c, p } = await ctx(390);
     await p.goto(GAME + '?p=D-00777');
+    await pick(p, 'normal');
     await p.waitForSelector('#room .dc');
     check(!(await p.isDisabled('#run')), 'Run past is on at the start of a room');
     const before = (await state(p)).room.slice();
@@ -142,15 +155,34 @@ function check(ok, msg) {
     await p.waitForSelector('#room .dc');
     await p.waitForTimeout(300);
     check((await p.textContent('#code')).trim() === D.dailyCode(new Date()) && await p.isVisible('#daily-tag'), '?daily opens today\u2019s deal with the Daily tag');
-    // Easy: on a fresh deal it starts again at 25
-    await p.evaluate(() => localStorage.removeItem('og.pipdelve.v1'));
+    await c.close();
+  }
+  // ---- Easy: the first-ever ask, remembered, and the Mode switch (a new phone: pagehide would save the old deal) ----
+  {
+    const { c, p } = await ctx(390);
+    let G;
     await p.goto(GAME + '?p=D-00999');
+    await pick(p, 'easy');
     await p.waitForSelector('#room .dc');
-    await p.evaluate(() => document.getElementById('opt-easy').click());
     await p.waitForTimeout(200);
     G = await state(p);
-    check(G.mode === 'easy' && G.max === 25 && (await p.textContent('#hp-text')).trim() === '25 / 25' && await p.isVisible('#easy-tag'), 'Easy: 25 health and the Easy tag');
-    check(!G.deck.concat(G.room).some((x) => D.kind(x) === 'monster' && D.val(x) === 14), 'Easy: no monster Aces');
+    check(G.code === 'D-00999' && G.mode === 'easy' && G.max === 28 && (await p.textContent('#hp-text')).trim() === '28 / 28' && (await p.textContent('#opt-easy')).trim() === 'Easy', 'first ask Easy: the linked deal at 28 health, Mode says Easy');
+    check(!G.deck.concat(G.room).some((x) => D.kind(x) === 'monster' && D.val(x) >= 13), 'Easy: no monster Kings or Aces');
+    await p.click('#new');
+    await p.waitForTimeout(200);
+    check(!(await p.isVisible('#mode-ov.show')) && (await state(p)).mode === 'easy', 'the next deal remembers Easy, no ask');
+    await p.reload();
+    await p.waitForSelector('#room .dc');
+    check(!(await p.isVisible('#mode-ov.show')) && (await state(p)).mode === 'easy', 'a reload remembers Easy, no ask');
+    await p.click('#opt-easy');
+    await p.waitForTimeout(200);
+    G = await state(p);
+    check(G.mode === 'normal' && G.max === 20 && (await p.textContent('#opt-easy')).trim() === 'Normal', 'Mode switches back to Normal on a fresh deal');
+    await step(p, G.room.findIndex((x) => D.kind(x) !== 'monster') >= 0 ? 'p' + G.room.findIndex((x) => D.kind(x) !== 'monster') : 'p0b');
+    if (!(await state(p)).over) {
+      await p.click('#opt-easy');
+      check((await state(p)).mode === 'normal' && (await p.textContent('#mode-next')).trim() === 'Easy next', 'mid-deal: Mode says Easy next, this deal stays Normal');
+    }
     await c.close();
   }
 
@@ -158,6 +190,7 @@ function check(ok, msg) {
   {
     const { c, p } = await ctx(390, { reducedMotion: 'reduce' });
     await p.goto(GAME + '?p=D-04242');
+    await pick(p, 'normal');
     await p.waitForSelector('#room .dc');
     const G = await state(p), i = G.room.findIndex((x) => D.kind(x) === 'monster');
     if (i >= 0) {
@@ -179,6 +212,7 @@ function check(ok, msg) {
   {
     const { c, p } = await ctx(390);
     await p.goto(GAME);
+    await pick(p, 'normal');
     await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready);
     await p.reload();
     await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready);

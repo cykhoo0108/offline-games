@@ -77,6 +77,17 @@ across and down, is a common word.
 - Daily (per level, Easy to Expert): entry (day × 37 + level × 11) mod 300 for the local date. Stats: best
   time per level, mistakes, hints. Save in `og.codewords.v1`, reopens paused.
 
+- **Kid-safe grids** (gamer review 2026-12-30, CW-1): kids play these games, so a grid
+  that holds a word from `tools/codewords/unsafe.txt` (weapons, abuse, death, drink and
+  drugs, adult and crude words) is **retired**: never a new game, and never a daily after
+  2026-12-30 (`KEEP_DAY`; that day takes the next entry that is not retired). The lists stay
+  append-only; `games/codewords/retired.js` (made by `node tools/codewords/retire.js`) lists the
+  retired entries per base list (Q1 28, Q2 23, Q3 43, Q4 39, Q8 41, Q9 17 of 300). A saved game
+  or a past daily on one still opens; a typed code or a `?p=` link says it is no longer played.
+  Easy clues were proofread (CW-4): plain, concrete senses, no "(pl.)" or "(past)" tags
+  (kept in `tools/codewords/curated-clues.txt`). `tests/logic-kidsafe.test.js` scans every
+  Easy grid handed out and every Q8 clue.
+
 ## Files
 
 ```

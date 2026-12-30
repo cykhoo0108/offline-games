@@ -432,7 +432,7 @@
     // Below a short column still counts as that column.
     for (var i = 0; i < 7; i++) {
       var r = pileEls[i].getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top) return i;
+      if (x >= r.left - 2 && x <= r.right + 2 && y >= r.top) return i;   // the gap counts too
     }
     return null;
   }

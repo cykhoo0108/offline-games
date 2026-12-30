@@ -289,10 +289,15 @@
     // v1.153.0 a two-dice card's text already says what it takes ('Any 2 dice: ...'): no 'any 2: ' before it (review bug 4).
     if (o.t === 'gear') { var g = { id: o.id, up: !!o.up }; return { kind: o.up ? 'Rare gear' : CARDS[o.id].spell ? 'New spell' : 'New gear', name: cardOf(g).name, text: (cardOf(g).duo ? '' : D.costText(g) + ': ') + D.cardText(g, null, s) + '.', icon: CARDS[o.id].icon }; }
     if (o.t === 'up') {
-      var c = CARDS[o.id], a = cardOf({ id: o.id }, s), b = cardOf({ id: o.id, up: true }, s), t;
-      if (a.spell && a.cost !== b.cost && a.text === b.text) t = 'Costs ' + b.cost + ' mana now, not ' + a.cost + '.';
-      else if (JSON.stringify(a.need) !== JSON.stringify(b.need)) t = 'Takes ' + D.needText(b.need) + ' now, not just ' + D.needText(a.need) + '.';
-      else t = D.cardText({ id: o.id, up: true }) + '.';
+      // v1.268.6 the whole rule of the card with its +, after what changed ('Takes 1–4 now, not just 1–3: Block that
+      // much.'), never only the change. The held card (its notch, its tree) when you have it.
+      var c = CARDS[o.id], g0 = s && s.gear ? s.gear.filter(function (x) { return x.id === o.id; })[0] : null;
+      g0 = g0 || { id: o.id };
+      var g1 = { id: o.id, up: true, n: g0.n }, a = cardOf(g0, s), b = cardOf(g1, s), t, w = D.fullText(g1, s);
+      if (a.spell && a.cost !== b.cost) t = 'Costs ' + b.cost + ' mana now, not ' + a.cost + ': ' + w;
+      else if (JSON.stringify(a.need) !== JSON.stringify(b.need)) t = 'Takes ' + D.needText(b.need) + ' now, not just ' + D.needText(a.need) + ': ' + w;
+      else t = (b.duo || b.spell ? '' : D.costText(g1) + ': ') + w;
+      t += '.';
       return { kind: o.cost ? 'Upgrade \u00b7 ' + o.cost + ' gold' : 'Upgrade', name: c.name + '+', text: t, icon: c.icon };
     }
     if (o.t === 'temper') return { kind: o.cost ? 'Temper \u00b7 ' + o.cost + ' gold' : o.n === 2 ? 'Rare temper' : 'Temper', name: 'Temper a form' + (o.n === 2 ? ' twice' : ''), text: 'Pick a form: its + (then ++); each grows its own thing.', icon: 'up' };   // v1.137.0: was the old +3 a step (v1.134.0 missed it)   // v1.94.0

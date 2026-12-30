@@ -59,7 +59,9 @@
     do { b = pick(r, NAMES); } while (b.charAt(0) === a.charAt(0));
     return [a, b];
   }
-  function u(n) { return n === 1 ? '1 unit' : n + ' units'; }
+  // '1 unit', '3 units', '1 extra unit'; are(n): the verb that goes with n units.
+  function u(n, w) { return n + ' ' + (w || '') + (n === 1 ? 'unit' : 'units'); }
+  function are(n) { return n === 1 ? 'is' : 'are'; }
 
   // A model: { bars: [{ q, n, bits: [label] }], braces: [{ k: 'p', bar, a, b, lab } | { k: 't', i0, i1, lab }] }.
   // q = index in the puzzle's chips (who the bar is); n = equal units; bits = parts that
@@ -86,7 +88,7 @@
           askA ? { t: nm[0] + ' = ' + u(k * s) + ' = ' + k * s + ' \u00d7 ' + U / s + ' = ', v: k * U, tag: '\u00d7 units' }
             : { t: nm[1] + ' = ' + u(s) + ' = ', v: U, tag: '\u00d7 units' }];
       },
-      why: [nm[0] + ' has ' + k + ' times ' + nm[1] + '\u2019s: ' + nm[0] + ' is ' + k + ' units, ' + nm[1] + ' is 1 unit.', 'Both bars together are ' + amt(th, T) + ': a brace across both bars.'] };
+      why: [nm[0] + ' has ' + k + ' times ' + nm[1] + '\u2019s: ' + nm[0] + ' is ' + u(k) + ', ' + nm[1] + ' is 1 unit.', 'Both bars together are ' + amt(th, T) + ': a brace across both bars.'] };
   };
   // P4: n more than, a total.
   TYPES.more = function (r) {
@@ -123,7 +125,7 @@
           { t: '1 unit = ' + D + ' \u00f7 ' + (k - 1) * s + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask === 2 ? 'Both' : nm[ask]) + ' = ' + u(n) + ' = ' + n + ' \u00d7 ' + U / s + ' = ', v: ans, tag: '\u00d7 units' }];
       },
-      why: [nm[0] + ' is ' + k + ' units, ' + nm[1] + ' is 1 unit.', 'The ' + (k - 1) + ' extra units of ' + nm[0] + ' are the ' + amt(th, D) + ' more: brace them.'] };
+      why: [nm[0] + ' is ' + u(k) + ', ' + nm[1] + ' is 1 unit.', 'The ' + u(k - 1, 'extra ') + ' of ' + nm[0] + ' ' + are(k - 1) + ' the ' + amt(th, D) + ' more: brace them.'] };
   };
   // P5: same at first, one gives some away, then n times.
   TYPES.gave = function (r) {
@@ -140,7 +142,7 @@
           { t: '1 unit = ' + x + ' \u00f7 ' + (k - 1) * s + ' = ', v: U / s, tag: '\u00f7 units' },
           askLeft ? { t: nm[0] + ' left = ' + u(s) + ' = ', v: U, tag: '\u00d7 units' } : { t: nm[1] + ' = ' + u(k * s) + ' = ' + k * s + ' \u00d7 ' + U / s + ' = ', v: k * U, tag: '\u00d7 units' }];
       },
-      why: ['Same at first: both bars are ' + k + ' units. After, ' + nm[0] + ' has 1 unit left.', 'The other ' + (k - 1) + ' units of ' + nm[0] + ' are the ' + amt(th, x) + ': brace them.'] };
+      why: ['Same at first: both bars are ' + u(k) + '. After, ' + nm[0] + ' has 1 unit left.', 'The other ' + u(k - 1) + ' of ' + nm[0] + ' ' + are(k - 1) + ' the ' + amt(th, x) + ': brace them.'] };
   };
   function ratioPair(r, hi) {
     var p, q;
@@ -171,7 +173,7 @@
           { t: '1 unit = ' + gv + ' \u00f7 ' + giv + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask < 2 ? nm[ask] : byDiff ? 'In all' : 'Difference') + ' = ' + u(n) + ' = ' + n + ' \u00d7 ' + U / s + ' = ', v: asks[ask], tag: '\u00d7 units' }];
       },
-      why: [p + ' : ' + q + ' means ' + nm[0] + ' is ' + p + ' units and ' + nm[1] + ' is ' + q + ' units.', byDiff ? 'The ' + (q - p) + ' extra units of ' + nm[1] + ' are ' + amt(th, D) + ': brace them.' : 'Both bars together are ' + amt(th, T) + ': a brace across both.'] };
+      why: [p + ' : ' + q + ' means ' + nm[0] + ' is ' + u(p) + ' and ' + nm[1] + ' is ' + u(q) + '.', byDiff ? 'The ' + u(q - p, 'extra ') + ' of ' + nm[1] + ' ' + are(q - p) + ' ' + amt(th, D) + ': brace them.' : 'Both bars together are ' + amt(th, T) + ': a brace across both.'] };
   };
   // P5: a fraction of a whole is used, the rest is known.
   TYPES.frac = function (r) {
@@ -190,7 +192,7 @@
           { t: '1 unit = ' + L + ' \u00f7 ' + (n - mm) * s + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: (askSpent ? verb.charAt(0).toUpperCase() + verb.slice(1) : 'At first') + ' = ' + u(k) + ' = ' + k + ' \u00d7 ' + U / s + ' = ', v: k * U / s, tag: '\u00d7 units' }];
       },
-      why: ['Cut ' + nm[0] + '\u2019s bar into ' + n + ' units: ' + mm + ' ' + verb + ', ' + (n - mm) + ' left.', 'The ' + (n - mm) + ' units left are ' + amt(th, L) + ': brace them.'] };
+      why: ['Cut ' + nm[0] + '\u2019s bar into ' + u(n) + ': ' + mm + ' ' + verb + ', ' + (n - mm) + ' left.', 'The ' + u(n - mm) + ' left ' + are(n - mm) + ' ' + amt(th, L) + ': brace them.'] };
   };
   // P6: a fraction, then a fraction of the rest.
   TYPES.rem = function (r) {
@@ -209,10 +211,10 @@
       lines: function (s) {
         var k = [W, Y, X][ask] * s;
         return [{ t: 'Units in the whole bar = ' + a + ' \u00d7 ' + c + (s > 1 ? ' \u00d7 ' + s : '') + ' = ', v: W * s, tag: 'Cut the rest' },
-          { t: 'Left = ' + Lu * s + ' units, 1 unit = ' + L + ' \u00f7 ' + Lu * s + ' = ', v: U / s, tag: '\u00f7 units' },
+          { t: 'Left = ' + u(Lu * s) + ', 1 unit = ' + L + ' \u00f7 ' + Lu * s + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask === 0 ? 'At first' : ask === 1 ? (money ? 'Shoes' : 'Friend') : (money ? 'Bag' : nm[1])) + ' = ' + u(k) + ' = ' + k + ' \u00d7 ' + U / s + ' = ', v: ans, tag: '\u00d7 units' }];
       },
-      why: ['1/' + a + ' then ' + b + '/' + c + ' of the rest: cut the bar into ' + a + ' \u00d7 ' + c + ' = ' + W + ' units.', 'The first ' + X + ' units, then ' + Y + ' of the rest; the last ' + Lu + ' units are ' + amt(th, L) + '.'] };
+      why: ['1/' + a + ' then ' + b + '/' + c + ' of the rest: cut the bar into ' + a + ' \u00d7 ' + c + ' = ' + u(W) + '.', 'The first ' + u(X) + ', then ' + Y + ' of the rest; the last ' + u(Lu) + ' ' + are(Lu) + ' ' + amt(th, L) + '.'] };
   };
   // P6: a percentage and a difference.
   TYPES.pct = function (r) {
@@ -232,7 +234,7 @@
           { t: '1 unit = ' + D + ' \u00f7 ' + (B - A) * s + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask === 0 ? 'In all' : cap(ask === 1 ? g[1] : g[0])) + ' = ' + u(k) + ' = ' + k + ' \u00d7 ' + U / s + ' = ', v: ans, tag: '\u00d7 units' }];
       },
-      why: [A * base + '% is ' + A + ' parts of ' + base + '%: ' + cap(g[0]) + ' ' + A + ' units, ' + g[1] + ' ' + B + ' units.', 'The ' + (B - A) + ' extra units of ' + g[1] + ' are the ' + D + ' more: brace them.'] };
+      why: [cap(g[0]) + ' are ' + A + ' of ' + N + ' equal parts (' + A * base + '%); ' + g[1] + ' are ' + B + '. Draw ' + u(A) + ' and ' + u(B) + '.', 'The ' + u(B - A, 'extra ') + ' of ' + g[1] + ' ' + are(B - A) + ' the ' + D + ' more: brace them.'] };
   };
   // P6: same at first, both spend, then n times.
   TYPES.both = function (r) {
@@ -249,7 +251,7 @@
           { t: '1 unit = ' + (k - 1) * U + ' \u00f7 ' + (k - 1) * s + ' = ', v: U / s, tag: '\u00f7 units' },
           askB ? { t: nm[1] + ' left = ' + u(s) + ' = ', v: U, tag: '\u00d7 units' } : { t: nm[0] + ' at first = ' + u(k * s) + ' + ' + x + ' = ' + k * s + ' \u00d7 ' + U / s + ' + ' + x + ' = ', v: k * U + x, tag: '\u00d7 units, + bit' }];
       },
-      why: ['Same at first: both bars are ' + k + ' units and a bit of ' + amt(th, x) + '. After, ' + nm[1] + ' keeps 1 unit.', nm[1] + ' ' + verb + ' ' + amt(th, y) + ': the bit and ' + (k - 1) + ' units. Brace them.'] };
+      why: ['Same at first: both bars are ' + u(k) + ' and a bit of ' + amt(th, x) + '. After, ' + nm[1] + ' keeps 1 unit.', nm[1] + ' ' + verb + ' ' + amt(th, y) + ': the bit and ' + u(k - 1) + '. Brace them.'] };
   };
   // Challenge: one gives a fraction to the other, then the same; the total stays.
   TYPES.transferF = function (r) {
@@ -267,7 +269,7 @@
           { t: u((2 * k - 2) * s) + ' = ' + T + ', 1 unit = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask === 2 ? 'Gave' : nm[ask]) + ' = ' + u(n) + ' = ', v: ans, tag: '\u00d7 units' }];
       },
-      why: ['Cut ' + nm[0] + '\u2019s bar into ' + k + ' units. ' + nm[0] + ' gives 1 and keeps ' + (k - 1) + ', so ' + nm[1] + ' had ' + (k - 2) + ' units.', 'Both bars together are ' + amt(th, T) + ': a brace across both.'] };
+      why: ['Cut ' + nm[0] + '\u2019s bar into ' + u(k) + '. ' + nm[0] + ' gives 1 and keeps ' + (k - 1) + ', so ' + nm[1] + ' had ' + u(k - 2) + '.', 'Both bars together are ' + amt(th, T) + ': a brace across both.'] };
   };
   // Challenge: one gives a number to the other, then n times.
   TYPES.transferN = function (r) {
@@ -283,7 +285,7 @@
           { t: '1 unit = ' + T + ' \u00f7 ' + (mlt + 1) * s + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: nm[0] + ' at first = ' + u(s) + ' + ' + x + ' = ', v: U + x, tag: 'Add back' }];
       },
-      why: ['The total stays ' + amt(th, T) + '. Draw them after: ' + nm[0] + ' after is 1 unit, ' + nm[1] + ' after is ' + mlt + ' units, a brace across both.', nm[0] + ' at first is 1 unit and the ' + amt(th, x) + ' given: a bar with a bit.'] };
+      why: ['The total stays ' + amt(th, T) + '. Draw them after: ' + nm[0] + ' after is 1 unit, ' + nm[1] + ' after is ' + u(mlt) + ', a brace across both.', nm[0] + ' at first is 1 unit and the ' + amt(th, x) + ' given: a bar with a bit.'] };
   };
   // Challenge: a ratio, one gives some, then the same.
   TYPES.ratioT = function (r) {
@@ -298,11 +300,11 @@
       chips: [{ name: nm[0], v: p * U }, { name: nm[1], v: q * U }, { name: nm[0] + ' after', v: (p - h) * U }, { name: nm[1] + ' after', v: (q + h) * U }], nums: [x], printed: [p, q, x], model: m,
       lines: function (s) {
         var n = [p, q, p + q][ask] * s;
-        return [{ t: 'Difference = ' + p * s + ' \u2212 ' + q * s + ' = ' + (p - q) * s + ' units; half of it is given = ', v: h * s, tag: 'units' },
+        return [{ t: 'Difference = ' + p * s + ' \u2212 ' + q * s + ' = ' + u((p - q) * s) + '; half of it is given = ', v: h * s, tag: 'units' },
           { t: '1 unit = ' + x + ' \u00f7 ' + h * s + ' = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask === 2 ? 'Altogether' : nm[ask]) + ' = ' + u(n) + ' = ' + n + ' \u00d7 ' + U / s + ' = ', v: ans, tag: '\u00d7 units' }];
       },
-      why: [p + ' : ' + q + ': ' + nm[0] + ' is ' + p + ' units, ' + nm[1] + ' is ' + q + '.', 'To end the same, ' + nm[0] + ' gives half the ' + (p - q) + '-unit gap: ' + h + ' units = ' + amt(th, x) + '. Brace them.'] };
+      why: [p + ' : ' + q + ': ' + nm[0] + ' is ' + u(p) + ', ' + nm[1] + ' is ' + q + '.', 'To end the same, ' + nm[0] + ' gives half the ' + (p - q) + '-unit gap: ' + u(h) + ' = ' + amt(th, x) + '. Brace them.'] };
   };
   // Challenge: a fraction, then a fraction of the rest, and how much more one part is.
   TYPES.remDiff = function (r) {
@@ -320,11 +322,11 @@
       lines: function (s) {
         var k = (ask === 0 ? W : Y) * s;
         return [{ t: 'Units in the whole = ' + a + ' \u00d7 ' + c + (s > 1 ? ' \u00d7 ' + s : '') + ' = ', v: W * s, tag: 'Cut the rest' },
-          { t: 'Bag = ' + X * s + ' units, shoes = ' + b + ' \u00d7 ' + (a - 1) + (s > 1 ? ' \u00d7 ' + s : '') + ' = ', v: Y * s, tag: 'units' },
+          { t: 'Bag = ' + u(X * s) + ', shoes = ' + b + ' \u00d7 ' + (a - 1) + (s > 1 ? ' \u00d7 ' + s : '') + ' = ', v: Y * s, tag: 'units' },
           { t: 'Difference = ' + u((big - small) * s) + ' = $' + D + ', 1 unit = ', v: U / s, tag: '\u00f7 units' },
           { t: (ask === 0 ? 'At first' : 'Shoes') + ' = ' + u(k) + ' = ', v: ans, tag: '\u00d7 units' }];
       },
-      why: ['Cut ' + nm[0] + '\u2019s money into ' + a + ' \u00d7 ' + c + ' = ' + W + ' units: the bag is ' + X + ', the shoes ' + Y + '.', 'Draw a Bag bar and a Shoes bar. The ' + (big - small) + ' extra units are $' + D + ': brace them.'] };
+      why: ['Cut ' + nm[0] + '\u2019s money into ' + a + ' \u00d7 ' + c + ' = ' + u(W) + ': the bag is ' + X + ', the shoes ' + Y + '.', 'Draw a Bag bar and a Shoes bar. The ' + u(big - small, 'extra ') + ' ' + are(big - small) + ' $' + D + ': brace them.'] };
   };
   var BY_LEVEL = { 4: ['times', 'more', 'diff'], 5: ['gave', 'ratio', 'frac'], 6: ['rem', 'pct', 'both'], C: ['transferF', 'transferN', 'ratioT', 'remDiff'] };
   var STEP_BAND = { 4: [2, 3], 5: [3, 3], 6: [3, 3], C: [3, 5] };

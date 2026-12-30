@@ -21,7 +21,7 @@
     // v1.31.0: the 1st die a turn (any) heals half of it, round up (Herbs+: +1); a 2nd die heals 1. Every code.
     herbs:    { name: 'Herbs', icon: 'leaf', kind: 'def', need: [1, 6], per: 2, text: 'Heal half of {v}, round up. A 2nd die: heal 1', up: { add: 1, text: 'Heal half of {v}, round up, +1. A 2nd die: heal 1' } },
     coin:     { name: 'Lucky Coin', icon: 'coin', kind: 'util', need: [1, 4], text: 'Roll a low die again', up: { need: [1, 5] } },
-    stone:    { name: 'Whetstone', icon: 'stone', kind: 'util', need: [1, 5], text: 'Add 2 to the die', up: { add: 1, text: 'Add 3 to the die' } },
+    stone:    { name: 'Whetstone', icon: 'stone', kind: 'util', need: [1, 5], text: 'Add 2 to the die (6 at most)', up: { add: 1, text: 'Add 3 to the die (6 at most)' } },   // v1.268.6 the cap (a 5 makes a 6, not a 7)
     net:      { name: 'Net', icon: 'net', kind: 'def', need: [4, 6], once: true, text: 'Foe skips its next move', up: { need: [3, 6] } },
     bomb:     { name: 'Bomb', icon: 'bomb', kind: 'atk', need: [6, 6], once: true, text: 'Deal 15 damage', up: { need: [5, 6] } },
     fang:     { name: 'Fang', icon: 'fang', kind: 'atk', types: ['atk', 'def'], need: [4, 6], text: 'Deal {v}, heal 1', up: { add: 1, text: 'Deal {v}, heal 2' } },   // v1.35.0: heal 2 / 4 -> 1 / 2
@@ -47,17 +47,17 @@
     trap:     { name: 'Trap', icon: 'trap', kind: 'def', quest: true, need: [1, 2], cool: true, sx: [1, 1], lines: ['A 1: foe Dazed 2 (its hits deal 30% less)', 'A 2: foe Dazed 1, Corrode +1 for 2 turns; rests 1 turn more'] },
     step:     { name: 'Step Back', icon: 'step', kind: 'def', need: [1, 3], text: 'Block that much', up: { need: [1, 4] } },
     // it_84c2660a: Nock is the big one-shot hit (was a split card: odd +1 this turn or next, even +2 now or +1 next turn).
-    nock:     { name: 'Nock', icon: 'nock', kind: 'util', need: [1, 6], text: 'Your next bow shot this turn deals the die more, up to 4', up: { add: 1, text: 'Your next bow shot this turn deals the die more, up to 4, +1' } },   // v1.198.0 (the user, 2026-12-25: the full die, capped at +4; v1.173.0 was half, round up)
+    nock:     { name: 'Nock', icon: 'nock', kind: 'util', need: [1, 6], text: 'Your next bow shot this turn deals the die more, up to 4', up: { add: 1, text: 'Your next bow shot this turn deals the die +1 more, up to 5' } },   // v1.198.0 (the user, 2026-12-25: the full die, capped at +4; v1.173.0 was half, round up)
     // Archer rewards (v1.23.0): only in Archer runs (D.APOOL, D.ARARE). Not bow shots (Nock, Oiled Edge: bows only).
     quick:    { name: 'Quick Shot', icon: 'quick', kind: 'atk', need: [1, 2], text: 'Hit {v}+3 twice', up: { need: [1, 3] } },
     cloak:    { name: 'Cloak', icon: 'cloak', kind: 'def', need: [4, 5], text: 'Block {v}+2, foe Dazed 1', up: { need: [3, 5] } },   // v1.36.0 (#4): +3 -> +2, foe Weak 1
     firearrow: { name: 'Fire Arrow', icon: 'firearrow', kind: 'atk', need: 'even', text: 'Deal half of {v} +3, burn 2', up: { add: 1, text: 'Deal half of {v} +3, burn 3' } },
     mark:     { name: 'Mark', icon: 'mark', kind: 'util', need: [4, 6], text: 'Your next hit deals double', up: { need: [3, 6] } },   // v1.36.0 (#4): was Nock's twin (next hit +4 / +2 +2)
-    split:    { name: 'Split Arrow', icon: 'splitarrow', kind: 'util', need: [1, 6], cool: true, rest: 1, text: 'Get {v} back, and a copy', up: { add: 1, text: 'Get {v} back, and a copy +1' } },
+    split:    { name: 'Split Arrow', icon: 'splitarrow', kind: 'util', need: [1, 6], cool: true, rest: 1, text: 'Get {v} back, and a copy', up: { add: 1, text: 'Get {v} back, and a copy +1 (6 at most)' } },
     sling:    { name: 'Sling Stone', icon: 'sling', kind: 'atk', types: ['atk', 'util'], need: [1, 6], text: 'Deal 1. +1 die next turn', up: { add: 1, text: 'Deal 2. +1 die next turn' } },
-    volley:   { name: 'Volley', icon: 'volley', kind: 'atk', need: [1, 6], per: 2, two: true, text: '2 dice, same number: the 2nd hits +4', up: { add: 1, text: '2 dice, same number: the 2nd hits +5' } },
+    volley:   { name: 'Volley', icon: 'volley', kind: 'atk', need: [1, 6], per: 2, two: true, text: 'Deal {v}. A 2nd die of the same number: deal it +4', up: { add: 1, text: 'Deal {v}. A 2nd die of the same number: deal it +5' } },   // v1.268.6 the 1st die hits too (place.js)
     smoke:    { name: 'Smoke Bomb', icon: 'smoke', kind: 'def', need: [1, 2], cool: true, text: 'Dodge every hit of the next move', up: { need: [1, 3] } },   // v1.36.0 (#4): 5-6 -> 1-2 (Duck takes the 6)
-    quiver:   { name: 'Big Quiver', icon: 'quiver', kind: 'util', need: [1, 6], text: 'Keep {v} for next turn (a 2nd Aim)', up: { add: 1, text: 'Keep {v} for next turn, +1' } },
+    quiver:   { name: 'Big Quiver', icon: 'quiver', kind: 'util', need: [1, 6], text: 'Keep {v} for next turn (a 2nd Aim)', up: { add: 1, text: 'Keep {v}+1 for next turn (a 2nd Aim, 6 at most)' } },   // v1.268.6 the whole rule (was ', +1')
     magic:    { name: 'Magic Quiver', icon: 'magic', kind: 'atk', need: [1, 6], text: 'The die picks the arrow', up: { add: 1, text: 'The die picks the arrow, +1 damage' } },
     // ---- Mage (v1.26.0; v1.30.0 rework) ----
     // The well (v1.30.0: staff and Mana Well in one): the Mage's locked first card. Takes any number of dice a
@@ -89,7 +89,7 @@
     echo:     { name: 'Recast', icon: 'echo', kind: 'util', spell: true, cost: 0, half: true, per: 1, text: 'Cast your last spell again for half its mana', up: { text: 'Cast your last spell again for half its mana \u22121' } },
     // ---- Guardian (v1.28.0) ----
     // Weapons: locked first, + after the floor 1 boss, ++ after floor 2 (tuned with tools/dice-sim.js).
-    tower:    { name: 'Tower Shield', icon: 'tower', kind: 'def', types: ['def', 'atk'], need: [4, 6], text: 'Block {v}\u22124. A 6: Thorns +1', dn: { need: [5, 6] },  up: { need: [3, 6] }, up2: { add: 1, text: 'Block {v}\u22123. A 6: Thorns +1' } },
+    tower:    { name: 'Tower Shield', icon: 'tower', kind: 'def', types: ['def', 'atk'], need: [4, 6], text: 'Block {v}\u22124, at least 1. A 6: Thorns +1', dn: { need: [5, 6] },  up: { need: [3, 6] }, up2: { add: 1, text: 'Block {v}\u22123, at least 1. A 6: Thorns +1' } },   // v1.268.6 at least 1 (place.js: a 4 blocks 1)
     spiked:   { name: 'Spiked Shield', icon: 'spiked', kind: 'def', types: ['def', 'atk'], need: [1, 3], text: 'Thorns {v}\u22121 (the 1st a turn)', dn: { add: -1, text: 'Thorns {v}\u22122 (the 1st a turn)' },  up: { add: 1, text: 'Thorns {v} (the 1st a turn)' }, up2: { need: [1, 4] } },
     mace:     { name: 'Grudge Mace', icon: 'mace', kind: 'atk', need: [2, 6], text: 'Deal {v} + your Grudge \u00d71.75', dn: { need: [3, 6] },  up: { need: [1, 6] }, up2: { add: 2, text: 'Deal {v}+2 + your Grudge \u00d71.75' } },
     bash:     { name: 'Shove Shield', icon: 'bash', kind: 'atk', types: ['atk', 'def'], need: [1, 3], text: 'Block {v}, then deal your block. Half of it is used up', dn: { add: -1, text: 'Block {v}, then deal your block \u22121. Half of it is used up' },  up: { need: [1, 4] }, up2: { add: 2, text: 'Block {v}, then deal your block +2. Half of it is used up' } },

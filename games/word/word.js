@@ -10,8 +10,17 @@
   var DAILY_N = 1972;
   var DAY0 = Date.UTC(2026, 0, 1);
   var TRIES = 6;
+  // Retired answers (words.js, from tools/word-lists/deny.txt): kids play this, so they are
+  // never a daily or a new game. They stay accepted guesses, and a saved game keeps its word.
+  var RETIRED = Object.create(null);
+  (L.retired || '').replace(/[a-z]{5}/g, function (w) { RETIRED[w] = true; return w; });
+  // Days up to KEEP_DAY (2026-12-30) keep their word, so a streak or a saved daily never changes.
+  // From the next day a retired day takes the word half the cycle away (the next one that is not
+  // retired), so the same word comes back no sooner than about 2.7 years.
+  var KEEP_DAY = 363, HALF = 986;
 
   function answer(i) { return A.substr(i * 5, 5); }
+  function isRetired(i) { return !!RETIRED[answer(i)]; }
 
   // Accepted guess: an answer, or a word in the sorted guess list.
   var answerSet = null;
@@ -73,7 +82,8 @@
     var m = /^\s*(?:w\s*-?\s*)?(\d{1,6})\s*$/i.exec(String(s || ''));
     if (!m) return null;
     var i = parseInt(m[1], 10);
-    return i < COUNT ? { code: code(i), index: i } : { code: code(i), index: i, missing: true };
+    if (i >= COUNT) return { code: code(i), index: i, missing: true };
+    return isRetired(i) ? { code: code(i), index: i, retired: true } : { code: code(i), index: i };
   }
 
   // Local calendar date -> day number since 2026-01-01 (same date, same word, anywhere).
@@ -85,10 +95,15 @@
   function daily(d) {
     d = d || new Date();
     var n = dayNumber(d), i = ((n % DAILY_N) + DAILY_N) % DAILY_N;
+    if (n > KEEP_DAY && isRetired(i)) { i = (i + HALF) % DAILY_N; while (isRetired(i)) i = (i + 1) % DAILY_N; }
     return { index: i, code: code(i), date: dateKey(d) };
   }
 
-  function randomIndex(rng) { return Math.floor((rng || Math.random)() * COUNT); }
+  var safe = null;
+  function randomIndex(rng) {
+    if (!safe) { safe = []; for (var i = 0; i < COUNT; i++) if (!isRetired(i)) safe.push(i); }
+    return safe[Math.floor((rng || Math.random)() * safe.length)];
+  }
 
   // Emoji grid + code, no letters. Shape differs too: square, circle, white square.
   var EMO = { c: '\uD83D\uDFE9', p: '\uD83D\uDFE1', a: '\u2B1C' };
@@ -102,8 +117,8 @@
   }
 
   var Word = {
-    COUNT: COUNT, DAILY_N: DAILY_N, TRIES: TRIES,
-    answer: answer, isValid: isValid, score: score, hardError: hardError,
+    COUNT: COUNT, DAILY_N: DAILY_N, TRIES: TRIES, KEEP_DAY: KEEP_DAY,
+    answer: answer, isRetired: isRetired, isValid: isValid, score: score, hardError: hardError,
     code: code, parseCode: parseCode, daily: daily, dateKey: dateKey, dayNumber: dayNumber,
     randomIndex: randomIndex, shareText: shareText
   };

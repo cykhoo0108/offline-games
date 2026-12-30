@@ -76,6 +76,13 @@
   <div id="setup" class="overlay" role="dialog" aria-modal="true" aria-labelledby="su-title">
     <div class="panel setup">
       <h2 id="su-title">New game</h2>
+      <p class="su-now" id="su-now"></p>
+      <div class="row su-quick">
+        <button id="su-quick" class="btn primary" type="button">Quick game</button>
+        <button id="su-x" class="btn" type="button">Cancel</button>
+      </div>
+      <details class="su-more" id="su-more">
+      <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> Change rules</summary>
       <p class="su-label" id="su-l1">Play against</p>
       <div class="seg" role="group" aria-labelledby="su-l1">
         <button class="btn" type="button" data-k="mode" data-v="cpu">The computer</button>
@@ -106,9 +113,9 @@
         <button class="btn" type="button" data-k="to" data-v="0">One round</button>
       </div>
       <div class="row">
-        <button id="su-go" class="btn primary" type="button">Start</button>
-        <button id="su-x" class="btn" type="button">Cancel</button>
+        <button id="su-go" class="btn" type="button">Start with these rules</button>
       </div>
+      </details>
     </div>
   </div>
   <div id="suit-ov" class="overlay" role="dialog" aria-modal="true" aria-labelledby="suit-title">

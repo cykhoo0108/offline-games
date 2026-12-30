@@ -18,9 +18,12 @@
 
   var S = null, G = null, path = [], typed = '', tiles = [], lineTimer = 0;
   var gesture = null;   // { moved, submit }
+  // WH-01: the clock waits for the first tile or letter (live), and holds while How to play is open (help),
+  // until the player touches the grid again.
+  var live = false, help = false, howtoEl = document.querySelector('.howto');
   var clock = K.clock({
     state: function () { return S; },
-    running: function (s) { return !s.paused && !s.over; },
+    running: function (s) { return !s.paused && !s.over && (live || s.elapsed > 0) && !help; },
     tick: tick,
     save: function () { if (S) save(); },
     hidden: function () { if (S && !S.over && !S.paused && started()) { S.paused = true; renderPause(); } }
@@ -43,6 +46,7 @@
       return s;
     } catch (e) { return null; }
   }
+  function go() { live = true; help = false; clock.start(); }   // the player touched the grid or typed
   function started() { return S && !S.over && (S.found.length > 0 || S.elapsed >= 3000); }
   function limit() { return MODES[S.mode].ms; }
 
@@ -54,6 +58,7 @@
     overlay.classList.remove('show');
     G = g;
     S = { code: g.code, size: g.size, mode: set.mode, daily: daily || null, found: [], elapsed: 0, paused: false, over: false };
+    live = false;
     set.size = g.size; saveSet();
     path = []; typed = '';
     build();
@@ -257,7 +262,7 @@
     var i = tileAt(e.clientX, e.clientY, false);
     if (i < 0) return;
     e.preventDefault();
-    clock.start();
+    go();
     typed = '';
     gesture = { moved: false, submit: false };
     if (path.length && i === path[path.length - 1]) gesture.submit = true;
@@ -284,6 +289,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.i != null && canPlay()) {
       var i = +e.target.dataset.i;
       e.preventDefault(); e.stopPropagation();
+      go();
       typed = '';
       if (path.length && i === path[path.length - 1]) { submit(); return; }
       if (!path.length || !extend(i)) path = [i];
@@ -351,6 +357,9 @@
   $('daily').addEventListener('click', function () { var now = new Date(); playCode(WordHunt.dailyCode(+sizeSel.value, now), WordHunt.dateKey(now)); });
   $('enter-code').addEventListener('click', dlg.open);
   window.addEventListener('resize', function () { if (S) renderPath(); });
+  if (howtoEl) howtoEl.addEventListener('toggle', function () {
+    if (howtoEl.open) { help = true; clock.stop(); } else { help = false; clock.start(); }
+  });
 
   document.addEventListener('keydown', function (e) {
     if (!S) return;
@@ -367,7 +376,7 @@
     var handled = true;
     if ((k === 'p' || k === 'P') && !typed && G.tiles.indexOf('p') < 0) pause();   // P pauses unless the grid has a P
     else if (/^[a-zA-Z]$/.test(k)) {
-      clock.start();
+      go();
       typed += k.toLowerCase(); path = [];
       renderPath();
     } else if (k === 'Backspace') {

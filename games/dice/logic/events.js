@@ -118,7 +118,7 @@
         if (i === 0) {
           var pool = classPool(s), id = pool[Math.floor(r() * pool.length)];
           s.gear.push({ id: id, up: false }); s.order = D.gearOrder(s); D.questCheck(s);
-          nx(s).pack = 2; return 'In the pack: ' + CARDS[id].name + '. It is heavy: your next 2 fights roll 1 die fewer on turn 1.';
+          nx(s).pack = 2; return 'In the pack: ' + CARDS[id].name + ' (' + D.fullText(s.gear[s.gear.length - 1], s) + '). It is heavy: your next 2 fights roll 1 die fewer on turn 1.';
         }
         s.maxHp += D.BURY_HP; heal(s, D.BURY_HP); return 'You bury them and rest a moment. +' + D.BURY_HP + ' max health.';
       } },
@@ -191,12 +191,12 @@
         if (!pool.length) pool = classPool(s);
         var nid = pool[Math.floor(r() * pool.length)], was = cardOf(g).name;
         s.gear[l.card] = { id: nid, up: true }; D.questCheck(s);
-        out = 'The moss takes your ' + was + ' and gives back ' + cardOf(s.gear[l.card]).name + '.';
+        out = 'The moss takes your ' + was + ' and gives back ' + cardOf(s.gear[l.card]).name + ': ' + D.fullText(s.gear[l.card], s) + '.';   // v1.268.6 what the new + card does
       } else if (st === 'from') { s.ev.from = l.card; s.ev.step = 'to'; return ''; }
       else if (st === 'to') {
         var a = s.gear[s.ev.from]; if (!a || a.up !== true) return false;
         a.up = false; g.up = true;
-        out = 'The pool shifts the +: ' + cardOf(a).name + ' and ' + cardOf(g).name + '.';
+        out = 'The pool shifts the +: ' + cardOf(a).name + ' and ' + cardOf(g).name + '. ' + cardOf(g).name + ': ' + D.fullText(g, s) + '.';
       } else {
         var dn = cardOf(g).name;
         s.order = D.gearOrder(s).filter(function (k) { return k !== l.card; }).map(function (k) { return k > l.card ? k - 1 : k; });

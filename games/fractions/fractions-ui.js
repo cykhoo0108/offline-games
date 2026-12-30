@@ -169,10 +169,18 @@
     if (t.qf) return '<g><text x="' + x + '" y="' + (y - 3) + '" text-anchor="middle" font-size="14" font-weight="700" class="red">?</text><path d="M' + (x - 8) + ' ' + y + 'h16" class="thin"/><text x="' + x + '" y="' + (y + 13) + '" text-anchor="middle" font-size="13" font-weight="700">' + t.qf + '</text></g>';
     return '';
   }
-  var DEFS = '<defs><pattern id="fr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><path d="M0 0v6" stroke="var(--spot)" stroke-width="1.6"/></pattern></defs>';
+  // fr-stripe (FR-1): stripes over the red group of a ratio bar, so it never rests on colour alone.
+  var DEFS = '<defs><pattern id="fr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><path d="M0 0v6" stroke="var(--spot)" stroke-width="1.6"/></pattern>' +
+    '<pattern id="fr-stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v7" class="stripe"/></pattern></defs>';
   function svg(h, body) { return '<svg viewBox="0 0 340 ' + Math.ceil(h) + '" role="img" aria-label="' + esc(boardLabel()) + '">' + DEFS + body + '</svg>'; }
   function boardLabel() {
     if (P.tray) return P.kind === 'fill' || P.kind === 'fill2' ? 'The whole, ' + X.fText(X.F(B.ts.bits, P.L)) + ' filled' : 'A balance';
+    if (P.ratio) {
+      var rk = P.bits / (P.ratio[0] + P.ratio[1]);
+      return 'A bar of ' + P.bits + ' bits, red : blue = ' + P.ratio[0] + ' : ' + P.ratio[1] + (B.cut ? ', cut into ' + B.cut + ' parts' : '') +
+        (S.solved ? ': ' + P.ratio[0] * rk + ' red bits (striped) and ' + P.ratio[1] * rk + ' blue bits (plain)'
+          : ratioShown() ? ': red bits striped on the left, blue bits plain on the right' : '');
+    }
     return 'Bars' + (B.cut ? ', cut into ' + X.sizeName(B.cut) : '');
   }
   function ringAt(x, y, w, h) { return '<rect class="ring" x="' + (x - 4) + '" y="' + (y - 4) + '" width="' + (w + 8) + '" height="' + (h + 8) + '" rx="4"/>'; }
@@ -235,19 +243,30 @@
     }
     return svg(y, out);
   }
+  function ratioShown() { return (B.fit && B.done >= B.lines.length) || S.solved; }
   function drawRatio() {
     var N = P.bits, c = B.cut, bw = 300, x0 = 20, w = bw / N, y = 10, H = 34, out = '';
-    var show = (B.fit && B.done >= B.lines.length) || S.solved, k = N / (P.ratio[0] + P.ratio[1]);
+    var show = ratioShown(), k = N / (P.ratio[0] + P.ratio[1]), nr = P.ratio[0] * k;
     for (var i = 0; i < N; i++) {
-      var cls = show ? (i < P.ratio[0] * k ? 'bit-r' : 'bit-s') : 'bit-n';
+      var cls = show ? (i < nr ? 'bit-r' : 'bit-s') : 'bit-n';
       out += '<rect class="' + cls + '" x="' + (x0 + i * w) + '" y="' + y + '" width="' + w + '" height="' + H + '"/>';
       if (i) out += '<path d="M' + (x0 + i * w) + ' ' + y + 'v' + H + '" class="thin"/>';
     }
+    // FR-1: the red group is striped, and each group is named under the bar with its count.
+    if (show) out += '<rect x="' + x0 + '" y="' + y + '" width="' + nr * w + '" height="' + H + '" fill="url(#fr-stripe)"/>' +
+      '<path d="M' + (x0 + nr * w) + ' ' + (y - 6) + 'v' + (H + 12) + '" class="ink" stroke-width="3"/>';
     if (c && N % c === 0) for (var g = 1; g < c; g++) out += '<path d="M' + (x0 + g * N / c * w) + ' ' + (y - 4) + 'v' + (H + 8) + '" class="cutl" stroke-width="3"/>';
     out += '<rect class="ink" x="' + x0 + '" y="' + y + '" width="' + bw + '" height="' + H + '" stroke-width="2"/>';
-    out += '<text x="' + (x0 + bw / 2) + '" y="' + (y + H + 20) + '" text-anchor="middle" font-size="14" class="mut">' + N + ' bits</text>';
+    var ty = y + H + 20;
+    if (show) {
+      // The counts are the answer: they show once it is solved.
+      out += '<text x="' + x0 + '" y="' + ty + '" text-anchor="start" font-size="14" font-weight="700">Red' + (S.solved ? ' ' + nr : '') + '</text>' +
+        '<text x="' + (x0 + bw) + '" y="' + ty + '" text-anchor="end" font-size="14" font-weight="700">Blue' + (S.solved ? ' ' + (N - nr) : '') + '</text>';
+      ty += 20;
+    }
+    out += '<text x="' + (x0 + bw / 2) + '" y="' + ty + '" text-anchor="middle" font-size="14" class="mut">' + N + ' bits' + (show ? '' : ', red : blue = ' + P.ratio[0] + ' : ' + P.ratio[1]) + '</text>';
     if (hintRow() === 0) out += ringAt(x0, y, bw, H);
-    return svg(y + H + 28, out);
+    return svg(ty + 8, out);
   }
   // A wedge of a circle: from a to b (0-1 of a turn, from the top, clockwise).
   function wedge(cx, cy, r, a, b) {

@@ -239,6 +239,15 @@
     });
   }
 
+  // v1.269.0 HO-01: then every other game, once the page is idle (low priority in the worker). Not on Save-Data: there the
+  // Configuration button does it. Sent on each load, so a run cut short goes on next time.
+  function cacheRest(reg) {
+    var c = navigator.connection, w = reg.active;
+    if (!w || (c && c.saveData)) return;
+    var go = function () { if (navigator.onLine) w.postMessage({ type: 'CACHE_ALL' }); };
+    if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 5000 }); else setTimeout(go, 2000);
+  }
+
   window.addEventListener('load', function () {
     var regd;
     // Default updateViaCache ('imports'): sw.js itself is never read from the HTTP cache.
@@ -249,7 +258,7 @@
     }).then(function (reg) {
       showVersion(regd);
       setupCheck(regd);
-      return cacheMine(reg);
+      return cacheMine(reg).then(function (ok) { cacheRest(reg); return ok; });
     }).then(function (ok) {
       var el = document.getElementById('offline-status');
       if (el) el.textContent = ok ? 'Ready to play offline' : 'Some games need the internet once';

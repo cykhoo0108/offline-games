@@ -1146,6 +1146,9 @@ async function pickPort() {
       await ps.goto(GAME);
       await ps.waitForSelector('.world', { state: 'attached' });
       await stage(ps, 28); if (await mode(ps) === 'kit') await ps.click('#go');
+      // v1.275.2 reduced motion: no 1 ms transition, so the 9-wide board has its new box at once (a tap then lands on the right square)
+      const bx = await ps.evaluate(() => ({ w: Math.round(document.getElementById('board').getBoundingClientRect().width), want: BugPath.ui.tile * BugPath.ui.s.cols + 4 }));
+      check(bx.w === bx.want, `reduced motion: the board is its new size right after Start (${bx.w} = ${bx.want})`);
       await ps.evaluate(() => { const s = BugPath.ui.s; s.gold = 999; BugPath.build(s, 'stamp', 3, 6); BugPath.ui.draw(); });
       await tap(ps, 3, 6); await ps.click('.aimb[data-aim="s"]');
       const sv = await saved(ps);

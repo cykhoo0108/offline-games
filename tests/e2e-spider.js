@@ -112,12 +112,21 @@ async function pickPort() {
   check((await page.locator('#cols .pc.back').count()) === 44 && (await page.getAttribute('#cols .pc.back', 'aria-label')) === 'Face-down card', '44 face-down cards, labelled');
 
   // ---- tap: the run goes to the best spot ----
+  // v1.268.x (SP-01, SS-01): at phone widths a tap opens the move tray; play the card from there.
+  // Returns 'tray-miss' when the card is not one the tray offers (face down or buried).
+  const tapC = async (c, opts) => {
+    await page.tap(`.pc[data-c="${c}"]`, opts);
+    if (!(await page.isVisible('.mtray'))) return 'direct';
+    if (await page.locator(`.mtray .mt-card[data-c="${c}"]`).count()) { await page.tap(`.mtray .mt-card[data-c="${c}"]`); return 'tray'; }
+    await page.keyboard.press('Escape');
+    return 'tray-miss';
+  };
   let b = SP.clone(d.board), tapMv = null, tapCard = null;
   for (let p = 0; p < 10 && !tapMv; p++) {
     const m = SP.bestMove(b, p, b.cols[p].length - 1);
     if (m) { tapMv = m; tapCard = b.cols[p][b.cols[p].length - 1]; }
   }
-  await page.tap(`.pc[data-c="${tapCard}"]`);
+  await tapC(tapCard);
   let s = await save();
   check(JSON.stringify(s.moves) === JSON.stringify([tapMv]), `tap ${SP.name(tapCard, 1)}: moved to column ${tapMv[1] + 1}`);
   check(same(await shown(), SP.replay(d, s.moves).board), 'the board shows the move and the card turned over');
@@ -125,8 +134,8 @@ async function pickPort() {
   // A face-down card cannot move.
   b = SP.replay(d, s.moves).board;
   const deep = b.cols.findIndex((c, i) => b.down[i] > 1);
-  await page.tap(`.pc[data-c="${b.cols[deep][0]}"]`, { force: true, position: { x: 8, y: 3 } });
-  check((await save()).moves.length === 1 && /face down/.test(await toast()), 'a face-down card says it is face down');
+  const fd = await tapC(b.cols[deep][0], { force: true, position: { x: 8, y: 3 } });
+  check((await save()).moves.length === 1 && (fd === 'tray-miss' || /face down/.test(await toast())), 'a face-down card cannot move (' + fd + ')');
 
   // ---- hint ----
   await page.click('#hint');

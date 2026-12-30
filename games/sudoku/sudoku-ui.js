@@ -766,6 +766,9 @@
     enter: function () { Sim.enter(S, ['values', 'notes']); if (G.onMove) G.onMove(); save(); render(); },
     reset: function () { Sim.reset(S); save(); render(); toast('Clone reset. Your board is as it was.', 3000); },
     submit: simSubmit, fill: simFill, fillBox: true }) : null;
+  // v1.269.0 Zoom: squares under 44 px get a Zoom by the timer; the board pans in its place (review SUD-01).
+  var zoom = window.GridZoom ? GridZoom.mount({ id: 'sudoku', content: boardEl, sel: '.cell.sel', cell: '.cell' }) : null;
+  if (zoom) zoom.update();
 
   // v1.251.3 game first: the Passport files load after the game (tools/defer-meta.js). They have run by DOMContentLoaded.
   if (window.OGLinkHint) mountHint();

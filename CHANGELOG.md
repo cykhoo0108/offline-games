@@ -9,6 +9,189 @@ in the menu footer):
 
 
 
+## v1.275.2
+
+- Bug Path Stamp aim flake (it_5f393238; gate: offline-apps-design/reviews/release-check-v1.275.1.md): the cause was
+  the shared reduced-motion rule in `css/common.css`. `transition-duration: 1ms !important` on every element, and
+  `transition-property` defaults to `all`, so every size change ran a one-frame transition. Bug Path's board kept its
+  old width (301 px, the 7-wide start fit) for a frame after Start on a 9-wide Garden stage, so a tap in that frame
+  (e2e-bugpath's Stamp tap, 3 runs in 12) picked square (4,6), a road tip, not the Stamp at (3,6), and the aim buttons
+  never showed. Reduced motion now sets transitions to 0s (animations keep 1ms, so Sudoku Learn's animationend still
+  fires; no code listens for transitionend). e2e-bugpath checks the board's box matches its size right after Start.
+
+## v1.275.1
+
+- Release gate fixes for v1.275.0 (it_ff28bfa2; offline-apps-design/reviews/release-check-v1.275.0.md):
+  - Grid Zoom tip (`css/grid-zoom.css`, `js/grid-zoom.js` `tipFit`): the one-time "Small squares?" tip is its own line
+    under the board (was absolute over the top of it and took the taps meant for the squares: e2e-link2, e2e-link4,
+    e2e-sudoku-learn). As wide as the board, never wider; the words wrap before the buttons; 52 px. It shows only when
+    the number keys (`#pad`, or `keys`) still end on the first screen with it, so on 320 x 568 Sudoku, Futoshiki and
+    Skyscrapers show just the Zoom button (they show the tip at 320 x 640; Hidden Sums, keys above the sheet, at both).
+    Once shown, closing it (a board tap, Zoom in, No thanks) keeps its room for the visit (`.gz-spent`), so the keys
+    never jump. Sudoku Learn's lesson board has no Zoom and no tip.
+  - Grid Zoom scroll (`js/grid-zoom.js`): 700 ms after a smooth scroll to the selected square, a last check lands it
+    at once. A cut-short smooth scroll (the cell's own focus scroll in `js/latin-ui.js`, a busy phone) had left the
+    square half out of view (gate: Futoshiki dark 320 stopped at 23, 7).
+  - Exit over first-visit boxes (`css/common.css` `.overlay[data-keep-exit]`): Pip Delve's Easy or Normal box (v1.272.0)
+    and Mancala's Who plays? box (v1.271.0) covered the header Exit, so a new player could not leave; Exit now stays on
+    top of those two boxes (e2e-exit).
+  - Tests: e2e-gridzoom checks the tip at 320 x 640 (under the board, keys on screen, first square takes a tap, keys
+    still after a tap and Zoom) and no tip without room at 320 x 568; e2e.js pause at 320 allows
+    the puzzle code line the Zoom adds (info row 68 px; panel, Resume and Pause fit as before).
+
+## v1.275.0
+
+- Phone Zoom and pan for the number-grid games, from the gamer review (it_c8d42991; offline-apps-design/reviews/gamer-review-2026-12-30/FIX-grid-zoom.md):
+  SUD-01 Sudoku, CAL-01 CalcuDoku, FUT-01 Futoshiki, SKY-01 Skyscrapers, HID-02 Hidden Sums.
+  - One shared helper, `js/grid-zoom.js` + `css/grid-zoom.css` (`GridZoom.mount({ id, content, sel, cell, apply? })`), linked by
+    the 5 game pages; hooks in `js/latin-ui.js` (after each board build), `games/sudoku/sudoku-ui.js` and
+    `games/hidden/hidden-ui.js` (its `fit()` swaps `--cw` to 46 px).
+  - A Zoom button (44 px, `aria-pressed`) first in the timer row, only when squares would be under 44 px. Zoomed squares
+    are 46 px; the board keeps its own place and size on the page and pans inside it (native scroll: drag, two fingers,
+    wheel), so the number keys and tools never move. On phones of 430 px or less the puzzle code takes its own line
+    while Zoom shows, so it is never cut.
+  - Under 34 px, a one-time tip over the board: Zoom in / No thanks (never forced; a tap on the board hides it for the
+    visit). The choice is kept per game in `og.gridzoom.v1`.
+  - The selected square scrolls into view after every change (taps, arrow keys, hints, Undo, Fill notes); smooth, or
+    at once with reduced motion.
+  - Simulate: the button rides in the Simulating bar (Submit reads "Submit" there on phones), the dashed violet edge is
+    on the zoomed view; Fill notes works zoomed. iPad landscape and roomy boards show no button.
+  - Squares at 320 x 568 before -> zoomed: Sudoku 29.3 -> 46.4, CalcuDoku 7x7 37.7 -> 46.3, Futoshiki 7x7 27.2 -> 47.1,
+    Skyscrapers 7x7 32.5 -> 46.0, Hidden Sums L4 29 -> 46. No change to puzzles, scoring, rules or saves.
+  - tests/e2e-gridzoom.js (144 checks: 5 games, light and dark, tip, place kept, pan, keys, Simulate, Fill notes,
+    reload, No thanks, iPad landscape, reduced motion, no outside requests).
+
+## v1.274.0
+
+- Kid-safe words and math/word text from the gamer review (it_2c791a8b; offline-apps-design/reviews/gamer-review-2026-12-30/FIX-kid-safe-words.md):
+  - CW-1 Codewords: `tools/codewords/unsafe.txt` (weapons, abuse, death, drink and drugs, adult and crude words);
+    a grid holding one is retired (`games/codewords/retired.js`, `node tools/codewords/retire.js`): never a new game,
+    never a daily after 2026-12-30 (`KEEP_DAY`, that day takes the next safe entry). Lists stay append-only; a saved
+    game or past daily still opens, a typed code or `?p=` link says 'no longer played'. Handed out per 300: Q8 259,
+    Q4 261, Q9 283, Q1 272, Q2 277, Q3 257.
+  - CW-3/CW-4: 'You cracked an Easy ...'; 226 Easy clues rewritten in plain words (no '(pl.)'/'(past)' tags, BOOKS
+    'Sets of bound pages to read'), kept in `tools/codewords/curated-clues.txt`.
+  - W-1 Word: 53 answers in `tools/word-lists/deny.txt` (ABUSE, BLOOD, DEATH, DRUNK, NAKED, SHOOT, SMOKE, VODKA ...)
+    are `retired` in `words.js` (build.js writes it): never a new game or a daily after 2026-12-30; still accepted
+    guesses; codes keep their place. Days up to 2026-12-30 keep their word (streaks safe); a retired day takes the
+    word half a cycle away, so no word repeats within 300 days.
+  - LET-1 Letter Sums: How to play with the three rules (first letter can't be 0) and SEND + MORE = MONEY worked
+    out; the line under the sum says no number starts with 0.
+  - BM-2 Bar Models: P6 hint 'Adults are 1 of 4 equal parts (25%); children are 3.'; '1 unit' / '2 units' (and
+    is/are) in every hint and line. BM-1: Steps by keyboard (names, parts, braces are buttons; Enter/Space; brace
+    start then end; focus kept).
+  - FR-1 Fraction Pieces: P6 ratio bar stripes the red group, names Red and Blue (counts once solved); the figure's
+    label names ratio, cut and amounts.
+- Tests: `tests/logic-kidsafe.test.js` (new: every Easy grid handed out and Q8 clue, retired never random/daily,
+  past dailies unchanged, Bar Models plurals); e2e checks in codewords, games (Word), letters, barmodels (keyboard
+  build), fractions (ratio figure).
+
+## v1.273.0
+
+- Bug Path weak last picks (it_c0ac08a2; offline-apps-design/bug-path-2/tower-dps/REPORT.md, Surprises 4-6, 8):
+  - Sniper **Pierce Shot** hits its bug 16 (was 12, under Scope's 15) and every other bug on its line 12 as before
+    (`FORKS.sniper.a.lineDmg`, `logic/step.js`). Card: 'Hit 16 to its bug and 12 to every other bug on its line'.
+  - Slingshot **Net Shot** hit 8 (was 5). 7 was enough on paper but cost the Counter challenge plan a life.
+  - Flytrap **Spit** keeps its 0.5 s pace across meals (`spitT` no longer reset at each eat), so Twin Head spits as
+    often as Quick Gut.
+  - Storm Rod text: Library box, build note and Thunder Rod pick say it jumps only to Wet bugs (Rain Barrel); the
+    Library box and Dry Bolt point a lone Rod to Dry Bolt or Chain Rod. A lone Rod is not dead (World 6 full tree,
+    Rain Barrel swapped for a Pin: 60.1% mean vs 63.8% with it; no Rod at all 23.6%), so no buff.
+  - `upLine` adds 'same {fist}' to a level that adds no damage (Lamp L2/See Far/Warm Glow, Mixer, Candy Press, every
+    Honey Pot level); Lamp, Factory and Honey pick texts say so too.
+  - Challenge 21 'Sugar and scope' plan retuned (any stronger Pierce kept its Sugar Cube alive past the tower cap):
+    sell the cube before wave 9, Drill the new Factory then; a Slingshot replaces the wave 11 Snap Trap (gold, 20 lives).
+- DPS (dps.js, full tree, 240 s), before -> after: Pierce Shot single 2.75 -> 3.67 (Scope 3.44), crowd 22.0 -> 22.9,
+  air crowd 33.0 -> 34.4; Net Shot single 3.13 -> 5.00 (Strong Band 4.17), air 3.75 -> 5.63; Flytrap spit 1.75 /
+  1.67 / 1.50 / 1.67 -> 1.98 / 1.97 / 1.95 / 1.97; Storm Rod, Lamp, Factory, Honey Pot unchanged.
+- Sims (casual bot, 200 runs, 36 maps, trees max and empty): every map identical before and after (the bot builds none
+  of the changed picks). Opt-in Sniper bot (SN=1, maps 21-30 full): 29 Weather Vane 76 -> 84.5, 30 Storm Roof 94 -> 98.5,
+  others within 3.
+- Tests: `tests/logic-bugpath-picks.test.js` (new; fails on v1.272.0), `tests/logic-bugpath.test.js` Sniper and Net Shot numbers.
+
+## v1.272.0
+
+- Pip Delve and Pip Swirl fixes from the gamer review (it_6dfb4a6b). Normal Pip Delve rules unchanged.
+  - DELVE-2 Pip Delve: the first deal ever asks Easy (marked New players) or Normal before any card is dealt (a
+    `?p=` link waits for the pick); the pick is saved. Easy moved out of More to a Mode button in the info row (44 px
+    hit box); a switch mid-deal shows 'Easy next' until the next deal. Daily stays Normal.
+  - DELVE-1 Pip Delve Easy: 28 health, monster Kings and Aces out (40 cards); was 25 health, Aces out. Bots, 500
+    deals (`tools/pipdelve-sim.js`): casual 12.4% -> 51.0%, careful 40.4% -> 86.0%, beginner 1.2% -> 16.4%; Normal
+    0.0 / 0.4 / 2.4% unchanged.
+  - DELVE-3 Pip Delve: a loss records no score in Stats, so Best score is the best win; with none the end panel says
+    'No win yet' (was e.g. -151). The loss breakdown still shows.
+  - SW-1 Pip Swirl: a new save starts in Calm (was Timer 5 s); a saved pick stays.
+  - SW-2 Pip Swirl: every fight control has a 44 px hit box (invisible `::after` into the gaps, never over the board):
+    Exit, Pause, Rush, hero cards, Timer / Calm / Tap, Undo, Go. Same look and layout height.
+  - Tests: logic-pipdelve (Easy casual 40-60% over 200 deals), logic-pipswirl (new save Calm), e2e-pipdelve (the ask,
+    remembered pick, Mode switch, No win yet), e2e-pipswirl (first fight Calm, 44 px boxes at 3 sizes, board edge free).
+
+## v1.271.0
+
+- Small-game polish from the gamer review (it_1747d319). No rule changes.
+  - SN-02 Snake: a 3-2-1 countdown before every start and resume (700 ms a number); until the first apple each
+    step takes 1.4x (`Snake.pace`, `Snake.WARM`); new players start on Slow.
+  - HI-01 Middle Letter: Hints is one tap, beside Pause (no longer under More); this hive's level (Easy / Classic)
+    shows beside its code.
+  - PO-01 Porch: level steps get a 44 px tall hit area (same 6 px bar; face-to-face strip 64 -> 140 px wide); the
+    name x button and category chips are 44 px.
+  - PF-01 Pip Flip: Person / Bot buttons at least 44 px wide (Bot was 35); round line, deck count, bot tag, status
+    tags and score lines 12-13 px -> 14 px.
+  - PR-03 Pip Rows: Sun row numbers in a darker ink (`--sun-ink` #8f5e00), 4.0:1 -> 5.2:1; fill, border and mark
+    unchanged.
+  - MA-1 Mancala: New (and New game at the end) opens a choice: 2 players / Computer: Easy / Computer: Hard; it also
+    opens on a first visit. A game in progress still reopens paused.
+  - GO-2 Gomoku: a One tap switch in the New game box (applies at once).
+  - XQ-3 Chinese Chess: the turn line says '1 piece can be taken' instead of '! 1 free'.
+  - Tests: new checks in e2e-games (snake), e2e-words (hive), e2e-porch, e2e-pipflip, e2e-piprows, e2e-gomoku,
+    e2e-mancala, e2e-xiangqi; logic test for the snake's gentle start.
+
+## v1.270.0
+
+- Card tap fixes from the gamer review (it_37d40f10). No rule changes; light and dark.
+  - KLD-01, GLF-01: Klondike and Golf at 400 px and under run the board edge to edge (2 px gaps, no side border);
+    each card's hit area reaches 1 px into the gap. Narrowest column lane 38 -> 44 px at 320, 48 -> 54 px at 390.
+  - SP-01, SS-01: new shared move tray (`js/move-tray.js`, `css/move-tray.css`). When a column is under 44 px
+    (Spider at 320/390, Free Cells at 320/390), a tap opens a bar at the foot with that column's (or free cell's)
+    movable cards, 48 x 60 px each; a tap there plays the game's own tap move. Drag and keys move at once; Escape
+    closes. No tray at 1024.
+  - WH-01: Word Hunt's clock starts on the first tile or letter and holds while How to play is open.
+  - E8-01: Crazy Eights New game: saved choices in one line, a Quick game button, the five choice groups under
+    Change rules.
+  - Tests: new `tests/e2e-cardtaps.js`; e2e-eights and e2e-words gain checks; Spider, Red & Black and Free Cells
+    e2e play a tap through the tray at phone width.
+
+## v1.269.0
+
+- Every game works offline after the first visit (gamer review HO-01; Configuration said '12 of 57 games work
+  offline', and a More game never opened failed offline). After the shell and My games, `js/app.js` sends
+  `CACHE_ALL` when the page is idle (not on Save-Data, not offline; again on every load, so a cut run goes on).
+  - `sw.js` `cacheAll()`: one shared run (a second ask joins it and gets progress), game by game, low priority
+    (`priority: 'low'`, 3 at a time). It keeps the `{ all: true }` state, so updates keep every game (unchanged files
+    copied, changed ones downloaded). `OFFLINE_INFO` adds `busy: [done, total]`.
+  - Configuration > Offline (`js/offline-ui.js`): 'N of 57 games ready offline.', '... Saving the rest…' with the
+    progress bar while it runs, then '57 of 57 games ready offline.'. The button stays for Save-Data or a stopped run.
+  - Size: core (shell + 12 My games) 335 files, 1700 KB gzip; the other 45 games 458 files, 2162 KB gzip, in the
+    background after first paint. `tests/e2e-sw-delta.js` rewritten: fresh profile, Home once, offline, Gomoku,
+    Xiangqi and Futoshiki (never opened) load, 0 outside requests.
+
+## v1.268.6
+
+- Pip Climb text audit (it_d4b2b9b2; the owner: "items where text does not fit the description when we straight away
+  get a new gear - upgraded version"). Text only, no rule change. Every gear card at base, +, ++ and each path, each
+  die it takes, read against `D.place` (`tests/logic-dicetext.test.js`, which fails on v1.268.5); spells, belt items,
+  artifacts, Trail Gifts and shop items checked by hand. Table: offline-apps-design/pip-ux/text-audit/REPORT.md.
+  - Card text: Big Quiver+ 'Keep X+1 for next turn (a 2nd Aim, 6 at most)' (was ', +1'); Volley 'Deal X. A 2nd die of
+    the same number: deal it +4' (+: +5; the 1st die's hit was not said); Nock+ 'deals the die +1 more, up to 5';
+    Split Arrow+ and Whetstone '(6 at most)'; Tower Shield and its 4 path forms 'Block X−4, at least 1' (a 4 blocks 1);
+    Wide Flame+ 'burn half of X, round down'. Icon text lines to match (`tools/dice-words.txt`).
+  - `D.offerText` upgrade: the whole + rule after what changed ('Takes 1–4 now, not just 1–3: Block that much.',
+    'Costs 2 mana now, not 3: Chill +1.'), from the held card; was only the change (Duck+ lost 'block 1').
+  - Pick screen (`ui/pick.js`): an offer you cannot take (an upgrade with too little gold) still shows its rule and
+    Now / Then; why not goes under it (`.ono`, `css/offer.css`); the screen reader hears both.
+  - `D.fullText` (Magic Quiver's 3 arrows) on the Library card rows (`dice-lib.js`), the drop list and event card picks.
+  - Events: Moss Bowl, Fallen Climber and Still Pool results name the new card's whole rule.
+
 ## v1.268.5
 
 - Bug Path fix: Stamp tree box **Wind Up** now does what its text says (it_239466f3). `logic/step.js` `windUp(t)`:

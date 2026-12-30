@@ -142,7 +142,7 @@
     if (!S.M.bars.length) { say('Add a bar first with + Bar.'); render(); return; }
     if (S.M.braces.length >= MAX_BRACES && !S.braceMode) { say(MAX_BRACES + ' braces at most. Remove one first (select it, then \u232b).'); render(); return; }
     S.braceMode = !S.braceMode; S.braceStart = null; S.sel = null;
-    say(S.braceMode ? 'Brace: tap the first part, then the last part. Tap a part on another bar for a total. Tap a name for its whole bar.' : '');
+    say(S.braceMode ? 'Brace: tap the first part, then the last part (keys: Tab to a part, Enter). Tap a part on another bar for a total. Tap a name for its whole bar.' : '');
     render();
   }
   function makeBrace(br) {
@@ -476,7 +476,16 @@
   }
   function fmtLab(v) { return v === '?' ? '?' : v == null ? '' : String(v); }
   function wholeOf(br, M) { var b = br.k === 'p' && M.bars[br.bar]; return !!b && br.a === 0 && br.b === b.n + b.bits.length - 1; }
+  // A brace's hit area as a keyboard button.
+  function braceHit(r, br, what) {
+    if (!figLive()) return r;
+    r.setAttribute('tabindex', '0'); r.setAttribute('role', 'button');
+    r.setAttribute('aria-label', what + ' ' + (br.lab === '?' ? '?' : br.lab == null ? 'with no number' : br.lab));
+    return r;
+  }
+  function figLive() { return !!S && !S.solved && !S.paused && !S.checked && S.mode === 'steps'; }
   function draw() {
+    var live = figLive();
     var M = S.M, W = Math.max(200, figEl.clientWidth || 300);
     figEl.textContent = '';
     var vis = S.vis || {};
@@ -488,7 +497,7 @@
       return;
     }
     var L = B.layout(P, M, W), uw = L.unitPx, x0 = L.nameW + 2, BH = 30, LAB = 22, fs = 13;
-    var svg = el('svg', { viewBox: '0 0 ' + W + ' 10', width: W, height: 10, role: 'img', 'aria-label': modelAria() });
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' 10', width: W, height: 10, role: live ? 'group' : 'img', 'aria-label': modelAria() });
     var y = 4, rows = [], solvedFill = S.checked && (autoLines() ? shown >= lines().length : S.solved);
     var unitTxt = S.checked ? String(+(S.u).toFixed(2)) : null;
     var tBr = M.braces.map(function (br, k) { return { br: br, k: k }; }).filter(function (o) { return o.br.k === 't'; });
@@ -522,12 +531,19 @@
       nmAttrs['class'] = 'nm' + (b.q == null ? ' none' : '');
       g.appendChild(el('text', nmAttrs, nm));
       var hitN = L.namesAbove ? rect(x0, R.top - (R.above.length ? LAB : 0) - 17, 90, 16, 'hit', { 'data-name': i }) : rect(0, R.top, L.nameW, BH, 'hit', { 'data-name': i });
-      hitN.setAttribute('role', 'button'); hitN.setAttribute('aria-label', nm + ' bar');
+      hitN.setAttribute('role', 'button'); hitN.setAttribute('aria-label', nm + ' bar' + (S.braceMode ? ', brace the whole bar' : ''));
+      if (live) hitN.setAttribute('tabindex', '0');
       g.appendChild(hitN);
       var fill = b.q == null ? 'fx' : fills[b.q % 4];
       R.xs.forEach(function (xw, j) {
         var isBit = j >= b.n;
         var r = rect(xw[0], R.top, xw[1], BH, (isBit ? 'bit fx' : 'unit ' + fill), { 'data-bar': i, 'data-part': j });
+        // BM-1: every part is a button for the keyboard (Enter or Space), named for a screen reader.
+        if (live) {
+          r.setAttribute('tabindex', '0'); r.setAttribute('role', 'button');
+          r.setAttribute('aria-label', nm + ', ' + (isBit ? 'bit ' + (fmtLab(b.bits[j - b.n]) || 'with no number') : 'unit ' + (j + 1) + ' of ' + b.n) +
+            (S.braceStart && S.braceStart.bar === i && S.braceStart.part === j ? ', brace start' : ''));
+        }
         g.appendChild(r);
         var lab = isBit ? fmtLab(b.bits[j - b.n]) : (solvedFill ? unitTxt : '');
         if (isBit && b.bits[j - b.n] === '?' && S.solved) lab = String(P.answer);
@@ -552,7 +568,7 @@
       g.appendChild(el('path', { d: vBrace(xr, ya, yb), 'class': 'brace' + (isQ ? ' q' : '') }));
       var lab = isQ && S.solved ? String(P.answer) : fmtLab(br.lab);
       if (lab) g.appendChild(el('text', { x: xr + 25, y: (ya + yb) / 2 + 5, 'text-anchor': 'middle', 'font-size': isQ && !S.solved ? fs + 4 : fs, 'class': 'lab' + (isQ ? (S.solved ? ' ans' : ' q') : '') }, lab));
-      g.appendChild(rect(xr - 4, ya, 40, yb - ya, 'hit', { 'data-brace': k }));
+      g.appendChild(braceHit(rect(xr - 4, ya, 40, yb - ya, 'hit', { 'data-brace': k }), br, 'Total brace'));
       if (isSel('brace', k)) g.appendChild(rect(xr - 5, ya - 3, 40, yb - ya + 6, 'sel', { rx: 4 }));
       if (isBad('brace', k)) g.appendChild(rect(xr - 7, ya - 5, 44, yb - ya + 10, 'bad', { rx: 6 }));
       svg.appendChild(g);
@@ -596,7 +612,7 @@
       var lab = isQ && S.solved ? String(P.answer) : fmtLab(br.lab);
       if (lab) g.appendChild(el('text', { x: ((bx0 + bx1) / 2).toFixed(1), y: ly + 4, 'text-anchor': 'middle', 'font-size': isQ && !S.solved ? fs + 4 : fs, 'class': 'lab' + (isQ ? (S.solved ? ' ans' : ' q') : '') }, lab));
       var hy = dir < 0 ? R.top - LAB : yy - 1;
-      g.appendChild(rect(bx0, hy, Math.max(24, bx1 - bx0), LAB, 'hit', { 'data-brace': k }));
+      g.appendChild(braceHit(rect(bx0, hy, Math.max(24, bx1 - bx0), LAB, 'hit', { 'data-brace': k }), br, 'Brace'));
       if (isSel('brace', k)) g.appendChild(rect(bx0 - 3, hy - 1, bx1 - bx0 + 6, LAB + 1, 'sel', { rx: 4 }));
       if (isBad('brace', k)) g.appendChild(rect(bx0 - 5, hy - 3, bx1 - bx0 + 10, LAB + 5, 'bad', { rx: 6 }));
       return g;
@@ -606,7 +622,7 @@
   function isBad(k, i, j) { var b = S.bad || (S.vis && S.vis.bad); return !!b && b.k === k && b.i === i && (j == null || b.j === j); }
   function modelAria() {
     var M = S.M;
-    return 'Bar model: ' + M.bars.map(function (b) { return (b.q == null ? 'unnamed' : P.chips[b.q].name) + ' ' + b.n + ' units' + (b.bits.length ? ' and ' + b.bits.length + ' bit' + (b.bits.length > 1 ? 's' : '') : ''); }).join(', ') +
+    return 'Bar model: ' + M.bars.map(function (b) { return (b.q == null ? 'unnamed' : P.chips[b.q].name) + ' ' + b.n + (b.n === 1 ? ' unit' : ' units') + (b.bits.length ? ' and ' + b.bits.length + ' bit' + (b.bits.length > 1 ? 's' : '') : ''); }).join(', ') +
       (M.braces.length ? '; ' + M.braces.length + ' brace' + (M.braces.length > 1 ? 's' : '') : '');
   }
 
@@ -753,13 +769,29 @@
   function closeCodeDialog() { codeOv.classList.remove('show'); }
 
   // ---- events ----
-  figEl.addEventListener('click', function (e) {
-    if (!S || S.solved || S.paused || S.checked || S.mode !== 'steps') return;
-    var t = e.target.closest('[data-bar],[data-name],[data-brace]');
-    if (!t) return;
+  function figTap(t) {
     if (t.hasAttribute('data-bar')) tapPart(+t.getAttribute('data-bar'), +t.getAttribute('data-part'));
     else if (t.hasAttribute('data-name')) tapName(+t.getAttribute('data-name'));
     else { S.sel = { k: 'brace', i: +t.getAttribute('data-brace') }; S.typed = ''; S.braceMode = false; S.braceStart = null; say('Type its number, or ?. \u232b removes it.'); render(); }
+  }
+  var FIG_T = '[data-bar],[data-name],[data-brace]';
+  figEl.addEventListener('click', function (e) {
+    if (!figLive()) return;
+    var t = e.target.closest(FIG_T);
+    if (t) figTap(t);
+  });
+  // BM-1 keyboard: Tab to a name, a part or a brace; Enter or Space taps it. In Brace mode the
+  // first Enter marks the start, the second the end. Focus stays on the same part after the redraw.
+  figEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target.closest && e.target.closest(FIG_T);
+    if (!t || !figLive()) return;
+    e.preventDefault(); e.stopPropagation();
+    var sel = ['data-bar', 'data-part', 'data-name', 'data-brace'].filter(function (a) { return t.hasAttribute(a); })
+      .map(function (a) { return '[' + a + '="' + t.getAttribute(a) + '"]'; }).join('');
+    figTap(t);
+    var back = figEl.querySelector(sel + '[tabindex]');
+    if (back) back.focus();
   });
   chipsEl.addEventListener('click', function (e) { var t = e.target.closest('[data-q]'); if (t) setWho(+t.dataset.q); });
   $('st-minus').addEventListener('click', function () { setUnits(-1); });

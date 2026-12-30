@@ -306,6 +306,14 @@ function check(ok, msg) {
     check(await page.getAttribute('#su-hints', 'aria-checked') === 'true' && (await page.textContent('#su-hints .tgl-v')) === 'On', 'New game box: tap turns Hints On');
     await page.click('#su-x');
     check((await setGet()).hints === false, 'Cancel keeps the old Hints choice');
+    // GO-2: One tap sits in the New game box too, and turns on at once.
+    await page.click('#new');
+    check(await page.isVisible('#su-one') && await page.getAttribute('#su-one', 'aria-checked') === 'false', 'New game box: a One tap switch, Off (GO-2)');
+    await page.click('#su-one');
+    await page.click('#su-x');
+    check((await setGet()).one === true && await page.getAttribute('#onetap', 'aria-pressed') === 'true' && (await page.textContent('#su-one .tgl-v')) === 'On', 'New game box: One tap On applies at once, even on Cancel; More shows it on');
+    await page.click('#new'); await page.click('#su-one'); await page.click('#su-x');
+    check((await setGet()).one === false, 'One tap Off again from the box');
     // vs computer, Hints Off: the computer's four is not marked on your turn. On: it is.
     const CPU4 = line([[0, 0], [0, 14], [14, 0], [14, 14]], [[3, 10], [4, 10], [5, 10], [6, 10]]);
     await open(page, CPU4, { mode: 'cpu', level: 'easy', you: 'b' }, { ftf: false, hints: false });

@@ -246,8 +246,11 @@ function startServer() {
   await page.setViewportSize({ width: 320, height: 640 });
   const bw = await page.locator('#board').boundingBox(), rb = await page.locator('#resume').boundingBox(),
     ib = await page.locator('.info').boundingBox(), pb = await page.locator('#pause').boundingBox();
+  // v1.275.1: with the phone Zoom showing (v1.275.0) the puzzle code takes its own short line above the counts and
+  // buttons (css/grid-zoom.css), so the row is one 44 px button row plus that line, never three rows.
+  const zoomShown = await page.evaluate(() => { const b = document.querySelector('.gz-btn'); return !!b && !b.hidden; });
   check(bw.x >= 0 && bw.x + bw.width <= 320 && rb.y >= bw.y && rb.y + rb.height <= bw.y + bw.height &&
-    pb.x + pb.width <= 320 && ib.height < 60, 'pause panel and button fit a 320px phone');
+    pb.x + pb.width <= 320 && ib.height < (zoomShown ? 76 : 60), `pause panel and button fit a 320px phone (info row ${Math.round(ib.height)} px)`);
   await page.screenshot({ path: path.join(OUT, 'sudoku-paused-320.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   // Menu shows "Continue: Sudoku <code> <mm:ss>"; the card brings the game back paused.

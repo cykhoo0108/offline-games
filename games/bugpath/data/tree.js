@@ -243,7 +243,7 @@
       [{ id: 'rodLight', name: 'Lightning Rod', text: 'A Lamp spark that ends within 1.5 of a Rod jumps 2 more times', v: 2 },
        { id: 'rodRain', name: 'Rain Call', text: 'A bolt makes its first bug Wet for 2 s', v: 2 },
        // combo-balance (design bug-path-2/combo-balance part 2): the non-Wet pick, for blue bugs (never Wet)
-       { id: 'rodDry', name: 'Dry Bolt', text: 'Bolts hit bugs that are not Wet x1.5', v: 1.5 }],
+       { id: 'rodDry', name: 'Dry Bolt', text: 'Bolts hit bugs that are not Wet x1.5: the pick for a Rod with no Rain Barrel', v: 1.5 }],
       [{ id: 'rodClap', name: 'Thunderclap', text: 'The Thunder Rod stun also hits bugs within 0.5 (half as long)', v: 0.5, fork: 'a' },
        { id: 'rodOver', name: 'Overload', text: 'The last bug of a Chain Rod chain takes x2', v: 2, fork: 'b' }]
     ],

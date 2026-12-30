@@ -77,6 +77,10 @@ paused. Effects: a small pop on the digits of a column when it becomes fully
 filled (right or wrong, so it tells nothing), confetti on a win. Stats: played,
 solved, best time per level, hints used, streak.
 
+**How to play** (v1.269, LET-1): a fold-out under the board with the three rules (same
+letter = same digit, different letters = different digits, the first letter of a number can't
+be 0) and SEND + MORE = MONEY worked out (9567 + 1085 = 10652).
+
 ## Files
 
 ```

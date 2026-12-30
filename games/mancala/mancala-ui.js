@@ -311,10 +311,25 @@
     ov.classList.remove('show');
     save(); render();
   });
-  newBtn.addEventListener('click', function () {
+  // MA-1: New opens a small choice, 2 players / Easy / Hard; a pick starts that game. A game in progress
+  // still reopens paused on its own (quick resume); Cancel keeps it.
+  var setupEl = $('setup');
+  function openSetup() {
+    ov.classList.remove('show');
+    setupEl.querySelectorAll('[data-su]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.su === set.mode ? 'true' : 'false'); });
+    setupEl.classList.add('show');
+    (setupEl.querySelector('[aria-current="true"]') || setupEl.querySelector('[data-su]')).focus();
+  }
+  function closeSetup() { setupEl.classList.remove('show'); newBtn.focus({ preventScroll: true }); }
+  setupEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-su]');
+    if (!b) { if (e.target === setupEl) closeSetup(); return; }
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
-    newGame();
+    setupEl.classList.remove('show');
+    set.mode = b.dataset.su; saveSet(); newGame();
   });
+  $('su-x').addEventListener('click', closeSetup);
+  newBtn.addEventListener('click', openSetup);
   resignBtn.addEventListener('click', function () {
     var me = cpu() ? 1 : st.turn;
     if (!window.confirm(cpu() ? 'Resign this game? The computer wins.' : name(me) + ': resign this game? ' + name(S.other(me)) + ' wins.')) return;
@@ -323,7 +338,7 @@
   });
   pauseBtn.addEventListener('click', function () { setPaused(!paused); });
   $('resume').addEventListener('click', function () { setPaused(false); });
-  $('ov-new').addEventListener('click', newGame);
+  $('ov-new').addEventListener('click', openSetup);
   $('ov-close').addEventListener('click', function () { ov.classList.remove('show'); newBtn.focus(); });
   MODES.forEach(function (m) {
     $('m-' + m).addEventListener('click', function () {
@@ -337,6 +352,7 @@
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (setupEl.classList.contains('show')) { if (e.key === 'Escape') closeSetup(); return; }
     if (e.key === 'Escape' && ov.classList.contains('show')) { ov.classList.remove('show'); return; }
     if (e.key === 'p' || e.key === 'P' || (e.key === 'Escape' && paused)) { e.preventDefault(); setPaused(!paused); }
     else if ((e.key === 'u' || e.key === 'U') && !undoBtn.disabled) undoBtn.click();
@@ -344,9 +360,12 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) setPaused(true, true); });
   document.addEventListener('og:exit', function () { setPaused(true, true); });
 
+  var firstVisit = false;
+  try { firstVisit = !s0 && !localStorage.getItem(KEY); } catch (e) { /* storage blocked: no box */ }
   if (!load()) { st = S.create(); mode = set.mode; }
   build();
   render();
+  if (firstVisit) openSetup();   // a new player picks who plays before the first move
   if (st.result && !rec) finish();
   else next();
 })();

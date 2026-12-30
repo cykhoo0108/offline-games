@@ -30,14 +30,14 @@ test('the deck: 44 cards, 26 monsters 2-14, 9 weapons and 9 potions 2-10', () =>
   assert.notDeepEqual(D.shuffled(5), D.shuffled(6));
 });
 
-test('a new game: 20 health, a room of 4, 40 in the deck; Easy: 25 and no monster Aces', () => {
+test('a new game: 20 health, a room of 4, 40 in the deck; Easy: 28 and no monster Kings or Aces', () => {
   const s = D.newGame('D-01234');
   assert.equal(s.hp, 20); assert.equal(s.max, 20);
   assert.equal(s.room.length, 4); assert.equal(s.deck.length, 40); assert.equal(s.rooms, 1);
   const e = D.newGame('D-01234', 'easy');
-  assert.equal(e.hp, 25); assert.equal(e.max, 25);
-  assert.equal(e.deck.length + e.room.length, 42);
-  assert.ok(!e.deck.concat(e.room).some((c) => D.kind(c) === 'monster' && D.val(c) === 14));
+  assert.equal(e.hp, 28); assert.equal(e.max, 28);
+  assert.equal(e.deck.length + e.room.length, 40);
+  assert.ok(!e.deck.concat(e.room).some((c) => D.kind(c) === 'monster' && D.val(c) >= 13));
   assert.equal(D.newGame('nope'), null);
 });
 
@@ -182,4 +182,10 @@ test('bots: whole games end with legal moves; the casual bot rarely wins Normal,
     assert.ok(typeof r.score === 'number');
   }
   assert.ok(won.easy >= won.normal, `easy ${won.easy} >= normal ${won.normal}`);
+});
+
+test('Easy is tuned for a casual player: 40-60% wins over 200 deals (tools/pipdelve-sim.js, v1.272.0)', () => {
+  let won = 0;
+  for (let i = 0; i < 200; i++) if (B.play('D-' + String((i * 7919) % 100000).padStart(5, '0'), 'casual', 'easy', 1000 + i, { slip: 0.15 }).won) won++;
+  assert.ok(won >= 80 && won <= 120, `casual Easy ${won} / 200`);
 });
