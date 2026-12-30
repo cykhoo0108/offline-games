@@ -48,6 +48,8 @@ async function pickPort() {
   async function newPage(w, opts) {
     const context = await browser.newContext(Object.assign({ viewport: { width: w, height: w === 320 ? 568 : 844 }, deviceScaleFactor: 2, hasTouch: true }, opts || {}));
     context.on('request', (r) => requested.add(r.url()));
+    // v1.295.0 this suite's gold checks predate Starter help: its runs get no loaners (tests/e2e-bugpath-start.js has them)
+    await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const B = window.BugPath, ng = B && B.newGame; if (ng) B.newGame = (m, o) => ng(m, Object.assign({}, o, { loan: 0 })); }));
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -1453,7 +1455,7 @@ async function pickPort() {
           check(await pm.evaluate(([c, r]) => { const s = BugPath.ui.sel; return !!s && s.tower === BugPath.towerAt(BugPath.ui.s, c, r); }, b) && await pm.isVisible('.tm-pop'), `${W} ${RM} map ${m}: a tap on another tower moves the menu to it`);
           await pm.evaluate(() => BugPath.ui.start());
           const t0 = await time(pm); await pm.waitForTimeout(500);
-          check(await time(pm) > t0 && await pm.isVisible('.tm-pop'), `${W} ${RM} map ${m}: the game keeps running with the menu open`);
+          check(Math.abs(await time(pm) - t0) < 0.01 && await pm.isVisible('.tm-pop') && await pm.isVisible('#holdtag'), `${W} ${RM} map ${m}: v1.295.0 the wave waits with the menu open (Paused while you build)`);
           // the sell button: refund, the tower goes, the menu closes
           await pm.evaluate(() => { const s = BugPath.ui.s; s.bugs.length = 0; s.queue.length = 0; BugPath.ui.step(2); });
           const sel0 = await pm.evaluate(() => BugPath.ui.s.towers.length);

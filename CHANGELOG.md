@@ -46,6 +46,18 @@ Night batch 2026-12-30 (it_42fabc6e; report offline-apps-design/reviews/night-ba
 - `tests/e2e-facetoface.js`: since v1.285.0 a Five Moves card tap opens the big card; the hint toast is now checked on a
   board tap (it failed on v1.290.0).
 
+## v1.295.0
+
+- Bug Path start (it_08047fd1; gamer review 2026-12-30 BUG-1, BUG-2; report: offline-apps-design/new-ideas/bugpath-start/). Game-only.
+  - Starter help (BUG-1): on a Desk or Garden stage (worlds 1-2, not a Challenge or Pantry Raid) the first towers are
+    loaners: free to build, sold back for their upgrades only (a fresh one sold gives the loan back). 2 with an empty
+    tree, 1 less for each 100 Crumbs in the tree. The ring shows Free; the start toast says it, with a first build.
+    Logic: `loanOf`, `loanOk`, `opts.loan` (only the UI asks: tests, sims, Challenges get none); run save `ln`.
+  - Pause while building (BUG-2): a wave waits while a build ring, tower card or Move square is open; a
+    "Paused while you build" tag on the board. On by default; a switch in the pause menu (settings `hold`).
+  - Sim: `CASUAL=2` (a first-time player), `LOAN=n|auto`. Empty tree, CASUAL=2, 200 runs, stages 1-5:
+    72 / 68.5 / 45.5 / 98.5 / 72.5 -> 96 / 95 / 64 / 99 / 88; Garden 6-10: 3.5 / 0.5 / 0.5 / 0 / 1.5 -> 11.5 / 8.5 / 1.5 / 0.5 / 6.
+
 ## v1.294.0
 
 - Solo play (it_20b06439; report: offline-apps-design/new-ideas/solo-play/REPORT.md). Game-only.

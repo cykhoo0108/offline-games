@@ -27,7 +27,8 @@
     if (!paused) $('restart').hidden = true;
     if (m !== 'play' && UI.placeNewClose) UI.placeNewClose(false);   // v1.148.0
     $('helpp').hidden = !paused;  // v1.103.0: How to play from the pause menu
-    $('livecp').hidden = !paused; if (UI.liveView) UI.liveView();   // v1.251.6 the Live bug counter switch
+    $('livecp').hidden = !paused; if (UI.liveView) UI.liveView();
+    $('holdp').hidden = !paused; if (UI.holdSet) UI.holdSet();   // v1.295.0 the Pause while building switch   // v1.251.6 the Live bug counter switch
     goBtn.disabled = false;
     mapsEl.innerHTML = ''; mapsEl.className = 'maps';
     if (m === 'pick') {

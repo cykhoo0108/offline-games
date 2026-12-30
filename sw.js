@@ -161,10 +161,10 @@ const PRECACHE = [
   './img/posters/calcudoku.webp',
   './img/posters/futoshiki.webp',
   './img/posters/skyscrapers.webp',
+  './img/posters/bugpath-v1.295.0.webp',
   './img/posters/kingdoms-v1.294.0.webp',
   './img/posters/stacktac-v1.294.0.webp',
   './img/posters/fivemoves-v1.294.0.webp',
-  './img/posters/pipdefenders-v1.294.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',

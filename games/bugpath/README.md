@@ -2,6 +2,23 @@
 
 Tower defense on a paper sheet on a wood desk (Adventure). Bugs walk a fixed path to your store; build towers beside it. Hold every wave to win a stage; stages sit in worlds (v1.97.0). Design: `offline-apps-design/tower-defense/README.md`.
 
+## Starter help and Pause while building (v1.295.0)
+
+Gamer review 2026-12-30 BUG-1 and BUG-2. Report: `offline-apps-design/new-ideas/bugpath-start/REPORT.md`.
+- **Starter help** (`logic/game.js` `loanOf`, `loanOk`): on a Desk or Garden stage (worlds 1-2; never Pantry Raid or a
+  Challenge) a run starts with `s.loan` loaners: 2 with an empty tree, 1 less for each 100 Crumbs in the tree
+  (`LOAN_MAX`, `LOAN_STEP`). While `s.loan > 0` any tower but a road tower or the Honey Pot costs 0 (`costOf`); the
+  build sets `t.loan`, so it sells for its upgrades only; a fresh loaner sold gives its loan back. A loaner build
+  keeps First Pin for later. `newGame` gives loaners only with `opts.loan` (the UI's `begin` and `restart` pass
+  `true`): tests, sims and Challenges get none. The run save keeps `ln` (an older run: 0). Ring: Free, the caption
+  says it is a loaner; the start toast says how many, with a first build to try.
+- **Pause while building** (`ui/main.js` `frame`): with `UI.buildHold` on (default; settings `hold`) a running wave
+  does not step while a menu is open (`UI.sel`) or a Move / Move flag square is being picked; `#holdtag` ("Paused
+  while you build") shows on the board. The pause menu has the switch (`#holdp`).
+- Sim (`tools/bugpath-sim.js`): `CASUAL=2` a first-time player (a square from the 8 best, acts every 4 s, forgets 1
+  upgrade in 3); `LOAN=n|auto`. Tests: `tests/logic-bugpath-start.test.js`, `tests/e2e-bugpath-start.js`;
+  `tests/e2e-bugpath.js` runs its pages with no loaners (its gold checks are older).
+
 ## World progress at a glance (v1.224.0)
 
 After Pip Swap's world cards (design, mock and before/after shots: `offline-apps-design/bugpath-progress/`). `BugPath.worldProgress(save, world)` (`progress.js`, no DOM) counts a world from what the save already keeps (`best`, `mk`, `chal`), so old saves show their progress at once: stages won, stars, Swarm (stages won with 1+ marks; open once stage 5 is won), marks, challenges won (silver or gold) and gold, a row a stage, and `done` = every star, Swarm on every stage, every challenge gold. `ui/progress.js` + `css/progress.css`: an open world card has Stages, Swarm and Challenges rows (5 segments each, by stage; challenge segments silver or gold) with n/5, "win stage 5" while Swarm is shut, and a gold crown and edge when done. On a world map a won stage has a green tick and its star pill (only won stages show the pill), and chips for stages and challenges won sit by the marks chip. Tests: `logic-bugpath-progress`, `e2e-bugpath-progress` (390, 320).
