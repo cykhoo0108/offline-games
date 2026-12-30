@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="../../css/rewards.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/tray.css">
 </head>
 <body class="pcbody">
   <header class="bar">
@@ -25,7 +26,7 @@
   </header>
   <main class="pc" id="pc">
     <div class="lv-row">
-      <p class="lv-name"><small>Level <b id="lv-num">1</b> of 5</small> <span id="lv-title">Ice cream</span></p>
+      <p class="lv-name"><small>Level <b id="lv-num">1</b> of <span id="lv-of">8</span></small> <span id="lv-title">Ice cream</span></p>
       <div class="lv-dots" id="lv-dots" role="group" aria-label="Levels"></div>
     </div>
     <div class="board-wrap no-zoom" id="wrap">
@@ -35,12 +36,16 @@
         <p id="pn-text"></p>
         <div class="pn-row">
           <button id="pn-next" class="btn primary" type="button">Next level</button>
+          <button id="pn-undo" class="btn primary" type="button" hidden>Undo</button>
           <button id="pn-again" class="btn" type="button">Play again</button>
         </div>
       </div>
     </div>
     <p class="msg" id="msg" aria-live="polite"></p>
-    <div class="nests" id="nests" role="group" aria-label="Ant nests"></div>
+    <div class="sec"><span>Active slots</span><span id="slot-ct"></span></div>
+    <div class="slots" id="slots" role="group" aria-label="Active slots"></div>
+    <div class="sec tray-sec"><span>Tray: tap a front tile</span><span id="tray-ct"></span></div>
+    <div class="tray" id="tray" role="group" aria-label="Tile tray"></div>
     <div class="pad" role="group" aria-label="Game">
       <button id="undo" class="btn" type="button" title="Take back a tap (U)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Undo</button>
       <button id="retry" class="btn" type="button" title="Start the level again (R)">Retry</button>
@@ -49,11 +54,11 @@
     <details class="howto" id="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
-        <p>Each colour in the picture has an ant nest. Tap a nest and its ants march out and eat every pixel of their colour they can reach.</p>
-        <p>Ants walk on the cloth, on empty cells and on their own colour. Other colours are walls.</p>
-        <p>Each nest sends <b>one swarm</b>. If some of its pixels are walled in, they stay behind as crumbs, and no one can eat them. Then you are stuck: Undo or Retry.</p>
-        <p>A nest whose ants can reach nothing yet just waits. Eat the picture to clear the level.</p>
-        <p class="muted">No timer. Keys: 1-5 tap a nest, U undo, R retry, H hint.</p>
+        <p>Tiles wait in the tray, in columns. Tap the <b>front</b> tile of a column: it takes a free <b>active slot</b>.</p>
+        <p>Its ants come out of the ant hill and eat that many blocks of their colour, nearest first. They reach a block when it touches the cloth or an eaten space. Open blocks have a dark outline.</p>
+        <p>Other colours are walls. A tile whose blocks are walled in <b>waits</b> in its slot. The moment another colour opens a way, it starts eating. A tile leaves its slot when its ants are done.</p>
+        <p>The tiles hold exactly the blocks in the picture. If every slot waits and no ant can move, you are stuck: Undo or Retry.</p>
+        <p class="muted">No timer. Keys: 1-3 tap a column, U undo, R retry, H hint.</p>
       </div>
     </details>
   </main>
@@ -66,6 +71,7 @@
   <script defer src="logic/picnic.js"></script>
   <script defer src="ui/art.js"></script>
   <script defer src="ui/fx.js"></script>
+  <script defer src="ui/tray.js"></script>
   <script defer src="ui/play.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>

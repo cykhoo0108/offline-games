@@ -1,67 +1,107 @@
-// Pip Picnic motion: one swarm's walk. Ants leave the nest, follow the real path the rules found (prev from
-// Picnic.reach), bite each pixel and walk home. Reads no rules; the board is already updated when this runs.
+// Pip Picnic motion (v2): one ant for every eat in a pick's log, in the rules' order. Each ant walks from the hill
+// along open cells to its block, bites it, and carries it home. An ant never walks through a block that is still
+// on show: it starts late enough to meet each cell after the ant before has eaten it. Reads no rules; the board
+// state is already updated when this runs (cells = the board as it was before the pick).
 (function (root) {
   'use strict';
   var Art = root.PicnicArt || (typeof require === 'function' ? require('./art.js') : null);
+  var SPEED = 7.5, GAP = 0.1, BITE = 0.22;
 
-  function pathTo(prev, r) { var out = []; for (var p = r; p >= 0; p = prev[p]) out.push(p); return out.reverse(); }
-  // From the end of path a to the end of path b through their common start.
-  function hop(a, b) {
-    var k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++;
-    var up = a.slice(Math.max(0, k - 1), a.length).reverse();
-    return up.concat(b.slice(k));
+  // The walk from the hill to block i over the rim and empty cells: { pts: [{x, y}], cells: [board index], d: [px] }.
+  function pathTo(v, cells, i) {
+    var w = v.w, h = v.h, RW = w + 2, RH = h + 2, n = RW * RH, prev = [], q = [];
+    for (var z = 0; z < n; z++) prev.push(-2);
+    var bx = i % w, by = (i - bx) / w, goal = (by + 1) * RW + bx + 1, start = (RH - 1) * RW + (RW >> 1);
+    function open(p) {
+      var X = p % RW, Y = (p - X) / RW;
+      if (X === 0 || Y === 0 || X === RW - 1 || Y === RH - 1) return true;
+      return p === goal || cells[(Y - 1) * w + X - 1] === '';
+    }
+    prev[start] = -1; q.push(start);
+    for (var k = 0; k < q.length && prev[goal] === -2; k++) {
+      var p = q[k], X = p % RW, Y = (p - X) / RW, nb = [[X + 1, Y], [X - 1, Y], [X, Y + 1], [X, Y - 1]];
+      for (var j = 0; j < 4; j++) {
+        var nx = nb[j][0], ny = nb[j][1]; if (nx < 0 || ny < 0 || nx >= RW || ny >= RH) continue;
+        var m = ny * RW + nx; if (prev[m] === -2 && open(m)) { prev[m] = p; q.push(m); }
+      }
+    }
+    var grid = [];
+    if (prev[goal] !== -2) for (var c = goal; c >= 0; c = prev[c]) grid.push(c);
+    else grid.push(goal);
+    grid.push(-1); grid.reverse();
+    var pts = grid.map(function (g) { return g < 0 ? { x: v.hx, y: v.hy } : Art.rimXY(v, g); });
+    var out = { pts: pts, cells: [], d: [] }, acc = 0;
+    for (var t = 1; t < pts.length; t++) {
+      acc += Math.hypot(pts[t].x - pts[t - 1].x, pts[t].y - pts[t - 1].y);
+      var gx = grid[t] % RW, gy = (grid[t] - gx) / RW;
+      if (t < pts.length - 1 && gx > 0 && gy > 0 && gx < RW - 1 && gy < RH - 1) { out.cells.push((gy - 1) * w + gx - 1); out.d.push(acc); }
+    }
+    out.L = acc;
+    return out;
+  }
+  function at(pts, d) {
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], L = Math.hypot(b.x - a.x, b.y - a.y);
+      if (d <= L || k === pts.length - 1) { var u = L ? Math.max(0, Math.min(1, d / L)) : 1; return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, ang: Math.atan2(b.y - a.y, b.x - a.x) }; }
+      d -= L;
+    }
+    return { x: pts[0].x, y: pts[0].y, ang: -Math.PI / 2 };
   }
 
-  // eaten: Picnic.reach output (items { i, d, r } plus .prev and .start). v: Art.layout view.
-  // opts: { colour, budget (s, longest walk), calm }.
-  function Swarm(v, eaten, opts) {
-    this.v = v; this.colour = opts.colour; this.t = 0; this.bite = {}; this.ants = []; this.done = !eaten.length;
-    var n = eaten.length, K = Math.max(1, Math.min(9, Math.ceil(n / 7))), routes = [], targets = [], start = eaten.start;
-    for (var j = 0; j < K; j++) { routes.push([start]); targets.push([]); }
-    var last = []; for (j = 0; j < K; j++) last.push([start]);
-    eaten.forEach(function (e, idx) {
-      var a = idx % K, p = pathTo(eaten.prev, e.r), seg = hop(last[a], p);
-      routes[a] = routes[a].concat(seg.slice(1));
-      targets[a].push({ at: routes[a].length - 1, i: e.i });
-      last[a] = p;
-    });
-    for (j = 0; j < K; j++) { var home = pathTo(eaten.prev, start); routes[j] = routes[j].concat(hop(last[j], home).slice(1)); }
-    var longest = 0; routes.forEach(function (r) { longest = Math.max(longest, r.length); });
-    var budget = opts.budget || 2.6;
-    this.speed = Math.max(9, Math.min(60, longest / budget));
-    this.delay = 0.09;
-    var self = this;
-    routes.forEach(function (r, k) {
-      var pts = r.map(function (c) { return Art.rimXY(v, c); });
-      // walk in from below the cloth, where the nest button is
-      var s0 = pts[0]; pts.unshift({ x: s0.x, y: s0.y + v.cell * 1.2 }); pts.push({ x: s0.x, y: s0.y + v.cell * 1.2 });
-      targets[k].forEach(function (tg) { self.bite[tg.i] = k * self.delay + (tg.at + 1) / self.speed; });
-      self.ants.push({ pts: pts, t0: k * self.delay, carry: false });
-    });
+  // log: [{ c, i, id }] from Picnic.pick. pal: letter -> [colour, name].
+  function Ants(v, cells, log, pal) {
+    this.v = v; this.t = 0; this.pal = pal; this.list = []; this.gone = {}; this.started = {};
+    var sp = SPEED * v.cell, board = cells.slice(), goneAt = {}, self = this, t0 = 0.15;
+    // a long walk (a big picture) speeds up so a pick never takes much over 4 s
     this.end = 0;
-    this.ants.forEach(function (a) { self.end = Math.max(self.end, a.t0 + (a.pts.length - 1) / self.speed); });
-    if (opts.calm) { this.t = this.end; this.done = true; }
+    log.forEach(function (e, n) {
+      var r = pathTo(v, board, e.i); board[e.i] = '';
+      var start = t0 + n * GAP, openAt = start;
+      r.cells.forEach(function (c, j) { if (goneAt[c] != null) { start = Math.max(start, goneAt[c] - r.d[j] / sp + 0.02); openAt = Math.max(openAt, goneAt[c]); } });
+      var go = r.L / sp, a = { e: e, pts: r.pts, L: r.L, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: n };
+      goneAt[e.i] = a.arrive + BITE;
+      self.end = Math.max(self.end, a.back);
+      self.list.push(a);
+    });
+    var cap = 4.2;
+    this.rate = this.end > cap ? this.end / cap : 1;
+    this.done = !log.length;
   }
-  Swarm.prototype.step = function (dt) { this.t += dt; if (this.t >= this.end + 0.05) this.done = true; return !this.done; };
-  // How much of pixel i still shows: 1 until its ant bites, then 0 over 0.18 s. Pixels not in this swarm: null.
-  Swarm.prototype.show = function (i) {
-    var b = this.bite[i]; if (b == null) return null;
-    var k = (this.t - b) / 0.18; return k <= 0 ? 1 : k >= 1 ? 0 : 1 - k;
+  // Moves the clock. Returns { gone: [eats whose block just left], started: [slot ids that just began eating] }.
+  Ants.prototype.step = function (dt) {
+    this.t += dt * this.rate;
+    var out = { gone: [], started: [] }, self = this;
+    this.list.forEach(function (a) {
+      if (!self.started[a.e.id] && self.t >= a.openAt) { self.started[a.e.id] = true; out.started.push(a.e.id); }
+      if (!a.out && self.t >= a.arrive + BITE) { a.out = true; self.gone[a.e.i] = true; out.gone.push(a.e); }
+    });
+    if (this.t >= this.end) this.done = true;
+    return out;
   };
-  Swarm.prototype.draw = function (g) {
-    var self = this, r = Math.max(4, Math.min(9, this.v.cell * 0.34));
-    this.ants.forEach(function (a, k) {
-      var f = (self.t - a.t0) * self.speed; if (f < 0 || f > a.pts.length - 1) return;
-      var n = Math.floor(f), u = f - n, p = a.pts[n], q = a.pts[Math.min(n + 1, a.pts.length - 1)];
-      var x = p.x + (q.x - p.x) * u, y = p.y + (q.y - p.y) * u, ang = Math.atan2(q.y - p.y, q.x - p.x);
-      if (p.x === q.x && p.y === q.y) ang = -Math.PI / 2;
-      // a little wobble so a column of ants does not look like one
-      var side = Math.sin(self.t * 9 + k) * r * 0.25;
-      Art.ant(g, x - Math.sin(ang) * side, y + Math.cos(ang) * side, ang, r, self.t * 22 + k, f > 2 ? self.colour : null);
+  // How much of block i still shows: 1 until its ant bites, then down to 0. Blocks not in this pick: null.
+  Ants.prototype.show = function (i) {
+    for (var k = 0; k < this.list.length; k++) {
+      var a = this.list[k]; if (a.e.i !== i) continue;
+      return this.t < a.arrive ? 1 : Math.max(0, 1 - (this.t - a.arrive) / BITE);
+    }
+    return null;
+  };
+  Ants.prototype.where = function (a) { return a.pts[a.pts.length - 1]; };
+  Ants.prototype.draw = function (g) {
+    var self = this, v = this.v, r = Math.max(4, Math.min(9, v.cell * 0.32));
+    this.list.forEach(function (a) {
+      if (self.t < a.start || self.t > a.back) return;
+      var p, carry = null;
+      if (self.t < a.arrive) p = at(a.pts, (self.t - a.start) * SPEED * v.cell);
+      else if (self.t < a.arrive + BITE) { p = at(a.pts, a.L); p.ang += Math.sin(self.t * 30) * 0.2; }
+      else { p = at(a.pts.slice().reverse(), (self.t - a.arrive - BITE) * SPEED * v.cell); carry = self.pal[a.e.c][0]; }
+      g.globalAlpha = Math.max(0, Math.min(1, (a.back - self.t) * 4, (self.t - a.start) * 6));
+      Art.ant(g, p.x, p.y, p.ang, r, self.t * 22 + a.seed, carry);
+      g.globalAlpha = 1;
     });
   };
 
-  // Crumb pops: a few bits fly from a bitten pixel (short, capped).
+  // Crumb pops: a few bits fly from a bitten block (short, capped).
   function Crumbs() { this.list = []; }
   Crumbs.prototype.add = function (x, y, col, seed) {
     if (this.list.length > 60) return;
@@ -79,7 +119,7 @@
     g.globalAlpha = 1;
   };
 
-  var F = { Swarm: Swarm, Crumbs: Crumbs, pathTo: pathTo, hop: hop };
+  var F = { Ants: Ants, Crumbs: Crumbs, pathTo: pathTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = F;
   else root.PicnicFx = F;
 })(typeof window !== 'undefined' ? window : globalThis);
