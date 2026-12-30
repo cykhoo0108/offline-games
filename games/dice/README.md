@@ -1526,6 +1526,18 @@ The user unlocked Sidestep (was the user's 30%). Short Bow, full L3, forced pick
 
 The bot's free pick is Barbs, so the free pick and the Archer max-threat mean (7.25) do not move. Barbs 50% unchanged.
 
+## Tower Shield trade, Oak Well- at level 3 (v1.298.0)
+
+it_56f9106d (`offline-apps-design/reviews/pipclimb-tune2-2026-12-31/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.
+- **Tower Shield**: Bulwark (`tower-ax`) blocks 2 more (was 1); Fortress (`tower-a3`) keeps up to 14 (`keepMax`, was
+  `D.GTUNE.holdMax` 6; Hold Fast and the Shove Shield's box keep 6); both path ++ now take a 3 (need [3, 6]) and add
+  nothing else (were Wall Back 1 for each 3, Root Thorns +2). The ++ lands on floor 3, where plain L3 runs lose, so the
+  cut takes back most of the full L3 gain. Full L3 + all threats 1.5 -> 7.5 (200); full L3 85.8 -> 89.6 (500).
+- **Oak Well-** at level 3 (`D.OAK_DN` 2): each die gives 2 less mana, 0 at least (L0-2: the die, as before). Honed
+  starts the well plain, so only an empty tree plays it. Empty L3 1.5 -> 0; empty L0 stays 57 (all levels: 6).
+- **Short Bow**: no change. Every lever moved full L3 more than L3 + all threats (+8 health: 4 / 91.6 at 500; health
+  that falls off at each boss: 2 / 89; ++ cut: no effect).
+
 ## Acid Bow Dissolve: Corrode up to 8 (v1.297.0)
 
 it_1906acf6 (`offline-apps-design/reviews/pipclimb-tune-2026-12-30/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.

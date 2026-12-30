@@ -189,6 +189,7 @@
   D.wellGain = function (s, c, v) {
     var f = s.fight, n = v, g = s.gear[c], lv = g && g.id === 'oak' ? upLv(g) : -1;
     if (lv >= 0 && !g.dn) n += 1;   // v1.33.0 Oak Well-: no +1 (v1.56.0: no + / ++ rule: its paths)
+    else if (lv >= 0 && s.level === D.TOP) n = Math.max(0, n - D.OAK_DN);   // v1.298.0 Oak Well- at level 3: each die 2 less (empty tree L3 1.5 -> 0; Honed starts it plain; L0-2 as before: new players)
     if (g && g.id === s.weapon && v <= 2) n += W(s, 'low12');   // v1.32.0 Sap Flow (Oak Well tree)
     return f && f.mute > 0 ? Math.ceil(n / 2) : n;
   };

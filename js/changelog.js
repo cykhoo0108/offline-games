@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.298.0', date: '2026-12-31', items: [
+      { g: ['dice'], np: 1, h: 'Tower Shield and Oak Well tuned', t: 'Pip Climb: Bulwark blocks 2 more, Fortress keeps up to 14. Tower Shield ++ now just takes a 3 too. At level 3, Oak Well- gives 2 less mana a die.' }
+    ] },
     { version: 'v1.297.0', date: '2026-12-30', items: [
       { g: ['dice'], np: 1, h: 'Acid Bow: Dissolve changed', t: 'Pip Climb: the Acid Bow box Dissolve now lets Corrode go up to 8 (was: the first shot each turn gave Corrode +1 more). The Acid Bow won too often with a full tree.' }
     ] },
@@ -46,11 +49,6 @@
       { g: ['pippicnic'], h: '24 picnics in 4 Worlds', t: 'Pip Picnic: 16 new pictures, 24 levels in Meadow, Beach, Forest and Night picnic. Clear 4 levels to open the next World, and earn up to 3 stars a level.' },
       { g: ['pippicnic'], h: 'Rocks, ice, locks and more', t: 'Pip Picnic: new tray parts. Rocks, ? tiles, ice, locks with keys, linked pairs, and a blanket that gives you a spare slot.' },
       { g: ['pippicnic'], np: 1, h: 'Clearer picnic colours', t: 'Pip Picnic: one set of 13 colours that are easy to tell apart. No more brown next to light brown. Levels you cleared stay cleared.' }
-    ] },
-    { version: 'v1.286.0', date: '2026-12-30', items: [
-      { g: ['sudoku'], h: 'Ring count, earned in Learn', t: 'Sudoku: finish the Phistomefel ring lesson to open Ring count. Turn it on in More: under the board it counts each digit in the 4 corner boxes and in the ring.' },
-      { g: ['sudoku'], h: 'Find a unique rectangle', t: 'Sudoku: finish the Unique rectangle lesson to open UR finder. Find UR lights a rectangle in your own notes and the cell that can lose the pair. You clear the notes.' },
-      { g: ['sudoku'], h: 'Ring labels fixed', t: 'Sudoku Learn: in the Phistomefel ring lesson, Corners and Ring now sit beside their own counts.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

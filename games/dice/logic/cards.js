@@ -62,7 +62,7 @@
     // ---- Mage (v1.26.0; v1.30.0 rework) ----
     // The well (v1.30.0: staff and Mana Well in one): the Mage's locked first card. Takes any number of dice a
     // turn (per 99), each adds its number as mana. + after the floor 1 boss, ++ after floor 2. Never at a camp.
-    oak:      { name: 'Oak Well', icon: 'oakstaff', kind: 'util', need: [1, 6], per: 99, well: true, text: 'Add {v}+1 as mana', dn: { text: 'Add {v} as mana' }, 
+    oak:      { name: 'Oak Well', icon: 'oakstaff', kind: 'util', need: [1, 6], per: 99, well: true, text: 'Add {v}+1 as mana', dn: { text: 'Add {v} as mana', text3: 'Add {v}\u22122 as mana' }, 
       up: { text: 'Add {v}+1 as mana; a 4: +2' }, up2: { text: 'Add {v}+1 as mana; a 4: +3' } },
     firestaff: { name: 'Fire Well', icon: 'firestaff', kind: 'util', need: [1, 6], per: 99, well: true, text: 'Add {v} as mana. Fire Coat burns 1 more', dn: { text: 'Add {v} as mana' }, 
       up: { text: 'Add {v} as mana. Fire Coat burns 1 more. Fireball at 13 mana' }, up2: { text: 'Add {v} as mana. Fire Coat burns 1 more. Fireball at 11 mana' } },

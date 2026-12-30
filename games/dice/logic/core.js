@@ -64,6 +64,7 @@
   D.L3_ELITE_HIT = 2;     // level 3 (v1.89.0; was level 4+): elites hit this much more
   D.PHASE2 = { hp: 1 / 4, rage: 1 };  // level 3 (v1.89.0; was level 5): a boss gets up once more
   D.CHAIN_AT = 5;                      // v1.65.0 Chain Arc (Storm Well tree): Arc hits three times from this Shock (was 4)
+  D.OAK_DN = 2;                       // v1.298.0 Oak Well- at level 3: each die gives this much less mana (0 at least; was the die). At 1: empty L3 1; L0 57 -> 44.5 if not level 3 only
   D.MIRROR_REST = 2;                   // v1.198.0 2 (was 1: Oak Well empty L3 3 -> 1.5, empty L3 + all threats 0.5 -> 0; pip-l5). v1.67.0 Mirror: after it sends a hit back, it rests this many turns (L5 bosses' Raise made it a free kill)
   D.FURY_BIG_AT = 5;                   // v1.243.1 Deep Rage (Warrior tree), threat runs only: a foe hit this big past your block gives 1 more Fury
   D.GBIG_AT = 12;                      // v1.48.0 Old Wounds (Guardian tree): a foe hit this big (before block) gives more Grudge

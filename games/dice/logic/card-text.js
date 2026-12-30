@@ -41,8 +41,8 @@
             B: { name: 'Rune Hoard', up: { fx: { store: 2 }, text: 'Add {v} as mana. Chill up to 4. At the end of your turn, 1 Aura for each 2 mana you kept' }, up2: { fx: { store: -1 }, text: 'Add {v} as mana. Chill up to 4. At the end of your turn, 1 Aura for each mana you kept' } } },
     storm: { A: { name: 'Echo Jolt', up: { fx: { echo: 1 }, text: 'Add {v} as mana. Jolt and Arc cost 1 less. The 1st Jolt each turn strikes again for half. Blood Price' }, up2: { fx: { echoUp: 1 }, text: 'Add {v} as mana. Jolt and Arc cost 1 less. The 1st Jolt each turn strikes again for half, round up. Blood Price' } },
              B: { name: 'Blood Static', up: { fx: { bpHit: 2 }, text: 'Add {v} as mana. Jolt and Arc cost 1 less. The 1st Blood Price each turn also hits the foe for 2. Blood Price' }, up2: { fx: { bpHit: 1 }, text: 'Add {v} as mana. Jolt and Arc cost 1 less. The 1st Blood Price each turn also hits the foe for 3. Blood Price' } } },
-    tower: { A: { name: 'Wall Back', up: { fx: { wallBack: 4 }, text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. Block left after the foe\u2019s move hits it: 1 for each 4' }, up2: { fx: { wallBack: -1 }, text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. Block left after the foe\u2019s move hits it: 1 for each 3' } },
-             B: { name: 'Root Thorns', up: { fx: { gthorn: 1 }, text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. A foe move that gives you Grudge also gives Thorns +1' }, up2: { fx: { gthorn: 1 }, text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. A foe move that gives you Grudge also gives Thorns +2' } } },   // v1.69.0: ++ said +1 (gthorn 1 + 1)
+    tower: { A: { name: 'Wall Back', up: { fx: { wallBack: 4 }, text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. Block left after the foe\u2019s move hits it: 1 for each 4' }, up2: { need: [3, 6], text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. Block left after the foe\u2019s move hits it: 1 for each 4. Takes 3\u20136' } },   // v1.298.0 ++ takes a 3 (was 1 for each 3)
+             B: { name: 'Root Thorns', up: { fx: { gthorn: 1 }, text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. A foe move that gives you Grudge also gives Thorns +1' }, up2: { need: [3, 6], text: 'Block {v}\u22124, at least 1. A 6: Thorns +1. A foe move that gives you Grudge also gives Thorns +1. Takes 3\u20136' } } },   // v1.298.0 ++ takes a 3 (was Thorns +2); v1.69.0: ++ said +1 (gthorn 1 + 1)
     spiked: { A: { name: 'Thorn Store', up: { fx: { tstore: 1 }, text: 'Thorns {v}\u22121 (the 1st a turn). Thorns past the cap: half of them (round up) become block' }, up2: { fx: { tstoreG: 1 }, text: 'Thorns {v}\u22121 (the 1st a turn). Thorns past the cap: half of them (round up) become block and Grudge' } },
               B: { name: 'Set Shield', up: { fx: { brace: 1, braceBlk: 2 }, text: 'Thorns {v}\u22121 (the 1st a turn). A 1 blocks 2 instead (no Thorns)' }, up2: { fx: { brace: 1, braceBlk: 3 }, text: 'Thorns {v}\u22121 (the 1st a turn). A 1 or 2 blocks 5 instead (no Thorns)' } } },   // v1.132.0: + blocks 2 (was 3); ++ stays 5 (the user's v1.83.1 pick): braceBlk 2 + 3
     mace: { A: { name: 'Spite Mend', up: { fx: { gheal: 5 }, text: 'Deal {v} + your Grudge \u00d71.75. Heal 1 for each 5 Grudge it spends' }, up2: { fx: { gheal: -1 }, text: 'Deal {v} + your Grudge \u00d71.75. Heal 1 for each 4 Grudge it spends' } },
@@ -152,6 +152,7 @@
   function cardOf(g, s) {
     var c = CARDS[g.id], lv = upLv(g), u = {}, k, dn = !!(g.dn && c.dn);
     if (dn) for (k in c.dn) u[k] = c.dn[k];
+    if (dn && c.dn.text3) { if (s && s.level === D.TOP) u.text = c.dn.text3; delete u.text3; }   // v1.298.0 Oak Well- at level 3 (D.OAK_DN)
     // v1.56.0: a path weapon's + and ++ come from its path (D.PATHS), not c.up / c.up2.
     var pk = lv ? pathOf(g) : null, pth = pk ? c.paths[pk] : null, per0 = u.per || c.per || 1;
     if (lv) for (k in (pth ? pth.up : c.up)) if (k !== 'fx') u[k] = (pth ? pth.up : c.up)[k];
@@ -288,7 +289,7 @@
   // v1.33.0: what a weapon's '-' takes away, in words (How to play, the glossary).
   D.MINUS = { bear: 'Boosts +2, not +3 / +4.', wolf: 'Boosts: attacks +2, not twice.', wyvern: 'Boosts: burn 1; a block card blocks 1 more (no half hit).', owl: 'The Owl: 1 free re-roll a turn only.', sword: 'Deals the die \u22121.', dual: 'Takes 1\u20132, not 1\u20134.', long: 'Takes 1\u20134; blocks 4 minus the die.', fire: 'Takes 4 or 6 (no 2).',
     short: 'Takes 1\u20133, not 1\u20134.', longbow: 'Up to 2 dice a shot, not 3.', cross: 'Takes 5+, not 4+.', acid: 'Deals half, round down, \u22121.',
-    oak: 'No +1 mana a die.', firestaff: 'Fire Coat burns no more.', rune: 'Chill up to 3, not 4.', storm: 'Only Jolt costs 1 less (not Arc).',
+    oak: 'No +1 mana a die (level 3: each die 2 less, 0 at least).', firestaff: 'Fire Coat burns no more.', rune: 'Chill up to 3, not 4.', storm: 'Only Jolt costs 1 less (not Arc).',
     tower: 'Takes 5\u20136, not 4\u20136.', spiked: 'Thorns the die \u22122, not \u22121.', mace: 'Takes 3\u20136, not 2\u20136.', bash: 'Deals your block \u22121.', hands: 'Zone B hits 1 less.' };
   D.minusText = function (id) { return D.MINUS[id] || ''; };
   // Which line of split card id a die v uses (0: the 1st, 1: the 2nd).

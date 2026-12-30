@@ -3565,10 +3565,13 @@ test('v1.33.0 weapon-: every run starts at -, a boss lifts it one step (- -> bas
   assert.deepEqual(c('cross').need, [5, 6]);
   assert.deepEqual(c('tower').need, [5, 6]);
   assert.deepEqual(c('mace').need, [3, 6]);
-  // Sword- deals the die -1; Acid Bow- rounds down; Oak Well- gives no +1; Spiked- Thorns the die.
+  // Sword- deals the die -1; Acid Bow- rounds down; Oak Well- gives no +1 (v1.298.0 level 3: 2 less); Spiked- Thorns the die.
   let s = v133('RSN-48213', [5]); D.place(s, 0, 0); assert.equal(s.fight.hp, 99 - 4);
   s = v133('RAAN-48213', [5]); D.place(s, 0, 0); assert.equal(s.fight.hp, 99 - 1, 'v1.132.0: half round down, -1'); assert.equal(s.fight.corrode, 1);
   s = v133('RMO-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.mana, 3);
+  s = v133('R3MO-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.mana, 3 - D.OAK_DN, 'v1.298.0 Oak Well- at level 3: each die 2 less');
+  s = v133('R3MO-48213', [1]); D.place(s, 0, 0); assert.equal(s.fight.mana, 0, 'v1.298.0 Oak Well- at level 3: 0 at least');
+  assert.equal(D.cardText(s.gear[0], null, s), 'Add X\u22122 as mana', 'v1.298.0 the card says it at level 3');
   s = v133('RGS-48213', [3]); D.place(s, 0, 0); assert.equal(s.fight.thorns, 1, 'v1.132.0: Spiked- Thorns the die -2');
   // Rune Well-: Chill up to 3; Storm Well-: Arc costs full, Jolt 1 less.
   s = D.newRun('RMR-48213'); assert.equal(D.chillMax(s), 3); delete s.gear[0].dn; assert.equal(D.chillMax(s), 4);
@@ -3831,13 +3834,13 @@ test('v1.198.0 Mirror rests 2 turns after it sends a hit back (v1.67.0: 1)', () 
   assert.equal(D.cantCast(s, m), '', 'ready again 3 turns later');
 });
 test('v1.33.0 All to Well: every unused die that fits goes in the well (mana cap, Mute half, stuck dice stay)', () => {
-  const s = v133('RMO-48213', [1, 2, 3, 4]);
+  const s = v133('RMR-48213', [1, 2, 3, 4]);
   assert.ok(D.canAllWell(s));
   let r = D.allToWell(s);
-  assert.equal(r.n, 4); assert.equal(s.fight.mana, 1 + 2 + 3 + 4);   // Oak Well-: no +1
+  assert.equal(r.n, 4); assert.equal(s.fight.mana, 1 + 2 + 3 + 4);   // v1.298.0 the Rune Well (adds the die; Oak Well- now gives 2 less)
   assert.ok(!D.canAllWell(s));
-  const u = v133('RMO-48213', [4, 4, 4, 4, 4]); u.fight.mana = 12; r = D.allToWell(u); assert.equal(u.fight.mana, 15); assert.equal(r.n, 1, 'stops at the cap: the rest stay');
-  const t = v133('RMO-48213', [4, 2, 3]); t.fight.dice[1].stuck = 'sticky'; t.fight.mute = 1; r = D.allToWell(t);
+  const u = v133('RMR-48213', [4, 4, 4, 4, 4]); u.fight.mana = 12; r = D.allToWell(u); assert.equal(u.fight.mana, 15); assert.equal(r.n, 1, 'stops at the cap: the rest stay');
+  const t = v133('RMR-48213', [4, 2, 3]); t.fight.dice[1].stuck = 'sticky'; t.fight.mute = 1; r = D.allToWell(t);
   assert.equal(r.n, 2); assert.equal(t.fight.mana, 2 + 2, 'Mute: 4 -> 2, 3 -> 2 (round up)'); assert.equal(t.fight.dice[1].on, -1);
   assert.ok(!D.canAllWell(v133('RSN-48213', [1, 2])), 'no well: not for other classes');
 });
@@ -3848,7 +3851,7 @@ test('v1.33.0 Magic Quiver: Acid Arrow deals 2, Corrode +2', () => {
   assert.equal(s.fight.hp, 99 - 2); assert.equal(s.fight.corrode, 2);
 });
 test('v1.33.0 Mute: the Mana Well gives half, round up (1 -> 1, 2 -> 1, 3 -> 2, 4 -> 2)', () => {
-  const s = v133('RMO-48213', [1, 2, 3, 4]); s.fight.mute = 1;   // Oak Well-: no +1
+  const s = v133('RMR-48213', [1, 2, 3, 4]); s.fight.mute = 1;   // v1.298.0 the Rune Well (adds the die; Oak Well- now gives 2 less)
   assert.deepEqual([1, 2, 3, 4].map((v) => D.wellGain(s, 0, v)), [1, 1, 2, 2]);
   s.fight.mute = 0; assert.deepEqual([1, 2, 3, 4].map((v) => D.wellGain(s, 0, v)), [1, 2, 3, 4]);
   s.fight.mute = 1; D.place(s, 0, 0); assert.equal(s.fight.mana, 1, 'a 1 still gives 1');

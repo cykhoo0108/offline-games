@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.298.0
+
+- Pip Climb balance 2 (it_56f9106d; report: offline-apps-design/reviews/pipclimb-tune2-2026-12-31/REPORT.md). Game-only.
+  - Tower Shield: Bulwark blocks 2 more (was 1); Fortress keeps up to 14 block (was 6; `keepMax`); both path ++ take a 3
+    and add nothing else (were Wall Back 1 for each 3, Root Thorns +2). Bot, full L3 + all threats 1.5 -> 7.5 (200 codes);
+    full L3 85.8 -> 89.6 (500).
+  - Oak Well- at level 3: each die gives 2 less mana, 0 at least (`D.OAK_DN`; the card says so). Empty tree L3 1.5 -> 0.
+  - Short Bow unchanged (no lever kept full L3 in 70-90). Text: Tree, path cards, How to play, icon text; tests.
+
 ## v1.297.0
 
 - Pip Climb balance (it_1906acf6; report: offline-apps-design/reviews/pipclimb-tune-2026-12-30/REPORT.md). Game-only.
