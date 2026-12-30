@@ -12,11 +12,17 @@ const S = require('../games/spotdiff/spotdiff.js');
 
 const ROOT = path.join(__dirname, '..');
 const N = 500;
+const NEW = ['bedroom', 'classroom', 'farm', 'space', 'train', 'campsite', 'snow', 'aquarium'];
+const ART = ['spotdiff-art.js'].concat(NEW.map((t) => 'art/' + t + '.js'));
 
-test('spotdiff: 8 themes, 4 in each style', () => {
-  assert.equal(S.THEME_LIST.length, 8);
+test('spotdiff: 16 themes, 8 in each style; the first 8 keep their place', () => {
+  assert.equal(S.THEME_LIST.length, 16);
+  assert.deepEqual(S.THEME_LIST.slice(0, 8), ['kitchen', 'park', 'garden', 'playroom', 'beach', 'market', 'harbour', 'cafe']);
+  assert.deepEqual(S.OLD_LIST, S.THEME_LIST.slice(0, 8));
+  assert.deepEqual(S.THEME_LIST.slice(8), NEW);
   assert.deepEqual(Object.keys(S.THEMES).sort(), S.THEME_LIST.slice().sort());
-  for (const st of ['ink', 'ht']) assert.equal(S.THEME_LIST.filter((t) => S.THEMES[t].style === st).length, 4, st);
+  for (const st of ['ink', 'ht']) assert.equal(S.THEME_LIST.filter((t) => S.THEMES[t].style === st).length, 8, st);
+  assert.equal(new Set(S.THEME_LIST.map((t) => S.THEMES[t].salt)).size, 16, 'own salts');
   for (const t of S.THEME_LIST) for (const z of S.THEMES[t].zones) for (const k of z.kinds) assert.ok(S.K[k], t + ': kind ' + k);
 });
 
@@ -113,7 +119,15 @@ test('spotdiff: Daily from the date, every theme over a year', () => {
     seen.add(d.theme);
   }
   assert.equal(seen.size, 8);
+  assert.ok([...seen].every((t) => S.OLD_LIST.includes(t)), 'before 2027 only the first 8 themes');
   assert.equal(S.dayKey(d0), '2026-01-01');
+  const seen2 = new Set();
+  for (let i = 0; i < 365; i++) {
+    const k = S.dayKey(new Date(2027, 0, 1 + i)), d = S.daily(k);
+    assert.ok(S.makeLevel(d.theme, d.seed), k);
+    seen2.add(d.theme);
+  }
+  assert.equal(seen2.size, 16, 'from 2027 all 16 themes');
 });
 
 test('spotdiff: save and load', () => {
@@ -154,7 +168,7 @@ function loadArt() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/vendor/rough.min.js'), 'utf8') + '\nthis.rough = rough;', ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'games/spotdiff/spotdiff.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'games/spotdiff/spotdiff-art.js'), 'utf8'), ctx);
+  for (const f of ART) vm.runInContext(fs.readFileSync(path.join(ROOT, 'games/spotdiff', f), 'utf8'), ctx);
   return ctx;
 }
 
@@ -186,19 +200,83 @@ test('spotdiff: in the menu, Stats and the offline list, small, no outside addre
   assert.equal(g.open(() => ({ v: 1, cur: { code: 'park-0012', found: [], t: 0 } })), null, 'nothing played: no Continue');
   assert.equal(g.open(() => null), null);
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['', 'index.html', 'spotdiff.css', 'spotdiff.js', 'spotdiff-art.js', 'spotdiff-ui.js']) assert.ok(sw.includes(`'./games/spotdiff/${f}'`), 'precached: ' + f);
+  for (const f of ['', 'index.html', 'spotdiff.css', 'spotdiff.js', 'spotdiff-ui.js'].concat(ART)) assert.ok(sw.includes(`'./games/spotdiff/${f}'`), 'precached: ' + f);
   assert.ok(sw.includes("'./js/vendor/rough.min.js'"));
   const html = fs.readFileSync(path.join(ROOT, 'games/spotdiff/index.html'), 'utf8');
   assert.ok(html.includes('../../js/vendor/rough.min.js'), 'uses the one vendored Rough.js');
+  for (const f of ART) assert.ok(html.includes('<script defer src="' + f + '"></script>'), 'loads ' + f);
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'games/spotdiff/art')).sort(), NEW.map((t) => t + '.js').sort(), 'one art file a new theme');
   assert.ok(!fs.existsSync(path.join(ROOT, 'games/spotdiff/rough.min.js')), 'no second copy');
   const stats = fs.readFileSync(path.join(ROOT, 'js', 'stats.js'), 'utf8');
   assert.ok(stats.includes("id: 'spotdiff'"));
   const dir = path.join(ROOT, 'games', 'spotdiff');
   let size = 0;
-  for (const f of fs.readdirSync(dir)) {
+  for (const f of fs.readdirSync(dir).concat(fs.readdirSync(path.join(dir, 'art')).map((a) => 'art/' + a))) {
+    if (f === 'art') continue;
     const txt = fs.readFileSync(path.join(dir, f), 'utf8');
     size += Buffer.byteLength(txt);
+    if (/\.js$/.test(f)) assert.ok(Buffer.byteLength(txt) < 40 * 1024, f + ' under 40 KB');
     if (f !== 'README.md') assert.ok(!/https?:\/\//.test(txt.replace(/'http:\/\/www\.w3\.org\/2000\/svg'/g, '')), f + ' has no outside address');
   }
-  assert.ok(size < 120 * 1024, 'size ' + size);
+  assert.ok(size < 160 * 1024, 'size ' + size);
+});
+
+// Old codes must open the same pictures after the 8 new themes came (hashes taken on v1.278.0).
+const crypto = require('crypto');
+const h12 = (x) => crypto.createHash('sha1').update(x).digest('hex').slice(0, 12);
+const PIN = {"kitchen-0001": ["9e43d438c27c", "ec9c17e98da6"], "kitchen-0042": ["2bacb20fa12d", "b92f5ccfdd5a"], "kitchen-0777": ["3bd6d5b6f923", "3b53f6466284"], "kitchen-9999": ["434876a3f9f2", "288bdf9160f0"], "park-0001": ["9df58c7ab236", "bdf179c91dc6"], "park-0042": ["a2d10420f4d3", "d111c3924d97"], "park-0777": ["94b277fd2bd8", "c9bb3d632bba"], "park-9999": ["0aa8b3bf0d67", "12e9f733cd14"], "garden-0001": ["37839e1db8b5", "5ad642d1d1de"], "garden-0042": ["60b752841258", "7f5245884f6c"], "garden-0777": ["8f8cb389082a", "1f3aacf72d88"], "garden-9999": ["bf9a1d9bd3a7", "66b4f048adc5"], "playroom-0001": ["dbeafc83d3ff", "32d24f74c605"], "playroom-0042": ["b99ea72f7431", "35bfb4f6f37b"], "playroom-0777": ["4cc7c3d74d5f", "f25f4fa3ccf4"], "playroom-9999": ["dc35a29bba88", "8e53ded18bdd"], "beach-0001": ["e6e582ad6289", "0010d1bbb9d0"], "beach-0042": ["d2468e05754e", "db7ca81b77a8"], "beach-0777": ["3176e4f99259", "36193e66ff35"], "beach-9999": ["ccf7ee68594e", "5dd64c7f234e"], "market-0001": ["9623159310cb", "4562efbcb45c"], "market-0042": ["b2baaa89d6ab", "cbaa8b83fb84"], "market-0777": ["1e5719692fe6", "4676f1d01945"], "market-9999": ["af6238d691ad", "3ce6433fe4b7"], "harbour-0001": ["d7bf89103163", "55de6ccbdb6b"], "harbour-0042": ["5ee3e4e3d27e", "36dbc36ca28f"], "harbour-0777": ["4602a2925677", "2b247a889e38"], "harbour-9999": ["e32913fca4c4", "287592acdaef"], "cafe-0001": ["4df4004bca54", "786db9dc817c"], "cafe-0042": ["98a37683fa38", "fca4674d2d5c"], "cafe-0777": ["dfa06b68c718", "74acedf00873"], "cafe-9999": ["94997f96bc38", "af44caff9072"]};
+const PIN300 = {"kitchen": "41fa8330f61f", "park": "872319bfe8ed", "garden": "635ab05b8479", "playroom": "8f2c2bbb5127", "beach": "9e681dc93903", "market": "4f34d2687652", "harbour": "891325ddc4a7", "cafe": "0ba5a9ea3262"};
+test('spotdiff: old codes and old Dailies are unchanged (pinned from v1.278.0)', () => {
+  const ctx = loadArt(), SD = ctx.SpotDiff, A = ctx.SpotDiffArt;
+  for (const code of Object.keys(PIN)) {
+    const p = SD.parseCode(code), lv = SD.makeLevel(p.theme, p.seed);
+    assert.equal(h12(JSON.stringify(lv)), PIN[code][0], code + ' level');
+    assert.equal(h12(A.panelSVG(lv, 'L', 'a') + A.panelSVG(lv, 'R', 'b')), PIN[code][1], code + ' drawing');
+  }
+  for (const t of Object.keys(PIN300)) {
+    let all = '';
+    for (let sd = 1; sd <= 300; sd++) all += JSON.stringify(SD.makeLevel(t, sd));
+    assert.equal(h12(all), PIN300[t], t + ' seeds 1-300');
+  }
+  let d = '';
+  for (let i = 0; i < 549; i++) { const k = SD.dayKey(new Date(2025, 6, 1 + i)); d += k + JSON.stringify(SD.daily(k)); }
+  assert.equal(h12(d), "3165b9c1cffc", 'Dailies 2025-07-01 to 2026-12-31');
+});
+
+// The new themes: 200 seeds each. Every difference can be found: the changed thing is big enough, no other
+// thing covers it in either picture, it is inside the picture, and the change shows (size, tone, side).
+test('spotdiff: new themes, every difference is findable (200 seeds each)', () => {
+  const ctx = loadArt(), A = ctx.SpotDiffArt;
+  for (const t of NEW) {
+    const th = S.THEMES[t], st = S.STYLES[th.style], kinds = new Set();
+    th.zones.forEach((z) => z.kinds.forEach((k) => kinds.add(k)));
+    assert.ok(kinds.size >= 14, t + ': ' + kinds.size + ' kinds');
+    assert.equal(typeof A.BG[t], 'function', t + ' backdrop');
+    for (const k of kinds) assert.equal(typeof A.D[k], 'function', t + ': draws ' + k);
+    for (let seed = 1; seed <= 200; seed++) {
+      const lv = S.makeLevel(t, seed), at = t + '-' + seed;
+      assert.ok(lv && lv.diffs.length >= st.diffs[0] && lv.diffs.length <= st.diffs[1], at);
+      assert.equal(lv.par, st.par * lv.diffs.length, at + ' par');
+      for (const d of lv.diffs) {
+        const l = lv.left[d.id], r = lv.right.find((x) => x.id === d.id);
+        const sides = [[lv.left, l]].concat(r ? [[lv.right, r]] : []);
+        for (const [list, it] of sides) {
+          const b = S.box(it);
+          assert.ok(b.w * b.h >= st.area * (it === r && d.type === 'resize' && d.f < 1 ? d.f * d.f : 1) - 1e-6, at + ': ' + it.kind + ' big enough');
+          assert.ok(b.x >= 3.9 && b.x + b.w <= S.W - 3.9 && b.y >= 1.9 && b.y + b.h <= S.H + 1, at + ': ' + it.kind + ' inside');
+          for (const o of list) if (o.id !== it.id) assert.ok(!S.overlap(b, S.box(o)), at + ': ' + it.kind + ' not behind ' + o.kind);
+          assert.ok(d.rings.some((q) => { const rb = S.ringBox(q); return rb.x <= b.x && rb.y <= b.y && rb.x + rb.w >= b.x + b.w && rb.y + rb.h >= b.y + b.h; }), at + ': circle covers ' + it.kind);
+        }
+        if (d.type === 'resize') { assert.ok(d.f === st.grow || d.f === st.shrink, at); assert.ok(!th.zones[l.zone].hang, at + ': hung things keep their size'); }
+        if (d.type === 'recolour' && th.style === 'ht') assert.ok(Math.abs(S.STYLES.ht.palette.indexOf(d.col) - S.STYLES.ht.palette.indexOf(l.col)) >= 2, at + ': tone two steps away');
+        if (d.type === 'move') assert.ok(Math.abs(r.x - l.x) >= S.box(l).w + 24, at + ': moved far enough');
+        if (d.type === 'flip') assert.ok(S.K[l.kind].asym, at + ': flip shows');
+      }
+    }
+  }
+});
+
+// All 9999 were checked once when they were made (0 fail); the suite runs every 4th seed to stay quick.
+test('spotdiff: the new themes make a level for every 4th seed up to 9999', () => {
+  for (const t of NEW) for (let seed = 1; seed <= S.SEEDS; seed += 4) assert.ok(S.makeLevel(t, seed), t + '-' + seed);
 });

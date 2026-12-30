@@ -80,7 +80,8 @@
     pair.dataset.code = lv.code;
     var st = S.STYLES[lv.style];
     $('style-name').textContent = st.name;
-    $('lv').textContent = day ? 'Daily' : label(lv);
+    $('lv').textContent = day ? 'Daily' : (S.THEMES[lv.theme].short || S.THEMES[lv.theme].label) + ' ' + lv.seed;
+    $('lv').title = day ? '' : label(lv);
     $('daily-tag').hidden = !day;
     main.dataset.style = lv.style;
     hud();
