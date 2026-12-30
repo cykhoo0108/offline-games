@@ -10,6 +10,8 @@
   'use strict';
 
   var W = 400, H = 300, MIN_SIDE = 24, SEEDS = 9999;
+  var LK = root.SpotDiffLooks || (typeof require === 'function' ? require('./spotdiff-looks.js') : null);
+  var PZ = root.SpotDiffPuzzles || (typeof require === 'function' ? require('./spotdiff-puzzles.js') : null);
 
   function mulberry32(a) {
     return function () {
@@ -40,6 +42,20 @@
     ht: { id: 'ht', name: 'Halftone Line', palette: TONES, diffs: [5, 6], area: 560, grow: 1.3, shrink: 0.68, par: 25,
       recolour: function (c, rnd) { var i = TONES.indexOf(c); return pick(rnd, TONES.filter(function (x, j) { return Math.abs(j - i) >= 2; })); } }
   };
+  // The new looks (spotdiff-looks.js): a new colour is one at least minDE away in that look's colours,
+  // or none (then that object is not recoloured).
+  LK.NEW_LOOKS.forEach(function (id) {
+    var L = LK.LOOKS[id], st = Object.assign({}, L);
+    st.recolour = function (c, rnd, pal) {
+      var far = (pal || L.palette).filter(function (x) { return x !== c && LK.deltaE(L.hex[x], L.hex[c]) >= L.minDE; });
+      return far.length ? pick(rnd, far) : null;
+    };
+    STYLES[id] = st;
+  });
+  // Every look, in picker order. A theme drawn in a look not its own gets that look's salt (old ones: 6007, 7001).
+  var LOOK_LIST = ['ink', 'ht'].concat(LK.NEW_LOOKS);
+  var LOOK_SALT = { ink: 6007, ht: 7001 };
+  LK.NEW_LOOKS.forEach(function (id) { LOOK_SALT[id] = LK.LOOKS[id].salt; });
 
   // Object kinds: w, h = box (origin bottom centre); col: takes a colour; asym: a flip shows; pal: own colours.
   var K = {
@@ -190,15 +206,17 @@
   function union(a, b) { var x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x: x, y: y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; }
   function inside(b) { return b.x >= 4 && b.x + b.w <= W - 4 && b.y >= 2; }
 
-  function place(th, rnd) {
-    var items = [], style = STYLES[th.style], count = {};
+  // A kind's own colours for a look: its ink list for every colour look, else the look's palette.
+  function kindPal(d, st) { return d.pal && (d.pal[st] || (st !== 'ht' ? d.pal.ink : null)); }
+  function place(th, rnd, st) {
+    var items = [], style = STYLES[st], count = {};
     th.zones.forEach(function (z, zi) {
       var n = z.n[0] + Math.floor(rnd() * (z.n[1] - z.n[0] + 1)), got = 0;
       for (var t = 0; t < n * 40 && got < n; t++) {
         var kind = pick(rnd, z.kinds), d = K[kind];
         if ((count[kind] || 0) >= 2) continue;
         var it = { id: items.length, kind: kind, zone: zi, s: 0.92 + rnd() * 0.16, x: z.x0 + rnd() * (z.x1 - z.x0), y: z.y + rnd() * z.dy,
-          col: d.col ? pick(rnd, (d.pal && d.pal[th.style]) || style.palette) : null, flip: !!d.asym && rnd() < 0.5, seed: 1 + Math.floor(rnd() * 1e6) };
+          col: d.col ? pick(rnd, kindPal(d, st) || style.palette) : null, flip: !!d.asym && rnd() < 0.5, seed: 1 + Math.floor(rnd() * 1e6) };
         var b = box(it);
         if (b.x < 4 || b.x + b.w > W - 4 || b.y < 2) continue;
         if (items.some(function (o) { return overlap(pad(b, 5), box(o)); })) continue;
@@ -209,8 +227,8 @@
   }
 
   var TYPES = ['remove', 'move', 'recolour', 'resize', 'flip'];
-  function pickDiffs(th, items, rnd) {
-    var style = STYLES[th.style], n = style.diffs[0] + Math.floor(rnd() * (style.diffs[1] - style.diffs[0] + 1));
+  function pickDiffs(th, items, rnd, st) {
+    var style = STYLES[st], n = style.diffs[0] + Math.floor(rnd() * (style.diffs[1] - style.diffs[0] + 1));
     var order = shuffle(rnd, TYPES).slice(0, n);
     while (order.length < n) order.push(pick(rnd, TYPES));
     var used = {}, rings = [], diffs = [];
@@ -230,7 +248,7 @@
         if (type === 'recolour' && !d.col) continue;
         if (type === 'remove' || type === 'flip' || type === 'recolour') {
           rs = [ring(b)];
-          if (type === 'recolour') df.col = style.recolour(it.col, rnd, d.pal && d.pal[th.style]);
+          if (type === 'recolour') { df.col = style.recolour(it.col, rnd, kindPal(d, st)); if (!df.col) continue; }
         } else if (type === 'resize') {
           if (th.zones[it.zone].hang) continue;   // hung things keep their string length
           var ub = box({ x: it.x, y: it.y, s: it.s * style.grow, kind: it.kind });
@@ -266,13 +284,17 @@
     return Object.keys(kinds).length >= 4 ? diffs : null;
   }
 
-  // The level for a theme and seed (1-9999), or null. Same theme + seed = the same level.
-  function makeLevel(theme, seed) {
+  // The level for a theme, seed (1-9999) and look (left out: the theme's own), or null.
+  // Same theme + seed + look = the same level. The theme's own look keeps the pictures it always had.
+  function makeLevel(theme, seed, look) {
     var th = THEMES[theme];
     if (!th || !(seed >= 1 && seed <= SEEDS && seed === Math.floor(seed))) return null;
+    var st = look || th.style;
+    if (!STYLES[st]) return null;
+    var salt = th.salt + (st === th.style ? 0 : LOOK_SALT[st]);
     for (var attempt = 0; attempt < 60; attempt++) {
-      var rnd = mulberry32((seed * 2654435761 + attempt * 40503 + th.salt) >>> 0);
-      var items = place(th, rnd), diffs = pickDiffs(th, items, rnd);
+      var rnd = mulberry32((seed * 2654435761 + attempt * 40503 + salt) >>> 0);
+      var items = place(th, rnd, st), diffs = pickDiffs(th, items, rnd, st);
       if (!diffs) continue;
       var right = items.map(function (it) { return Object.assign({}, it); })
         .filter(function (it) { return !diffs.some(function (d) { return d.id === it.id && d.type === 'remove'; }); });
@@ -284,20 +306,55 @@
         if (d.type === 'resize') it.s *= d.f;
         if (d.type === 'flip') it.flip = !it.flip;
       });
-      return { theme: theme, style: th.style, seed: seed, code: code(theme, seed), attempt: attempt, left: items, right: right, diffs: diffs,
-        par: STYLES[th.style].par * diffs.length };
+      return { theme: theme, style: st, seed: seed, code: code(theme, seed, st), attempt: attempt, left: items, right: right, diffs: diffs,
+        par: STYLES[st].par * diffs.length };
     }
     return null;
   }
 
   // ---- codes ----
-  function code(theme, seed) { return theme + '-' + ('000' + seed).slice(-4); }
+  // "park-0123" (the theme's own look) or "park-0123-fl" (another look).
+  function code(theme, seed, look) {
+    return theme + '-' + ('000' + seed).slice(-4) + (look && THEMES[theme] && look !== THEMES[theme].style ? '-' + look : '');
+  }
   function parseCode(s) {
-    var m = /^\s*([a-z]+)[\s-]*0*(\d{1,4})\s*$/i.exec(String(s || '').replace('\u00e9', 'e'));
+    var m = /^\s*([a-z]+)[\s-]*0*(\d{1,4})(?:[\s-]*([a-z]{2,3}))?\s*$/i.exec(String(s || '').replace('\u00e9', 'e'));
     if (!m) return null;
-    var t = m[1].toLowerCase(), n = +m[2];
+    var t = m[1].toLowerCase(), n = +m[2], lk = m[3] ? m[3].toLowerCase() : null;
     if (!THEMES[t] || n < 1 || n > SEEDS) return null;
-    return { theme: t, seed: n, code: code(t, n) };
+    if (lk && !STYLES[lk]) return null;
+    var look = lk || THEMES[t].style;
+    return { theme: t, seed: n, look: look, code: code(t, n, look) };
+  }
+
+  // ---- puzzles: one theme in one look, 12 fixed pictures (spotdiff-puzzles.js) ----
+  // A puzzle id is "<theme>-<look>". Its pictures are cleared when their codes are in save.best.
+  var PER_PUZZLE = 12;
+  function pid(theme, look) { return theme + '-' + (look || THEMES[theme].style); }
+  function puzzleSeeds(id) { return PZ.SEEDS[id] || null; }
+  function puzzlesOf(look) {   // the puzzles in a look: the themes whose own look it is come first
+    var own = THEME_LIST.filter(function (t) { return THEMES[t].style === look; });
+    return own.concat(THEME_LIST.filter(function (t) { return THEMES[t].style !== look; })).map(function (t) { return pid(t, look); });
+  }
+  function parsePid(id) {
+    var m = /^([a-z]+)-([a-z]{2,3})$/.exec(String(id || ''));
+    return m && THEMES[m[1]] && STYLES[m[2]] ? { theme: m[1], look: m[2] } : null;
+  }
+  // { stars: [12 x 0-3], done: n cleared, next: the first picture (1-12) not cleared, or 0 when all are }
+  function progress(sv, id) {
+    var p = parsePid(id), seeds = p && puzzleSeeds(id), out = { stars: [], done: 0, next: 0 };
+    if (!seeds) return out;
+    seeds.forEach(function (sd, i) {
+      var s = sv.best[code(p.theme, sd, p.look)] || 0;
+      out.stars.push(s);
+      if (s) out.done++; else if (!out.next) out.next = i + 1;
+    });
+    return out;
+  }
+  // Which puzzle picture (1-12) a level is, or 0.
+  function pictureNo(level) {
+    var seeds = puzzleSeeds(pid(level.theme, level.style));
+    return seeds ? seeds.indexOf(level.seed) + 1 : 0;
   }
 
   // ---- taps ----
@@ -322,9 +379,12 @@
     var m = d.getMonth() + 1, day = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
+  // From DAILY_ALL_FROM the Daily also picks a look (any of them: any puzzle); before it, the theme's own.
   function daily(key) {
-    var h = fnv('spotdiff ' + key), list = key < DAILY_ALL_FROM ? OLD_LIST : THEME_LIST;
-    return { theme: list[h % list.length], seed: 1 + (Math.floor(h / list.length) % SEEDS) };
+    var h = fnv('spotdiff ' + key), list = key < DAILY_ALL_FROM ? OLD_LIST : THEME_LIST, t = list[h % list.length];
+    var d = { theme: t, seed: 1 + (Math.floor(h / list.length) % SEEDS) };
+    if (key >= DAILY_ALL_FROM) d.look = LOOK_LIST[fnv('spotdiff look ' + key) % LOOK_LIST.length];
+    return d;
   }
 
   // ---- saving: og.spotdiff.v1 ----
@@ -340,7 +400,7 @@
     if (o.days && typeof o.days === 'object') for (k in o.days) { var d = +o.days[k]; if (/^\d{4}-\d\d-\d\d$/.test(k) && d >= 1 && d <= 3) sv.days[k] = Math.floor(d); }
     var c = o.cur, pc = c && typeof c === 'object' ? parseCode(c.code) : null;
     if (pc && pc.code === c.code && Array.isArray(c.found) && (c.day == null || /^\d{4}-\d\d-\d\d$/.test(c.day))) {
-      var lv = makeLevel(pc.theme, pc.seed), seen = {};
+      var lv = makeLevel(pc.theme, pc.seed, pc.look), seen = {};
       var found = c.found.filter(function (i) { var ok = i === Math.floor(i) && i >= 0 && i < lv.diffs.length && !seen[i]; seen[i] = 1; return ok; });
       if (found.length < lv.diffs.length) {
         sv.cur = { code: pc.code, day: c.day || null, found: found, t: Math.max(0, Math.min(864e5, +c.t || 0)),
@@ -354,7 +414,7 @@
     var s = stars(ms, level.par);
     if (day) sv.days[day] = Math.max(sv.days[day] || 0, s);
     sv.best[level.code] = Math.max(sv.best[level.code] || 0, s);
-    if (!day && (sv.next[level.theme] || 1) <= level.seed) sv.next[level.theme] = Math.min(SEEDS, level.seed + 1);
+    if (!day && level.style === THEMES[level.theme].style && (sv.next[level.theme] || 1) <= level.seed) sv.next[level.theme] = Math.min(SEEDS, level.seed + 1);
     return s;
   }
   function cleared(sv, theme) { var n = 0; for (var k in sv.best) if (!theme || k.indexOf(theme + '-') === 0) n++; return n; }
@@ -362,13 +422,16 @@
   var STATS = {
     id: 'spotdiff', name: 'Spot the Difference', href: 'games/spotdiff/',
     fields: [{ id: 'played', label: 'Pictures cleared' }, 'streak', 'bestStreak'],
+    // shortcut: the new looks record their own level ids (fl, oc, ...), kept but not listed; list them in
+    // js/stats.js with the next shared-file batch.
     best: 'time', levels: [{ id: 'ink', label: 'Ink Sketch' }, { id: 'ht', label: 'Halftone Line' }, { id: 'daily', label: 'Daily' }],
     sums: [{ key: 'found', label: 'Differences found' }, { key: 'wrong', label: 'Wrong taps' }, { key: 'hints', label: 'Hints used' }, { key: 'daily', label: 'Daily clears' }],
     dist: { key: 'stars', max: 3, label: 'Stars' }
   };
 
   var SpotDiff = {
-    W: W, H: H, SEEDS: SEEDS, STYLES: STYLES, K: K, THEMES: THEMES, THEME_LIST: THEME_LIST, OLD_LIST: OLD_LIST, DAILY_ALL_FROM: DAILY_ALL_FROM, TYPES: TYPES, STATS: STATS,
+    W: W, H: H, SEEDS: SEEDS, STYLES: STYLES, LOOK_LIST: LOOK_LIST, PER_PUZZLE: PER_PUZZLE, K: K,
+    pid: pid, parsePid: parsePid, puzzleSeeds: puzzleSeeds, puzzlesOf: puzzlesOf, progress: progress, pictureNo: pictureNo, THEMES: THEMES, THEME_LIST: THEME_LIST, OLD_LIST: OLD_LIST, DAILY_ALL_FROM: DAILY_ALL_FROM, TYPES: TYPES, STATS: STATS,
     WRONG_MS: WRONG_MS, HINT_MS: HINT_MS,
     mulberry32: mulberry32, fnv: fnv, box: box, ring: ring, ringBox: ringBox, overlap: overlap,
     makeLevel: makeLevel, code: code, parseCode: parseCode, hitTest: hitTest, stars: stars,

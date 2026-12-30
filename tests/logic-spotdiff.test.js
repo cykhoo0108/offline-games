@@ -80,7 +80,7 @@ test('spotdiff: same seed = same level; seeds and themes differ', () => {
 });
 
 test('spotdiff: codes', () => {
-  assert.deepEqual(S.parseCode('park-0123'), { theme: 'park', seed: 123, code: 'park-0123' });
+  assert.deepEqual(S.parseCode('park-0123'), { theme: 'park', seed: 123, look: 'ink', code: 'park-0123' });
   assert.equal(S.parseCode(' Park 123 ').code, 'park-0123');
   assert.equal(S.parseCode('Caf\u00e9-7').code, 'cafe-0007');
   for (const bad of ['', 'park', 'park-0', 'park-10000', 'moon-1', 'park-12a', null]) assert.equal(S.parseCode(bad), null, String(bad));
@@ -167,7 +167,7 @@ function loadArt() {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/vendor/rough.min.js'), 'utf8') + '\nthis.rough = rough;', ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'games/spotdiff/spotdiff.js'), 'utf8'), ctx);
+  for (const f of ['spotdiff-looks.js', 'spotdiff-puzzles.js', 'spotdiff.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'games/spotdiff', f), 'utf8'), ctx);
   for (const f of ART) vm.runInContext(fs.readFileSync(path.join(ROOT, 'games/spotdiff', f), 'utf8'), ctx);
   return ctx;
 }
