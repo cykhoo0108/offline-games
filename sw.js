@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.288.0';
+const CACHE_VERSION = 'v1.289.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -156,13 +156,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/spotdiff-v1.289.0.webp',
   './img/posters/pipfarm-v1.288.0.webp',
   './img/posters/pippicnic-v1.287.0.webp',
   './img/posters/sudoku.webp',
   './img/posters/xiangqi.webp',
   './img/posters/mancala.webp',
   './img/posters/fivemoves.webp',
-  './img/posters/dice.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -346,6 +346,16 @@ const PRECACHE = [
   './games/spotdiff/art/campsite.js',
   './games/spotdiff/art/snow.js',
   './games/spotdiff/art/aquarium.js',
+  './games/spotdiff/spotdiff-looks.js',
+  './games/spotdiff/spotdiff-puzzles.js',
+  './games/spotdiff/spotdiff-lookkit.js',
+  './games/spotdiff/looks/fl.js',
+  './games/spotdiff/looks/oc.js',
+  './games/spotdiff/looks/bp.js',
+  './games/spotdiff/looks/li.js',
+  './games/spotdiff/looks/fb.js',
+  './games/spotdiff/spotdiff-cardbg.js',
+  './games/spotdiff/spotdiff-list.js',
   './games/spotdiff/spotdiff-ui.js',
   './games/pippicnic/',
   './games/pippicnic/index.html',

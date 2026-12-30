@@ -1,7 +1,7 @@
 # Spot the Difference
 
 Two drawn pictures that are almost the same. Tap each thing that changed. 16 themes in 7 looks; a puzzle
-is one theme in one look with 12 pictures (112 puzzles); codes open any of 9999 pictures; a Daily, Hint, stars.
+is one theme in one look with 8 pictures (112 puzzles); codes open any of 9999 pictures; a Daily, Hint, stars.
 
 Folder `games/spotdiff/`, menu group **Picture puzzles**. Back to the [main README](../../README.md).
 
@@ -36,7 +36,7 @@ picture number. The 8 themes of v1.280.0 come after the first 8 in each style; e
 14-17 kinds of thing (codes `bedroom`, `classroom`, `farm`, `space`, `train`, `campsite`, `snow`,
 `aquarium`). The top row uses a short name for the long ones (Space, Station, Snowy).
 
-## Looks and puzzles (v1.287.0)
+## Looks and puzzles (v1.289.0)
 
 Any theme can be drawn in any of 7 looks: its own (Ink Sketch or Halftone Line, pictures as before) or
 another. `makeLevel(theme, seed, look)`; a look not the theme's own adds that look's salt and uses its rules.
@@ -57,14 +57,17 @@ another. `makeLevel(theme, seed, look)`; a look not the theme's own adds that lo
   are never flipped there (`NO_FLIP`). Every puzzle picture passes `tests/e2e-spotdiff-looks.js --all`:
   each difference changes at least 6% of its box and nothing outside the circles changes (20 px spill).
 - Codes: `park-0123` (own look), `park-0123-fl` (another look; `ink`/`ht` too).
-- **Puzzles**: one theme in one look, id `park-fl`, 12 fixed seeds in `spotdiff-puzzles.js` (written by
+- **Puzzles**: one theme in one look, id `park-fl`, 8 fixed seeds in `spotdiff-puzzles.js` (written by
   `tools/spotdiff-puzzles.js`; pictures that failed the pixel test are in `tools/spotdiff-skip.json`). A
-  theme in its own look keeps seeds 1-12 (Classroom and Snowy Street skip one), so old progress maps on;
+  theme in its own look keeps seeds 1-8 (Classroom skips two), so old progress maps on;
   other looks: seeds that pass, easier first. A picture is cleared when its code is in `best`; in the own
-  look also when its seed is below the old `next[theme]`. All 12 cleared: done.
-- Pictures list (`spotdiff-list.js`): look chips (one row, scrolls sideways at 320), the current puzzle's 12
-  numbered cells with stars (tap to play one), then the look's 16 puzzles (own-look themes first) with n/12
+  look also when its seed is below the old `next[theme]`. All 8 cleared: done.
+- Pictures list (`spotdiff-list.js`): look chips (one row, scrolls sideways at 320), the current puzzle's 8
+  numbered cells with stars (tap to play one), then the look's 16 puzzles (own-look themes first) with n/8
   and a done tick. Next after a clear: the first picture not cleared, then the next puzzle in that look.
+  Each card shows a strip of its theme (`spotdiff-cardbg.js`): the backdrop and two of its own things in a
+  light new look (Flat for the Ink Sketch and Halftone tabs), light in dark mode too; the words sit on a
+  white .88 band in dark ink (contrast 4.5:1 or more on any art).
 - Daily: before 2027-01-01 as before; from then the same theme and seed plus a look from all 7.
 - shortcut: new-look best times are recorded under their ids (`fl`, ...) but Stats lists only Ink Sketch,
   Halftone Line and Daily, and the menu's Continue shows a look code raw (`park-0012-fl`); both live in shared
@@ -129,7 +132,7 @@ skills in MengTo/Skills (MIT).
   old v1.282 save and a broken save.
 - `tests/logic-spotdiff-looks.test.js`: 7 looks, colours far apart, every theme x look makes fair levels
   (60 seeds: every change kind, new colours ΔE 30, no near-symmetric flips), look codes, every new look
-  draws every theme and each difference changes its drawing, 112 puzzles of 12, progress, old saves, Daily look.
-- `tests/e2e-spotdiff-looks.js [--all]`: the pixel check of puzzle pictures (1, 6, 12 of each; `--all`: all 1344).
+  draws every theme and each difference changes its drawing, 112 puzzles of 8, themed cards and their contrast, progress, old saves, Daily look.
+- `tests/e2e-spotdiff-looks.js [--all]`: the pixel check of puzzle pictures (1, 4, 8 of each; `--all`: all 896).
 
 Reduced motion: circles appear without drawing in, the hint does not pulse.

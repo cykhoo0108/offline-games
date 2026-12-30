@@ -1,4 +1,4 @@
-// Spot the Difference looks and puzzles (v1.287.0): every theme draws in every look, the new looks keep
+// Spot the Difference looks and puzzles (v1.289.0): every theme draws in every look, the new looks keep
 // every change kind fair (new colours far apart, flips that show, sizes, moves), look codes, the 112
 // puzzles of 8 fixed pictures, progress, old saves, and the Daily look from 2027. The pixel check of
 // every puzzle picture is tests/e2e-spotdiff-looks.js.
