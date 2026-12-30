@@ -2,7 +2,7 @@
 // files: game id -> its poster; none: strip games with no poster yet (they show their icon).
 (function (root) {
   'use strict';
-  var Posters = {"files":{"dotlanes":"dotlanes.webp","nonogram":"nonogram.webp","letters":"letters.webp","spotdiff":"spotdiff-v1.280.0.webp"},"none":["tiptoe","tackwheel","word"]};
+  var Posters = {"files":{"pippicnic":"pippicnic.webp","dotlanes":"dotlanes.webp","nonogram":"nonogram.webp","letters":"letters.webp"},"none":["tiptoe","tackwheel","word"]};
   if (typeof module !== 'undefined' && module.exports) module.exports = Posters;
   else root.Posters = Posters;
 })(typeof window !== 'undefined' ? window : globalThis);

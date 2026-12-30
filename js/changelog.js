@@ -6,6 +6,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.282.0', date: '2026-12-30', items: [
+      { g: ['pippicnic'], h: 'Ten times bigger picnics', t: 'Pip Picnic: every picture is redrawn about 10 times bigger, 450 to 1250 blocks, with shade, shine and spots. Tiles carry 10 to 60 ants.' },
+      { g: ['pippicnic'], h: 'Ants come in swarms', t: 'Pip Picnic: ants pour out as a swarm, and a tile\u2019s run takes a second or two however big it is.' },
+      { g: ['pippicnic'], np: 1, h: 'Zoom on small phones', t: 'Pip Picnic: when the blocks are tiny, pinch or double-tap the picture, or tap +, to look closer.' },
+      { g: ['pippicnic'], np: 1, h: 'An ink trap', t: 'Pip Picnic Basket: an ink line walls in the whole basket. Eat the ink first, or the slots fill.' }
+    ] },
     { version: 'v1.281.0', date: '2026-12-30', items: [
       { g: ['tiptoe'], h: 'Undo one bad step', t: 'Mine Sweep: stepped on a hazard by mistake? Tap Undo that step, once a board. That win sets no best time. Hidden cells are easier to see in dark mode.' },
       { g: ['dotlanes', 'tackwheel'], h: 'Brighter lanes, safer taps', t: 'Dot Lanes: lanes and dots are lighter in dark mode. Tack Wheel: only a tap on the board fires, so scrolling never throws a tack.' },
@@ -45,13 +51,6 @@
       { g: ['calcudoku', 'futoshiki', 'skyscrapers'], np: 1, h: 'Zoom for big grids', t: 'CalcuDoku, Futoshiki and Skyscrapers: 6 \u00d7 6 and 7 \u00d7 7 boards get Zoom on small phones. The square you pick stays in view, by tap or arrow keys.' },
       { g: ['hidden'], np: 1, h: 'Hidden Sums worksheet Zoom', t: 'Hidden Sums: Zoom makes the answer boxes big on a small phone. Drag the sheet to move round it.' },
       { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], np: 1, h: 'Zoom while you Simulate', t: 'Sudoku, CalcuDoku, Futoshiki, Skyscrapers and Hidden Sums: Zoom stays on while you Simulate, and Fill notes works zoomed. When squares are very small, a tip offers Zoom once.' }
-    ] },
-    { version: 'v1.274.0', date: '2026-12-30', items: [
-      { g: ['codewords', 'word'], np: 1, h: 'Kid-safe word lists', t: 'Codewords and Word: puzzles with words like ABUSE, GUN or VODKA are no longer dealt or picked as the daily. Word still takes them as guesses. Past dailies and streaks are kept.' },
-      { g: ['codewords'], np: 1, h: 'Clearer Easy clues', t: 'Codewords: over 200 Easy clues are rewritten in plain words, like BOOKS: Sets of bound pages to read. The win line says \u201can Easy\u201d.' },
-      { g: ['letters'], h: 'Letter Sums: How to play', t: 'Letter Sums: How to play, with SEND + MORE = MONEY worked out. It has the rules too: the same letter is the same digit, and the first letter can\u2019t be 0.' },
-      { g: ['barmodels'], np: 1, h: 'Bar Models by keyboard', t: 'Bar Models: build the whole model with the keyboard. Tab to a part, then press Enter. P6 hints read better: \u2018Adults are 1 of 4 equal parts (25%).\u2019' },
-      { g: ['fractions'], np: 1, h: 'Striped ratio bars', t: 'Fraction Pieces: in the P6 ratio bar the red bits are striped and named, so you can tell the groups apart without colour.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

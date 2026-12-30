@@ -5,6 +5,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.274.0', date: '2026-12-30', items: [
+      { g: ['codewords', 'word'], np: 1, h: 'Kid-safe word lists', t: 'Codewords and Word: puzzles with words like ABUSE, GUN or VODKA are no longer dealt or picked as the daily. Word still takes them as guesses. Past dailies and streaks are kept.' },
+      { g: ['codewords'], np: 1, h: 'Clearer Easy clues', t: 'Codewords: over 200 Easy clues are rewritten in plain words, like BOOKS: Sets of bound pages to read. The win line says \u201can Easy\u201d.' },
+      { g: ['letters'], h: 'Letter Sums: How to play', t: 'Letter Sums: How to play, with SEND + MORE = MONEY worked out. It has the rules too: the same letter is the same digit, and the first letter can\u2019t be 0.' },
+      { g: ['barmodels'], np: 1, h: 'Bar Models by keyboard', t: 'Bar Models: build the whole model with the keyboard. Tab to a part, then press Enter. P6 hints read better: \u2018Adults are 1 of 4 equal parts (25%).\u2019' },
+      { g: ['fractions'], np: 1, h: 'Striped ratio bars', t: 'Fraction Pieces: in the P6 ratio bar the red bits are striped and named, so you can tell the groups apart without colour.' }
+    ] },
     { version: 'v1.273.0', date: '2026-12-30', items: [
       { g: ['bugpath'], np: 1, h: 'Fairer last picks', t: 'Bug Path: Pierce Shot hits its bug 16 (was 12) and the rest of its line 12, so it beats Scope on one bug too. Net Shot hits 8 (was 5): the net costs no damage.' },
       { g: ['bugpath'], np: 1, h: 'Spit keeps pace', t: 'Bug Path: the Flytrap Spit box no longer loses a spit at each meal, so Twin Head spits as often as Quick Gut.' },

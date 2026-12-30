@@ -40,6 +40,56 @@
     out.L = acc;
     return out;
   }
+  // One walk from the hill kept for a whole run (big boards: no fresh search per ant). open(i) adds eaten block i
+  // to the ground and mends the walk; path(i) is the same shape pathTo gives.
+  function Walk(v, cells) {
+    var RW = v.w + 2, RH = v.h + 2, n = RW * RH, dist = new Int32Array(n).fill(-1), prev = new Int32Array(n).fill(-1);
+    this.v = v; this.cells = cells; this.RW = RW; this.RH = RH; this.dist = dist; this.prev = prev;
+    var start = (RH - 1) * RW + (RW >> 1), q = [start]; dist[start] = 0; this.start = start;
+    this.relax(q);
+  }
+  Walk.prototype.free = function (m) {
+    var RW = this.RW, X = m % RW, Y = (m - X) / RW;
+    return X === 0 || Y === 0 || X === RW - 1 || Y === this.RH - 1 || this.cells[(Y - 1) * this.v.w + X - 1] === '';
+  };
+  Walk.prototype.relax = function (q) {
+    var RW = this.RW, n = this.dist.length, dist = this.dist, prev = this.prev;
+    for (var k = 0; k < q.length; k++) {
+      var a = q[k], X = a % RW, d = dist[a] + 1, nb = [X < RW - 1 ? a + 1 : -1, X > 0 ? a - 1 : -1, a + RW, a - RW];
+      for (var j = 0; j < 4; j++) {
+        var m = nb[j]; if (m < 0 || m >= n) continue;
+        if ((dist[m] < 0 || dist[m] > d) && this.free(m)) { dist[m] = d; prev[m] = a; q.push(m); }
+      }
+    }
+  };
+  Walk.prototype.goal = function (i) { var w = this.v.w, x = i % w; return ((i - x) / w + 1) * this.RW + x + 1; };
+  Walk.prototype.near = function (g) {
+    var RW = this.RW, X = g % RW, best = -1, bd = 1e9, nb = [g + 1, g - 1, g + RW, g - RW];
+    for (var j = 0; j < 4; j++) { var m = nb[j], d = this.dist[m]; if (d >= 0 && d < bd && this.free(m)) { bd = d; best = m; } }
+    return X >= 0 ? best : -1;
+  };
+  Walk.prototype.open = function (i) {
+    var g = this.goal(i), b = this.near(g);
+    this.cells[i] = '';
+    if (b < 0) return;
+    this.dist[g] = this.dist[b] + 1; this.prev[g] = b;
+    this.relax([g]);
+  };
+  Walk.prototype.path = function (i) {
+    var v = this.v, RW = this.RW, RH = this.RH, w = v.w, g = this.goal(i), grid = [g];
+    for (var c = this.near(g); c >= 0; c = c === this.start ? -1 : this.prev[c]) grid.push(c);
+    grid.push(-1); grid.reverse();
+    var pts = grid.map(function (x) { return x < 0 ? { x: v.hx, y: v.hy } : Art.rimXY(v, x); });
+    var out = { pts: pts, cells: [], d: [] }, acc = 0;
+    for (var t = 1; t < pts.length; t++) {
+      acc += Math.hypot(pts[t].x - pts[t - 1].x, pts[t].y - pts[t - 1].y);
+      var gx = grid[t] % RW, gy = (grid[t] - gx) / RW;
+      if (t < pts.length - 1 && gx > 0 && gy > 0 && gx < RW - 1 && gy < RH - 1) { out.cells.push((gy - 1) * w + gx - 1); out.d.push(acc); }
+    }
+    out.L = acc;
+    return out;
+  };
+
   function at(pts, d) {
     for (var k = 1; k < pts.length; k++) {
       var a = pts[k - 1], b = pts[k], L = Math.hypot(b.x - a.x, b.y - a.y);
@@ -52,24 +102,29 @@
   // log: [{ c, i, id }] from Picnic.pick. pal: letter -> [colour, name]. cells: the board before that pick.
   function Ants(v, cells, log, pal) {
     this.v = v; this.t = 0; this.pal = pal; this.list = []; this.gone = {}; this.started = {};
-    this.board = cells.slice(); this.goneAt = {}; this.end = 0; this.rate = 1; this.done = true;
+    this.board = cells.slice(); this.walk = new Walk(v, this.board); this.goneAt = {}; this.end = 0; this.rate = 1; this.done = true; this.at = {};
+    this.sp = Math.max(SPEED * v.cell, (v.w + v.h) * v.cell * 0.8);
     this.add(log);
   }
   // A pick made while this run walks joins it: its ants start from now, path over the board the rules already
   // have (blocks earlier picks ate are open), and wait at any cell an earlier ant has not eaten yet.
   Ants.prototype.add = function (log) {
-    var v = this.v, sp = SPEED * v.cell, board = this.board, goneAt = this.goneAt, self = this, t0 = this.t + 0.15;
+    // big boards: ants walk at least the board's width and height in about a second, and a pick's ants leave the
+    // hill within about a second however many there are, so a tile's run takes 1-2 s at any size
+    var v = this.v, sp = this.sp, board = this.board, goneAt = this.goneAt, self = this, t0 = this.t + 0.15;
+    var gap = Math.min(GAP, 0.9 / Math.max(1, log.length));
     log.forEach(function (e, n) {
-      var r = pathTo(v, board, e.i); board[e.i] = '';
-      var start = t0 + n * GAP, openAt = start;
+      var r = self.walk.path(e.i); self.walk.open(e.i);
+      var start = t0 + n * gap, openAt = start;
       r.cells.forEach(function (c, j) { if (goneAt[c] != null) { start = Math.max(start, goneAt[c] - r.d[j] / sp + 0.02); openAt = Math.max(openAt, goneAt[c]); } });
       var go = r.L / sp, a = { e: e, pts: r.pts, L: r.L, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: self.list.length };
       goneAt[e.i] = a.arrive + BITE;
       self.end = Math.max(self.end, a.back);
+      self.at[e.i] = a;
       self.list.push(a);
     });
-    // a long walk (a big picture) speeds up so what is left never takes much over 4 s
-    var cap = 4.2;
+    // a long walk (deep tunnels) speeds up so what is left never takes much over 2 s
+    var cap = 2.2;
     this.rate = this.end - this.t > cap ? (this.end - this.t) / cap : 1;
     if (log.length) this.done = false;
   };
@@ -86,25 +141,29 @@
   };
   // How much of block i still shows: 1 until its ant bites, then down to 0. Blocks not in this pick: null.
   Ants.prototype.show = function (i) {
-    for (var k = 0; k < this.list.length; k++) {
-      var a = this.list[k]; if (a.e.i !== i) continue;
-      return this.t < a.arrive ? 1 : Math.max(0, 1 - (this.t - a.arrive) / BITE);
-    }
-    return null;
+    var a = this.at[i];
+    if (!a) return null;
+    return this.t < a.arrive ? 1 : Math.max(0, 1 - (this.t - a.arrive) / BITE);
   };
   Ants.prototype.where = function (a) { return a.pts[a.pts.length - 1]; };
+  // A swarm: at most MAX ants on show (with more, every k-th ant stands for k), each a stamp of a pre-drawn
+  // ant (two leg poses) instead of a dozen paths.
+  var MAX = 90;
   Ants.prototype.draw = function (g) {
-    var self = this, v = this.v, r = Math.max(4, Math.min(9, v.cell * 0.32));
-    this.list.forEach(function (a) {
-      if (self.t < a.start || self.t > a.back) return;
-      var p, carry = null;
-      if (self.t < a.arrive) p = at(a.pts, (self.t - a.start) * SPEED * v.cell);
+    var self = this, v = this.v, r = Math.max(3, Math.min(9, v.cell * 0.42)), sp = this.sp, live = [];
+    this.list.forEach(function (a) { if (self.t >= a.start && self.t <= a.back) live.push(a); });
+    var step = Math.ceil(live.length / MAX), k0 = g.getTransform ? g.getTransform() : null, spr = Art.antSprite(r, k0 ? k0.a : 1);
+    for (var n = 0; n < live.length; n += step) {
+      var a = live[n], p, carry = null;
+      if (self.t < a.arrive) p = at(a.pts, (self.t - a.start) * sp);
       else if (self.t < a.arrive + BITE) { p = at(a.pts, a.L); p.ang += Math.sin(self.t * 30) * 0.2; }
-      else { p = at(a.pts.slice().reverse(), (self.t - a.arrive - BITE) * SPEED * v.cell); carry = self.pal[a.e.c][0]; }
+      else { if (!a.rev) a.rev = a.pts.slice().reverse(); p = at(a.rev, (self.t - a.arrive - BITE) * sp); carry = self.pal[a.e.c][0]; }
       g.globalAlpha = Math.max(0, Math.min(1, (a.back - self.t) * 4, (self.t - a.start) * 6));
-      Art.ant(g, p.x, p.y, p.ang, r, self.t * 22 + a.seed, carry);
-      g.globalAlpha = 1;
-    });
+      if (spr && k0) Art.stamp(g, spr, k0, p.x, p.y, p.ang, Math.floor(self.t * 7 + a.seed) & 1, carry, r);
+      else Art.ant(g, p.x, p.y, p.ang, r, self.t * 22 + a.seed, carry);
+    }
+    g.globalAlpha = 1;
+    if (k0) g.setTransform(k0);
   };
 
   // Crumb pops: a few bits fly from a bitten block (short, capped).
@@ -125,7 +184,7 @@
     g.globalAlpha = 1;
   };
 
-  var F = { Ants: Ants, Crumbs: Crumbs, pathTo: pathTo };
+  var F = { Ants: Ants, Crumbs: Crumbs, pathTo: pathTo, Walk: Walk };
   if (typeof module !== 'undefined' && module.exports) module.exports = F;
   else root.PicnicFx = F;
 })(typeof window !== 'undefined' ? window : globalThis);

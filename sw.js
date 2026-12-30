@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.281.0';
+const CACHE_VERSION = 'v1.282.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -156,10 +156,10 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/pippicnic.webp',
   './img/posters/dotlanes.webp',
   './img/posters/nonogram.webp',
   './img/posters/letters.webp',
-  './img/posters/spotdiff-v1.280.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -346,6 +346,7 @@ const PRECACHE = [
   './games/pippicnic/ui/fx.js',
   './games/pippicnic/ui/tray.js',
   './games/pippicnic/ui/play.js',
+  './games/pippicnic/ui/zoom.js',
   './games/pippicnic/css/base.css',
   './games/pippicnic/css/board.css',
   './games/pippicnic/css/tray.css',
