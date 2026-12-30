@@ -19,7 +19,7 @@ const L = ['link-data', 'link', 'link-week', 'link-town', 'collect-data', 'colle
 // meta file -> the meta files it needs (call time included). Files not listed here are never deferred.
 const META = {
   mail: [], 'mode-gate': L, 'link-hint': L, 'link-late': L, 'link-ui': L, 'early-buy': L,
-  'link-toast': L.concat(['link-late', 'link-ui', 'collect-art']), 'town-art': [], 'mastery-art': L,
+  'link-toast': L.concat(['link-late', 'link-ui', 'collect-art']), 'town-art': [], 'town-pop-art': ['town-art'], 'mastery-art': L,
   'collect-art': ['mastery-art', 'town-art'], 'collect-art6': ['collect-art', 'town-art'], 'collect-art7': ['collect-art'],
   'collect-art71': ['collect-art'], 'collect-art72': ['collect-art'], 'collect-art8': ['collect-art'], 'collect-art9': ['collect-art'],
   'look-row': L.concat(['collect-art']), 'looks-auto': ['look-row'], 'pip-seat': L.concat(['town-art']),
@@ -43,7 +43,7 @@ const NEEDS = {
 // Home (index.html): the menu draws My games at the end of js/menu/draw.js. Its Linked games cards (Rewards, Pip Town,
 // festivals), their art, backup and effects come after, deferred. Paths are under js/.
 const HOME_DEFER = ['mail', 'link-data', 'link', 'link-week', 'link-town', 'collect-data', 'collect-looks', 'link-collect', 'link-fest',
-  'link-ui', 'link-book', 'menu/rewards', 'town-art', 'mastery-art', 'town-scenes', 'town-scene-climb',
+  'link-ui', 'link-book', 'menu/rewards', 'town-art', 'town-pop-art', 'mastery-art', 'town-scenes', 'town-scene-climb',
   'menu/town-card', 'collect-art', 'collect-art6', 'collect-art8', 'collect-art9', 'menu/fest-card', 'menu/fest-season', 'backup', 'backup-ui', 'fx'];
 
 function keepSet(game) {
