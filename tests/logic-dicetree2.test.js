@@ -45,7 +45,7 @@ test('v1.85.0 trees: the full tree (first side of each pick) gives the v1.84.0 n
   // Weapon trees: the split boxes add up to the old numbers (a few).
   assert.equal(M.wperks(own, 'long').throw, 4 + 3);   // Heavy Tip I + II (2 + 2) and Daze 3
   assert.equal(M.wperks(own, 'sword').less, 8 - 1 - 2);   // v1.132.0: Quick Hands 8, Steady Hands -1, Even Pace -2 (was 5, -1, -2)
-  assert.equal(M.wperks(own, 'acid').corMax, 2);   // v1.132.0: Strong Acid I 1, II 1 (was 2 + 1)
+  assert.equal(M.wperks(own, 'acid').corMax, 3);   // v1.297.0: Strong Acid I 1, II 1, Dissolve 1 (v1.132.0: was 2 + 1)
   assert.equal(M.wperks(own, 'storm').bloodHit, 2);
 });
 
