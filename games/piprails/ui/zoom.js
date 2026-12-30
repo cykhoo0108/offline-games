@@ -10,13 +10,18 @@
   // view is never wider than cap(); a board whose rings are 44 px already (a tablet) offers no Zoom.
   var RING = 0.84, MIN_PX = 44;
   function cap(r) { return r.width * RING / (MIN_PX + 1); }   // (1 px spare: never 43.99)
+  function capH(r) { return r.height * RING / (MIN_PX + 1); }
   // the action's box, no wider than the cap: when it is wider, the view centres on the open end with the most moves
-  // and the stops it reaches (a pan shows the rest)
-  function capBox(v, S, maxW) {
-    if (v[2] <= maxW) return v;
-    var F = full(), w = maxW, h = w * v[3] / v[2], ms = R.moves(S), best = null, n = -1;
+  // and the nearest stop it reaches (a pan shows the rest)
+  function capBox(v, S, r) {
+    // the board draws the box at the scale of its tighter side (preserveAspectRatio meet)
+    if (Math.min(r.width / v[2], r.height / v[3]) * RING >= MIN_PX + 1 - 1e-6) return v;
+    var F = full(), w = cap(r), h = w * r.height / Math.max(1, r.width), ms = R.moves(S), best = null, n = -1;
     R.ends(S).forEach(function (id) { var k = ms.filter(function (m) { return m.from === id; }).length; if (k > n) { n = k; best = id; } });
-    var pts = best ? [best].concat(ms.filter(function (m) { return m.from === best; }).map(function (m) { return m.to; })) : [];
+    // that end and the nearest stop it reaches (two stops a link apart always fit the capped view)
+    var near = null, nd = 1e9;
+    ms.forEach(function (m) { if (m.from !== best) return; var a = R.MAP.stops[best], b = R.MAP.stops[m.to], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < nd) { nd = d; near = m.to; } });
+    var pts = best ? [best].concat(near ? [near] : []) : [];
     var cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2;
     if (pts.length) {
       var xs = pts.map(function (id) { return R.MAP.stops[id].x; }), ys = pts.map(function (id) { return R.MAP.stops[id].y; });
@@ -65,7 +70,7 @@
     box.classList.add('zoomed');
     var r = svg.getBoundingClientRect(), k = actionKey(S);
     if (k !== key) { key = k; user = null; }   // the action moved: follow it
-    go(svg, user || capBox(R.focusBox(S, r.width / Math.max(1, r.height)), S, cap(r)));
+    go(svg, user || capBox(R.focusBox(S, r.width / Math.max(1, r.height)), S, r));
   };
   U.toggleZoom = function () {
     U.set.zoom = !U.set.zoom; user = null;
@@ -76,12 +81,13 @@
 
   // Drag to pan and pinch to zoom an SVG map by its viewBox (the board, and the map preview, ui/preview.js).
   // o: on() (gestures live?), get() (the viewBox shown), set(v) (show v), full() (the whole map's box);
-  // o.wheel: a mouse wheel zooms too; o.maxW(): the widest view a pinch may open (the board: rings stay 44 px). A drag is not a tap: the click after it is dropped.
+  // o.wheel: a mouse wheel zooms too; o.maxW(), o.maxH(): the widest and tallest view a pinch may open (the board: rings stay 44 px). A drag is not a tap: the click after it is dropped.
   U.panZoom = function (svg, o) {
     var pts = {}, start = null, dragged = false;
     function clampVB(v) {
       var F = o.full(), c = o.get(), w = Math.min(F[2], o.maxW ? o.maxW() : F[2], Math.max(2.5, v[2])), h = w * c[3] / c[2];
       if (h > F[3]) { h = F[3]; w = h * c[2] / c[3]; }
+      if (o.maxH && h > o.maxH()) { h = o.maxH(); w = h * c[2] / c[3]; }
       var x = w >= F[2] ? F[0] + (F[2] - w) / 2 : Math.min(F[0] + F[2] - w, Math.max(F[0], v[0]));
       var y = h >= F[3] ? F[1] + (F[3] - h) / 2 : Math.min(F[1] + F[3] - h, Math.max(F[1], v[1]));
       return [x, y, w, h];
@@ -129,17 +135,9 @@
   };
   U.wireZoom = function () {
     var svg = $('map');
-    // the board's width can change with no window resize (rows round it come and go): zoomed, cap the view again
-    var bw = 0;
-    if (root.ResizeObserver) new ResizeObserver(function () {
-      var w = Math.round(svg.getBoundingClientRect().width);
-      if (Math.abs(w - bw) < 2) return;
-      bw = w;
-      if ($('mapbox').classList.contains('zoomed')) U.zoomApply();
-    }).observe(svg);
     $('p-zoom').addEventListener('click', function (e) { e.stopPropagation(); U.toggleZoom(); });
     U.panZoom(svg, { on: function () { return $('mapbox').classList.contains('zoomed'); }, get: function () { return cur; }, full: full,
-      maxW: function () { return cap(svg.getBoundingClientRect()); },
+      maxW: function () { return cap(svg.getBoundingClientRect()); }, maxH: function () { return capH(svg.getBoundingClientRect()); },
       set: function (v) { cancelAnimationFrame(anim); setVB(svg, v); user = v; } });
   };
 })(typeof window !== 'undefined' ? window : globalThis);

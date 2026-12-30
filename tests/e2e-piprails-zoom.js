@@ -37,9 +37,9 @@ module.exports = async function zoom(p, t) {
     const R = window.Rails, S = window.RailsUI.G.sheet, svg = document.getElementById('map'), v = svg.getAttribute('viewBox').split(' ').map(Number);
     const ids = R.ends(S).concat(R.moves(S).map((m) => m.to)), r = svg.getBoundingClientRect();
     const isIn = (id) => { const s = R.MAP.stops[id]; return s.x >= v[0] && s.x <= v[0] + v[2] && s.y >= v[1] && s.y <= v[1] + v[3]; };
-    // v1.291 (RAIL-1): zoomed, rings are 44 px or more, so the view is at most r.width * 0.84 / 45 map units wide; at
+    // v1.291 (RAIL-1): zoomed, rings are 44 px or more, so the board's scale is at least 45 px per 0.84 map units; at
     // that cap the action may be wider than the view: then the line's open ends are in it and a pan shows the rest.
-    const capped = v[2] <= r.width * 0.84 / 45 + 0.01, ms = R.moves(S);
+    const capped = Math.min(r.width / v[2], r.height / v[3]) * 0.84 <= 45.05, ms = R.moves(S);
     const inside = ids.every(isIn) || (capped && ms.some((m) => isIn(m.from) && isIn(m.to)));
     // a ring's own width on screen, before its pop (the pop draws it 1.15-1.24 times as big)
     const k = svg.getScreenCTM().a, ring = [...svg.querySelectorAll('circle.ring')].reduce((m, e) => Math.min(m, e.r.baseVal.value * 2 * k), 1e9);
