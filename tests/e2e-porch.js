@@ -80,23 +80,29 @@ function check(ok, msg) {
   const cnt = (d) => [1, 2, 3].reduce((n, lv) => n + P.pool(lv, d, false).length, 0);
   check((await text('#deck-note')).includes(cnt('family') + ' cards') && cnt('family') > 390, 'Family: ' + cnt('family') + ' cards');
   check(await vis('#su-style-s') && (await page.getAttribute('[data-style="pairs"]', 'aria-checked')) === 'true' && (await text('#style-note')).includes('Picked for 2'), 'Play style: Pairs picked for 2 players');
-  check(await page.locator('#cats .cat').count() === 11 && await page.locator('#cats .cat[aria-pressed="true"]').count() === 11 && !(await vis('#b-allon')), 'Family: 11 categories, all on, no All on link');
+  check(await page.locator('#cats .cat').count() === 12 && await page.locator('#cats .cat[aria-pressed="true"]').count() === 11 && !(await vis('#b-allon')), 'Family: 12 categories, all on but Faith, no All on link');
+  check((await text('[data-cat="faith"]')).includes('Faith / Christianity') && (await page.getAttribute('[data-cat="faith"]', 'aria-pressed')) === 'false' &&
+    (await page.$$eval('#cats .cat', (a) => a.map((x) => x.getAttribute('data-cat')).join(','))).includes('bel,faith,hard'), 'Faith / Christianity: off at first, after Beliefs & Values');
   await page.click('[data-deck="adults"]');
   check((await text('#deck-note')).includes(cnt('adults') + ' cards') && cnt('adults') > 590, 'Adults: ' + cnt('adults') + ' cards');
-  check(await page.locator('#cats .cat').count() === 13 && (await text('[data-cat="intim"]')).includes('Intimacy') && (await text('[data-cat="intim"] em')) === '18+', 'Adults: 13 categories, Intimacy marked 18+');
+  check(await page.locator('#cats .cat').count() === 14 && (await text('[data-cat="intim"]')).includes('Intimacy') && (await text('[data-cat="intim"] em')) === '18+', 'Adults: 14 categories, Intimacy marked 18+');
   // Turn some off: they are remembered; too many off: a gentle short-level note; All on.
   await page.click('[data-cat="intim"]');
   await page.click('[data-deck="family"]');
   await page.click('[data-cat="fun"]');
   check((await page.getAttribute('[data-cat="fun"]', 'aria-pressed')) === 'false' && await vis('#b-allon'), 'Fun & Silly off; All on shows');
-  check(JSON.stringify(((await store('og.porch.v1')) || {}).set.off) === '["intim","fun"]', 'off categories saved');
+  check(JSON.stringify(((await store('og.porch.v1')) || {}).set.off) === '["faith","intim","fun"]', 'off categories saved');
   await page.reload(); await page.waitForSelector('html[data-ready="1"]');
   check((await page.getAttribute('[data-cat="fun"]', 'aria-pressed')) === 'false', 'off categories remembered after a reload');
   check(!(await vis('#cats-short')), 'no short note with one category off');
   for (const k of ['kid', 'fam', 'fri', 'day', 'dream', 'work', 'trav', 'bel', 'hard']) await page.click(`[data-cat="${k}"]`);
   check(await vis('#cats-short') && /(First Look|Open Up|Look Back) has (only \d+ cards?|no cards) on\./.test(await text('#cats-short')) && (await text('#cats-short')).includes('fill in'), 'too few on: ' + (await text('#cats-short')));
   await page.click('#b-allon');
-  check(await page.locator('#cats .cat[aria-pressed="false"]').count() === 0 && !(await vis('#cats-short')) && JSON.stringify((await store('og.porch.v1')).set.off) === '["intim"]', 'All on: every Family category on again (Intimacy stays off for Adults)');
+  check(await page.locator('#cats .cat[aria-pressed="false"]').count() === 1 && !(await vis('#cats-short')) && JSON.stringify((await store('og.porch.v1')).set.off) === '["faith","intim"]', 'All on: every Family category on again (Intimacy stays off for Adults, Faith stays opt-in)');
+  await page.click('[data-cat="faith"]');
+  check(JSON.stringify((await store('og.porch.v1')).set.off) === '["intim"]', 'Faith turned on, saved');
+  await page.reload(); await page.waitForSelector('html[data-ready="1"]');
+  check((await page.getAttribute('[data-cat="faith"]', 'aria-pressed')) === 'true', 'Faith stays on after a reload');
   await page.click('[data-cat="fun"]');
   for (const n of ['Maya', 'Sam', 'Ana']) { await page.fill('#name-in', n); await page.click('#name-add'); }
   const chips = await page.$$eval('#names .chip span', (a) => a.map((x) => x.textContent));
@@ -302,7 +308,7 @@ function check(ok, msg) {
   const grp = P.newTalk({ names: ['Maya', 'Sam', 'Ana', 'Leo', 'Kofi', 'Priya'], seed: 12, style: 'group' }); P.startLevel(Object.assign(grp, { pend: 'level' }));
   while (grp.card.t !== 'q' || P.aboutReader(grp.card.id)) P.skip(grp);
   P.next(grp); P.next(grp);
-  const manyOff = ['kid', 'fam', 'fri', 'day', 'dream', 'work', 'trav', 'bel', 'hard', 'fun', 'love'];
+  const manyOff = ['kid', 'fam', 'fri', 'day', 'dream', 'work', 'trav', 'bel', 'faith', 'hard', 'fun', 'love'];
   check(P.short('adults', true, manyOff).length > 0, 'the cats screen has a short level');
   const jr = { v: 1, notes: [{ d: ago(2), q: 'l2.8', t: 'Cooking with music on. No phone.' }, { d: ago(1), q: 'l2.4', t: 'My gran, how to fold dumplings.' }], days: [ago(2), ago(1)] };
   const SCREENS = [
@@ -330,7 +336,7 @@ function check(ok, msg) {
         const fit = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, sh: document.documentElement.scrollHeight, h: innerHeight, theme: document.documentElement.getAttribute('data-theme') }));
         check(fit.sw <= fit.w, `${name} ${W} ${th}: no sideways scroll`);
         check(fit.theme === th, `${name} ${W} ${th}: theme ${fit.theme}`);
-        if (name === 'cats') check(await p.isVisible('#cats-short') && await p.locator('#cats .cat').count() === 13, `cats ${W} ${th}: 13 chips, the short note`);
+        if (name === 'cats') check(await p.isVisible('#cats-short') && await p.locator('#cats .cat').count() === 14, `cats ${W} ${th}: 14 chips, the short note`);
         // PO-01: 44 px hit areas. A switch keeps its 50 x 30 look: its whole row (52 px tall) toggles it.
         const tiny = (sels) => p.evaluate((ss) => {
           const bad = [];

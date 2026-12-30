@@ -47,6 +47,14 @@
   P.cleanOff = function (list) {
     return (Array.isArray(list) ? list : []).filter(function (k, i, a) { return typeof k === 'string' && CBY[k] && a.indexOf(k) === i; });
   };
+  // The categories that start off in setup (opt-in, like Faith / Christianity): a new save, or one from before the
+  // category came, has them off. seen: the opt-in keys a save already knows, so a pick the player made is kept.
+  P.OFF_AT_FIRST = QD.CATS.filter(function (c) { return c.off; }).map(function (c) { return c.k; });
+  P.firstOff = function (off, seen) {
+    off = P.cleanOff(off); seen = Array.isArray(seen) ? seen : [];
+    P.OFF_AT_FIRST.forEach(function (k) { if (seen.indexOf(k) < 0 && off.indexOf(k) < 0) off.push(k); });
+    return { off: off, seen: P.OFF_AT_FIRST.slice() };
+  };
   // The card ids of a level for a deck ('family' | 'adults'), Soft mode and the categories that are off, in data order.
   P.pool = function (lv, deck, soft, off) {
     var out = [];

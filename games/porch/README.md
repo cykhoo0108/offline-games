@@ -25,11 +25,16 @@ Folder `games/porch/`, menu group **Two players** (it seats 2 to 8, and has a So
 - `data/questions.js`: 601 cards (v1.249.0; 197 / 207 / 197 a level). Each is `[text, tags, category]`. Tags: `a` Adults
   only (love, intimacy, money, loss, work), `d` deep. **Family** (403 cards, 133-135 a level) is every card without `a`;
   **Adults** is all of them. **Soft mode** (on at first) hides `d` (Soft Family still 112-119 a level).
-- Categories (`CATS`, 13): Childhood, Family, Friends, Everyday & Tastes, Fun & Silly, Dreams, Work & Money, Culture &
-  Travel, Beliefs & Values, Fears & Hard times, Each other, and Adults only Love & Romance and Intimacy (every card `a`).
-  Setup's **Categories** chips turn them off (all on at first; `set.off`). A level with fewer than `NEED` (20 / 20 / 12)
+- Categories (`CATS`, 14): Childhood, Family, Friends, Everyday & Tastes, Fun & Silly, Dreams, Work & Money, Culture &
+  Travel, Beliefs & Values, Faith / Christianity, Fears & Hard times, Each other, and Adults only Love & Romance and Intimacy (every card `a`).
+  Setup's **Categories** chips turn them off (all on at first but the opt-in ones; `set.off`). A level with fewer than `NEED` (20 / 20 / 12)
   cards on is short: the off `FILL` topics (Fun, Everyday, Childhood, Dreams, Culture) come back one at a time until it
   is not, and setup and the level change say so. Never another off topic. The journal uses the on categories too.
+- **Faith / Christianity** (`faith`, v1.278.0; 25 / 32 / 15 cards, 22 / 24 / 13 in Soft Family): by and for Christians
+  sharing (prayer, church life, Bible stories, Christmas and Easter, doubt, grace, serving). Never preachy, never about
+  other faiths, no politics. No `a` cards. It is **opt-in**: `off: true` in `CATS` puts it in `P.OFF_AT_FIRST`, and
+  `P.firstOff(off, seen)` adds it to a save's `off` unless the save's `set.seen` already knows it (a new or older save:
+  off; a player's own pick is kept). **All on** leaves it as picked. Faith alone fills every level, no top-up.
 - First Look cards speak as the reader (I, me, my); Open Up cards never do (so the reader answers too in Group).
   Intimacy cards are tasteful and suggestive, never graphic. Most cards are universal; Culture & Travel names many places.
 - Ids are the level and the place in its list (`l2.14`): add new cards at the end of a list, never reorder.
