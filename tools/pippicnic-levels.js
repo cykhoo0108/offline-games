@@ -202,6 +202,10 @@ function build(cfg, tries) {
       if (!pl) continue;
       const L = { id: cfg.id, world: cfg.world, name: cfg.name, slots: cfg.slots, tip: cfg.tip, pal: art.pal, rows: art.rows, tray: { w, cells: pl.cells }, line: pl.line };
       if (P.check(L).length) { if (process.env.V) console.error('  bad', P.check(L)); continue; }
+      // every part the plan asks for made it in (a pair needs 2 free slots when its tap comes, so it can miss)
+      const gt = G.parse(L.tray).tiles.slice(1), pp = cfg.parts || {};
+      if (gt.filter((x) => x.link).length !== (pp.pair || 0) || gt.filter((x) => x.lock).length !== (pp.lock || 0) ||
+        gt.filter((x) => x.mys).length !== (pp.mys || 0) || gt.filter((x) => x.ice).length !== (pp.ice || 0)) { if (process.env.V) console.error('  parts short'); continue; }
       let s = P.start(L);
       for (const i of L.line) { const q = P.pick(s, i); if (!q.ok) { s = null; break; } s = q.state; }
       if (!s || !P.won(s)) { if (process.env.V) console.error('  line fails d', d, 'seed', seed); continue; }

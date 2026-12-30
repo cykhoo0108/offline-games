@@ -239,7 +239,10 @@ test('pippicnic: 24 levels in 4 Worlds of 6: exact counts, the win line wins, Hi
     assert.deepEqual(P.check(L), [], L.name);
     assert.ok(L.tip && L.name && L.slots >= 2, L.name);
     const gr = G.parse(L.tray);
-    assert.ok(gr.w >= 8 && gr.w <= 10 && gr.h >= 8 && gr.h <= 10, L.name + ' grid ' + gr.w + 'x' + gr.h);
+    // the tray size rule: 5x5 unless walled (rocks + holes >= 30%), then 6 wide and 8-10 rows
+    const walls = gr.cell.filter((v) => v < 0).length;
+    assert.ok(PLAN.sizeOk(gr.w, gr.h, walls), L.name + ' grid ' + gr.w + 'x' + gr.h + ' walls ' + walls);
+    assert.deepEqual([gr.w, gr.h], cfg.grid, L.name + ' grid as planned');
     // the parts the plan asks for are there
     const t = gr.tiles.slice(1), has = { rock: gr.cell.filter((v) => v === -2).length, mys: t.filter((x) => x.mys).length,
       ice: t.filter((x) => x.ice).length, lock: t.filter((x) => x.lock).length, pair: t.filter((x) => x.link).length, extra: t.filter((x) => x.x).length };
@@ -291,6 +294,13 @@ test('pippicnic: old saves: v2 and v1 clears move to their new places with 3 sta
   assert.deepEqual(s.done, {}); assert.equal(s.cur, 1);
   s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true }, stars: { 1: 2 }, cur: 9, moves: [1] }) }), LEVELS);
   assert.equal(s.cur, 2, 'a locked saved level falls back to the open one'); assert.deepEqual(s.moves, []);
+  // v3 save from before the small trays: clears and stars stay, the taps of the level in play drop (other cells now)
+  st = store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true, 2: true }, stars: { 1: 3, 2: 2 }, cur: 3, moves: [4, 9], hints: 1 }) });
+  s = R.load(st, LEVELS);
+  assert.deepEqual(s.done, { 1: true, 2: true }); assert.deepEqual(s.stars, { 1: 3, 2: 2 });
+  assert.equal(s.cur, 3); assert.deepEqual(s.moves, [], 'old-tray taps dropped'); assert.equal(s.hints, 0); assert.equal(s.tray, R.TRAY);
+  s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true }, stars: { 1: 3 }, cur: 2, moves: [3], hints: 1, tray: R.TRAY }) }), LEVELS);
+  assert.deepEqual(s.moves, [3], 'taps on the current tray stay'); assert.equal(s.hints, 1);
 });
 
 test('pippicnic: the page loads the files, sw.js caches them, code files under 40 KB, no inline script or style', () => {
