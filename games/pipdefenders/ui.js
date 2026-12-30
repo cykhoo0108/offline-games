@@ -41,9 +41,11 @@
     if (v === 'home') renderHome();
     if (v === 'game') render();
     // v1.169.1 the Library and How to play: the header's Exit is Back (js/app.js OGBack), Esc and the phone's back too
-    if (window.OGBack) { if (v === 'lib' || v === 'how') OGBack.set(goBack); else OGBack.clear(); }
+    // The board: Back saves the run and goes to the home (Continue there), Esc too when nothing is selected
+    if (window.OGBack) { if (v === 'lib' || v === 'how') OGBack.set(goBack); else if (v === 'game') OGBack.set(leaveGame); else OGBack.clear(); }
     window.scrollTo(0, 0);
   }
+  function leaveGame() { $('ov').hidden = true; ovThen = null; sheetKeep = false; store(); show('home'); }   // no card or sheet left open over the home
   var backTo = 'home';
   function goBack() { show(backTo === 'game' && S && !S.over ? 'game' : 'home'); }
 
@@ -334,7 +336,7 @@
       { t: 'Close' }].filter(Boolean));
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { if ($('ov').hidden === false) { e.preventDefault(); closeOv(); return; } if (!$('sheet').hidden && !sheetKeep) { e.preventDefault(); closeSheet(); return; } if (U.sel || U.tgt) cancelSel(); return; }   // v1.169.1 preventDefault: the Back's Esc (js/app.js) waits its turn
+    if (e.key === 'Escape') { if ($('ov').hidden === false) { e.preventDefault(); closeOv(); return; } if (!$('sheet').hidden && !sheetKeep) { e.preventDefault(); closeSheet(); return; } if (U.sel || U.tgt) { e.preventDefault(); cancelSel(); } return; }   // v1.169.1 preventDefault: the Back's Esc (js/app.js) waits its turn
     if (U.view !== 'game' || !S || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !$('ov').hidden || !$('sheet').hidden) return;
     var k = e.key.toLowerCase(), hs = S.id.side === 'hero';
