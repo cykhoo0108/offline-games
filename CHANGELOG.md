@@ -9,6 +9,21 @@ in the menu footer):
 
 
 
+## v1.291.0
+
+Art restyle (it_c9e33396, soft pass it_45ddb084; design, mocks and shots: offline-apps-design/new-ideas/art-restyle/
+pip-town/). Shared files: ships in the night batch.
+
+- Pip (`js/town-art.js`, Outlined Cartoon, soft pass): a warm-brown line `#5b3b2c` (body 1.9, feet and hats 1.5), round
+  dark button eyes with a big and a small white shine, no brows, rosy cheeks, a small open smile with a tongue, white
+  shine slivers on the body and every hat, an inked waving arm with finger splits. (A first pass with white eyes, heavy
+  lids, thick brows and teeth read as scary; see PIP-SOFT-REPORT.md.) Same body, colours and look slots.
+  The small Pips in the welcome card, Explore icons and the Link Book icon follow.
+- Pip Town (`js/town-pop-art.js`, new, Bold Pop): the 8 building kinds and the lot, lamp, flowers and flag in one navy
+  `#1f1c4d` line with navy blocks stepped down-right, bright roofs, hatching on the right band (cut to each shape, no SVG
+  ids), aqua or lit lemon windows; a new sky. Street signs, lot boxes and the Climb Yard box in `css/town.css`,
+  `css/town-climb.css`, `css/town-card.css` match; Climb Mastery art lines go navy.
+
 ## v1.290.0
 
 - Pip Picnic small trays (it_0597dbf1; report: offline-apps-design/new-ideas/picnic/v3-tray-trim/). Game-only.

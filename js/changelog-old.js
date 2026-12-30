@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.281.0', date: '2026-12-30', items: [
+      { g: ['tiptoe'], h: 'Undo one bad step', t: 'Mine Sweep: stepped on a hazard by mistake? Tap Undo that step, once a board. That win sets no best time. Hidden cells are easier to see in dark mode.' },
+      { g: ['dotlanes', 'tackwheel'], h: 'Brighter lanes, safer taps', t: 'Dot Lanes: lanes and dots are lighter in dark mode. Tack Wheel: only a tap on the board fires, so scrolling never throws a tack.' },
+      { g: ['word'], h: 'Learn what it means', t: 'Word: the result box says what the word means. Keys are easier to hit, gaps included.' },
+      { g: ['letters', 'nonogram'], h: 'Fairer checks and hints', t: 'Letter Sums: after a wrong Check, Show where marks the column with a wrong letter, for one hint. Nonogram: Check says how many squares are wrong, not which.' }
+    ] },
     { version: 'v1.280.0', date: '2026-12-30', items: [
       { g: ['spotdiff'], h: '8 new places to look', t: 'Spot the Difference: 8 new themes. Ink Sketch: Bedroom, Classroom, Farm and Space Station. Halftone Line: Train Station, Campsite, Snowy Street and Aquarium.' },
       { g: ['spotdiff'], np: 1, h: 'Same old pictures', t: 'Spot the Difference: old codes open the same pictures as before. From 1 January the Daily can pick any of the 16 themes.' }

@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.291.0', date: '2026-12-30', items: [
+      { g: ['app'], h: 'A new look for Pip', t: 'Your Pip has a soft ink line, shiny button eyes and a small happy smile. Every hat, coat, badge and frame still fits.' },
+      { g: ['app'], h: 'Pip Town goes pop', t: 'Pip Town buildings get bright roofs, thick navy lines and chunky blocks. The streets and sky match.' }
+    ] },
     { version: 'v1.290.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
       { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },
@@ -50,12 +54,6 @@
       { g: ['pippicnic'], np: 1, h: 'Zoom on small phones', t: 'Pip Picnic: when the blocks are tiny, pinch or double-tap the picture, or tap +, to look closer.' },
       { g: ['pippicnic'], np: 1, h: 'An ink trap', t: 'Pip Picnic Basket: an ink line walls in the whole basket. Eat the ink first, or the slots fill.' }
     ] },
-    { version: 'v1.281.0', date: '2026-12-30', items: [
-      { g: ['tiptoe'], h: 'Undo one bad step', t: 'Mine Sweep: stepped on a hazard by mistake? Tap Undo that step, once a board. That win sets no best time. Hidden cells are easier to see in dark mode.' },
-      { g: ['dotlanes', 'tackwheel'], h: 'Brighter lanes, safer taps', t: 'Dot Lanes: lanes and dots are lighter in dark mode. Tack Wheel: only a tap on the board fires, so scrolling never throws a tack.' },
-      { g: ['word'], h: 'Learn what it means', t: 'Word: the result box says what the word means. Keys are easier to hit, gaps included.' },
-      { g: ['letters', 'nonogram'], h: 'Fairer checks and hints', t: 'Letter Sums: after a wrong Check, Show where marks the column with a wrong letter, for one hint. Nonogram: Check says how many squares are wrong, not which.' }
-    ] }
 
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
