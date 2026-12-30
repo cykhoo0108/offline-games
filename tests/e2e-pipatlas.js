@@ -62,6 +62,15 @@ function check(ok, msg) {
     await p.click('#b-draw');
     return true;
   }
+  // Start a solo game. A random code can open on a mole card (about 1 game in 5): tap on past it, as a player does.
+  async function startGame(p) {
+    await p.click('#b-start');
+    for (let i = 0; i < 4 && (await save(p)).phase === 'mole'; i++) await p.click('#b-mole');
+  }
+  async function startPlay(p) {
+    await startGame(p);
+    await p.waitForSelector('#v-play:not([hidden])', { timeout: 8000 }).catch(() => {});
+  }
   let moleSeen = false;
   // Play on until the phase changes away from card / hand / mole, or the game ends.
   async function playSeason(p, seed) {
@@ -109,7 +118,7 @@ function check(ok, msg) {
     check((await p.textContent('#dealt')).includes(A.goalName(deal.goals.A, 'A')), 'the dealt goal A is the code\u2019s');
     check((await p.textContent('#target-line')).includes(String(A.target('A', deal.goals))), 'solo target shows');
     await shot(p, 'goals-390');
-    await p.click('#b-start');
+    await startPlay(p);
     await p.waitForSelector('#v-play:not([hidden])');
     await shot(p, 'turn-390');
     // the place step
@@ -193,7 +202,7 @@ function check(ok, msg) {
     await p.click('[data-mode="solo"]');
     await p.click('[data-map="B"]');
     await p.click('#b-deal');
-    await p.click('#b-start');
+    await startPlay(p);
     await p.waitForSelector('#v-play:not([hidden])');
     const wide = await p.evaluate(() => document.documentElement.scrollWidth);
     check(wide <= 320, 'no side scroll at 320 (' + wide + ')');
@@ -227,7 +236,7 @@ function check(ok, msg) {
     await p.click('#name-ok');
     check((await p.textContent('#names')).includes('Cy'), 'a mapper added');
     await p.click('#b-deal');
-    await p.click('#b-start');
+    await startGame(p);
     let G = await save(p);
     check(G.mode === 'pass' && G.maps.length === 3, '3 maps');
     check(await visible(p, '#v-hand') && (await p.textContent('#hand-h')).includes(G.names[0]), 'hand the phone to the first mapper');
@@ -289,7 +298,7 @@ function check(ok, msg) {
     await p.goto(GAME + '?daily');
     await p.waitForSelector('#st-3:not([hidden])', { timeout: 5000 }).catch(() => {});
     check(await visible(p, '#st-3') && (await p.textContent('#goals-intro')).includes('Today'), '?daily opens today\u2019s map');
-    await p.click('#b-start');
+    await startPlay(p);
     check(await drawOne(p, 0), 'reduced motion: a draw still works');
     await c.close();
   }
@@ -308,7 +317,7 @@ function check(ok, msg) {
     check(await visible(p, '#v-home'), 'plays offline');
     await p.click('#b-new');
     await p.click('#b-deal');
-    await p.click('#b-start');
+    await startPlay(p);
     check(await visible(p, '#v-play'), 'offline: a game starts');
     await c.close();
   }

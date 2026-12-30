@@ -59,7 +59,8 @@ node tests/e2e-<game>.js [outDir] [shotsDir]          # e.g. tests/e2e-sudoku.js
 
 ## Full e2e
 
-Every `tests/e2e*.js` except the helpers above, one after another:
+Use the gate runner: `node tools/gate.js` (3 groups at a time, about 30 min) and `node tools/gate.js --recheck`
+after a fix. See `GATE.md`. The old loop, every `tests/e2e*.js` except the helpers above, one after another:
 
 ```sh
 for f in tests/e2e*.js; do case $f in *e2e-port.js|*e2e-pq-util.js|*e2e-more.js|*e2e-piprails-?*) continue;; esac
@@ -67,7 +68,7 @@ for f in tests/e2e*.js; do case $f in *e2e-port.js|*e2e-pq-util.js|*e2e-more.js|
     && echo "ok   $f" || echo "FAIL $f"; done
 ```
 
-About 75 minutes. The long ones: e2e-bugpath (6.5 min), e2e-dice (4 min), e2e-piprails (3 min), e2e-seabattle.
+About 75 minutes (it also skips `e2e-piprails-kite`, which is its own suite). The long ones: e2e-bugpath (6.5 min), e2e-dice (4 min), e2e-piprails (3 min), e2e-seabattle.
 A red e2e blocks a release: fix the app, or update the test when the app changed on purpose.
 
 ## Bot sims (Pip Climb and others)

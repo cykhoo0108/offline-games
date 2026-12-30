@@ -151,8 +151,8 @@ const LANES = () => {
     const ncol = await page.locator('.cols .col').count();
     for (let i = 0; i < ncol && !moved; i++) {
       await page.click(`.cols .col[data-pile="${i}"] .pc:last-child`);
-      await page.waitForTimeout(120);
-      moved = ((await page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), key)) || { moves: [] }).moves.length > 0;
+      // gate: wait up to 1 s for the save (a fixed 120 ms was too short beside other test runs)
+      moved = await page.waitForFunction((k) => ((JSON.parse(localStorage.getItem(k) || 'null')) || { moves: [] }).moves.length > 0, key, { timeout: 1000 }).then(() => true, () => false);
     }
     check(lane >= 44 && moved && !(await page.isVisible('.mtray')), `${g} 1024: columns ${lane.toFixed(1)} px, a tap moves at once, no tray`);
     await ctx.close();
