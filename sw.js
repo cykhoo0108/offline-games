@@ -125,6 +125,7 @@ const PRECACHE = [
   './js/menu/core.js',
   './js/menu/icons.js',
   './js/menu/games.js',
+  './js/menu/aliases.js',
   './js/menu/lists.js',
   './js/menu/gamelog.js',
   './js/menu/posters.js',

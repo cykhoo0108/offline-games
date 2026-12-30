@@ -14,7 +14,7 @@ test('search: Tower of Saviour finds Pip Swirl, however it is typed', () => {
   for (const q of ['ToS', 'tos', 'TOS', 'Tower of Saviour', 'tower of savior', 'Tower of Saviors', 'TowerOfSaviour', 'tower-of-saviour', 'tower_of_savior', '  TOWER OF SAVIOUR ']) {
     assert.ok(ids(q).includes('pipswirl'), `${q} finds Pip Swirl`);
   }
-  assert.equal(Menu.score(by('pipswirl'), 'Tower of Saviour'), 0.5, 'a full alias scores 0.5');
+  assert.equal(Menu.score(by('pipswirl'), 'Tower of Saviour'), 2.5, 'a full alias scores 2.5');
 });
 
 test('search: initials, & and "and"', () => {
@@ -47,12 +47,23 @@ test('search: partial words from 3 letters, joined-up names', () => {
 
 test('search: our name and own words rank above alias hits', () => {
   const s = (id, q) => Menu.score(by(id), q);
-  assert.ok(s('futoshiki', 'tos') > s('pipswirl', 'tos'), 'Futoshiki has tos inside its name: above the alias');
   assert.ok(s('skyscrapers', 'tower') > s('pipswirl', 'tower'), 'tower: tag hit above alias hit');
-  assert.ok(s('pipswirl', 'swril') > s('pipswirl', 'tower of saviour') && s('pipswirl', 'tower of saviour') > s('pipswirl', 'tower of sav'));
+  assert.ok(s('pipswirl', 'tower of saviour') > s('pipswirl', 'swril') && s('pipswirl', 'swril') > s('pipswirl', 'tower of sav'));
   const r = ids('tower');
   assert.ok(r.indexOf('skyscrapers') < r.indexOf('pipswirl') && r.indexOf('bugpath') < r.indexOf('pipswirl'), 'tower: own tags first: ' + r);
   assert.deepEqual(ids('chess').slice(0, 3), ['chess', 'animalchess', 'xiangqi']);
+});
+
+test('search: an exact alias ranks above a match inside one of our names (v1.291.0)', () => {
+  const s = (id, q) => Menu.score(by(id), q);
+  for (const q of ['ToS', 'tos', 'Tower of Saviour']) {
+    assert.ok(s('pipswirl', q) > s('futoshiki', q), `${q}: the alias beats tos inside Futoshiki`);
+    assert.equal(ids(q)[0], 'pipswirl', `${q}: Pip Swirl first: ${ids(q)}`);
+  }
+  assert.ok(ids('tos').includes('futoshiki'), 'Futoshiki still found for tos');
+  // A name or word start still beats an alias: 'chess' and 'pip' keep our own games on top.
+  assert.deepEqual(ids('chess').slice(0, 3), ['chess', 'animalchess', 'xiangqi']);
+  assert.ok(s('skyscrapers', 'sky') > s('pipswirl', 'sky'));
 });
 
 test('search: no alias hits for 1 or 2 letters; old results kept', () => {
