@@ -9,6 +9,43 @@ in the menu footer):
 
 
 
+## v1.296.0
+
+Art restyle (it_c9e33396, soft pass it_45ddb084; design, mocks and shots: offline-apps-design/new-ideas/art-restyle/
+pip-town/). Shared files: ships in the night batch.
+
+- Pip (`js/town-art.js`, Outlined Cartoon, soft pass): a warm-brown line `#5b3b2c` (body 1.9, feet and hats 1.5), round
+  dark button eyes with a big and a small white shine, no brows, rosy cheeks, a small open smile with a tongue, white
+  shine slivers on the body and every hat, an inked waving arm with finger splits. (A first pass with white eyes, heavy
+  lids, thick brows and teeth read as scary; see PIP-SOFT-REPORT.md.) Same body, colours and look slots.
+  The small Pips in the welcome card, Explore icons and the Link Book icon follow.
+- Pip Town (`js/town-pop-art.js`, new, Bold Pop): the 8 building kinds and the lot, lamp, flowers and flag in one navy
+  `#1f1c4d` line with navy blocks stepped down-right, bright roofs, hatching on the right band (cut to each shape, no SVG
+  ids), aqua or lit lemon windows; a new sky. Street signs, lot boxes and the Climb Yard box in `css/town.css`,
+  `css/town-climb.css`, `css/town-card.css` match; Climb Mastery art lines go navy.
+
+Night batch 2026-12-30 (it_42fabc6e; report offline-apps-design/reviews/night-batch-2026-12-30/REPORT.md) also holds:
+
+- Passport Collection "Ready to claim" (it_1297034b): every claimable item in a strip at the top with its own Claim, the
+  tab count from the same list (`js/collect-ui.js`, `js/link-collect.js`, `css/collect.css`); two places with no tile
+  get one. Tests: `tests/logic-collect-claim.test.js`, `tests/e2e-collect-claim.js`.
+- "You got" card Open Passport fix (it_6d0c35be): `js/link-toast.js` card() reads the site root from its own script src
+  before it builds the first card, so a late daily win no longer sends Open Passport to `games/<id>/passport/` (a 404).
+  Test: `tests/e2e-passport404.js`.
+- Home search hidden aliases: `js/menu/aliases.js` (new, search only, never shown) + the matcher in `js/menu/lists.js`
+  (initials, one typo for 5+ letter words, joined/dashed words, & = and, 3+ letters). Ranks: name start 4, word start 3,
+  an alias typed in full or by its initials 2.5 (so 'ToS' puts Pip Swirl above Futoshiki), inside a name 2, sub line
+  and tags 1, own name with a typo 0.75, part of an alias 0.25. Test: `tests/logic-search.test.js`, `tests/e2e-menu.js`.
+- CalcuDoku, Futoshiki, Skyscrapers Show mistakes (CAL-02/FUT-02/SKY-02, `js/latin-ui.js`): off by default on 6 x 6 and
+  up (wrong numbers not marked or counted, nothing judged); a button in More, saved in `og.<id>.settings.v1`. Rule breaks
+  always show. Test: `tests/e2e-latin.js`.
+- Spot the Difference: `js/stats.js` and the game's STATS list a best time for each of the 7 looks; Home Continue shows
+  'Park 12 Flat' for a theme in another look, not 'park-0012-fl' (`js/menu/games.js`).
+- Pip Farm field looks Orchard, Paddy, Seaside, Mandarin (`css/looks9.css`) in Bold Pop: navy edge, flat bright fills,
+  navy rings and dots, to match the live Pip Farm.
+- `tests/e2e-facetoface.js`: since v1.285.0 a Five Moves card tap opens the big card; the hint toast is now checked on a
+  board tap (it failed on v1.290.0).
+
 ## v1.295.0
 
 - Bug Path start (it_08047fd1; gamer review 2026-12-30 BUG-1, BUG-2; report: offline-apps-design/new-ideas/bugpath-start/). Game-only.

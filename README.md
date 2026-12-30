@@ -467,7 +467,15 @@ that loads `js/link.js` loads it right after; node loads it from `js/link.js`). 
 
 Design and mocks: `offline-apps-design/linked-games/phase4/`. Logic is part 3 of `OGLink`, `js/link-town.js` (every page
 that loads `js/link-week.js` loads it right after; node loads it from `js/link.js`). Tables in `js/link-data.js`
-(`TOWN_KINDS`, `TOWN_STAGES`, `WEAR`, `LATE*`). Art (inline SVG only): `js/town-art.js`.
+(`TOWN_KINDS`, `TOWN_STAGES`, `WEAR`, `LATE*`). Art (inline SVG only): `js/town-art.js` (Pip and its looks) and
+`js/town-pop-art.js` (buildings and sky; the Town page and Home load it after `js/town-art.js`).
+
+v1.296.0 art restyle (design and mocks: `offline-apps-design/new-ideas/art-restyle/pip-town/`): Pip in an **Outlined
+Cartoon** look, soft pass (a warm-brown ink line, round button eyes with two white shines, a small open smile, rosy
+cheeks, white shine slivers; same body, feet, cheeks and every hat, coat, badge and frame in the same place) and Pip Town in **Bold
+Pop** (one navy outline, navy blocks stepped down-right, bright roofs, navy hatching on the shade side; the hatch is cut
+to each shape in code, so no SVG ids). Style ideas (not code or images) came from the `illustration-outlined-cartoon`
+and `illustration-bold-pop` skills in MengTo/Skills (MIT).
 
 - **Play days**: a local day with a win or a finished game in a game (`pd`), counted from v1.228.0; old saves start from
   the stamp day and the daily sticks. Dailies won in all: `dn`.

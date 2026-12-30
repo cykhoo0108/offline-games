@@ -1407,9 +1407,15 @@ async function pickPort() {
             check(g.role.startsWith('Build on') && g.focus === 'menu' && g.scroll <= 0, `${W} ${RM} map ${m} ${where}: the ring is a dialog, focus in it, no page scroll`);
             check(g.pop === (RM !== 'reduce'), `${W} ${RM} map ${m} ${where}: ${RM === 'reduce' ? 'reduced motion: no pop' : 'the ring pops open'}`);
             if (m === 1) await pm.screenshot({ path: SHOT(`ring-${where}`) });
-            const coins0 = await pm.evaluate(() => document.querySelectorAll('.bp-coin').length);
+            // Count coins made by the build with an observer: on a loaded machine a short coin flight can end
+            // before a plain count after the click reads the page (flaky in the night batch gate 2026-12-30).
+            await pm.evaluate(() => { window.__coinsMade = 0; if (window.__coinObs) window.__coinObs.disconnect();
+              window.__coinObs = new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1 && (nd.matches('.bp-coin') || nd.querySelector('.bp-coin'))) window.__coinsMade++; });
+              window.__coinObs.observe(document.body, { childList: true, subtree: true }); });
+            const coins0 = 0;
             await pm.click('.tm-rb[data-k="pin"]'); await pm.click('.tm-rb[data-k="pin"]');
-            const coins = await pm.evaluate(() => document.querySelectorAll('.bp-coin').length);
+            if (RM !== 'reduce') for (let i = 0; i < 20 && !(await pm.evaluate(() => window.__coinsMade)); i++) await pm.waitForTimeout(50);
+            const coins = await pm.evaluate(() => { const n = window.__coinsMade; window.__coinObs.disconnect(); return n; });
             check(await pm.evaluate(([c, r]) => !!BugPath.towerAt(BugPath.ui.s, c, r), q) && (RM === 'reduce' ? coins === 0 : coins > coins0), `${W} ${RM} map ${m} ${where}: built a Pin` + (RM === 'reduce' ? ', no coin fly' : ', coins fly to it'));
             // A: the popover on that tower
             await tap(pm, q[0], q[1]);

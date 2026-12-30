@@ -425,9 +425,9 @@
   var STATS = {
     id: 'spotdiff', name: 'Spot the Difference', href: 'games/spotdiff/',
     fields: [{ id: 'played', label: 'Pictures cleared' }, 'streak', 'bestStreak'],
-    // shortcut: the new looks record their own level ids (fl, oc, ...), kept but not listed; list them in
-    // js/stats.js with the next shared-file batch.
-    best: 'time', levels: [{ id: 'ink', label: 'Ink Sketch' }, { id: 'ht', label: 'Halftone Line' }, { id: 'daily', label: 'Daily' }],
+    // v1.296.0 every look has its own best time (js/stats.js lists the same).
+    best: 'time', levels: [{ id: 'ink', label: 'Ink Sketch' }, { id: 'ht', label: 'Halftone Line' }, { id: 'fl', label: 'Flat' }, { id: 'oc', label: 'Outlined Cartoon' },
+      { id: 'bp', label: 'Bold Pop' }, { id: 'li', label: 'Line Interior' }, { id: 'fb', label: 'Flat with Black' }, { id: 'daily', label: 'Daily' }],
     sums: [{ key: 'found', label: 'Differences found' }, { key: 'wrong', label: 'Wrong taps' }, { key: 'hints', label: 'Hints used' }, { key: 'daily', label: 'Daily clears' }],
     dist: { key: 'stars', max: 3, label: 'Stars' }
   };

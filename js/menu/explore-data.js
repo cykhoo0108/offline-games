@@ -5,15 +5,16 @@
 // 15 games, real ids, no game twice in one list. The rules (which 4 show) are in js/menu/explore.js.
 (function (root) {
   'use strict';
-  // Pip, small, bottom left of the icon: cream body, ink line, eyes, cheeks, smile, feet (the Pip of js/town-art.js).
-  var K = '#3a3326', SW = ' stroke="' + K + '" stroke-width="1.8" stroke-linejoin="round"';
+  // Pip, small, bottom left of the icon: the soft Outlined Cartoon Pip of js/town-art.js (v1.296.0): cream body in a
+  // warm-brown line, button eyes with a white shine, a small open smile, rosy cheeks, orange feet.
+  var K = '#5b3b2c', SW = ' stroke="' + K + '" stroke-width="1.8" stroke-linejoin="round"';
   function pipAt(x, y) {   // shortcut: a tiny template, not rules; the data stays tables of strings
     return '<g transform="translate(' + x + ' ' + y + ')">' +
       '<ellipse cx="-6" cy="15" rx="4.4" ry="2.6" fill="#e8a65a"' + SW + '/><ellipse cx="6" cy="15" rx="4.4" ry="2.6" fill="#e8a65a"' + SW + '/>' +
       '<circle r="14" fill="#fbf1d6"' + SW + '/>' +
-      '<circle cx="-5" cy="-3" r="1.9" fill="' + K + '"/><circle cx="5" cy="-3" r="1.9" fill="' + K + '"/>' +
-      '<circle cx="-8.5" cy="2" r="2" fill="#f3a6a0" opacity=".75"/><circle cx="8.5" cy="2" r="2" fill="#f3a6a0" opacity=".75"/>' +
-      '<path d="M-2.6 2.5q2.6 2.4 5.2 0" fill="none" stroke="' + K + '" stroke-width="1.4" stroke-linecap="round"/></g>';
+      '<ellipse cx="-4.8" cy="-3" rx="2.1" ry="2.5" fill="#3a2820"/><ellipse cx="4.8" cy="-3" rx="2.1" ry="2.5" fill="#3a2820"/><circle cx="-4" cy="-3.9" r=".85" fill="#fff"/><circle cx="5.6" cy="-3.9" r=".85" fill="#fff"/>' +
+      '<ellipse cx="-8.8" cy="2.2" rx="2.4" ry="1.5" fill="#f6a3b0"/><ellipse cx="8.8" cy="2.2" rx="2.4" ry="1.5" fill="#f6a3b0"/>' +
+      '<path d="M-1.8 1.8Q0 2.3 1.8 1.8Q1.5 4.2 0 4.2Q-1.5 4.2-1.8 1.8z" fill="#b4483f" stroke="' + K + '" stroke-width=".8" stroke-linejoin="round"/></g>';
   }
   function svg(inner) { return '<svg class="ex-ic" viewBox="0 0 64 64" aria-hidden="true">' + inner + '</svg>'; }
   var PIP = pipAt(22, 40);

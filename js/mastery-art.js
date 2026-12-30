@@ -5,7 +5,7 @@
 // games/dice/ui/mastery.js (the Mastery panel). Not won yet: a dashed grey outline (opts.off).
 (function (root) {
   'use strict';
-  var K = '#3a3326', G = '#b7ab8e', GOLD = '#e8b931', GOLD2 = '#f6d978', GOLDK = '#8a6514';
+  var K = '#1f1c4d', G = '#b7ab8e', GOLD = '#e8b931', GOLD2 = '#f6d978', GOLDK = '#8a6514';
   // Pip Climb's own class colours (games/dice/css/classes.css --cls-*).
   var CLS = { warrior: '#8a2d1f', archer: '#2f6b3a', mage: '#6a3d9a', guardian: '#4a5b6c', druid: '#6b5418', magician: '#7a2457' };
   // Weapon marks, drawn in a 24 x 24 box as strokes. '@x,y' adds a filled dot (paws, eyes).

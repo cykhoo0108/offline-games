@@ -11,26 +11,27 @@
 .pq .scene .pq-gar { position: absolute; left: 0; right: 0; top: 0; height: 44px; pointer-events: none; }
 .pq .scene .pq-gar svg { display: block; width: 100%; height: 44px; }
 
-/* ---- Pip Farm: field themes (grass, the farm's edge and the headland behind the guards) */
-html.lk-field-orchard { --grass: #8dbf5e; --grass-d: #4f7f36; }
-html.lk-field-orchard .headland { background:
-  radial-gradient(circle at 30% 30%, #d8433b 0 1.6px, transparent 2px) 14px 6px / 46px 30px repeat-x,
-  radial-gradient(circle at 70% 55%, #d8433b 0 1.6px, transparent 2px) 14px 6px / 46px 30px repeat-x,
-  radial-gradient(circle at 50% 45%, #3f7a3a 0 9px, transparent 9.5px) 14px 4px / 46px 30px repeat-x,
-  linear-gradient(90deg, transparent 0 22px, #6b4a2a 22px 25px, transparent 25px) 14px 22px / 46px 12px repeat-x,
-  linear-gradient(#a9d17f, var(--grass)); }
-html.lk-field-paddy { --grass: #a9d49a; --grass-d: #5f9a6a; }
-html.lk-field-paddy .headland { background:
-  repeating-linear-gradient(90deg, rgba(79, 143, 58, .45) 0 2px, transparent 2px 9px) 0 18px / 100% 30px no-repeat,
-  linear-gradient(#cfe6c0 0 16px, #9fd0e6 16px 48px, var(--grass)); }
-html.lk-field-seaside { --grass: #b9d58a; --grass-d: #7a9e5a; }
-html.lk-field-seaside .headland { background:
-  radial-gradient(ellipse at 50% 0, #fff 0 3px, transparent 3.5px) 0 12px / 28px 6px repeat-x,
-  linear-gradient(#6fb7d9 0 14px, #efdcaa 14px 52px, var(--grass)); }
-html.lk-field-mandarin { --grass: #86b85a; --grass-d: #4f7f36; }
-html.lk-field-mandarin .headland { background:
-  radial-gradient(circle at 34% 32%, #f39a1e 0 2px, transparent 2.5px) 10px 6px / 52px 30px repeat-x,
-  radial-gradient(circle at 66% 55%, #f39a1e 0 2px, transparent 2.5px) 10px 6px / 52px 30px repeat-x,
-  radial-gradient(circle at 50% 45%, #2f6a32 0 10px, transparent 10.5px) 10px 4px / 52px 30px repeat-x,
-  radial-gradient(ellipse at 50% 50%, #c62828 0 3px, transparent 3.5px) 36px 30px / 104px 8px repeat-x,
-  linear-gradient(#a9d17f, var(--grass)); }
+/* ---- Pip Farm: field themes (grass, the farm's edge and the headland behind the guards). v1.296.0 in Pip Farm's
+   Bold Pop (games/pipfarm/css/scene.css): flat bright fills, one navy ink, navy rings and dots; the edge stays navy. */
+html.lk-field-orchard { --grass: #7ee06a; --grass-d: #1f1c4d; }
+html.lk-field-orchard .headland { background: var(--pop-dots),
+  radial-gradient(circle at 30% 30%, #ff4d5e 0 1.8px, #1f1c4d 1.8px 2.6px, transparent 2.9px) 14px 6px / 46px 30px repeat-x,
+  radial-gradient(circle at 70% 55%, #ff4d5e 0 1.8px, #1f1c4d 1.8px 2.6px, transparent 2.9px) 14px 6px / 46px 30px repeat-x,
+  radial-gradient(circle at 50% 45%, #3fcf6a 0 8px, #1f1c4d 8px 10px, transparent 10.4px) 14px 4px / 46px 30px repeat-x,
+  linear-gradient(90deg, transparent 0 22px, #1f1c4d 22px 25px, transparent 25px) 14px 22px / 46px 12px repeat-x,
+  #ffe36e; }
+html.lk-field-paddy { --grass: #b9f14d; --grass-d: #1f1c4d; }
+html.lk-field-paddy .headland { background: var(--pop-dots),
+  repeating-linear-gradient(90deg, #1f1c4d 0 2px, transparent 2px 9px) 0 18px / 100% 30px no-repeat,
+  linear-gradient(#ffe36e 0 16px, #1f1c4d 16px 18px, #5bb8f7 18px 48px, #1f1c4d 48px 50px, var(--grass) 50px); }
+html.lk-field-seaside { --grass: #34e2c4; --grass-d: #1f1c4d; }
+html.lk-field-seaside .headland { background: var(--pop-dots),
+  radial-gradient(ellipse at 50% 0, #fff 0 3px, #1f1c4d 3px 4.2px, transparent 4.6px) 0 4px / 28px 7px repeat-x,
+  linear-gradient(#5bb8f7 0 14px, #1f1c4d 14px 16px, #ffe36e 16px 52px, #1f1c4d 52px 54px, var(--grass) 54px); }
+html.lk-field-mandarin { --grass: #7ee06a; --grass-d: #1f1c4d; }
+html.lk-field-mandarin .headland { background: var(--pop-dots),
+  radial-gradient(circle at 34% 32%, #ffb547 0 2.2px, #1f1c4d 2.2px 3px, transparent 3.3px) 10px 6px / 52px 30px repeat-x,
+  radial-gradient(circle at 66% 55%, #ffb547 0 2.2px, #1f1c4d 2.2px 3px, transparent 3.3px) 10px 6px / 52px 30px repeat-x,
+  radial-gradient(circle at 50% 45%, #3fcf6a 0 9px, #1f1c4d 9px 11px, transparent 11.4px) 10px 4px / 52px 30px repeat-x,
+  radial-gradient(ellipse at 50% 50%, #ff5fa8 0 3px, #1f1c4d 3px 4px, transparent 4.4px) 36px 30px / 104px 8px repeat-x,
+  #ffe36e; }

@@ -15,7 +15,8 @@
   var SHORT = { grids: 'Number grids', pics: 'Pictures', maths: 'Maths', word: 'Word', cards: 'Cards', quick: 'Quick', adventure: 'Adventure', two: 'Two players' };
   var CHIPS = [{ id: 'all', name: 'All' }].concat(GROUPS.map(function (g) { return { id: g.id, name: SHORT[g.id] || g.name }; }));
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  // 4: the name starts with it, 3: a word of the name does, 2: somewhere in the name,
+  // 4: the name starts with it, 3: a word of the name does, 2.5: a hidden alias in full or by its initials
+  // ('ToS' finds Pip Swirl above Futoshiki), 2: somewhere in the name,
   // 1: a word of the sub line, the tags or the Chinese name starts with it. 0: no match.
   function score(g, q) {
     q = norm(q).trim();
@@ -23,9 +24,54 @@
     var n = norm(g.name);
     if (n.indexOf(q) === 0) return 4;
     if ((' ' + n).indexOf(' ' + q) >= 0) return 3;
+    if (exact(g, q)) return 2.5;
     if (n.indexOf(q) >= 0) return 2;
     var more = ' ' + norm(g.sub + ' ' + g.tags).replace(/[^a-z0-9]+/g, ' ') + ' ' + (g.zh || '');
-    return more.indexOf(' ' + q) >= 0 || (g.zh && g.zh.indexOf(q) >= 0) ? 1 : 0;
+    if (more.indexOf(' ' + q) >= 0 || (g.zh && g.zh.indexOf(q) >= 0)) return 1;
+    return near(g, q);
+  }
+  // v1.279.0 Under our own words (always first): 0.75 the name or tags with spaces, dashes or a typo
+  // ('pipswirl', 'swril'); 0.25 part of an alias ('tower of sav', 'savoir'). Only from 3 letters (2 for Chinese).
+  // Aliases (js/menu/aliases.js) are search only: the row shows our own name and line.
+  var CJK = /[\u3400-\u9fff]/;
+  function words(s) { return norm(s).replace(/&/g, ' and ').replace(/[^a-z0-9\u3400-\u9fff]+/g, ' ').trim(); }
+  // One typo apart: a letter added, dropped or changed, or two side by side swapped.
+  function typo(a, b) {
+    var la = a.length, lb = b.length, i = 0;
+    if (Math.abs(la - lb) > 1) return false;
+    while (i < la && i < lb && a[i] === b[i]) i++;
+    if (la === lb) return i === la || a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  // A typed word fits a word: the same, its start (3+ letters), or one typo (both 5+ letters).
+  function fits(q, w) { return q === w || (q.length >= 3 && w.indexOf(q) === 0) || (q.length >= 5 && w.length >= 5 && typo(q, w)); }
+  function allFit(qw, ws) { return qw.every(function (q) { return ws.some(function (w) { return fits(q, w); }); }); }
+  var IDX = {};   // per game, built once: the name joined up, own words, and each alias's words, joined form, initials
+  function index(g) {
+    if (IDX[g.id]) return IDX[g.id];
+    // Initials only for a title ('Tower of Saviour': tos), not for lower-case style words ('roll and write').
+    var al = ((priv.ALIASES || {})[g.id] || []).map(function (a) {
+      var w = words(a).split(' '), title = w.length > 1 && /^[A-Z0-9]/.test(a);
+      return { w: w, c: w.join(''), i: title ? w.map(function (s) { return s[0]; }).join('') : '' };
+    });
+    return (IDX[g.id] = { n: words(g.name).replace(/ /g, ''), own: words(g.name + ' ' + g.tags).split(' '), al: al });
+  }
+  // v1.296.0 A hidden alias typed in full or by its initials ('tower of saviour', 'ToS'): scored 2.5 in score(),
+  // above a match inside one of our names ('tos' in Futoshiki) and below a name or word start.
+  function exact(g, q) {
+    var qc = words(q).replace(/ /g, '');
+    if (qc.length < (CJK.test(qc) ? 2 : 3)) return false;
+    return index(g).al.some(function (a) { return a.c === qc || a.i === qc; });
+  }
+  function near(g, q) {
+    var qs = words(q), qc = qs.replace(/ /g, ''), qw = qs.split(' '), x, best = 0;
+    if (qc.length < (CJK.test(qc) ? 2 : 3)) return 0;
+    x = index(g);
+    if (x.n.indexOf(qc) >= 0 || allFit(qw, x.own)) return 0.75;
+    x.al.forEach(function (a) {
+      if (!best && (a.c.indexOf(qc) === 0 || allFit(qw, a.w) || (qc.length >= 5 && typo(qc, a.c)))) best = 0.25;
+    });
+    return best;
   }
   // Every game that matches, best first, then A to Z.
   function search(q) {

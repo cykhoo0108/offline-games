@@ -470,6 +470,8 @@ function check(ok, msg) { if (ok) passes++; else { failures++; console.log('FAIL
     await page.evaluate(() => window.PQUI.advance(0.1));
     let s1 = await st(page);
     check(s1.star === 0 && s1.lane.filter((c) => c === '*peg').length === 1 && await page.locator('#lane .blk.gold').count() === 1, `${tag}: the 5th Peg block drops a gold block, the bar starts again`);
+    // The lane can still be sliding the new block in on a loaded machine: give it up to 2 s to settle on screen.
+    for (let i = 0; i < 20 && !(await inView('#lane .blk.gold')); i++) await page.waitForTimeout(100);
     check(await inView('#lane .blk.gold') && /Clothesline/.test(await page.getAttribute('#lane .blk.gold', 'aria-label')), `${tag}: the gold block is on screen and named`);
     await shot(page, `pq-cap-gold-${theme}-${VW}`);
     // it never chains: Peg next to it stays its own block

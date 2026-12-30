@@ -139,6 +139,17 @@
   function itemsOf(store, game, now) { var f = facts(store, null, now); return (game ? BYGAME[game] || [] : C.ITEMS).map(function (it) { return stateOf(f, it.id); }); }
   function stickers(store, now) { var f = facts(store, null, now); return C.FW_ORDER.map(function (g) { return stickerOf(f, g); }); }
   function readyCount(store) { var n = 0; itemsOf(store).forEach(function (x) { if (x.ready) n++; }); return n; }
+  // v1.286.0 Everything the Collection can claim now: one list for the tab bubble and the Ready to claim strip (js/collect-ui.js),
+  // so the two never disagree. Items that are ready, then earned Pip wardrobe pieces (claimWear needs Linked games on).
+  // [{ id, name, game, kind, wear }]
+  function claimables(store, now) {
+    var out = itemsOf(store, null, now).filter(function (x) { return x.ready; }).map(function (x) {
+      return { id: x.id, name: x.secret ? 'Secret weapon' : x.name, game: x.game, kind: x.kind, wear: false };
+    });
+    var s = L.read(store);
+    if (s.on && L.wardrobe) L.wardrobe(s).forEach(function (w) { if (w.ready) out.push({ id: w.id, name: w.name, game: '', kind: w.slot, wear: true }); });
+    return out;
+  }
 
   // Claims a Ready item. Own-route items claim even with Linked games off (their game opened them); link ones need on.
   function claimItem(store, id, now) {
@@ -303,7 +314,7 @@
   });
 
   var X = { festOf: festOf, festNow: festNow, collectFacts: facts, itemState: stateOf, lookOpen: opens, itemOf: itemOf, itemsOf: itemsOf, stickers: stickers,
-    readyCount: readyCount, claimItem: claimItem, buyItem: buyItem, setPin: setPin, setsOf: setsOf, setTitle: setTitle, backPay: backPay,
+    readyCount: readyCount, claimables: claimables, claimItem: claimItem, buyItem: buyItem, setPin: setPin, setsOf: setsOf, setTitle: setTitle, backPay: backPay,
     COLLECT: C, CITEM: ITEM, wearFrame: wearFrame,
     earlyList: earlyList, earlyHas: earlyHas, buyEarly: buyEarly, modesOf: modesOf, CMODE: MODE, tryState: tryState, tryLook: tryLook, tryEnd: tryEnd };
   Object.keys(X).forEach(function (k) { L[k] = X[k]; });

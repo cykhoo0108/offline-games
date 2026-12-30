@@ -6,6 +6,13 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.296.0', date: '2026-12-30', items: [
+      { g: ['app'], h: 'A new look for Pip and Pip Town', t: 'Pip has a soft ink line, shiny button eyes and a small smile; every hat and coat still fits. Pip Town gets bright roofs, thick navy lines and a new sky.' },
+      { g: ['app'], h: 'Ready to claim', t: 'Passport Collection: all you can claim sits at the top, each with its own Claim, and the tab number matches it. Open Passport on a You got card works again.' },
+      { g: ['app'], h: 'Search finds more', t: 'Home search: type a game you know by another name or a short form, and find ours. Small typos, spaces and dashes are fine.' },
+      { g: ['calcudoku', 'futoshiki', 'skyscrapers'], h: 'Show mistakes if you like', t: 'CalcuDoku, Futoshiki and Skyscrapers: on 6 by 6 and up, wrong numbers are not marked unless you turn on Show mistakes in More. Rule breaks always show.' },
+      { g: ['spotdiff', 'pipfarm'], np: 1, h: 'Looks in Stats, bolder fields', t: 'Spot the Difference: Stats keeps a best time for each look, and Continue names the look. Pip Farm: Orchard, Paddy, Seaside and Mandarin fields go Bold Pop.' }
+    ] },
     { version: 'v1.295.0', date: '2026-12-30', items: [
       { g: ['bugpath'], h: 'Free towers for new players', t: 'Bug Path: on a Desk or Garden stage, your first 2 towers are free loaners while your tree is new. A loaner sells back for its upgrades only.' },
       { g: ['bugpath'], h: 'Pause while building', t: 'Bug Path: the wave waits while a build ring or tower card is open, so you can read and pick. Turn it off in the pause menu.' }
@@ -48,11 +55,7 @@
       { g: ['piprows'], h: 'Pip Rows: check word', t: 'Pip Rows at a table: the host shows a check word with each roll. Players type it to see the dice, so no phone sees a roll early.' },
       { g: ['pipparade'], h: 'Pip Parade: Calm speed', t: 'Pip Parade: Calm speed, above Start, runs fights at half speed. Blocks, foes and heroes all slow down. Same rewards.' },
       { g: ['pipfarm'], h: 'Pip Farm: pick your chore', t: 'Pip Farm: your first 3 chores let you pick Tend (+1), Water (roll again) or Weed (pay twice).' }
-    ] },
-    { version: 'v1.284.0', date: '2026-12-30', items: [
-      { g: ['porch'], h: 'New Year cards', t: 'Pip Porch: 30 new Dreams cards for the year ahead. Plans, resolutions, a word for the year and small goals for this week.' }
     ] }
-
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

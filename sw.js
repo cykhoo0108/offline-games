@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.295.0';
+const CACHE_VERSION = 'v1.296.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -84,6 +84,7 @@ const PRECACHE = [
   './css/pip-seat.css',
   './js/link-late.js',
   './js/town-art.js',
+  './js/town-pop-art.js',
   './js/town-scenes.js',
   './js/town-scene-climb.js',
   './js/town-climb.js',
@@ -124,6 +125,7 @@ const PRECACHE = [
   './js/menu/core.js',
   './js/menu/icons.js',
   './js/menu/games.js',
+  './js/menu/aliases.js',
   './js/menu/lists.js',
   './js/menu/gamelog.js',
   './js/menu/posters.js',
@@ -156,13 +158,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/calcudoku.webp',
+  './img/posters/futoshiki.webp',
+  './img/posters/skyscrapers.webp',
   './img/posters/bugpath-v1.295.0.webp',
   './img/posters/kingdoms-v1.294.0.webp',
   './img/posters/stacktac-v1.294.0.webp',
   './img/posters/fivemoves-v1.294.0.webp',
-  './img/posters/pipdefenders-v1.294.0.webp',
-  './img/posters/pippicnic-v1.290.0.webp',
-  './img/posters/spotdiff-v1.289.0.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
