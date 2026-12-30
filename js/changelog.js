@@ -10,7 +10,7 @@
       { g: ['app'], h: 'A new look for Pip and Pip Town', t: 'Pip has a soft ink line, shiny button eyes and a small smile; every hat and coat still fits. Pip Town gets bright roofs, thick navy lines and a new sky.' },
       { g: ['app'], h: 'Ready to claim', t: 'Passport Collection: all you can claim sits at the top, each with its own Claim, and the tab number matches it. Open Passport on a You got card works again.' },
       { g: ['app'], h: 'Search finds more', t: 'Home search: type a game you know by another name or a short form, and find ours. Small typos, spaces and dashes are fine.' },
-      { g: ['calcudoku', 'futoshiki', 'skyscrapers'], h: 'Show mistakes', t: 'CalcuDoku, Futoshiki and Skyscrapers: on 6 by 6 and up, wrong numbers are not marked unless you turn on Show mistakes in More. Rule breaks always show.' },
+      { g: ['calcudoku', 'futoshiki', 'skyscrapers'], h: 'Show mistakes if you like', t: 'CalcuDoku, Futoshiki and Skyscrapers: on 6 by 6 and up, wrong numbers are not marked unless you turn on Show mistakes in More. Rule breaks always show.' },
       { g: ['spotdiff', 'pipfarm'], np: 1, h: 'Looks in Stats, bolder fields', t: 'Spot the Difference: Stats keeps a best time for each look, and Continue names the look. Pip Farm: Orchard, Paddy, Seaside and Mandarin fields go Bold Pop.' }
     ] },
     { version: 'v1.290.0', date: '2026-12-30', items: [
