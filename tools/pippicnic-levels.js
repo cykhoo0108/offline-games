@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pip Picnic levels (v3, grid tray + tray parts + 4 Worlds): build the 24 levels from tools/pippicnic-art.js and
+// Pip Picnic levels (v3.1: small grid tray + tray parts + 4 Worlds): build the 24 levels from tools/pippicnic-art.js and
 // tools/pippicnic-art2.js. Dev-only, not shipped.
 // For each level: split every colour into as many tiles as the grid has cells, play out a winning tap order with the
 // level's slots (some tiles placed early on purpose to wait, some as linked pairs, extra slots at set points), then
@@ -187,9 +187,12 @@ function build(cfg, tries) {
     const pw = Math.min(0.8, (cfg.pw0 || 0.05) + 0.02 * d), dig = Math.min(1, (cfg.dig0 || 0) + 0.1 * d);
     // past d 5, fewer cells (bigger tiles, more tiles that eat some and then wait)
     const cut = Math.max(0, d - 5) * 2;
-    for (let seed = 1; seed <= (tries || 8); seed++) {
+    for (let seed = 1; seed <= (tries || +(process.env.TRIES || 8)); seed++) {
       const r = P.rng(seed * 7919 + cfg.id * 31 + d * 101);
-      const base = shape(cfg.shape || 'full', w, h, (cfg.parts || {}).rock || 0, r, cut ? Math.max(Math.round(w * h * 0.5), w * h - 8 - cut) : cfg.cells);
+      // a 5x5 tray keeps its walls (rocks + holes) under the plan's 30%, so its cuts stop there
+      const rocks = (cfg.parts || {}).rock || 0, small = !CFG.sizeOk(w, h, Math.ceil(CFG.WALL * w * h)), floor = small ? w * h - Math.ceil(CFG.WALL * w * h) + 1 + rocks : Math.round(w * h * 0.5);
+      const base = shape(cfg.shape || 'full', w, h, rocks, r, cut ? Math.max(floor, w * h - 8 - cut) : cfg.cells);
+      if (!CFG.sizeOk(w, h, base.filter((v) => v !== 0).length)) { if (process.env.V) console.error('  size rule', base.filter((v) => v !== 0).length); continue; }
       const cells = base.filter((v) => v === 0).length, ntiles = cells - ((cfg.parts || {}).extra || 0);
       const pieces = split(art.rows, ntiles, r);
       if (!pieces) continue;

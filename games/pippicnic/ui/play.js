@@ -59,10 +59,11 @@
     el.setAttribute('aria-label', n ? 'Best: ' + n + ' of 3 stars' : 'Not cleared yet');
   }
 
-  // Cell pitch: the tray fills the width, 30-44 px a cell.
+  // Cell pitch: the tray fills the width, 47-60 px a cell (a tile is the pitch less 3 px: 44 px or more at 320 wide
+  // with the 6-wide walled trays).
   function pitch() {
     var W = Math.min(wrap.parentNode.clientWidth || 360, 560) - 10;
-    return Math.max(30, Math.min(44, Math.floor(W / st.grid.w)));
+    return Math.max(47, Math.min(60, Math.floor(W / st.grid.w)));
   }
   // The board takes the height left after everything else, counting only the tray's top 4 rows (the open ones):
   // on short phones the deeper rows sit under the fold.
@@ -130,17 +131,11 @@
     T.slots(slotsEl, list, st.cap, lv.pal, o, P.extrasLeft(st));
   }
   function slotList(s) { return s.slots.map(function (t) { return { c: t.c, n: t.n, id: t.id, state: 'wait' }; }); }
-  function paintSlots(o) { T.slots(slotsEl, slotList(st), st.cap, lv.pal, o || { shake: mode === 'stuck' }, P.extrasLeft(st)); paintCounts(); }
+  function paintSlots(o) { T.slots(slotsEl, slotList(st), st.cap, lv.pal, o || { shake: mode === 'stuck' }, P.extrasLeft(st)); }
   function paintTray() {
     var stat = P.status(st), cracks = {};
     stat.forEach(function (s, i) { if (s === 'frozen' && G.taken(st.grid, st.g, i) > 0) cracks[i] = 1; });
     T.tray(trayEl, st.grid, st.g, stat, lv.pal, { hint: hintCell, onPick: pick, pitch: pitch(), cracks: cracks });
-    paintCounts();
-  }
-  function paintCounts() {
-    $('slot-ct').textContent = st.slots.length + ' of ' + st.cap + ' used';
-    var n = P.tilesLeft(st);
-    $('tray-ct').textContent = n + (n === 1 ? ' tile left' : ' tiles left');
   }
 
   // ---- play ----
@@ -177,11 +172,11 @@
     var tiles = r.tiles.map(function (t) { return { c: t.c, n: t.n, id: t.id, state: 'wait' }; });
     if (anim) {                          // ants already walk: this pick joins the run
       anim.slots = anim.slots.concat(tiles); anim.ants.add(r.log);
-      animSlots(); flyAll(r, rects); paintCounts(); kick();
+      animSlots(); flyAll(r, rects); kick();
     } else if (!calm() && r.log.length) {
       anim = { ants: new PF.Ants(view, prev.cells, r.log, lv.pal), cells: prev.cells, slots: slotList(prev).concat(tiles) };
       animSlots(); flyAll(r, rects);
-      paintCounts(); kick();
+      kick();
     } else {
       paintSlots(); flyAll(r, rects);
       crumbs.list = [];
