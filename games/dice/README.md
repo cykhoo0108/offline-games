@@ -1526,6 +1526,14 @@ The user unlocked Sidestep (was the user's 30%). Short Bow, full L3, forced pick
 
 The bot's free pick is Barbs, so the free pick and the Archer max-threat mean (7.25) do not move. Barbs 50% unchanged.
 
+## Long Bow, Crossbow: threat-run health (v1.300.0)
+
+it_89cdea3f (`offline-apps-design/reviews/pipclimb-tune4-2026-12-31/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.
+- **Quiver of Four** (`longbow-b3`) `{ per: 1, hpThr: 1 }` and **Last Bolt** (`cross-b3`) `{ low: 1, hpThr: 1 }`: the
+  same `hpThr` as Calm Shot, so +1 max health and health a threat point (23 at every threat). Plain runs unchanged.
+- Full L3 + all threats (200 codes): Long Bow 0 -> 7, Crossbow 0.5 -> 14. Both were floor-1 deaths (clear 1: 37.5 /
+  56.5 -> 77.5 / 93.5). Each box is in its own weapon's tree, so no other weapon moves.
+
 ## Short Bow: Calm Shot on threat runs (v1.299.0)
 
 it_6c10035c (`offline-apps-design/reviews/pipclimb-tune3-2026-12-31/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.

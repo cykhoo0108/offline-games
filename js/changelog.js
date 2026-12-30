@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.300.0', date: '2026-12-31', items: [
+      { g: ['dice'], np: 1, h: 'Long Bow and Crossbow on threat runs', t: 'Pip Climb: the Long Bow box Quiver of Four and the Crossbow box Last Bolt also give +1 max health for each threat point you pick (23 with every threat). Runs with no threats: no change.' }
+    ] },
     { version: 'v1.299.0', date: '2026-12-31', items: [
       { g: ['dice'], np: 1, h: 'Short Bow: Calm Shot on threat runs', t: 'Pip Climb: the Short Bow box Calm Shot also gives +1 max health for each threat point you pick (23 with every threat). Runs with no threats: no change.' }
     ] },
@@ -43,9 +46,6 @@
       { g: ['spotdiff'], h: '5 new picture looks', t: 'Spot the Difference: 5 new looks. Flat, Outlined Cartoon, Bold Pop, Line Interior and Flat with Black. Any theme can be drawn in any look.' },
       { g: ['spotdiff'], h: 'Short puzzles of 8', t: 'Spot the Difference: a puzzle is now one theme in one look, with 8 pictures. 112 puzzles to clear, with stars per picture and a done mark. Each card shows a strip of its theme.' },
       { g: ['spotdiff'], np: 1, h: 'Your progress is kept', t: 'Spot the Difference: pictures you cleared count in their puzzle. Codes still open any picture: park-0123, or park-0123-fl in Flat. From 1 January the Daily can pick any look.' }
-    ] },
-    { version: 'v1.288.0', date: '2026-12-30', items: [
-      { g: ['pipfarm'], h: 'Pip Farm: a bold new look', t: 'Pip Farm has new art. Bright crops, a pink barn, bold outlines. Each crop stage has its own colour, so you see how far it grew. Your farm and save stay the same.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
