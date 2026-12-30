@@ -56,7 +56,7 @@
     });
     return (IDX[g.id] = { n: words(g.name).replace(/ /g, ''), own: words(g.name + ' ' + g.tags).split(' '), al: al });
   }
-  // v1.295.0 A hidden alias typed in full or by its initials ('tower of saviour', 'ToS'): scored 2.5 in score(),
+  // v1.296.0 A hidden alias typed in full or by its initials ('tower of saviour', 'ToS'): scored 2.5 in score(),
   // above a match inside one of our names ('tos' in Futoshiki) and below a name or word start.
   function exact(g, q) {
     var qc = words(q).replace(/ /g, '');

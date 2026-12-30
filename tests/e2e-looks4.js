@@ -139,7 +139,7 @@ const STATS = (o) => { const g = {}; Object.keys(o).forEach((k) => { g[k] = { pl
       await page.click('.lk-page .lk-b[data-id="pipfarm.field.orchard"]'); await sleep(700);
       const g1 = await page.evaluate(() => getComputedStyle(document.getElementById('farm')).backgroundColor);
       check(/lk-field-orchard/.test(await cls()) && (await get('og.pipfarm.looks.v1')).field === 'orchard', tag + ' pipfarm: Orchard worn and saved');
-      check(g0 === 'rgb(52, 226, 196)' && g1 === 'rgb(126, 224, 106)', tag + ' pipfarm: the field turns Orchard green (v1.295.0: Bold Pop, Meadow is mint) (' + g0 + ' -> ' + g1 + ')');
+      check(g0 === 'rgb(52, 226, 196)' && g1 === 'rgb(126, 224, 106)', tag + ' pipfarm: the field turns Orchard green (v1.296.0: Bold Pop, Meadow is mint) (' + g0 + ' -> ' + g1 + ')');
       check(await wide(), tag + ' pipfarm: no sideways scroll');
       await shot('pipfarm-row', '.lk-page');
       await page.evaluate(() => window.scrollTo(0, 0));

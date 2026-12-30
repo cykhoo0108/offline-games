@@ -11,7 +11,7 @@
 .pq .scene .pq-gar { position: absolute; left: 0; right: 0; top: 0; height: 44px; pointer-events: none; }
 .pq .scene .pq-gar svg { display: block; width: 100%; height: 44px; }
 
-/* ---- Pip Farm: field themes (grass, the farm's edge and the headland behind the guards). v1.295.0 in Pip Farm's
+/* ---- Pip Farm: field themes (grass, the farm's edge and the headland behind the guards). v1.296.0 in Pip Farm's
    Bold Pop (games/pipfarm/css/scene.css): flat bright fills, one navy ink, navy rings and dots; the edge stays navy. */
 html.lk-field-orchard { --grass: #7ee06a; --grass-d: #1f1c4d; }
 html.lk-field-orchard .headland { background: var(--pop-dots),

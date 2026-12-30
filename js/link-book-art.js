@@ -8,7 +8,7 @@
     // A little house with a flag: Pip Town.
     town: S + '<rect x="4" y="4" width="56" height="56" rx="10" fill="#e7f0e2" stroke="#2f5a34" stroke-width="2.5"/><path d="M14 50V31l12-10 12 10v19z" fill="#f8f3e6" stroke="#2f5a34" stroke-width="2.5" stroke-linejoin="round"/>' +
       '<rect x="22" y="38" width="8" height="12" fill="#b4542a"/><path d="M38 50V36h12v14" fill="#d9a63a" stroke="#2f5a34" stroke-width="2.5"/><path d="M44 36V18" stroke="#2f5a34" stroke-width="2"/><path d="M44 18l9 3-9 3z" fill="#c62828"/>' + E,
-    // Your Pip: the round Pip face in a hat (v1.295.0: button eyes with a shine and a small open smile, like js/town-art.js).
+    // Your Pip: the round Pip face in a hat (v1.296.0: button eyes with a shine and a small open smile, like js/town-art.js).
     pip: S + '<rect x="4" y="4" width="56" height="56" rx="10" fill="#f3e9f7" stroke="#5b3b74" stroke-width="2.5"/><circle cx="32" cy="38" r="15" fill="#ffd36b" stroke="#5b3b74" stroke-width="2.5"/>' +
       '<path d="M17 27h30l-4-13H21z" fill="#5b3b74"/><ellipse cx="26" cy="38" rx="2.5" ry="3" fill="#3a2820"/><ellipse cx="38" cy="38" rx="2.5" ry="3" fill="#3a2820"/><circle cx="27" cy="37" r="1" fill="#fff"/><circle cx="39" cy="37" r="1" fill="#fff"/>' +
       '<path d="M29.8 43.6Q32 44.2 34.2 43.6Q33.8 46.6 32 46.6Q30.2 46.6 29.8 43.6z" fill="#b4483f" stroke="#5b3b2c" stroke-width="1.1" stroke-linejoin="round"/>' + E,

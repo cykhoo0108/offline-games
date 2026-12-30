@@ -189,6 +189,41 @@ async function pickPort() {
   check((await page.textContent('#ov-title')) === 'Draw' && (await page.textContent('#ov-text')).includes('3 times') && s.sums.draws === 1, 'same position 3 times: draw');
   await page.click('#ov-new');
 
+  // ---- vs Computer (v1.294.0): Easy, your move then its reply, undo both, reload keeps the mode, a game to the end ----
+  const s0 = await stats();
+  await page.click('#m-easy');
+  check((await turn()).includes('Your turn') && (await page.textContent('#tray-top')).includes('Computer') &&
+    await page.locator('#tray-top .res:disabled').count() === 3, 'vs Computer: your turn, the top tray is the computer\u2019s and locked');
+  await place(1, S, 4);
+  check((await turn()).includes('thinking') && await moves() === 1, 'after your move: the computer is thinking');
+  await sq(0);
+  check((await toast()).includes('computer is moving') && await moves() === 1, 'a tap during its turn is refused');
+  await page.waitForFunction(() => document.getElementById('board').dataset.moves === '2', null, { timeout: 4000 });
+  check((await turn()).includes('Your turn') && (await saved()).cpu === 'easy', 'the computer replied after a short pause; the save keeps cpu');
+  await page.click('#undo');
+  check(await moves() === 0 && (await turn()).includes('Your turn'), 'undo takes back your move and its reply');
+  await place(1, M, 4);
+  await page.waitForFunction(() => document.getElementById('board').dataset.moves === '2', null, { timeout: 4000 });
+  await page.reload(); await page.waitForSelector('.sq .cup');
+  if (await page.isVisible('#panel')) await page.click('#resume');
+  check((await turn()).includes('Your turn') && await moves() === 2 && (await page.textContent('#tray-top')).includes('Computer'), 'reload: still vs Computer, your turn');
+  for (let k = 0; k < 40 && !(await page.isVisible('#overlay.show')); k++) {
+    const m = await page.evaluate(() => {
+      const g = JSON.parse(localStorage.getItem('og.stacktac.v1'));
+      const st = StackTac.replay(g.moves, { n: g.n });
+      return st.turn === 1 && !st.result ? StackTacAI.pick(st, 'normal') : null;
+    });
+    if (m) { if (m.f < 0) await res(1, m.s); else await sq(m.f); await sq(m.t); }
+    await page.waitForTimeout(900);
+  }
+  await page.waitForSelector('#overlay.show', { timeout: 4000 });
+  s = await stats();
+  check(s && s.sums.cpuEasy === 1 && s.sums.p1 === s0.sums.p1 && s.sums.p2 === s0.sums.p2 && /You win|Computer wins|Draw/.test(await page.textContent('#ov-title')),
+    'a game vs Computer ends and counts as cpuEasy, not as Player 1 / 2 wins');
+  await page.click('#ov-close');
+  await page.click('#m-two');
+  check((await turn()).includes('Player 1\u2019s turn') && !(await saved()).cpu, 'back to 2 players');
+
   // ---- no external requests ----
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`) && !u.startsWith('data:'));
   check(external.length === 0, 'no external network requests' + (external.length ? ': ' + external : ''));

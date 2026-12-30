@@ -4,7 +4,7 @@ A small turn-based strategy game: grow cities, explore a fogged map, take the ot
 
 Folder `games/kingdoms/`, menu group **Two players**. Back to the [main README](../../README.md).
 
-Played by two people on one phone. The shared two-player look is in the [main README](../../README.md#two-player-games-one-look).
+Played by two people on one phone, or alone against the computer (Easy or Normal). The shared two-player look is in the [main README](../../README.md#two-player-games-one-look).
 
 ## How to play and rules
 
@@ -33,6 +33,34 @@ or have the higher score after the turn limit (20, 30 by default, 50, or none).
 - **Fog**: you see 2 squares round your units and cities (3 from a mountain).
   Squares seen before stay as last seen (cities, resources), dimmed and hatched;
   units are only shown when in view.
+- **vs Computer** (solo play): New game > Players: 2 players, vs Computer: Easy or
+  vs Computer: Normal (kept in `og.kingdoms.settings` as `cpu`). You are Player 1 and go
+  first; the computer is Player 2. No pass cover between turns: after End turn the
+  computer plays on your screen, one action at a time (420 ms each for what you can
+  see; moves in the fog, techs and rewards at once), the band says "The computer is
+  playing", and input is locked until it hands back. Pause, Exit and a hidden page
+  still bring up the cover; it plays on after it. The save keeps `cpu: 'easy' | 'normal'`;
+  a save without it is a 2-player game as before. Stats: result `win` / `loss` / `end`
+  for you, extras `cpuEasy`, `cpuEasyWin`, `cpuNormal`, `cpuNormalWin`, `turns`,
+  `capital` (your capital wins); not in the Player 1 / 2 wins.
+- **The computer** (`kingdoms-ai.js`, pure, seeded): `KingdomsAI.next(st, level, rnd, ctx)`
+  returns one legal action, `apply` plays it with the rules. It reads only what its
+  player sees: enemy units in view, cities from its memory, terrain on squares it has
+  seen; it may guess the enemy capital from the public rule that capitals are
+  point-symmetric. Each step in order: a level-up reward, Capture, the best attack,
+  moves towards villages / enemy cities / unexplored land / its threatened cities, then
+  gather, research, train, End turn (at most 80 steps a turn). Easy makes more random
+  moves (10% of steps), forgets more units (12%), attacks only when clearly good and
+  keeps fewer units; Normal rarely slips (3% / 5%), guesses the capital, pushes from
+  turn 12. Tuned against a human-like bot (`tools/kingdoms-human-bot.js`: 15% random
+  actions, 15% forgotten units, no capital guess), Small map, 30 turns, 2 x 200 games
+  (`node tools/kingdoms-ai-sim.js 200 --level easy`, `--seed 5000`):
+
+  | Level | Games | Bot wins | Losses | Draws | Avg turns |
+  |---|---|---|---|---|---|
+  | Easy | 400 | 70.0% | 30.0% | 0% | 28.9 |
+  | Normal | 400 | 42.0% | 57.5% | 0.5% | 28.7 |
+
 - **Pass and play**: End turn puts up the cover ("Pass the phone to Player 2",
   hold or tap twice). The map, panels and canvas are removed from the page
   under it. It also comes up on Pause (P), Exit and when the page is hidden;
@@ -70,7 +98,7 @@ or have the higher score after the turn limit (20, 30 by default, 50, or none).
 ## Files
 
 ```
-games/kingdoms/         index.html, kingdoms.css, kingdoms.js (rules, map generator), art.js (Rough.js sketches), kingdoms-ui.js (canvas map, panels, cover)
+games/kingdoms/         index.html, kingdoms.css, kingdoms.js (rules, map generator), art.js (Rough.js sketches), kingdoms-ai.js (the computer player), kingdoms-ui.js, kingdoms-ui-play.js, kingdoms-ui-end.js (canvas map, panels, cover, the computer's turn)
 ```
 
 ## Tests
@@ -78,6 +106,8 @@ games/kingdoms/         index.html, kingdoms.css, kingdoms.js (rules, map genera
 Run from the repo root.
 
 ```sh
+node --test tests/logic-kingdoms-ai.test.js   # the computer: legal moves, games end (20 seeds a size), no fog cheating, save with cpu
+node tools/kingdoms-ai-sim.js 200 --level easy   # human-like bot vs the computer (dev only)
 node --test tests/logic-kingdoms.test.js   # Map Rivals: map generator same + fair for 200 seeds per size, codes, movement + tech gates, combat + strike back, capture, techs, growth + rewards, turns + score, fog, save/load
 # Map Rivals: new game + code, pan/zoom/mini-map, move + undo, research, gather + reward, train, capture, attack preview, cover, Exit, a game to a capital win, stats, 14 x 14 frame time, 320 px, offline:
 NODE_PATH=/path/to/node_modules node tests/e2e-kingdoms.js /tmp/kingdoms-out /tmp/kingdoms-shots

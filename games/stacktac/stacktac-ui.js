@@ -3,6 +3,9 @@
 // page is hidden). Saved after every move (og.stacktac.v1, the move list) and reopened paused.
 // View: fixed, "Rotate each turn" (board and trays turn for the player to move) or
 // "Face-to-face" (the top player's words drawn upside down). 4 x 4 is a variant.
+// Who plays (v1.294.0): 2 players, or vs Computer Easy / Normal (stacktac-ai.js). Vs computer you are
+// Player 1 at the bottom and move first; the computer is Player 2 and moves after a short pause.
+// Undo then takes back your last move and its reply. The mode is in the settings and in the save (cpu).
 (function () {
   'use strict';
   var KEY = 'og.stacktac.v1', SET_KEY = 'og.stacktac.settings';
@@ -12,23 +15,27 @@
   var turnEl = $('turn'), turnBot = $('turn-bot'), trayTop = $('tray-top'), trayBot = $('tray-bot');
   var pauseBtn = $('pause'), undoBtn = $('undo'), resignBtn = $('resign'), newBtn = $('new');
   var rotBtn = $('rotate'), ftfBtn = $('ftf'), bigBtn = $('big'), ov = $('overlay');
-  var NAME = { 1: 'Player 1', 2: 'Player 2' };
+  var NAME2 = { 1: 'Player 1', 2: 'Player 2' }, NAMEC = { 1: 'You', 2: 'Computer' }, NAME = NAME2;
+  var CPU_MS = 650, cpuT = 0;
   var SIZE = T.SIZE;
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
 
   var st, sel = null, paused = false, rec = false, focusView = 4, cells = [];
-  var set = { rotate: false, ftf: false, big: false };
+  var set = { rotate: false, ftf: false, big: false, cpu: '' };
   try {
     var s0 = JSON.parse(localStorage.getItem(SET_KEY));
-    if (s0) { set.rotate = !!s0.rotate; set.big = !!s0.big; }
+    if (s0) { set.rotate = !!s0.rotate; set.big = !!s0.big; set.cpu = cpuLevel(s0.cpu); }
   } catch (e) { s0 = null; }
   // Face-to-face is ON until the player saves another choice.
   set.ftf = FaceToFace.initial(s0);
 
+  function cpuLevel(x) { return x === 'easy' || x === 'normal' ? x : ''; }
+  function cpuOn() { return !!set.cpu; }
+  function cpuTurn() { return cpuOn() && !st.result && st.turn === 2; }
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ n: st.n, moves: T.encode(st), result: st.result, paused: paused, rec: rec }));
+      localStorage.setItem(KEY, JSON.stringify({ n: st.n, moves: T.encode(st), result: st.result, paused: paused, rec: rec, cpu: set.cpu }));
     } catch (e) { /* storage full or blocked */ }
   }
   function load() {
@@ -39,6 +46,7 @@
       if (st.moves.length !== g.moves.length) return false;  // corrupt: start fresh
       if (!st.result && g.result && g.result.reason === 'resign') st.result = g.result;  // not in the move list
       rec = !!g.rec;
+      set.cpu = cpuLevel(g.cpu);  // an old save (no cpu) is a 2-player game
       paused = !st.result && st.moves.length > 0;  // a game in progress opens paused
       return true;
     } catch (e) { return false; }
@@ -73,19 +81,24 @@
       cells.push(b);
     }
   }
-  function flipped() { return set.rotate && st.turn === 2 && !st.result; }
+  function flipped() { return set.rotate && !cpuOn() && st.turn === 2 && !st.result; }
+  function ftfOn() { return set.ftf && !cpuOn(); }
   function view(i) { return flipped() ? st.n * st.n - 1 - i : i; }
   function where(i) { return 'abcd'[i % st.n] + (st.n - Math.floor(i / st.n)); }
-  function cupName(x) { return NAME[x.p] + ' ' + SIZE[x.s]; }
+  function cupName(x) { return cpuOn() ? (x.p === 1 ? 'your ' : 'computer ') + SIZE[x.s] : NAME[x.p] + ' ' + SIZE[x.s]; }
+  function poss(p) { return cpuOn() ? (p === 1 ? 'your' : 'the computer\u2019s') : NAME[p] + '\u2019s'; }
   function selTargets() { return sel ? T.targets(st, sel.f, sel.s) : []; }
 
   function render() {
-    var over = !!st.result, n = st.n, tg = selTargets(), fl = flipped();
+    var over = !!st.result, n = st.n, tg = selTargets(), fl = flipped(), ftf = ftfOn();
+    NAME = cpuOn() ? NAMEC : NAME2;
     var last = st.moves[st.moves.length - 1], win = over && st.result.line ? st.result.line : [];
-    main.classList.toggle('ftf', set.ftf);
-    FaceToFace.apply(set.ftf);
+    main.classList.toggle('ftf', ftf);
+    FaceToFace.apply(ftf);
     main.classList.toggle('flipped', fl);
-    band.classList.toggle('ftf', set.ftf);
+    main.classList.toggle('cpu', cpuOn());
+    main.classList.toggle('cpu-turn', cpuTurn());
+    band.classList.toggle('ftf', ftf);
     boardEl.dataset.flipped = fl ? '1' : '0';
     cells.forEach(function (el, idx) {
       var v = view(idx), stack = st.board[idx], tp = stack[stack.length - 1], t = tg.indexOf(idx) >= 0;
@@ -106,22 +119,24 @@
 
     var line = turnLine();
     var who = over ? (st.result.winner || 0) : st.turn;
-    band.className = 'band p' + who + (set.ftf ? ' ftf' : '');
+    band.className = 'band p' + who + (ftf ? ' ftf' : '');
     turnEl.innerHTML = line;
     turnBot.className = 'turn bot-turn p' + who;
     turnBot.innerHTML = line;
 
     var started = st.moves.length > 0;
-    undoBtn.disabled = paused || !started;
-    resignBtn.disabled = paused || over || !started;
+    undoBtn.disabled = paused || !started || (cpuOn() && !st.moves.some(function (m) { return m.p === 1; }));
+    resignBtn.disabled = paused || over || !started || cpuTurn();
     pauseBtn.disabled = over || !started;
     pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
     pauseBtn.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
     pauseBtn.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
     panel.hidden = !paused;
-    if (paused) pnText.textContent = 'Move ' + (st.moves.length + 1) + '. ' + NAME[st.turn] + ' to play.';
-    rotBtn.setAttribute('aria-pressed', set.rotate ? 'true' : 'false');
-    ftfBtn.setAttribute('aria-pressed', set.ftf ? 'true' : 'false');
+    if (paused) pnText.textContent = 'Move ' + (st.moves.length + 1) + '. ' + (cpuOn() ? (st.turn === 1 ? 'Your move.' : 'The computer to play.') : NAME[st.turn] + ' to play.');
+    rotBtn.setAttribute('aria-pressed', set.rotate && !cpuOn() ? 'true' : 'false');
+    ftfBtn.setAttribute('aria-pressed', ftf ? 'true' : 'false');
+    rotBtn.disabled = ftfBtn.disabled = cpuOn();
+    modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === (set.cpu || 'two') ? 'true' : 'false'); });
     bigBtn.setAttribute('aria-pressed', set.big ? 'true' : 'false');
     boardEl.dataset.moves = String(st.moves.length);
   }
@@ -138,7 +153,7 @@
       var c = st.reserve[p][s], b = document.createElement('button');
       b.type = 'button'; b.className = 'res' + (sel && sel.f < 0 && sel.s === s && st.turn === p ? ' sel' : '');
       b.dataset.p = String(p); b.dataset.s = String(s);
-      b.disabled = !c || paused || !!st.result;
+      b.disabled = !c || paused || !!st.result || (cpuOn() && p === 2);
       b.innerHTML = cup(p, s) + '<span class="cnt">×' + c + '</span>';
       b.setAttribute('aria-label', NAME[p] + ' ' + SIZE[s] + ', ' + c + ' left' + (b.className.indexOf('sel') > 0 ? ', selected' : ''));
       b.setAttribute('aria-pressed', b.className.indexOf('sel') > 0 ? 'true' : 'false');
@@ -149,14 +164,19 @@
     var r = st.result;
     if (r) {
       if (!r.winner) return '<span class="txt">Draw</span> <span class="over">' + reason(r) + '</span>';
-      return marker(r.winner) + '<span class="txt">' + NAME[r.winner] + ' wins</span> <span class="over">' + reason(r) + '</span>';
+      return marker(r.winner) + '<span class="txt">' + winText(r.winner) + '</span> <span class="over">' + reason(r) + '</span>';
     }
-    return marker(st.turn) + '<span class="txt">' + NAME[st.turn] + '\u2019s turn</span>';
+    return marker(st.turn) + '<span class="txt">' + turnText(st.turn) + '</span>';
+  }
+  function winText(p) { return cpuOn() && p === 1 ? 'You win' : NAME[p] + ' wins'; }
+  function turnText(p) {
+    if (cpuOn()) return p === 1 ? 'Your turn' : 'Computer is thinking\u2026';
+    return NAME[p] + '\u2019s turn';
   }
   function reason(r) {
     var loser = r.winner ? NAME[T.other(r.winner)] : '';
     return { line: (st.n === 4 ? 'Four' : 'Three') + ' in a row.', reveal: loser + ' lifted a cup and showed the row.',
-      both: 'A lift showed ' + NAME[r.winner] + '\u2019s row.', resign: loser + ' resigned.',
+      both: 'A lift showed ' + poss(r.winner) + ' row.', resign: loser + ' resigned.',
       repetition: 'Same position 3 times.', stuck: NAME[st.turn] + ' cannot move.' }[r.reason] || '';
   }
 
@@ -166,13 +186,15 @@
 
   function pickReserve(p, s) {
     if (paused || st.result) return;
-    if (p !== st.turn) { toast(NAME[st.turn] + '\u2019s turn.'); return; }
+    if (cpuTurn()) { toast('The computer is moving.'); return; }
+    if (p !== st.turn) { toast(turnText(st.turn) + '.'); return; }
     sel = sel && sel.f < 0 && sel.s === s ? null : { f: -1, s: s };
     if (sel && !selTargets().length) toast('No square for a ' + SIZE[s] + ' cup.');
     render();
   }
   function tap(idx) {
     if (paused || st.result) return;
+    if (cpuTurn()) { toast('The computer is moving.'); return; }
     var tp = T.top(st, idx);
     if (sel && selTargets().indexOf(idx) >= 0) { play(sel.f, idx, sel.s); return; }
     if (tp && tp.p === st.turn) {
@@ -181,7 +203,7 @@
     } else if (sel) {
       toast(tp && tp.s >= sel.s ? 'A cup can only cover a smaller cup.' : 'Not a legal move.');
       sel = null;
-    } else if (tp) toast('That is ' + NAME[tp.p] + '\u2019s cup.');
+    } else if (tp) toast('That is ' + poss(tp.p) + ' cup.');
     else toast('Pick a cup first.');
     render();
   }
@@ -194,7 +216,20 @@
     render();
     var banner = effects(m);
     if (st.result) finish(banner ? 1300 : 0);
+    else cpuLater();
   }
+  // The computer's move, after a short pause so the player can follow it.
+  function cpuLater() {
+    stopCpu();
+    if (!cpuTurn() || paused) return;
+    cpuT = setTimeout(function () {
+      cpuT = 0;
+      if (!cpuTurn() || paused) return;
+      var m = StackTacAI.pick(st, set.cpu);
+      if (m) play(m.f, m.t, m.s);
+    }, CPU_MS);
+  }
+  function stopCpu() { if (cpuT) { clearTimeout(cpuT); cpuT = 0; } }
   // Effects only, after the move is drawn: a pop where the cup lands, a puff when it covers one,
   // the row swept and a banner on a win. js/fx.js honours the Effects switch and reduced motion.
   function effects(m) {
@@ -208,7 +243,7 @@
       FX.sweep(r.line.map(function (i) { return cells[i]; }),
         getComputedStyle(document.documentElement).getPropertyValue(r.winner === 1 ? '--accent-soft' : '--card-2'));
       FX.vibrate(30);
-      return !!FaceToFace.badge(boardEl, NAME[r.winner] + ' wins', { place: 'over', ms: 1100 });
+      return !!FaceToFace.badge(boardEl, winText(r.winner), { place: 'over', ms: 1100 });
     }
     return false;
   }
@@ -216,20 +251,29 @@
     var r = st.result;
     if (!rec) {
       rec = true;
-      Stats.record('stacktac', { result: 'end', score: st.moves.length, level: st.n === 4 ? 'big' : 'all', extra: {
-        p1: r.winner === 1 ? 1 : 0, p2: r.winner === 2 ? 1 : 0, draws: r.winner ? 0 : 1 } });
+      if (cpuOn()) {
+        // Vs computer: its own counts (cpuEasy, cpuEasyWin, ...), not Player 1 / 2 wins.
+        var ex = { draws: r.winner ? 0 : 1 }, k = set.cpu === 'easy' ? 'cpuEasy' : 'cpuNormal';
+        ex[k] = 1; ex[k + 'Win'] = r.winner === 1 ? 1 : 0;
+        Stats.record('stacktac', { result: r.winner === 1 ? 'win' : r.winner === 2 ? 'loss' : 'end', score: st.moves.length,
+          level: st.n === 4 ? 'big' : 'all', extra: ex });
+      } else {
+        Stats.record('stacktac', { result: 'end', score: st.moves.length, level: st.n === 4 ? 'big' : 'all', extra: {
+          p1: r.winner === 1 ? 1 : 0, p2: r.winner === 2 ? 1 : 0, draws: r.winner ? 0 : 1 } });
+      }
     }
     save();
     render();
     var title = $('ov-title');
     title.className = r.winner ? 'p' + r.winner : '';
-    title.innerHTML = r.winner ? marker(r.winner) + ' ' + NAME[r.winner] + ' wins' : 'Draw';
+    title.innerHTML = r.winner ? marker(r.winner) + ' ' + winText(r.winner) : 'Draw';
     $('ov-text').textContent = reason(r) + ' ' + st.moves.length + ' moves.';
     FaceToFace.dialog(ov);
     var show = function () { if (st.result !== r) return; ov.classList.add('show'); $('ov-new').focus(); };
     if (wait) setTimeout(show, wait); else show();
   }
   function newGame() {
+    stopCpu();
     st = T.create({ n: set.big ? 4 : 3 }); sel = null; paused = false; rec = false;
     focusView = Math.floor(st.n * st.n / 2);
     ov.classList.remove('show');
@@ -240,7 +284,9 @@
     if (v && !inProgress()) return;
     if (v === paused) return;
     paused = v; sel = null;
+    if (paused) stopCpu();
     save(); render();
+    if (!paused) cpuLater();
     if (!quiet) (paused ? $('resume') : pauseBtn).focus({ preventScroll: true });
   }
 
@@ -290,7 +336,10 @@
     });
   });
   undoBtn.addEventListener('click', function () {
+    stopCpu();
     if (!T.undo(st)) return;
+    // Vs computer: back to your own turn (your last move and the computer's reply).
+    while (cpuOn() && st.turn === 2 && st.moves.length) T.undo(st);
     sel = null;
     if (!st.result) { ov.classList.remove('show'); }
     save(); render();
@@ -301,7 +350,7 @@
   });
   resignBtn.addEventListener('click', function () {
     var a = NAME[st.turn], b = NAME[T.other(st.turn)];
-    if (!window.confirm(a + ': resign this game? ' + b + ' wins.')) return;
+    if (!window.confirm(cpuOn() ? 'Resign this game? The computer wins.' : a + ': resign this game? ' + b + ' wins.')) return;
     T.resign(st, st.turn); finish();
   });
   pauseBtn.addEventListener('click', function () { setPaused(!paused); });
@@ -314,6 +363,16 @@
     var want = !set.big;
     if (inProgress() && !window.confirm('Start a new game on the ' + (want ? '4 x 4' : '3 x 3') + ' board? This game will be lost.')) return;
     set.big = want; saveSet(); newGame();
+  });
+  // Who plays: a new game in that mode (asks first when a game is on).
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var want = cpuLevel(b.dataset.mode);
+      if (want === set.cpu && !st.result) return;
+      if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
+      set.cpu = want; saveSet(); newGame();
+    });
   });
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
   document.addEventListener('keydown', function (e) {
@@ -339,4 +398,5 @@
   build();
   render();
   if (st.result && !rec) finish();
+  else cpuLater();
 })();

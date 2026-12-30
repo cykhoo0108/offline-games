@@ -475,6 +475,80 @@ async function serve(dir) {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: null });
   console.log('screenshots in ' + SHOTS);
 
+  // ---- vs Computer (solo play): no cover, the computer plays its turn on screen, input locked ----
+  {
+    await page.goto(BASE);
+    await page.evaluate((k) => { localStorage.removeItem(k); localStorage.removeItem('og.kingdoms.settings'); }, KEY);
+    await page.goto(GAME);
+    await page.waitForSelector('#chooser');
+    check(await page.isChecked('#m-2'), 'New game: 2 players is the default mode');
+    await page.click('label:has(#m-easy)');
+    check((await page.textContent('#start')).includes('you go first'), 'vs Computer: the Start button says you go first');
+    await page.fill('#code', 'Y11-01234');
+    await page.click('#start');
+    await page.waitForSelector('#map');
+    let c = await save();
+    const set = await page.evaluate(() => JSON.parse(localStorage.getItem('og.kingdoms.settings')));
+    check(c.cpu === 'easy' && set.cpu === 'easy', 'vs Computer Easy: the save and the settings keep the mode');
+    check((await page.textContent('#band-text')).includes('Your turn'), 'vs Computer: band says Your turn');
+    const hu = unitOf(c, 0)[0], hto = +Object.keys(K.reach(c, hu))[0];
+    await tap(hu.at); await tap(hto);
+    check(K.unitById(await save(), hu.id).at === hto, 'vs Computer: your Spear moves');
+    await page.click('#end');
+    await page.waitForTimeout(60);
+    const mid = await page.evaluate(() => ({ cover: !document.getElementById('cover').hidden, busy: TKView.busy(), map: !!document.getElementById('map'),
+      band: document.getElementById('band-text').textContent, end: document.getElementById('end').disabled,
+      techs: document.getElementById('techs-btn').disabled, lower: [...document.querySelectorAll('.lower .btn')].every((b) => b.disabled) }));
+    check(!mid.cover && mid.map, 'vs Computer: End turn puts up no cover, the map stays');
+    check(mid.busy && /computer is playing/i.test(mid.band), 'vs Computer: the band says the computer is playing');
+    check(mid.end && mid.techs && mid.lower, 'vs Computer: input is locked during its turn (End turn, Techs, Resign, New game)');
+    const before = await save();
+    if (before.turn === 1) {
+      const pt = await page.evaluate((i) => TKView.point(i), hu.id && K.unitById(before, hu.id).at);
+      await page.mouse.click(pt.x, pt.y);
+      const t2 = await panel(), still = await page.evaluate(() => TKView.busy());
+      if (still) check(!t2.includes('Your Spear'), 'vs Computer: a tap on the map during its turn does nothing');
+    }
+    await page.waitForFunction(() => !TKView.busy() && TKView.screen() === 'play', null, { timeout: 30000 });
+    c = await save();
+    check(c.turn === 0 && c.round === 2 && !(await covered()), `vs Computer: the computer played and handed back with no cover (turn ${c.round})`);
+    check((await page.textContent('#band-text')).includes('Your turn') && !(await page.isDisabled('#end')), 'vs Computer: Your turn again, input open');
+    check(c.players[1].techs.length + unitOf(c, 1).length + c.cities.filter((x) => x.owner === 1).length > 2 || unitOf(c, 1).some((u) => u.moved), 'vs Computer: the computer did something in its turn');
+    await page.reload();
+    await reveal();
+    c = await save();
+    check(c.cpu === 'easy' && (await page.textContent('#band-text')).includes('Your turn'), 'reload mid-game: still vs Computer, your turn');
+    // reload in the computer's turn: after the cover it plays on and hands back
+    await page.click('#end');
+    await page.waitForTimeout(30);
+    await page.reload();
+    check(await covered() && (await page.textContent('#rv-label')) === 'Show the map', 'reload in the computer\u2019s turn: the cover (Show the map)');
+    await page.click('#reveal'); await page.click('#reveal');
+    await page.waitForFunction(() => !TKView.busy() && TKView.screen() === 'play' && document.getElementById('band-text').textContent.includes('Your turn'), null, { timeout: 30000 });
+    c = await save();
+    check(c.turn === 0 && c.round === 3, 'after the cover the computer finished its turn: your turn 3');
+    // resign: a loss vs Easy, counted apart from the Player 1 / 2 wins
+    const st0 = await page.evaluate(() => (JSON.parse(localStorage.getItem('og.stats.v1')).games.kingdoms || {}).sums || {});
+    await page.click('[data-act="resign"]');
+    await page.waitForSelector('#win');
+    check((await page.textContent('#win')).includes('Computer wins'), 'resign vs Computer: Computer wins');
+    const st1 = await page.evaluate(() => JSON.parse(localStorage.getItem('og.stats.v1')).games.kingdoms.sums);
+    check(st1.cpuEasy === (st0.cpuEasy || 0) + 1 && (st1.cpuEasyWin || 0) === (st0.cpuEasyWin || 0) && st1.p1 === st0.p1 && st1.p2 === st0.p2,
+      'stats: a vs Computer Easy game recorded, Player 1 / 2 wins unchanged');
+    // 2 players still passes the phone
+    await page.click('#again');
+    await page.waitForSelector('#chooser');
+    check(await page.isChecked('#m-easy'), 'New game remembers vs Computer: Easy');
+    await page.click('label:has(#m-2)');
+    await page.click('#start');
+    await page.waitForSelector('#map');
+    check((await save()).cpu == null, '2 players: no cpu field in the save');
+    await endTurn();
+    check((await page.textContent('#cv-title')) === 'Pass the phone to Player 2', '2 players: End turn still shows the pass cover');
+    await page.goto(BASE);
+    await page.evaluate((k) => { localStorage.removeItem(k); localStorage.removeItem('og.kingdoms.settings'); }, KEY);
+  }
+
   // ---- 320 px ----
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(BASE);

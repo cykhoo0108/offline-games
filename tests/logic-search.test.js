@@ -54,7 +54,7 @@ test('search: our name and own words rank above alias hits', () => {
   assert.deepEqual(ids('chess').slice(0, 3), ['chess', 'animalchess', 'xiangqi']);
 });
 
-test('search: an exact alias ranks above a match inside one of our names (v1.295.0)', () => {
+test('search: an exact alias ranks above a match inside one of our names (v1.296.0)', () => {
   const s = (id, q) => Menu.score(by(id), q);
   for (const q of ['ToS', 'tos', 'Tower of Saviour']) {
     assert.ok(s('pipswirl', q) > s('futoshiki', q), `${q}: the alias beats tos inside Futoshiki`);

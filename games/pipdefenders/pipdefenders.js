@@ -20,15 +20,15 @@
 
   // ---- new game -------------------------------------------------------------------------------
   function newGame(opt) {
-    var h = H[opt.hero], vl = V[opt.villain], exp = opt.mode === 'exp';
-    if (!h || !vl) throw new Error('unknown hero or villain');
+    var h = H[opt.hero], vl = V[opt.villain], exp = opt.mode === 'exp', quick = opt.mode === 'quick', q = quick && C.QUICK.hero[opt.hero];
+    if (!h || !vl || quick && !q) throw new Error('unknown hero or villain');
     var S = {
-      v: 1, hero: opt.hero, villain: opt.villain, mode: exp ? 'exp' : 'std', seed: opt.seed >>> 0, rng: opt.seed | 0,
+      v: 1, hero: opt.hero, villain: opt.villain, mode: exp ? 'exp' : quick ? 'quick' : 'std', seed: opt.seed >>> 0, rng: opt.seed | 0,
       round: 1, phase: 'player', over: null, uid: 1,
       id: { side: 'ae', hp: h.hp, max: h.hp, ex: false, flipped: false, tough: 0, power: false, dent: false, blockUp: 0, noRest: false, stun: false, blocked: false },
       deck: [], hand: [], discard: [], play: [],
-      vil: { stages: exp ? [1, 2] : [0, 1], at: 0, hp: 0, max: 0, tough: 0, att: [] },
-      main: { mess: vl.main.start, max: vl.main.max, accel: vl.main.accel, extra: 0 },
+      vil: { stages: exp ? [1, 2] : quick ? [0] : [0, 1], at: 0, hp: 0, max: 0, tough: 0, att: [] },
+      main: { mess: vl.main.start, max: vl.main.max - (quick ? q.less : 0), accel: vl.main.accel + (quick ? C.QUICK.accel : 0), extra: 0 },
       sides: [], minions: [], edeck: [], edisc: [], removed: [],
       vq: [], pend: null, peek: null, extraDeal: 0, rivalIn: false, hist: [], log: [], stat: { dmg: 0, tidy: 0, cards: 0 }
     };
@@ -44,7 +44,7 @@
   function stageDef(S) { return V[S.villain].stages[S.vil.stages[S.vil.at]]; }
   function startStage(S, at, first) {
     var st = V[S.villain].stages[S.vil.stages[at]];
-    S.vil.at = at; S.vil.hp = S.vil.max = st.hp; S.vil.tough = 0;
+    S.vil.at = at; S.vil.hp = S.vil.max = S.mode === 'quick' ? Math.round(st.hp * C.QUICK.hero[S.hero].hp) : st.hp; S.vil.tough = 0;
     if (!first) log(S, st.nm + ' comes in.');
     if (st.on === 'stomp') allies(S).forEach(function (a) { hurtAlly(S, a, 2); });
     if (st.on === 'tough') S.vil.tough = 1;

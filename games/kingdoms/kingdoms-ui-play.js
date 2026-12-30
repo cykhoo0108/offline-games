@@ -3,7 +3,7 @@
   'use strict';
   var priv = window.KingdomsUI;   // names shared between the screen parts (CODE-STRUCTURE.md)
   var kg = priv.st;
-  var $ = priv.$, K = priv.K, KEY = priv.KEY, P = priv.P, STAR = priv.STAR, T = priv.T, anchorAt = priv.anchorAt,
+  var $ = priv.$, K = priv.K, KEY = priv.KEY, P = priv.P, Ps = priv.Ps, cpuMode = priv.cpuMode, STAR = priv.STAR, T = priv.T, anchorAt = priv.anchorAt,
       band = priv.band, bandText = priv.bandText, cellAt = priv.cellAt, centerOn = priv.centerOn,
       clampView = priv.clampView, colors = priv.colors, drawMini = priv.drawMini, esc = priv.esc, fxOn = priv.fxOn,
       ic = priv.ic, know = priv.know, mk = priv.mk, moving = priv.moving, nm = priv.nm, pauseBtn = priv.pauseBtn,
@@ -13,9 +13,10 @@
   function finish() { return priv.finish.apply(this, arguments); }   // in a later part
   function record() { return priv.record.apply(this, arguments); }   // in a later part
   function showCover() { return priv.showCover.apply(this, arguments); }   // in a later part
+  function cpuTurn() { return priv.cpuTurn.apply(this, arguments); }   // in a later part
   function showOver() { return priv.showOver.apply(this, arguments); }   // in a later part
   priv.after = after; priv.closeTechs = closeTechs; priv.keepInView = keepInView; priv.selUnit = selUnit;
-  priv.showNew = showNew; priv.startTurn = startTurn;
+  priv.showNew = showNew; priv.startTurn = startTurn; priv.setBand = setBand; priv.refreshVis = refreshVis; priv.say = say;
   // ---------- input on the map: tap, drag to pan, pinch / wheel to zoom, double tap to centre ----------
   var ptrs = {}, drag = null, pinch = null, lastTap = { t: 0, i: -1 };
   function bindMap() {
@@ -98,7 +99,7 @@
   function selUnit() { return kg.sel && kg.sel.kind === 'unit' ? K.unitById(kg.st, kg.sel.id) : null; }
   function mine() { return kg.screen === 'play' && kg.st.turn === kg.viewer && kg.st.phase === 'play'; }
   function tap(i) {
-    if (kg.screen !== 'play') return;
+    if (kg.screen !== 'play' || kg.busy) return;      // busy: the computer's turn
     kg.note = '';
     var kn = know(i);
     if (!kn) { kg.sel = { kind: 'tile', at: i }; kg.aim = -1; after(); return; }
@@ -136,7 +137,7 @@
     var d = K.unitAt(kg.st, at), name = d ? K.stats(kg.st, d).name : '', r = K.attack(kg.st, u.id, at);
     if (!r.ok) return;
     kg.undoSnap = null; kg.aim = -1;
-    kg.note = r.killed ? 'Defeated ' + P(1 - kg.viewer) + '\u2019s ' + name + ' at ' + nm(at) + '.'
+    kg.note = r.killed ? 'Defeated ' + Ps(1 - kg.viewer) + ' ' + name + ' at ' + nm(at) + '.'
       : 'Hit ' + name + ' at ' + nm(at) + ': \u2212' + r.hit + (r.back ? '. It struck back: \u2212' + r.back : '') + '.' + (r.died ? ' Your unit was lost.' : '');
     kg.noteCls = 'hit';
     if (r.died) kg.sel = null;
@@ -153,7 +154,7 @@
     var at = u.at, r = K.capture(kg.st, u.id);
     if (!r.ok) return;
     kg.undoSnap = null;
-    kg.note = r.village ? r.city.name + ' is your city now.' : 'You took ' + r.city.name + (r.city.cap ? ', ' + P(r.from) + '\u2019s capital!' : '.');
+    kg.note = r.village ? r.city.name + ' is your city now.' : 'You took ' + r.city.name + (r.city.cap ? ', ' + Ps(r.from, true) + ' capital!' : '.');
     kg.noteCls = 'good';
     kg.sel = { kind: 'tile', at: at };
     refreshVis(); save();
@@ -218,6 +219,7 @@
     kg.undoSnap = null; kg.sel = null; kg.aim = -1; kg.cur = -1;
     if (r.over) { finish(); save(); showOver(true); return; }
     save();
+    if (kg.st.cpu) { cpuTurn(); return; }           // vs Computer: no cover, it plays on this screen
     showCover(kg.st.turn, 'pass', P(p) + ' ended turn ' + round + '.');
   }
   function refreshVis() { kg.ver++; kg.vis = kg.viewer >= 0 ? K.visible(kg.st, kg.viewer) : null; }
@@ -228,10 +230,10 @@
     var kn = know(i), t = nm(i) + ': ';
     if (!kn) return t + 'not explored.';
     t += K.TERRAIN[kg.st.t[i]];
-    if (kn.c) t += ', ' + (kn.c.o < 0 ? 'a village' : P(kn.c.o) + '\u2019s city, level ' + kn.c.l);
+    if (kn.c) t += ', ' + (kn.c.o < 0 ? 'a village' : Ps(kn.c.o, true) + ' city, level ' + kn.c.l);
     if (kn.r) t += ', ' + K.RES[kn.r].name.toLowerCase();
     var u = kg.vis && kg.vis[i] ? K.unitAt(kg.st, i) : kg.viewer < 0 ? K.unitAt(kg.st, i) : null;
-    if (u) t += ', ' + P(u.p) + '\u2019s ' + K.stats(kg.st, u).name + ' (' + u.hp + ' health)';
+    if (u) t += ', ' + Ps(u.p, true) + ' ' + K.stats(kg.st, u).name + ' (' + u.hp + ' health)';
     return t + (kn.live ? '.' : ' (last seen).');
   }
   function btn(act, label, opts) {
@@ -251,12 +253,12 @@
         rw.map(function (r) { return '<button class="btn reward" type="button" data-act="reward" data-v="' + r.id + '"' + (r.ok ? '' : ' disabled') + '><b>' + lab[r.id][0] + '</b><span>' + (r.ok ? lab[r.id][1] : r.id === 'wall' ? 'Already built.' : 'No free square.') + '</span></button>'; }).join('') + '</div>';
     } else if (u) {
       var s = K.stats(kg.st, u), own = u.p === kg.viewer, f = kg.aim >= 0 ? K.unitAt(kg.st, kg.aim) : null;
-      h = '<div class="pn-head">' + mk(u.p) + '<b>' + (own ? 'Your ' : P(u.p) + '\u2019s ') + s.name + (s.boat ? ' (' + K.UNITS[u.type].name + ')' : '') + '</b>' +
+      h = '<div class="pn-head">' + mk(u.p) + '<b>' + (own ? 'Your ' : Ps(u.p) + ' ') + s.name + (s.boat ? ' (' + K.UNITS[u.type].name + ')' : '') + '</b>' +
         '<span class="hp">' + u.hp + ' / ' + s.hp + ' health</span></div><p class="pn-sub">' + statLine(s) + '</p>';
       if (own && my) {
         if (f) {
           var fc = K.forecast(kg.st, u, f), fs = K.stats(kg.st, f);
-          h += '<p class="pn-fight">Attack ' + P(f.p) + '\u2019s ' + fs.name + ' at ' + nm(kg.aim) + ': it takes <b>\u2212' + fc.hit + '</b> (' + (fc.kills ? 'defeated' : (f.hp - fc.hit) + ' left') + ')' +
+          h += '<p class="pn-fight">Attack ' + Ps(f.p) + ' ' + fs.name + ' at ' + nm(kg.aim) + ': it takes <b>\u2212' + fc.hit + '</b> (' + (fc.kills ? 'defeated' : (f.hp - fc.hit) + ' left') + ')' +
             (fc.kills ? '.' : fc.back ? ', yours takes <b>\u2212' + fc.back + '</b> back (' + (fc.dies ? 'lost' : (u.hp - fc.back) + ' left') + ').' : ', no strike back.') + '</p>' +
             '<div class="pn-acts">' + btn('attack', 'Attack', { primary: true }) + btn('cancel', 'Cancel') + '</div>';
         } else {
@@ -378,6 +380,11 @@
     setBand(-1, 'New game');
     pauseBtn.hidden = true;
     stage.innerHTML = '<div class="chooser" id="chooser">' +
+      '<fieldset class="opts"><legend>Players</legend>' +
+        radio('mode', '2', !c.cpu, '2 players', 'Pass one phone between turns.') +
+        radio('mode', 'easy', c.cpu === 'easy', 'vs Computer: Easy', 'A gentle rival. Good for a first game.') +
+        radio('mode', 'normal', c.cpu === 'normal', 'vs Computer: Normal', 'A fair fight.') +
+      '</fieldset>' +
       '<fieldset class="opts"><legend>Map</legend>' +
         radio('size', 'small', c.size === 'small', 'Small, 11 \u00d7 11', '6 to 8 villages. About 20 minutes.') +
         radio('size', 'medium', c.size === 'medium', 'Medium, 14 \u00d7 14', '9 to 12 villages. More to explore.') +
@@ -391,15 +398,18 @@
       '<label class="codein"><span>Map code <span class="muted">(empty = a new random map)</span></span>' +
         '<input id="code" class="btn" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Y11-01234"></label>' +
       '<p class="msg bad" id="code-msg" hidden></p>' +
-      '<button id="start" class="btn primary ready" type="button">Start: Player 1 goes first</button></div>' + record();
-    $('chooser').addEventListener('change', function () { saveSet(pick()); });
+      '<button id="start" class="btn primary ready" type="button">' + startLabel(c.cpu) + '</button></div>' + record();
+    $('chooser').addEventListener('change', function () { var s = pick(); saveSet(s); $('start').textContent = startLabel(s.cpu); });
     $('start').addEventListener('click', start);
     $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
   }
   function pick() {
     var f = $('chooser');
-    return K.config({ size: f.querySelector('input[name=size]:checked').value, limit: +f.querySelector('input[name=limit]:checked').value });
+    var c = K.config({ size: f.querySelector('input[name=size]:checked').value, limit: +f.querySelector('input[name=limit]:checked').value });
+    c.cpu = cpuMode(f.querySelector('input[name=mode]:checked').value);
+    return c;
   }
+  function startLabel(cpu) { return cpu ? 'Start: you go first' : 'Start: Player 1 goes first'; }
   function start() {
     var cfg = pick(), raw = $('code').value.trim(), seed = null;
     if (raw) {
@@ -408,7 +418,8 @@
       cfg.size = pc.n === 14 ? 'medium' : 'small'; seed = pc.seed;
     }
     saveSet(cfg);
-    kg.st = K.create(cfg, seed); kg.rec = false; kg.sel = null; kg.aim = -1; kg.undoSnap = null; kg.note = ''; view.z = 1;
+    kg.st = K.create(cfg, seed); kg.rec = false;
+    if (cfg.cpu) kg.st.cpu = cfg.cpu; kg.sel = null; kg.aim = -1; kg.undoSnap = null; kg.note = ''; view.z = 1;
     save();
     startTurn(0, true);
   }
@@ -416,7 +427,7 @@
   function startTurn(p, fresh, pass) {
     kg.screen = 'play'; kg.viewer = p; kg.sel = null; kg.aim = -1; kg.cur = -1;
     refreshVis();
-    setBand(p, P(p) + '\u2019s turn');
+    setBand(p, Ps(p) + ' turn');
     stage.innerHTML = '<div class="hud" id="hud"></div>' +
       '<div class="mapbox" id="mapbox"><canvas id="map" class="map" tabindex="0" role="application" aria-roledescription="map" ' +
         'aria-label="Map. Arrow keys move a cursor, Enter selects, plus and minus zoom."></canvas>' +
@@ -453,7 +464,7 @@
   }
   stage.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]');
-    if (!b || b.disabled) return;
+    if (!b || b.disabled || kg.busy) return;
     var a = b.dataset.act, v = b.dataset.v;
     if (a === 'research') { if (b.getAttribute('aria-disabled') === 'true') { var t = K.tech(v); say(K.has(kg.st, kg.viewer, v) ? t.name + ' is learned.' : 'Not yet: ' + t.name + ' costs ' + stars(K.techCost(kg.st, kg.viewer, v)) + '.'); return; } doResearch(v); return; }
     if (a === 'close-techs') { closeTechs(); return; }
@@ -474,7 +485,7 @@
   window.addEventListener('resize', function () { if (kg.screen === 'play' || kg.screen === 'over') size(); });
 
   function onResign() {
-    if (!window.confirm(P(kg.viewer) + ': resign this game? ' + P(1 - kg.viewer) + ' wins.')) return;
+    if (!window.confirm(kg.st.cpu ? 'Resign this game? The computer wins.' : P(kg.viewer) + ': resign this game? ' + P(1 - kg.viewer) + ' wins.')) return;
     K.resign(kg.st, kg.viewer); finish(); save(); showOver(true);
   }
   function onNew() {

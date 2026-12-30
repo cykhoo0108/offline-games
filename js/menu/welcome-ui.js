@@ -14,7 +14,7 @@
   var PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
   var TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var K = '#5b3b2c', SW = ' stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
-  // Pip waving (the soft Outlined Cartoon Pip of js/town-art.js, v1.295.0): cream body in a warm-brown line, button eyes
+  // Pip waving (the soft Outlined Cartoon Pip of js/town-art.js, v1.296.0): cream body in a warm-brown line, button eyes
   // with white shines, a small open smile, rosy cheeks, a hand that waves (.wl-hand, CSS).
   var PIP = '<svg class="wl-pip" viewBox="0 0 72 64" aria-hidden="true">' +
     '<ellipse cx="27" cy="56" rx="7" ry="4" fill="#e8a65a"' + SW + '/><ellipse cx="45" cy="56" rx="7" ry="4" fill="#e8a65a"' + SW + '/>' +

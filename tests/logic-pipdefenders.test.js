@@ -185,10 +185,49 @@ test('pipdefenders: save round trip, manual villain steps, and valid()', () => {
 });
 
 test('pipdefenders: the bot finishes every hero x villain x mode (no stuck states)', () => {
-  for (const hero of Object.keys(H)) for (const villain of Object.keys(V)) for (const mode of ['std', 'exp']) {
+  for (const hero of Object.keys(H)) for (const villain of Object.keys(V)) for (const mode of ['std', 'exp', 'quick']) {
     for (let s = 0; s < 4; s++) {
       const r = Bot.playGame({ hero, villain, mode, seed: 50 + s });
       assert.ok(r.S.over, `${hero}/${villain}/${mode}/${s} ended (${r.why})`);
     }
+  }
+});
+
+test('pipdefenders: Quick Duel (DEF-1) is one short stage I; breaking it wins', () => {
+  const Q = PD.Cards.QUICK;
+  for (const hero of Object.keys(H)) for (const villain of Object.keys(V)) {
+    const S = G({ hero, villain, mode: 'quick' }), q = Q.hero[hero];
+    assert.ok(q, hero + ' has Quick Duel numbers');
+    assert.equal(S.mode, 'quick'); assert.deepEqual(S.vil.stages, [0]);
+    assert.equal(S.vil.hp, Math.round(V[villain].stages[0].hp * q.hp)); assert.equal(S.vil.max, S.vil.hp);
+    assert.ok(S.vil.hp < V[villain].stages[0].hp, 'less HP than Standard stage I');
+    assert.equal(S.main.max, V[villain].main.max - q.less); assert.ok(S.main.max > S.main.mess + 2, 'room on the main scheme');
+    assert.equal(S.main.accel, V[villain].main.accel + Q.accel);
+    assert.ok(!S.edeck.includes('rug'), 'no Expert cards in Quick Duel');
+  }
+  const S = G({ mode: 'quick' }); PD.act(S, { t: 'flip' }); S.vil.hp = 1;
+  assert.ok(PD.act(S, { t: 'swing', target: 'v' }).ok);
+  assert.ok(S.over && S.over.win, 'one stage: breaking it wins');
+  assert.equal(JSON.stringify(G({ mode: 'quick' })), JSON.stringify(G({ mode: 'quick' })), 'same seed, same game');
+  assert.ok(PD.valid(JSON.parse(JSON.stringify(G({ mode: 'quick', seed: 3 })))), 'a Quick Duel save loads');
+});
+
+test('pipdefenders: Standard and Expert are unchanged by Quick Duel; old saves load', () => {
+  // Pinned at v1.290.0, before Quick Duel: the bot's result for one seed per hero x mode.
+  const got = [];
+  for (const hero of Object.keys(H)) for (const mode of ['std', 'exp']) {
+    const r = Bot.playGame({ hero, villain: 'dust', mode, seed: 1000 });
+    got.push(hero + '/' + mode + ':' + (r.win ? 'W' : 'L') + r.rounds);
+  }
+  assert.deepEqual(got, ['tin/std:W18', 'tin/exp:W17', 'ninja/std:L3', 'ninja/exp:L13', 'witch/std:W19', 'witch/exp:L19']);
+  const old = JSON.parse(JSON.stringify(G({ hero: 'ninja', villain: 'mildew', mode: 'std', seed: 9 })));
+  assert.ok(PD.valid(old)); assert.ok(PD.act(old, { t: 'end' }).ok); assert.equal(old.vil.stages.length, 2);
+});
+
+test('pipdefenders: Quick Duel bot games are short (about 6 rounds) for every matchup', () => {
+  for (const hero of Object.keys(H)) for (const villain of Object.keys(V)) {
+    let rounds = 0;
+    for (let s = 0; s < 20; s++) rounds += Bot.playGame({ hero, villain, mode: 'quick', seed: 1000 + s * 7919 }).rounds;
+    assert.ok(rounds / 20 >= 4 && rounds / 20 <= 9, `${hero}/${villain} avg ${rounds / 20} rounds`);
   }
 });

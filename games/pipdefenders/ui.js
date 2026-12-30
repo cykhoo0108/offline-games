@@ -8,6 +8,7 @@
   var KEY = PD.KEY, SKEY = 'og.pipdefenders.settings';
   var $ = function (id) { return document.getElementById(id); };
   var S = null, save = { v: 1, run: null, best: {} }, set = { hero: 'tin', villain: 'dust', mode: 'std' };
+  var MODES = { quick: 'Quick Duel', std: 'Standard', exp: 'Expert' };
   var U = { sel: null, pay: [], tgt: null, busy: false, logN: 0, recorded: false }, FAST = false;
   var learnHook = null;   // the guided first turn (learn-ui.js): nothing saved or counted while it runs
   var calm = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
@@ -19,7 +20,7 @@
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* full or blocked: play on */ } }
   function load() {
     var s = read(KEY); if (s && s.v === 1) { save.best = s.best && typeof s.best === 'object' ? s.best : {}; save.run = PD.valid(s.run) ? s.run : null; }
-    var t = read(SKEY); if (t) { if (H[t.hero]) set.hero = t.hero; if (V[t.villain]) set.villain = t.villain; if (t.mode === 'exp' || t.mode === 'std') set.mode = t.mode; }
+    var t = read(SKEY); if (t) { if (H[t.hero]) set.hero = t.hero; if (V[t.villain]) set.villain = t.villain; if (MODES[t.mode]) set.mode = t.mode; }
   }
   function store() { if (learnHook) return; save.run = S && !S.over ? S : null; write(KEY, save); }
 
@@ -62,7 +63,7 @@
     if (r) {
       $('cont-face').setAttribute('data-art', H[r.hero].hero.art); $('cont-face').removeAttribute('data-done');
       $('cont-what').textContent = H[r.hero].nm + ' vs ' + V[r.villain].nm;
-      $('cont-sub').textContent = (r.mode === 'exp' ? 'Expert' : 'Standard') + ' · Round ' + r.round;
+      $('cont-sub').textContent = (MODES[r.mode] || 'Standard') + ' · Round ' + r.round;
     }
     var b = save.best[set.hero + '-' + set.villain + '-' + set.mode];
     $('best').textContent = b ? 'This pick: ' + b.w + (b.w === 1 ? ' win, ' : ' wins, ') + b.l + (b.l === 1 ? ' loss.' : ' losses.') : 'Not played yet with this pick.';
@@ -432,7 +433,7 @@
     closeupHtml(S.vil.stages.map(function (x, i) {
       var st = vl.stages[x];
       return '<div class="big t-vil" style="' + (i !== S.vil.at ? 'opacity:.7' : '') + '"><span class="kind">Villain · stage ' + ['I', 'II', 'III'][x] + '</span><h3>' + st.nm + '</h3><div class="who">' + vl.where + '</div><div class="bigpic" data-art="' + st.art + '"></div>' +
-        '<div class="txt"><div class="stats" style="margin:0 0 4px"><span class="st">HP ' + st.hp + '</span><span class="st">Swing ' + st.atk + '</span><span class="st">Mess ' + st.sch + '</span></div>' + esc(st.txt || 'Beat this stage to reach the next.') + '</div></div>';
+        '<div class="txt"><div class="stats" style="margin:0 0 4px"><span class="st">HP ' + (i === S.vil.at ? S.vil.max : st.hp) + '</span><span class="st">Swing ' + st.atk + '</span><span class="st">Mess ' + st.sch + '</span></div>' + esc(st.txt || 'Beat this stage to reach the next.') + '</div></div>';
     }).join('') + S.vil.att.map(function (a) { return cardHtml(a.c, 'e'); }).join(''));
   }
   function schemeCard() {
@@ -476,7 +477,7 @@
     if (b.hasAttribute('data-mainof')) { var keep = S; S = { villain: b.getAttribute('data-mainof') }; closeupHtml(schemeCard()); S = keep; }
     if (b.hasAttribute('data-stage')) {
       var p = b.getAttribute('data-stage').split(':'), st = V[p[0]].stages[+p[1]];
-      closeupHtml('<div class="big t-vil"><span class="kind">Villain · stage ' + ['I', 'II', 'III'][+p[1]] + '</span><h3>' + st.nm + '</h3><div class="who">' + V[p[0]].where + '</div><div class="bigpic" data-art="' + st.art + '"></div><div class="txt"><div class="stats" style="margin:0 0 4px"><span class="st">HP ' + st.hp + '</span><span class="st">Swing ' + st.atk + '</span><span class="st">Mess ' + st.sch + '</span></div>' + esc(st.txt || (+p[1] === 0 ? 'Standard only.' : '')) + '</div></div>');
+      closeupHtml('<div class="big t-vil"><span class="kind">Villain · stage ' + ['I', 'II', 'III'][+p[1]] + '</span><h3>' + st.nm + '</h3><div class="who">' + V[p[0]].where + '</div><div class="bigpic" data-art="' + st.art + '"></div><div class="txt"><div class="stats" style="margin:0 0 4px"><span class="st">HP ' + st.hp + '</span><span class="st">Swing ' + st.atk + '</span><span class="st">Mess ' + st.sch + '</span></div>' + esc(st.txt || (+p[1] === 0 ? 'Standard and Quick Duel only.' : '')) + '</div></div>');
     }
   });
 

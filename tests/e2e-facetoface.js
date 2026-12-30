@@ -230,8 +230,8 @@ async function serve(dir) {
       `Five Moves: the other player's card opens the big card once, no toast ("${zm.text}")`);
     await page.click('#zm-close');
     check(!(await page.isVisible('#zoom')), 'Five Moves: Close shuts the big card');
-    // A board hint is still a toast: Player 1's piece on Player 2's turn.
-    await page.click(`.sq[data-i="${st.board.findIndex((p) => F.owner(p) === 1)}"]`);
+    // Player 1's pawn on Player 2's turn (a card tap opens the card close-up since FM-1, so it is no hint).
+    await page.click(`.sq[data-i="${at(4, 0)}"]`);
     const tp = await toastPair();
     check(tp.a && tp.a === tp.b && tp.shown && tp.tf.startsWith('matrix(-1'), `Five Moves: the hint toast shows twice ("${tp.b}")`);
     await page.waitForTimeout(2400);

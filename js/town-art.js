@@ -1,8 +1,8 @@
-// Your Pip and its looks (v1.228.0, Linked games Phase 4; v1.295.0 the Outlined Cartoon look, offline-apps-design/
+// Your Pip and its looks (v1.228.0, Linked games Phase 4; v1.296.0 the Outlined Cartoon look, offline-apps-design/
 // new-ideas/art-restyle/pip-town/DESIGN.md; style ideas from MengTo/Skills illustration-outlined-cartoon, MIT, no code or
 // images). Inline SVG strings only, no rules. Pip is 64 x 72: the same round cream body, orange feet and rosy cheeks,
 // now in a soft warm-brown ink line (body 1.9, hats and feet 1.5), with round button eyes and two white shines each, a
-// small open smile, rosy cheeks and white shine slivers (v1.295.0 soft pass, offline-apps-design/new-ideas/art-restyle/
+// small open smile, rosy cheeks and white shine slivers (v1.296.0 soft pass, offline-apps-design/new-ideas/art-restyle/
 // pip-town/PIP-SOFT-REPORT.md: the first pass with white eyes, heavy lids, thick brows and teeth read as scary). Every hat,
 // coat, badge and frame keeps its place. Drawn on the
 // Town page, Home, the Passport, the Collection and game seats (js/pip-seat.js). The Town's buildings and sky (Bold Pop):

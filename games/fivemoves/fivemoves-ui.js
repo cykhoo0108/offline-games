@@ -4,6 +4,9 @@
 // (og.fivemoves.v1: deal code + move list) and reopened paused.
 // View: fixed, "Rotate each turn" (the player to move is always at the bottom) or
 // "Face-to-face" (board fixed, the top player's cards and turn words upside down).
+// Who plays (v1.294.0): 2 players, or vs Computer Easy / Normal (fivemoves-ai.js). Vs computer you are Player 1
+// at the bottom; the deal still says who starts. The computer moves after a short pause, passes when it must,
+// and takes a draw only when it is behind. Undo takes back your last move and its reply. Mode: settings + save (cpu).
 (function () {
   'use strict';
   var KEY = 'og.fivemoves.v1', SET_KEY = 'og.fivemoves.settings';
@@ -27,16 +30,24 @@
     return '<svg class="mk p' + side + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' +
       (side === 1 ? '<circle cx="12" cy="12" r="8.5" fill="currentColor"/>' : '<path d="M12 3 21.5 19.5h-19z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') + '</svg>';
   }
-  function who(side) { return 'Player ' + side; }
+  function who(side) { return cpuOn() ? (side === 1 ? 'You' : 'Computer') : 'Player ' + side; }
+  function poss(side) { return cpuOn() ? (side === 1 ? 'Your' : 'The computer\u2019s') : who(side) + '\u2019s'; }
+  function turnOf(side) { return cpuOn() ? (side === 1 ? 'Your turn' : 'Computer is thinking\u2026') : who(side) + '\u2019s turn'; }
+  function winOf(side) { return cpuOn() && side === 1 ? 'You win' : who(side) + ' wins'; }
+  function cpuLevel(x) { return x === 'easy' || x === 'normal' ? x : ''; }
+  function cpuOn() { return !!set.cpu; }
+  function cpuTurn() { return cpuOn() && !st.result && st.turn === 2; }
+  function ftfOn() { return set.ftf && !cpuOn(); }
+  var CPU_MS = 750, cpuT = 0;
 
   // Make sure Stats knows this game (js/stats.js gets the same entry when the game joins the menu).
   if (window.Stats && !Stats.get(F.STATS.id)) Stats.register(F.STATS);
 
   var st, selCard = -1, selPiece = -1, pendT = -1, paused = false, rec = false, focusView = 22;
-  var set = { rotate: false, ftf: false };
+  var set = { rotate: false, ftf: false, cpu: '' };
   try {
     var s0 = JSON.parse(localStorage.getItem(SET_KEY));
-    if (s0) { set.rotate = !!s0.rotate; }
+    if (s0) { set.rotate = !!s0.rotate; set.cpu = cpuLevel(s0.cpu); }
   } catch (e) { s0 = null; }
   // Face-to-face is ON until the player saves another choice.
   set.ftf = FaceToFace.initial(s0);
@@ -44,7 +55,7 @@
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        code: st.code, seed: st.seed, moves: F.record(st), result: st.result, paused: paused, rec: rec
+        code: st.code, seed: st.seed, moves: F.record(st), result: st.result, paused: paused, rec: rec, cpu: set.cpu
       }));
     } catch (e) { /* storage full or blocked */ }
   }
@@ -57,6 +68,7 @@
       // Resign and agreed draws are not in the move list.
       if (!st.result && g.result && (g.result.reason === 'resign' || g.result.reason === 'agreed')) st.result = g.result;
       rec = !!g.rec;
+      set.cpu = cpuLevel(g.cpu);  // an old save (no cpu) is a 2-player game
       // A game in progress always opens paused.
       paused = !st.result && st.moves.length > 0;
       return true;
@@ -71,7 +83,7 @@
     boardEl.appendChild(b);
     sqs.push(b);
   }
-  function bottomSide() { return set.rotate && st.turn === 2 ? 2 : 1; }
+  function bottomSide() { return set.rotate && !cpuOn() && st.turn === 2 ? 2 : 1; }
   function flipped() { return bottomSide() === 2; }
   function view(idx) { return flipped() ? 24 - idx : idx; }  // board index -> screen position
   function where(idx) { return FILES[idx % 5] + (5 - Math.floor(idx / 5)); }
@@ -125,8 +137,9 @@
   function render() {
     var over = !!st.result, bot = bottomSide(), top = F.other(bot);
     var rm = reachMap(), last = st.moves[st.moves.length - 1];
-    main.classList.toggle('ftf', set.ftf);
-    FaceToFace.apply(set.ftf);
+    main.classList.toggle('ftf', ftfOn());
+    FaceToFace.apply(ftfOn());
+    main.classList.toggle('cpu', cpuOn());
     boardEl.dataset.flipped = flipped() ? '1' : '0';
     boardEl.dataset.moves = String(st.moves.length);
     boardEl.dataset.turn = String(st.turn);
@@ -151,34 +164,37 @@
       ((over ? st.result.winner : st.turn) === top ? ' up' : '');
     band.innerHTML = '<span>' + bandText() + '</span>';
     // Face-to-face: the top band always faces Player 2, and a copy under the board faces Player 1.
-    if (set.ftf && band.className.indexOf(' up') < 0) band.className += ' up';
+    if (ftfOn() && band.className.indexOf(' up') < 0) band.className += ' up';
+    if (cpuOn()) band.className = band.className.replace(/ up/g, '');
     bandBot.className = band.className.replace(/ up/g, '') + ' bot-band';
     bandBot.innerHTML = band.innerHTML;
 
     var started = st.moves.length > 0, mustPass = !over && !F.canMove(st);
-    undoBtn.disabled = paused || over || !started;
-    drawBtn.disabled = resignBtn.disabled = paused || over || !started;
+    undoBtn.disabled = paused || over || !started || (cpuOn() && !st.moves.some(function (m) { return m.side === 1; }));
+    drawBtn.disabled = resignBtn.disabled = paused || over || !started || cpuTurn();
     pauseBtn.disabled = over || !started;
     pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
     pauseBtn.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
     pauseBtn.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
-    passBtn.hidden = !mustPass || paused;
+    passBtn.hidden = !mustPass || paused || cpuTurn();
     passBtn.disabled = selCard < 0;
     passBtn.textContent = selCard >= 0 ? 'Pass: give ' + F.card(st.hands[st.turn][selCard]).name : 'Pass';
     panel.hidden = !paused;
-    if (paused) pnText.textContent = 'Move ' + (st.moves.length + 1) + '. ' + who(st.turn) + '\u2019s turn.';
+    if (paused) pnText.textContent = 'Move ' + (st.moves.length + 1) + '. ' + turnOf(st.turn) + '.';
     msgEl.textContent = msgTop.textContent = message(mustPass);
     codeEl.textContent = st.code;
-    rotBtn.setAttribute('aria-pressed', set.rotate ? 'true' : 'false');
-    ftfBtn.setAttribute('aria-pressed', set.ftf ? 'true' : 'false');
+    rotBtn.setAttribute('aria-pressed', set.rotate && !cpuOn() ? 'true' : 'false');
+    ftfBtn.setAttribute('aria-pressed', ftfOn() ? 'true' : 'false');
+    rotBtn.disabled = ftfBtn.disabled = cpuOn();
+    modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === (set.cpu || 'two') ? 'true' : 'false'); });
   }
   function fillHand(el, side, isTop) {
     el.textContent = '';
     el.dataset.side = String(side);
-    el.setAttribute('aria-label', who(side) + '\u2019s cards');
+    el.setAttribute('aria-label', poss(side) + ' cards');
     var mine = !st.result && st.turn === side;
     // Cards are drawn for their holder: a top card's picture is turned (or, face-to-face, the whole card).
-    var turnCls = isTop ? (set.ftf ? ' up' : ' turned') : '';
+    var turnCls = isTop ? (ftfOn() ? ' up' : ' turned') : '';
     st.hands[side].forEach(function (id, slot) {
       var c = cardEl(id, { cls: 'p' + side + turnCls + (mine ? '' : ' idle') + (mine && slot === selCard ? ' sel' : '') +
         (mine && pendT >= 0 && selCard < 0 && (reachMap()[pendT] || []).indexOf(slot) >= 0 ? ' pick' : '') });
@@ -205,8 +221,8 @@
   function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function bandText() {
     var r = st.result;
-    if (r) return (r.winner ? mark(r.winner) + esc(who(r.winner) + ' wins') : 'Draw') + ' <span class="over">' + esc(reason(r)) + '</span>';
-    return mark(st.turn) + esc(who(st.turn) + '\u2019s turn');
+    if (r) return (r.winner ? mark(r.winner) + esc(winOf(r.winner)) : 'Draw') + ' <span class="over">' + esc(reason(r)) + '</span>';
+    return mark(st.turn) + esc(turnOf(st.turn));
   }
   function reason(r) {
     var loser = r.winner ? who(F.other(r.winner)) : '';
@@ -229,6 +245,7 @@
 
   function tapSquare(idx) {
     if (paused || st.result) return;
+    if (cpuTurn()) { toast('The computer is moving.'); return; }
     var p = st.board[idx], rm = reachMap();
     if (selPiece >= 0 && rm[idx]) {
       if (rm[idx].length === 1) { play(rm[idx][0], selPiece, idx); return; }
@@ -244,7 +261,7 @@
       }
     } else {
       if (selPiece >= 0) toast('Not a legal move.');
-      else if (p) toast(who(st.turn) + '\u2019s turn.');
+      else if (p) toast(turnOf(st.turn) + '.');
       selPiece = -1;
     }
     render();
@@ -253,7 +270,7 @@
     if (paused || st.result) return;
     if (el.dataset.side === 'spare') { zoom(el, 'The spare card. ' + who(st.turn) + ' takes it after this move.'); return; }
     var side = +el.dataset.side, slot = +el.dataset.slot;
-    if (side !== st.turn) { zoom(el, who(side) + '\u2019s card. It is ' + who(st.turn) + '\u2019s turn.'); return; }
+    if (side !== st.turn || cpuTurn()) { zoom(el, poss(side) + ' card. ' + (cpuOn() ? turnOf(st.turn) + '.' : 'It is ' + who(st.turn) + '\u2019s turn.')); return; }
     if (pendT >= 0 && selPiece >= 0 && F.targets(st, slot, selPiece).indexOf(pendT) >= 0) { play(slot, selPiece, pendT); return; }
     pendT = -1;
     selCard = selCard === slot ? -1 : slot;
@@ -267,7 +284,7 @@
     $('zm-pat').innerHTML = patSvg(card);
     // Drawn as its holder sees it (up = forward), so the picture and the words agree.
     var side = el.dataset.side === 'spare' ? st.turn : +el.dataset.side;
-    $('zm-text').textContent = (text ? text + ' ' : '') + 'As ' + who(side) + ' sees it: ' + describe(card) + '.';
+    $('zm-text').textContent = (text ? text + ' ' : '') + (cpuOn() && side === 1 ? 'As you see it: ' : 'As ' + who(side) + ' sees it: ') + describe(card) + '.';
     zm.classList.add('show');
     $('zm-close').focus();
   }
@@ -281,7 +298,28 @@
     render();
     var banner = effects(m);
     if (st.result) finish(banner ? 1300 : 0);
+    else cpuLater();
   }
+  // The computer's move, after a short pause so the player can follow it.
+  function cpuLater() {
+    stopCpu();
+    if (!cpuTurn() || paused) return;
+    render();
+    cpuT = setTimeout(function () {
+      cpuT = 0;
+      if (!cpuTurn() || paused) return;
+      var m = FiveMovesAI.pick(st, set.cpu);
+      if (!m) return;
+      if (m.pass) {
+        var name = F.card(st.hands[2][m.slot]).name;
+        F.pass(st, m.slot); clearSel(); save(); render();
+        toast('The computer could not move and gave away ' + name + '.');
+        return;
+      }
+      play(m.slot, m.f, m.t);
+    }, CPU_MS);
+  }
+  function stopCpu() { if (cpuT) { clearTimeout(cpuT); cpuT = 0; } }
   // Effects only, after the move is made and drawn: flecks on a take, the new card turns in, a banner on a win.
   function effects(m) {
     var FX = window.FX;
@@ -302,31 +340,42 @@
     var r = st.result;
     if (!rec) {
       rec = true;
-      Stats.record('fivemoves', { result: 'end', score: st.moves.length, extra: {
-        p1: r.winner === 1 ? 1 : 0, p2: r.winner === 2 ? 1 : 0, draws: r.winner ? 0 : 1 } });
+      if (cpuOn()) {
+        // Vs computer: its own counts (cpuEasy, cpuEasyWin, ...), not Player 1 / 2 wins.
+        var ex = { draws: r.winner ? 0 : 1 }, k = set.cpu === 'easy' ? 'cpuEasy' : 'cpuNormal';
+        ex[k] = 1; ex[k + 'Win'] = r.winner === 1 ? 1 : 0;
+        Stats.record('fivemoves', { result: r.winner === 1 ? 'win' : r.winner === 2 ? 'loss' : 'end', score: st.moves.length, extra: ex });
+      } else {
+        Stats.record('fivemoves', { result: 'end', score: st.moves.length, extra: {
+          p1: r.winner === 1 ? 1 : 0, p2: r.winner === 2 ? 1 : 0, draws: r.winner ? 0 : 1 } });
+      }
     }
     save();
     render();
     var title = $('ov-title');
     title.className = r.winner ? 'p' + r.winner : '';
-    title.innerHTML = r.winner ? mark(r.winner) + esc(who(r.winner) + ' wins') : 'Draw';
+    title.innerHTML = r.winner ? mark(r.winner) + esc(winOf(r.winner)) : 'Draw';
     $('ov-text').textContent = reason(r) + ' ' + st.moves.length + ' moves.';
     FaceToFace.dialog(ov);
     var show = function () { if (st.result !== r) return; ov.classList.add('show'); $('ov-new').focus(); };
     if (wait) setTimeout(show, wait); else show();
   }
   function newGame(seed) {
+    stopCpu();
     st = F.create(seed); clearSel(); paused = false; rec = false;
     focusView = 22;
     ov.classList.remove('show');
     save(); render();
+    cpuLater();
   }
   function inProgress() { return st.moves.length > 0 && !st.result; }
   function setPaused(v, quiet) {
     if (v && !inProgress()) return;
     if (v === paused) return;
     paused = v; clearSel();
+    if (paused) stopCpu();
     save(); render();
+    if (!paused) cpuLater();
     if (!quiet) (paused ? $('resume') : pauseBtn).focus({ preventScroll: true });
   }
 
@@ -360,13 +409,21 @@
     });
   });
   passBtn.addEventListener('click', function () {
-    if (selCard < 0 || paused) return;
+    if (selCard < 0 || paused || cpuTurn()) return;
     var side = st.turn, name = F.card(st.hands[side][selCard]).name;
     if (!F.pass(st, selCard)) return;
     clearSel(); save(); render();
-    toast(who(side) + ' could not move and gave away ' + name + '.');
+    toast(cpuOn() ? 'You could not move and gave away ' + name + '.' : who(side) + ' could not move and gave away ' + name + '.');
+    cpuLater();
   });
-  undoBtn.addEventListener('click', function () { if (F.undo(st)) { clearSel(); save(); render(); } });
+  undoBtn.addEventListener('click', function () {
+    stopCpu();
+    if (!F.undo(st)) return;
+    // Vs computer: back to your own turn (your last move and the computer's reply).
+    while (cpuOn() && st.turn === 2 && st.moves.length) F.undo(st);
+    clearSel(); save(); render();
+    cpuLater();
+  });
   newBtn.addEventListener('click', function () {
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
     newGame();
@@ -380,13 +437,19 @@
     newGame(seed);
   });
   drawBtn.addEventListener('click', function () {
+    if (cpuOn()) {
+      if (cpuTurn() || !window.confirm('Offer the computer a draw?')) return;
+      // It takes a draw only when it is behind.
+      if (FiveMovesAI.evalFor(st, 2) < -60) { F.agreeDraw(st); finish(); } else toast('The computer says no. Play on!');
+      return;
+    }
     var a = who(st.turn), b = who(F.other(st.turn));
     if (!window.confirm(a + ' offers a draw. ' + b + ', do you accept?')) return;
     F.agreeDraw(st); finish();
   });
   resignBtn.addEventListener('click', function () {
     var a = who(st.turn), b = who(F.other(st.turn));
-    if (!window.confirm(a + ': resign this game? ' + b + ' wins.')) return;
+    if (!window.confirm(cpuOn() ? 'Resign this game? The computer wins.' : a + ': resign this game? ' + b + ' wins.')) return;
     F.resign(st, st.turn); finish();
   });
   pauseBtn.addEventListener('click', function () { setPaused(!paused); });
@@ -405,6 +468,16 @@
   $('ov-close').addEventListener('click', function () { ov.classList.remove('show'); newBtn.focus(); });
   rotBtn.addEventListener('click', function () { set.rotate = !set.rotate; if (set.rotate) set.ftf = false; saveSet(); render(); });
   ftfBtn.addEventListener('click', function () { set.ftf = !set.ftf; if (set.ftf) set.rotate = false; saveSet(); render(); });
+  // Who plays: a new game in that mode (asks first when a game is on).
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var want = cpuLevel(b.dataset.mode);
+      if (want === set.cpu && !st.result) return;
+      if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
+      set.cpu = want; saveSet(); newGame();
+    });
+  });
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) { /* ignore */ } }
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -425,4 +498,5 @@
   if (!load()) st = F.create();
   render();
   if (st.result && !rec) finish();
+  else cpuLater();
 })();
