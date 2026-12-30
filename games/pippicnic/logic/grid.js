@@ -2,8 +2,8 @@
 // The tray is one grid, row 0 at the top (next to the active slots). level.tray = { w, cells } where cells is a
 // space separated list, row by row:
 //   '-' no cell (the grid's shape)   '#' rock (never opens)   '.' empty from the start   '+' extra slot (no ants)
-//   a tile: colour letter + ants, then marks: '?' mystery (hidden until open), '*' ice (thaws once a tile next to it
-//   is taken), 'K1'/'K2' key, 'L1'/'L2' lock (pickable once its key has left the tray), '=' linked with the tile to
+//   a tile: colour letter + ants, then marks: '?' mystery (hidden until open), '*' ice (thaws once 2 tiles next to it
+//   are taken), 'K1'/'K2' key, 'L1'/'L2' lock (pickable once its key has left the tray), '=' linked with the tile to
 //   its right (one tap takes both, needs 2 free slots).
 // A tile is open when it sits in row 0, or touches (up, down, left, right) an empty cell that links to row 0 through
 // empty cells. Cut cells and rocks are walls.
@@ -69,12 +69,15 @@
     for (var k = 0; k < m.length; k++) if (r[m[k]]) return true;
     return false;
   };
-  // An ice tile thaws once a cell next to it that held a tile is empty.
-  G.thawed = function (gr, g, i) {
-    var m = nbrs(gr.w, g.length, i);
-    for (var k = 0; k < m.length; k++) if (gr.cell[m[k]] > 0 && g[m[k]] === 0) return true;
-    return false;
+  // Tiles taken from the cells next to cell i (cells that held a tile and are empty now).
+  G.taken = function (gr, g, i) {
+    var m = nbrs(gr.w, g.length, i), n = 0;
+    for (var k = 0; k < m.length; k++) if (gr.cell[m[k]] > 0 && g[m[k]] === 0) n++;
+    return n;
   };
+  // An ice tile thaws once 2 tiles next to it have been taken (one cracks it).
+  G.ICE = 2;
+  G.thawed = function (gr, g, i) { return G.taken(gr, g, i) >= G.ICE; };
   G.locked = function (gr, g, t) { return !!t.lock && gr.keyAt[t.lock] != null && g[gr.keyAt[t.lock]] !== 0; };
 
   // What cell i is now: 'none' | 'rock' | 'empty' | 'closed' | 'frozen' | 'locked' | 'open'. ('open' ignores slots.)
