@@ -10,10 +10,10 @@
       buildLane = priv.buildLane, buildPath = priv.buildPath, crumbsOf = priv.crumbsOf, dist = priv.dist,
       lv = priv.lv, markSize = priv.markSize, owned = priv.owned, posAt = priv.posAt, required = priv.required,
       sideOk = priv.sideOk, towerPos = priv.towerPos, treeKey = priv.treeKey, treeMods = priv.treeMods,
-      treeSideOk = priv.treeSideOk, upAt = priv.upAt, worldOf = priv.worldOf, worldOpen = priv.worldOpen;
+      treeSideOk = priv.treeSideOk, treeSpent = priv.treeSpent, upAt = priv.upAt, worldOf = priv.worldOf, worldOpen = priv.worldOpen;
   function facUp() { return priv.facUp.apply(this, arguments); }   // in a later part
   function queueOf() { return priv.queueOf.apply(this, arguments); }   // in a later part
-  priv.aimOk = aimOk; priv.atCap = atCap; priv.towerCount = towerCount; priv.baseAt = baseAt; priv.baseCost = baseCost;
+  priv.aimOk = aimOk; priv.loanOf = loanOf; priv.loanOk = loanOk; priv.LOAN_MAX = LOAN_MAX; priv.LOAN_STEP = LOAN_STEP; priv.atCap = atCap; priv.towerCount = towerCount; priv.baseAt = baseAt; priv.baseCost = baseCost;
   priv.baseSellValue = baseSellValue; priv.build = build; priv.buildCost = buildCost; priv.canBase = canBase;
   priv.canBuild = canBuild; priv.canMove = canMove; priv.costOf = costOf; priv.cubeUp = cubeUp;
   priv.fillGaps = fillGaps; priv.inKit = inKit; priv.keeperAt = keeperAt; priv.kitAid = kitAid; priv.lensAt = lensAt;
@@ -58,8 +58,18 @@
              wave: 0, running: false, over: false, won: false, time: 0, waveTime: 0,
              towers: [], bugs: [], queue: [], fx: [], nextId: 1, leaked: 0, bites: {}, kills: 0, bases: {}, grass: grass, win: win, bend: bend, ink: ink, ring: ring, bsq: bsq, wind: m.wind ? { t: ENVX.windEvery / 2, n: 0 } : null,
              tree: tree, mods: mods, kit: Array.isArray(opts.kit) ? opts.kit.slice() : ORDER.slice(0, KIT),
+             loan: opts.loan === true ? loanOf(tree, mapId) : Math.max(0, opts.loan | 0),   // v1.295.0 Starter help
              pinFree: mods.freePin ? 1 : 0, upFree: mods.freeUp ? 1 : 0, killAcc: 0, mk: 0 }; }
   }
+  // v1.295.0 Starter help (gamer review BUG-1): on a Desk or Garden stage, a new player's first towers are loaners:
+  // free to build, and sold back for their upgrades only (a fresh one sold gives its loan back). 2 with an empty
+  // tree, 1 less for each 100 Crumbs in the tree. Not in a Challenge or Pantry Raid (the UI asks for it: opts.loan).
+  var LOAN_MAX = 2, LOAN_STEP = 100, LOAN_WORLDS = 2;
+  function loanOf(tree, mapId) {
+    var M = MAPS[mapId]; if (!M || M.endless || worldOf(mapId).id > LOAN_WORLDS) return 0;
+    return Math.max(0, LOAN_MAX - Math.floor(treeSpent(tree || {}) / LOAN_STEP));
+  }
+  function loanOk(s, k) { return s.loan > 0 && !!TOWERS[k] && !TOWERS[k].road && k !== 'honey'; }   // not a road tower or the Honey Pot
   // A tower's stats: its base, its upgrades, then the run's tree boxes for its kind (t.mods).
   function stats(t) {
     if (t.gnawT > 0 && t.lvl > 0) { var tg = {}; for (var tk in t) tg[tk] = t[tk]; tg.lvl = t.lvl - 1; tg.gnawT = 0; return stats(tg); }   // v1.149.0 gnawed: a level lower (its pick comes back after)
@@ -130,6 +140,7 @@
   // What a tower costs in this run (tree discounts; the first Pin free with that box).
   function costOf(s, k) {
     var m = s.mods || {}, c = TOWERS[k].cost;
+    if (loanOk(s, k)) return 0;
     if (k === 'pin' && s.pinFree) c -= m.freePin;
     c -= (k === 'pin' && m.pinCost) || (k === 'ink' && m.inkCost) || (k === 'stamp' && m.stampCost) || (k === 'sprinkler' && m.sprCost) || (k === 'tack' && m.tackCost) || (k === 'pepper' && m.pepCost) || (k === 'mirror' && m.mirCost) || (k === 'trap' && m.trapCost) || (k === 'torch' && m.torCost) || (k === 'fan' && m.fanCost) || (k === 'rod' && m.rodCost) || (k === 'barrel' && m.barCost) || (k === 'sling' && m.slCost) || (k === 'sniper' && m.snCost) || (k === 'sugar' && m.sugCost) || (k === 'candle' && m.canCost) || (k === 'honey' && m.honCost) || (k === 'flytrap' && m.ftCost) || (k === 'factory' && m.facCost) || 0;
     if (m.cBuild) c = Math.round(c * (1 - m.cBuild));   // v1.144.0 Builder
@@ -182,8 +193,10 @@
     var cost = buildCost(s, k, c, r, q);
     if (s.over || atCap(s) || !canBuild(s, c, r, q, k) || s.gold < cost) return null;
     s.gold -= cost;
-    if (k === 'pin' && s.pinFree) s.pinFree = 0;
+    var ln = loanOk(s, k);
+    if (k === 'pin' && s.pinFree && !ln) s.pinFree = 0;   // a loaner keeps First Pin for later
     var t = { k: k, c: c, r: r, lvl: 0, cd: 0, spent: cost, id: s.nextId++, fresh: !s.running, mods: s.mods, n: 0 };
+    if (ln) { s.loan--; t.loan = 1; }
     if (q != null) t.q = q;
     if (TOWERS[k].aim0) t.aim = TOWERS[k].aim0;
     if (q == null && s.win && s.win[c + ',' + r]) t.win = 1;   // v1.126.0 on a window light square
@@ -352,7 +365,7 @@
     s.moved = 1; return true;
   }
   function sellValue(t) { if (t.k === 'honey' && !t.fresh) return Math.floor(t.spent * 0.5); if (t.k === 'sugar' && !t.fresh) return Math.floor(t.spent * SELL * Math.max(0, t.hp) / stats(t).hp); return t.fresh ? t.spent : Math.floor(t.spent * ((t.mods && t.mods.sell85) || SELL)); }
-  function sell(s, t) { var i = s.towers.indexOf(t); if (i < 0 || s.over) return 0; s.towers.splice(i, 1); var v = sellValue(t); s.gold += v; return v; }
+  function sell(s, t) { var i = s.towers.indexOf(t); if (i < 0 || s.over) return 0; s.towers.splice(i, 1); var v = sellValue(t); s.gold += v; if (t.loan && t.fresh) s.loan = (s.loan || 0) + 1; return v; }   // v1.295.0 a fresh loaner gives its loan back
 
 
   priv.DIS_AID = DIS_AID; priv.KIT_AID = KIT_AID;

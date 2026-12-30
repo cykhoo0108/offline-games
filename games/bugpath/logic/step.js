@@ -612,7 +612,7 @@
     STAR_CR: STAR_CR, starCr: starCr, newStars: newStars, worldStarCrLeft: worldStarCrLeft, starBackPay: starBackPay, MARK_BEST_CR: MARK_BEST_CR, markBest: markBest, newMarks: newMarks, markBackPay: markBackPay,
     treeMods: treeMods, treeSpent: treeSpent, treeKey: treeKey, canBuyRow: canBuyRow, buyRow: buyRow, boxOpen: priv.boxOpen, LINKS: DATA.LINKS, LINK_GO: DATA.LINK_GO,
     flagSquares: flagSquares, canFlag: canFlag, moveFlag: moveFlag, setMix: setMix, MIXES: MIXES, FAC_BOSS: FAC_BOSS, FAC_REACH: FAC_REACH, FAC_GAP: FAC_GAP, FAC_MAX: FAC_MAX, RUSH_R: RUSH_R,
-    pickSide: pickSide, aimOk: aimOk, canMove: canMove, moveTower: moveTower, lightR: lightR, baseCost: baseCost, placeX: placeX, respec: respec, respecBranch: respecBranch, branchSpent: branchSpent, owned: owned, kitOf: kitOf, bansOf: bansOf, keepBanned: keepBanned, BANS: DATA.BANS, costOf: costOf, inKit: inKit, waveGold: waveGold,
+    pickSide: pickSide, aimOk: aimOk, canMove: canMove, moveTower: moveTower, lightR: lightR, baseCost: baseCost, placeX: placeX, respec: respec, respecBranch: respecBranch, branchSpent: branchSpent, owned: owned, kitOf: kitOf, bansOf: bansOf, keepBanned: keepBanned, BANS: DATA.BANS, costOf: costOf, loanOf: priv.loanOf, loanOk: priv.loanOk, LOAN_MAX: priv.LOAN_MAX, LOAN_STEP: priv.LOAN_STEP, inKit: inKit, waveGold: waveGold,
     hiddenNow: hiddenNow, inGrass: inGrass, MIRROR_SEE: MIRROR_SEE, HIDE_FROM: HIDE_FROM, WIN_X: WIN_X, WIN_T: WIN_T,
     honeyPay: honeyPay, candleOn: candleOn, burnIt: burnIt, cubeUp: cubeUp, CUBE_GAP: CUBE_GAP,
     ENVX: ENVX, BSQ: BSQ, sqOf: sqOf, buildCost: buildCost,

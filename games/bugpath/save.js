@@ -16,7 +16,7 @@
   function snap(s) {
     return { map: s.map, wave: s.wave, lives: s.lives, gold: s.gold, leaked: s.leaked, kills: s.kills, bi: s.bites || {},   // review fix 4: the bite log
              tree: s.tree || {}, kit: s.kit, pf: s.pinFree ? 1 : 0, uf: s.upFree ? 1 : 0, ka: s.killAcc || 0, mv: s.moved ? 1 : 0, wu: s.windUsed ? 1 : 0, ku: s.keyUsed ? 1 : 0,   // v1.144.0 Free Move used, Second Wind used
-             mk: s.mk || 0, ga: s.gAcc || 0,   // v1.129.0 the run's marks (bits) and Lean Purse's part gold
+             mk: s.mk || 0, ga: s.gAcc || 0, ln: s.loan || 0,   // v1.129.0 the run's marks (bits) and Lean Purse's part gold; v1.295.0 loaners left (an older run: none)
              ex: s.towers.map(function (t, i) { return t.k === 'sugar' ? [i, Math.round(t.hp * 100) / 100, 0] : t.k === 'honey' ? [i, 0, t.paid || 0] : null; }).filter(Boolean),   // v1.128.0 cube health, pot paid
              bases: Object.keys(s.bases || {}).map(function (q) { var b = s.bases[q]; return [b.k, b.c, b.r, b.spent]; }),   // v1.124.0
              towers: s.towers.map(function (t) {
@@ -47,6 +47,7 @@
     s.wave = w; s.lives = lives; s.gold = gold; s.leaked = int(run.leaked, 0, 1e6) || 0; s.kills = int(run.kills, 0, 1e7) || 0;
     if (run.bi && typeof run.bi === 'object') Object.keys(run.bi).forEach(function (k) { var v = int(run.bi[k], 1, 1e6); if (DATA.BUGS[k] && v) s.bites[k] = v; });
     if (run.pf != null) s.pinFree = s.pinFree && run.pf ? 1 : 0;
+    s.loan = int(run.ln, 0, 9) || 0;
     if (run.mv) s.moved = 1; if (run.wu) s.windUsed = 1; if (run.ku) s.keyUsed = 1;   // v1.144.0; v1.226.0 Spare Key used
     if (run.uf != null) s.upFree = s.upFree && run.uf ? 1 : 0;
     s.killAcc = +run.ka >= 0 && +run.ka < 1 ? +run.ka : 0;
