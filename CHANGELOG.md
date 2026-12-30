@@ -9,6 +9,13 @@ in the menu footer):
 
 
 
+## v1.297.0
+
+- Pip Climb balance (it_1906acf6; report: offline-apps-design/reviews/pipclimb-tune-2026-12-30/REPORT.md). Game-only.
+  - Acid Bow tree box Dissolve: Corrode goes up to 8 (Etch Drip++: 10); was the 1st shot each turn gives Corrode +1 more.
+    Bot, full tree L3, 500 codes: Acid Bow 96.6 -> 86.8; 16 of 16 weapons in 70-90 (was 15). L3 + all threats 28 -> 5.
+  - Icon text (`tools/dice-words.txt`), `tests/logic-wtree.test.js`.
+
 ## v1.296.0
 
 Art restyle (it_c9e33396, soft pass it_45ddb084; design, mocks and shots: offline-apps-design/new-ideas/art-restyle/
