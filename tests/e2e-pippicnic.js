@@ -1,11 +1,11 @@
 // Browser test for Pip Picnic (v3: grid tray, tray parts, Worlds). Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pippicnic.js [outDir]
 // At 390 x 664, 360 x 640, 320 x 568, 390 x 844 and iPad 820 x 1180: no sideways scroll, the tray's top 4 rows on
-// the first screen, cells 30 px or more, light only, no text under 12 px. Level 1 by taps to a clear (win card, 3
+// the first screen, tray tiles 44 px or more, no number on a tray tile, light only, no text under 12 px. Level 1 by taps to a clear (win card, 3
 // stars, Stats, save v3); the open-tile rule in the page (a closed tile is refused, the tile under a taken one
 // opens); taps while ants walk act at once and the board ends equal to the rules; a jam (Slots are full, Retry);
 // Hint marks an open cell and a clear with it gives 2 stars; reload keeps the taps; every tray part on its first
-// level (rock 8, mystery 10, ice 12, lock 14, linked pair 16, extra slot 19); the Worlds screen (4 cards, locked
+// level (rock 8, mystery 10, ice 12, lock 14, linked pair 16, extra slot 19); an old-tray v3 save keeps its clears; the Worlds screen (4 cards, locked
 // World 3, a World's 6 levels, a tap starts a level), the unlock (4 clears of World 1 open World 2 and its card
 // pops), old v2 / v1 saves land on their new levels; reduced motion: all 24 levels clear in the browser; the menu
 // card; offline; no outside requests.
@@ -78,14 +78,17 @@ function check(ok, msg) {
         const lay = await page.evaluate(() => {
           const r = (s) => document.querySelector(s).getBoundingClientRect(), tr = r('#tray'), w = PicnicUI.state().grid.w;
           const pitch = parseFloat(getComputedStyle(document.getElementById('tray')).getPropertyValue('--pitch'));
-          return { sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, top4: tr.top + 4 + 4 * pitch, pitch, w, trw: tr.width,
+          const tiles = [].slice.call(document.querySelectorAll('#tray .gt')), tw = Math.min.apply(null, tiles.map((e) => Math.min(e.offsetWidth, e.offsetHeight)));
+          const nums = tiles.filter((e) => /\d/.test(e.textContent)).length;
+          return { sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, top4: tr.top + 4 + 4 * pitch, pitch, w, trw: tr.width, tw, nums,
             only: document.documentElement.getAttribute('data-theme-only'), slotsBottom: r('#slots').bottom,
             small: [].filter.call(document.querySelectorAll('.gt b, .tile .face b, .tile .st, .sec, .slot, .msg, .lv-name small'),
               (e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12).length };
         });
         check(lay.sw <= lay.iw, `${tag} L${id} no sideways scroll (${lay.sw} <= ${lay.iw})`);
         check(lay.top4 <= lay.ih + 1, `${tag} L${id} the tray's top 4 rows are on the first screen (${Math.round(lay.top4)} <= ${lay.ih})`);
-        check(lay.pitch >= 30, `${tag} L${id} tray cells ${lay.pitch} px (>= 30)`);
+        check(lay.tw >= 44, `${tag} L${id} tray tiles ${lay.tw} px (>= 44, grid ${lay.w} wide)`);
+        check(lay.nums === 0, `${tag} L${id} no number on a tray tile (${lay.nums})`);
         check(lay.only === 'light', `${tag} light only`);
         check(lay.small === 0, `${tag} L${id} no text under 12 px (${lay.small})`);
         await shot(page, `l${id}-${tag}`);
@@ -97,7 +100,7 @@ function check(ok, msg) {
     {
       const { context, page } = await newPage(390, 844);
       await go(page);
-      const L = LEVELS[0], w = 8;
+      const L = LEVELS[0], w = L.tray.w;
       check(await page.locator('#tray .gt.open').count() > 0 && await page.locator('#tray .gt.closed').count() > 0, 'L1: open and closed tiles show');
       const below = L.line[0] + w;
       check(/closed/.test(await cell(page, below).getAttribute('class')), 'L1: the tile under the first tap is closed');
@@ -107,6 +110,7 @@ function check(ok, msg) {
       check(/open/.test(await cell(page, below).getAttribute('class')), 'L1: taking a tile opens the one under it');
       await cell(page, L.line[1]).click();
       check((await st(page)).moves.length === 2, 'L1: two fast taps both land');
+      check(/^\d+/.test((await page.textContent('#slots .tile .face b')).trim()), 'L1: the tile in a slot counts its ants');
       await idle(page);
       check(await same(page), 'L1: after the run the shown board equals the rules');
       await tapLine(page, L.line.slice(2));
@@ -158,24 +162,26 @@ function check(ok, msg) {
       await go(page);
       const at = async (id) => { await setSave(page, { done: ALL, stars: {}, cur: id, moves: [] }); await go(page); return LEVELS[id - 1]; };
       let L = await at(8);
-      check(await page.locator('#tray .gc.rock').count() === 5, 'L8 rock: 5 rocks in the tray');
+      const rocks = L.tray.cells.split(' ').filter((t) => t === '#').length;
+      check(rocks > 0 && await page.locator('#tray .gc.rock').count() === rocks, `L8 rock: ${rocks} rocks in the tray`);
       L = await at(10);
       const mys = await page.evaluate(() => [].map.call(document.querySelectorAll('#tray .gt.mys'), (e) => +e.dataset.cell));
       check(mys.length > 0 && (await cell(page, mys[0]).textContent()).trim() === '?', 'L10 mystery: closed ? tiles show only ?');
       const k = L.line.findIndex((i, j) => j > 0 && P.status(P.replay(L, L.line.slice(0, j)))[mys[0]] === 'open');
       await tapLine(page, L.line.slice(0, k));
-      check(/^\d+/.test((await cell(page, mys[0]).textContent()).trim()), 'L10 mystery: once open it shows its ants');
+      check(!/mys/.test(await cell(page, mys[0]).getAttribute('class')) && (await cell(page, mys[0]).getAttribute('data-c')), 'L10 mystery: once open it shows its colour');
       L = await at(12);
       const fr = await page.evaluate(() => { const e = document.querySelector('#tray .gt.frozen'); return e ? +e.dataset.cell : -1; });
       if (fr >= 0) { await cell(page, fr).click({ force: true }); check(/Frozen/.test((await st(page)).msg), 'L12 ice: a frozen tile is refused: Frozen'); }
-      else check(await page.locator('#tray .gt.ice').count() === 5, 'L12 ice: 5 ice tiles');
+      else check(await page.locator('#tray .gt.ice').count() === L.tray.cells.split(' ').filter((t) => /\*/.test(t)).length, 'L12 ice: the ice tiles show');
       L = await at(14);
       const lk = L.tray.cells.split(' ').findIndex((t) => /L\d/.test(t));
       const s14 = P.status(P.start(L));
       check(await page.locator('#tray .gt .mk.lock').count() === 1 && await page.locator('#tray .gt .mk.key').count() === 1, 'L14 lock + key: one of each shows');
       if (s14[lk] === 'locked') { await cell(page, lk).click({ force: true }); check(/Locked/.test((await st(page)).msg), 'L14: a locked tile is refused: Locked'); }
       L = await at(16);
-      check(await page.locator('#tray .gt .chain').count() === 3, 'L16 linked pair: 3 chains');
+      const chains = L.tray.cells.split(' ').filter((t) => /=$/.test(t)).length;
+      check(chains > 0 && await page.locator('#tray .gt .chain').count() === chains, `L16 linked pair: ${chains} chains`);
       const pj = L.line.findIndex((i) => { const t = L.tray.cells.split(' '); return /=$/.test(t[i]) || /=$/.test(t[i - 1] || ''); });
       await tapLine(page, L.line.slice(0, pj));
       const before = (await st(page)).moves.length;
@@ -225,6 +231,9 @@ function check(ok, msg) {
       await page.evaluate(() => { localStorage.clear(); localStorage.setItem('og.pippicnic.v1', JSON.stringify({ at: 5, done: { 1: true, 4: true }, cur: 4 })); });
       await go(page);
       check(await page.evaluate(() => { const s = PicnicUI.save(); return s.done[1] && s.done[5] && !s.done[4]; }), 'v1 save: Big toadstool moves to 5');
+      await setSave(page, { done: { 1: true, 2: true }, stars: { 1: 3, 2: 2 }, cur: 3, moves: [LEVELS[2].line[0]], hints: 1 }); await go(page);
+      check(await page.evaluate(() => { const s = PicnicUI.save(), u = PicnicUI.state(); return s.done[1] && s.done[2] && s.stars[2] === 2 && PicnicUI.level().id === 3 && u.moves.length === 0; }),
+        'old-tray v3 save: clears and stars kept, level 3 restarts on the new tray');
       await context.close();
     }
 

@@ -60,10 +60,10 @@
   }
 
   // Cell pitch: the tray fills the width, 47-60 px a cell (a tile is the pitch less 3 px: 44 px or more at 320 wide
-  // with the 6-wide walled trays).
+  // with the 6-wide walled trays); 52 at most on short screens, so the board keeps its room.
   function pitch() {
     var W = Math.min(wrap.parentNode.clientWidth || 360, 560) - 10;
-    return Math.max(47, Math.min(60, Math.floor(W / st.grid.w)));
+    return Math.max(47, Math.min(window.innerHeight < 700 ? 52 : 60, Math.floor(W / st.grid.w)));
   }
   // The board takes the height left after everything else, counting only the tray's top 4 rows (the open ones):
   // on short phones the deeper rows sit under the fold.
