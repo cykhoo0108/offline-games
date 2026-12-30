@@ -76,7 +76,7 @@
     acid: [
       ['Corrosion', ['Strong Acid I', { corMax: 1 }, 'Corrode goes up to 6, not 5.'],
         ['Eat Through', { pierce: 1, low: 0 }, 'Acid Bow shots go through the foe\u2019s guard.'], ['Acid Pool', { pool: 1 }, 'At the end of your turn the foe takes half its Corrode.'],
-        ['Dissolve', { corMax: 1 }, 'Corrode goes up to 1 more again.'], ['Strong Acid II', { corMax: 1 }, 'Corrode goes up to 7 (Etch Drip++: 9).', '1']],
+        ['Dissolve', { corMax: 1 }, 'Corrode goes up to 8 (Etch Drip++: 10).'], ['Strong Acid II', { corMax: 1 }, 'Corrode goes up to 7 (Etch Drip++: 9).', '1']],
       ['Venom', ['Sharp Tip', { at: 5, atAdd: 1 }, 'An Acid Bow shot of 5 or 6 deals 1 more.'],
         ['Weakening Acid', { weakC: 1, weakCAt: 5 }, 'A shot on a foe with Corrode 5+ leaves it Dazed 1.'], ['Fumes', { blk1: 1 }, 'The 1st shot each turn also blocks 1.'],
         ['Twin Vials', { per: 1, perOff: 1, less: 3 }, 'Every other turn (turns 1, 3, 5...) the Acid Bow takes 2 dice; the 2nd deals 3 less.']]
