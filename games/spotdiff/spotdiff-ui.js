@@ -108,6 +108,7 @@
     $('lv').textContent = day ? 'Daily' : (S.THEMES[lv.theme].short || S.THEMES[lv.theme].label) + ' ' + (n || lv.seed);
     $('lv').title = day ? '' : label(lv);
     $('daily-tag').hidden = !day;
+    $('pick').setAttribute('aria-label', 'Puzzles: ' + st.name + ', ' + (day ? 'Daily' : label(lv)) + '. Choose a puzzle');
     main.dataset.style = lv.style;
     hud();
   }
@@ -139,6 +140,7 @@
     pauseBtn.innerHTML = m === 'paused' ? PLAY_ICON : PAUSE_ICON;
     hintBtn.disabled = m !== 'playing';
     againBtn.hidden = true;
+    $('pick2').hidden = m !== 'ready';
     pnStars.innerHTML = '';
     var st = S.STYLES[lv.style];
     if (m === 'ready') {
@@ -288,7 +290,24 @@
     $('daily-day').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     $('daily-done').innerHTML = d ? starText(d) : '';
   }
-  function picked() { buildThemes(); levelsEl.open = false; $('wrap').scrollIntoView({ block: 'nearest' }); goBtn.focus({ preventScroll: true }); }
+  function picked() { buildThemes(); sheet(false); $('wrap').scrollIntoView({ block: 'nearest' }); goBtn.focus({ preventScroll: true }); }
+  // The Puzzles sheet: opens from the name box at the top (or Pick a puzzle), over the pictures, so nothing moves.
+  // Opening it pauses a game in play (it covers the pictures). Esc, the X or a tap outside closes it.
+  function sheetOpen() { return !levelsEl.hidden; }
+  function sheet(on, back) {
+    if (on === sheetOpen()) return;
+    if (on) { pause(); buildThemes(); }
+    levelsEl.hidden = !on;
+    $('pick').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { var c = levelsEl.querySelector('.lk-chip.on') || levelsEl.querySelector('button'); if (c) c.focus({ preventScroll: true }); levelsEl.scrollTop = 0; }
+    else if (back && levelsEl.contains(document.activeElement)) back.focus({ preventScroll: true });
+  }
+  $('pick').addEventListener('click', function () { sheet(!sheetOpen(), $('pick')); });
+  $('pick2').addEventListener('click', function () { sheet(true); });
+  $('levels-x').addEventListener('click', function () { sheet(false, $('pick')); });
+  document.addEventListener('pointerdown', function (e) {
+    if (sheetOpen() && !e.target.closest('#levels, #pick, #pick2')) sheet(false);
+  });
   function leave() { if (mode === 'playing') stopClock(); save(); }
   $('code-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -305,6 +324,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key, a = document.activeElement;
+    if (sheetOpen()) { if (k === 'Escape') { e.preventDefault(); sheet(false, $('pick')); } return; }
     if (a && a.closest && a.closest('select, input')) return;
     if (k === 'p' || k === 'P' || k === 'Escape') {
       e.preventDefault();

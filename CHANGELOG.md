@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.292.0
+
+- Spot the Difference: the puzzle picker moved to the top (it_543e5134; report: offline-apps-design/new-ideas/spotdiff-picker-top/).
+  Game-only. v1.291.0 is kept for the night batch.
+  - The name box in the top bar is now the Puzzles button (look, theme and picture, with a down arrow). It opens a
+    Puzzles sheet that drops over the pictures, so the board never moves: look chips, the current puzzle's 8
+    pictures, the 16 themed puzzle cards and the code row.
+  - The start panel has Pick a puzzle, which opens the same sheet. The old Pictures box under the board is gone.
+  - Opening the sheet in play pauses. Esc, the X or a tap outside closes it; focus goes back to the button.
+
 ## v1.290.0
 
 - Pip Picnic small trays (it_0597dbf1; report: offline-apps-design/new-ideas/picnic/v3-tray-trim/). Game-only.
