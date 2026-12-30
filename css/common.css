@@ -216,7 +216,10 @@ body:has(.overlay.show[data-keep-exit]) .bar a[data-exit] { position: relative; 
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  /* v1.275.2: transitions 0s, not 1ms: transition-property defaults to all, so 1ms made every size change (a board's
+     new width) a one-frame transition, and a layout read or a tap in that frame saw the old box (e2e-bugpath Stamp aim).
+     Animations keep 1ms: animationend still fires (Sudoku Learn's shake). */
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 0s !important; }
 }
 
 /* Narrow phones (320px): the masthead row must fit with its two buttons. */

@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.275.2', date: '2026-12-30', items: [
+      { g: ['bugpath'], np: 1, h: 'First tap lands', t: 'Bug Path with Reduce motion on: the board takes its new size at once when a stage starts, so the first tap picks the right square.' }
+    ] },
     { version: 'v1.275.1', date: '2026-12-30', items: [
       { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], h: 'Zoom tip under the board', t: 'Sudoku and 4 maths games: the Small squares? tip now sits under the board, only when the keys still fit. It never covers a square.' },
       { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], np: 1, h: 'Zoom keeps up', t: 'Zoomed boards: when a quick slide stops short, the board still brings the chosen square fully into view.' },
@@ -53,9 +56,6 @@
     { version: 'v1.268.6', date: '2026-12-29', items: [
       { g: ['dice'], np: 1, h: 'Upgrades say it all', t: 'Pip Climb: an upgrade or + card now shows its whole rule with the new numbers, not just the change. One you cannot pay for still shows what it does.' },
       { g: ['dice'], np: 1, h: 'Card words fixed', t: 'Pip Climb: Big Quiver+, Volley, Nock+, Split Arrow+, Whetstone and Tower Shield now say exactly what they do. No change to play.' }
-    ] },
-    { version: 'v1.268.5', date: '2026-12-29', items: [
-      { g: ['bugpath'], np: 1, h: 'Wind Up fixed', t: 'Bug Path: the Stamp Wind Up box now works as it says. After 3 s with no bug in range, the next stamp hits x1.5. Before, every stamp got it.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

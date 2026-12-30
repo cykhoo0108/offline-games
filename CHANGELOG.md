@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.275.2
+
+- Bug Path Stamp aim flake (it_5f393238; gate: offline-apps-design/reviews/release-check-v1.275.1.md): the cause was
+  the shared reduced-motion rule in `css/common.css`. `transition-duration: 1ms !important` on every element, and
+  `transition-property` defaults to `all`, so every size change ran a one-frame transition. Bug Path's board kept its
+  old width (301 px, the 7-wide start fit) for a frame after Start on a 9-wide Garden stage, so a tap in that frame
+  (e2e-bugpath's Stamp tap, 3 runs in 12) picked square (4,6), a road tip, not the Stamp at (3,6), and the aim buttons
+  never showed. Reduced motion now sets transitions to 0s (animations keep 1ms, so Sudoku Learn's animationend still
+  fires; no code listens for transitionend). e2e-bugpath checks the board's box matches its size right after Start.
+
 ## v1.275.1
 
 - Release gate fixes for v1.275.0 (it_ff28bfa2; offline-apps-design/reviews/release-check-v1.275.0.md):
