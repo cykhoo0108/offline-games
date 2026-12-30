@@ -173,6 +173,7 @@
     "The die picks the arrow, +1 damage":"The die picks the arrow · +1 {fist}",
     "Add {v}+1 as mana":"{v}+1 {mana}",
     "Add {v} as mana":"{v} {mana}",
+    "Add {v}−2 as mana":"{v}−2 {mana}",
     "Add {v} as mana. Fire Coat burns 1 more":"{v} {mana} · Fire Coat +1 {burn}",
     "Add {v} as mana. Chill up to 4":"{v} {mana} · {chill} max 4",
     "Add {v} as mana. Jolt and Arc cost 1 less. Blood Price":"{v} {mana} · Jolt, Arc cost −1 · Blood Price",

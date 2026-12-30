@@ -525,7 +525,7 @@
     "./games/dice/meta/player.js": ["0081c6ec57a9de2b",24217,"dice",8349],
     "./games/dice/dice-lib.js": ["c6878773a997c8db",42438,"dice",14551],
     "./games/dice/dice-icons.js": ["b43e3fc800ed553e",19064,"dice",6541],
-    "./games/dice/dice-words.js": ["00dedb4dbff073b7",91863,"dice",21313],
+    "./games/dice/dice-words.js": ["0f1b438eaee2bbaa",91907,"dice",21324],
     "./games/dice/art.js": ["3db33b0736a2b6ab",40991,"dice",11413],
     "./games/dice/map-art.js": ["f55c93017c8092fc",27716,"dice",8296],
     "./games/dice/dice-stats.js": ["a52de34d664583b0",16300,"dice",5764],

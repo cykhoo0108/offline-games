@@ -205,6 +205,7 @@ card|magic|text = The die picks the arrow
 card|magic|up = The die picks the arrow · +1 {fist}
 card|oak|text = {v}+1 {mana}
 card|oak|dn = {v} {mana}
+card|oak|dn3 = {v}−2 {mana}
 card|firestaff|text = {v} {mana} · Fire Coat +1 {burn}
 card|firestaff|dn = {v} {mana}
 card|rune|text = {v} {mana} · {chill} max 4

@@ -26,6 +26,7 @@ function texts() {
     const c = D.CARDS[id];
     add('card', id, 'text', c.text); (c.lines || []).forEach((l, i) => add('card', id, 'line' + i, l));
     ['dn', 'up', 'up2'].forEach((u) => { if (!c[u]) return; add('card', id, u, c[u].text); (c[u].lines || []).forEach((l, i) => add('card', id, u + ' line' + i, l)); });
+    if (c.dn && c.dn.text3) add('card', id, 'dn3', c.dn.text3);   // v1.298.0 Oak Well- at level 3
   });
   Object.keys(D.ARTS).forEach((id) => add('artifact', id, 'text', D.ARTS[id].text));
   Object.keys(D.STATUS).forEach((id) => add('status', id, 'text', D.STATUS[id].text));
