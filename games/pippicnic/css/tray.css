@@ -1,0 +1,47 @@
+/* Pip Picnic v2: the active slots and the tile tray. A tile = a colour box with an ant, its ants left and a word. */
+.sec { display: flex; align-items: center; justify-content: space-between; margin: 0 0 -4px; padding: 0 2px;
+  font: 700 var(--fs-min, 12px)/1.2 var(--sans, system-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.slots { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 5px; padding: 5px; border-radius: 14px;
+  background: rgba(139, 94, 52, .10); border: 1px solid rgba(139, 94, 52, .22); }
+.slot { min-height: 50px; border-radius: 11px; border: 2px dashed rgba(139, 94, 52, .38); display: flex; align-items: center; justify-content: center;
+  color: #8b6a4a; font: 600 var(--fs-min, 12px)/1 var(--sans, system-ui); }
+.tile { position: relative; width: 100%; min-width: 0; min-height: 50px; margin: 0; padding: 2px; border-radius: 11px;
+  border: 2px solid rgba(59, 42, 32, .55); background: var(--c); color: #3b2a20; font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .12), inset 0 3px 0 rgba(255, 255, 255, .35); }
+.tile .face { display: flex; align-items: center; gap: 3px; background: rgba(255, 253, 248, .88); border-radius: 99px; padding: 1px 7px 1px 4px; }
+.tile .face svg { width: 22px; height: 15px; flex: none; }
+.tile .face b { font: 800 17px/1.1 var(--sans, system-ui); min-width: 1.1em; text-align: center; }
+.tile .st { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--fs-min, 12px)/1.15 var(--sans, system-ui);
+  background: rgba(255, 253, 248, .88); border-radius: 99px; padding: 1px 6px; }
+.tile.in-slot.eat { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .12), inset 0 3px 0 rgba(255, 255, 255, .35), 0 0 0 3px rgba(47, 122, 58, .4); }
+.tile.in-slot.eat .st { color: #24692e; }
+.tile.in-slot.wait { border-style: dashed; filter: saturate(.75); }
+.tile.in-slot.wait .st { color: #7a4310; }
+.tile .zz { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #d08a2a; }
+.tile.shake { animation: pc-shake2 .55s ease-in-out 2; border-color: #b0322a; }
+@keyframes pc-shake2 { 0%, 100% { transform: none; } 20% { transform: translateX(-4px) rotate(-2deg); } 40% { transform: translateX(4px) rotate(2deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.tray { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 6px; }
+.col { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 4px; border-radius: 12px; background: rgba(255, 250, 240, .75); border: 1px solid #e3d2bb; }
+.col.empty { align-items: center; justify-content: center; min-height: 50px; color: var(--muted); font-size: var(--fs-sm, 13px); }
+.tile.front { min-height: 50px; cursor: pointer; transition: transform .12s ease-out; }
+.tile.front:active { transform: translateY(1px) scale(.97); }
+.tile.front:focus-visible { outline: 3px solid #3b2a20; outline-offset: 2px; }
+.tile.front.hinted { box-shadow: 0 0 0 3px #2f8a3c, 0 0 0 6px rgba(47, 138, 60, .3); animation: pc-hint 1s ease-in-out 3; }
+.nexts { display: flex; gap: 3px; min-width: 0; }
+.nexts .next { flex: 1 1 0; min-width: 0; height: 20px; border-radius: 6px; background: var(--c); border: 1.5px solid rgba(59, 42, 32, .4);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; font: 800 var(--fs-min, 12px)/1 var(--sans, system-ui); color: #3b2a20;
+  text-shadow: 0 0 2px #fffdf8, 0 0 2px #fffdf8; }
+.nexts .more { flex: none; align-self: center; padding: 0 2px; font: 700 var(--fs-min, 12px)/1 var(--sans, system-ui); color: var(--muted); }
+@media (max-width: 340px) {
+  .tile .face b { font-size: 15px; }
+  .tile .face svg { width: 18px; height: 12px; }
+  .slot, .tile, .tile.front { min-height: 46px; }
+}
+@media (max-height: 620px) {
+  .sec.tray-sec { display: none; }
+  .tile .st { display: none; }
+  .tile.in-slot .st { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .tile.shake, .tile.front.hinted { animation: none; } .tile.front { transition: none; } }
+@keyframes pc-hint { 50% { transform: translateY(-3px); } }

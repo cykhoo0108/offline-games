@@ -9,6 +9,26 @@ in the menu footer):
 
 
 
+## v1.276.0
+
+- Pip Picnic v2 (it_39cd9d37; design and mocks: offline-apps-design/new-ideas/picnic/v2/): the owner's rules. A tray of
+  tiles in columns (a tile = colour + ants) and 2-6 active slots a level. Tap a column's front tile: it takes a free
+  slot. Every active tile, slot by slot, sends one ant to eat its colour's open block nearest the ant hill (open =
+  touching the cloth rim or an eaten cell), and the board is checked again after every single eat, so a tile whose
+  blocks were walled in starts the moment one opens (White behind Red). A tile at 0 leaves its slot. Tile numbers add
+  up to the blocks exactly. Stuck: every slot waits and no tile can be placed (the Slots are full card, waiting tiles
+  shake, Undo / Retry). Taps made while ants walk wait their turn; reduced motion / Effects off eats at once.
+  - `logic/picnic.js` rewritten (pick, settle, open, solve, hint, random / casual / careful bots); `data/levels.js` 8
+    levels (Ice cream, Toadstool, Cherries, Melon, Big toadstool, Cupcake, Donut, Basket; Melon, Donut, Basket new);
+    `ui/tray.js` (slots + tray DOM, the tile flies to its slot), `ui/fx.js` (one ant per eat, never through a block
+    still on show), `ui/art.js` (ant hill, open-block ring, tile ant), `ui/play.js`, `css/tray.css`.
+  - Save `og.pippicnic.v2` `{ at, done, cur, moves }`; a v1 save moves over once: cleared pictures keep their tick
+    (old 4 Big toadstool -> 5, old 5 Cupcake -> 6), the next level opens, the level in play restarts, v1 is removed.
+  - Casual human-like bot win % (`node tools/pippicnic-sim.js`, 1000 games): 100, 100, 100, 80, 59, 61, 45, 42.
+  - Tests: `tests/logic-pippicnic.test.js` (the owner's example, jam, capacity, partial wait, check, bands, hint line)
+    and `tests/e2e-pippicnic.js` (390 / 320 / iPad, wait then eat, jam card, Undo / Retry / Hint, keys, reload, v1
+    migration, reduced motion, all 8 levels, offline).
+
 ## v1.275.2
 
 - Bug Path Stamp aim flake (it_5f393238; gate: offline-apps-design/reviews/release-check-v1.275.1.md): the cause was
