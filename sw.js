@@ -84,6 +84,7 @@ const PRECACHE = [
   './css/pip-seat.css',
   './js/link-late.js',
   './js/town-art.js',
+  './js/town-pop-art.js',
   './js/town-scenes.js',
   './js/town-scene-climb.js',
   './js/town-climb.js',
