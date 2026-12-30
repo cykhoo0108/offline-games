@@ -13,18 +13,17 @@
   var PLUS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   var PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
   var TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var K = '#1e1b1b', SW = ' stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"';
-  // Pip waving (the Outlined Cartoon Pip of js/town-art.js, v1.287.0): cream body in an ink line, big white eyes with
-  // thick brows, an open smile, pink cheeks, a hand that waves (.wl-hand, CSS).
+  var K = '#5b3b2c', SW = ' stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
+  // Pip waving (the soft Outlined Cartoon Pip of js/town-art.js, v1.287.0): cream body in a warm-brown line, button eyes
+  // with white shines, a small open smile, rosy cheeks, a hand that waves (.wl-hand, CSS).
   var PIP = '<svg class="wl-pip" viewBox="0 0 72 64" aria-hidden="true">' +
     '<ellipse cx="27" cy="56" rx="7" ry="4" fill="#e8a65a"' + SW + '/><ellipse cx="45" cy="56" rx="7" ry="4" fill="#e8a65a"' + SW + '/>' +
-    '<g class="wl-hand"><ellipse cx="60" cy="22" rx="5" ry="6" fill="#fbf1d6"' + SW + '/><path d="M58.6 17.2v3M61.4 17.2v3" stroke="' + K + '" stroke-width="1" stroke-linecap="round"/></g>' +
+    '<g class="wl-hand"><ellipse cx="60" cy="22" rx="5" ry="6" fill="#fbf1d6"' + SW + '/><path d="M58.6 17.4v2.6M61.4 17.4v2.6" stroke="' + K + '" stroke-width=".9" stroke-linecap="round"/></g>' +
     '<circle cx="36" cy="32" r="22" fill="#fbf1d6"' + SW + '/><path d="M17.4 30q0-5 2.6-8.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
-    '<ellipse cx="28.5" cy="27.5" rx="4.3" ry="5" fill="#fff" stroke="' + K + '" stroke-width="1.3"/><ellipse cx="43.5" cy="27.5" rx="4.3" ry="5" fill="#fff" stroke="' + K + '" stroke-width="1.3"/>' +
-    '<circle cx="29.5" cy="28.4" r="2.5" fill="' + K + '"/><circle cx="44.5" cy="28.4" r="2.5" fill="' + K + '"/><circle cx="30.4" cy="27.3" r=".9" fill="#fff"/><circle cx="45.4" cy="27.3" r=".9" fill="#fff"/>' +
-    '<path d="M24.4 19.6Q28.5 17 32.4 19.2" fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/><path d="M39.6 19.2Q43.5 17 47.6 19.6" fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<ellipse cx="21.5" cy="36" rx="3.2" ry="1.9" fill="#f6a3b6"/><ellipse cx="50.5" cy="36" rx="3.2" ry="1.9" fill="#f6a3b6"/>' +
-    '<path d="M31.5 35.4Q36 36.6 40.5 35.4Q40 41 36 41Q32 41 31.5 35.4z" fill="#8a1b1b" stroke="' + K + '" stroke-width="1.4" stroke-linejoin="round"/><path d="M33.6 39.4Q36 38 38.4 39.4Q37.4 40.6 36 40.6Q34.6 40.6 33.6 39.4z" fill="#ec7d78"/></svg>';
+    '<ellipse cx="28.5" cy="28" rx="3.3" ry="3.9" fill="#3a2820"/><ellipse cx="43.5" cy="28" rx="3.3" ry="3.9" fill="#3a2820"/>' +
+    '<circle cx="29.7" cy="26.6" r="1.3" fill="#fff"/><circle cx="44.7" cy="26.6" r="1.3" fill="#fff"/><circle cx="27.6" cy="29.7" r=".6" fill="#fff"/><circle cx="42.6" cy="29.7" r=".6" fill="#fff"/>' +
+    '<ellipse cx="21.5" cy="35.4" rx="3.6" ry="2.2" fill="#f6a3b0"/><ellipse cx="50.5" cy="35.4" rx="3.6" ry="2.2" fill="#f6a3b0"/>' +
+    '<path d="M33.4 35.4Q36 36 38.6 35.4Q38.2 39 36 39Q33.8 39 33.4 35.4z" fill="#b4483f" stroke="' + K + '" stroke-width="1.1" stroke-linejoin="round"/><path d="M34.5 38Q36 37 37.5 38Q36.9 38.7 36 38.7Q35.1 38.7 34.5 38z" fill="#f08a86"/></svg>';
   var dlg = null, profile = null;
 
   function el(tag, cls, text) {

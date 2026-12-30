@@ -471,8 +471,8 @@ that loads `js/link-week.js` loads it right after; node loads it from `js/link.j
 `js/town-pop-art.js` (buildings and sky; the Town page and Home load it after `js/town-art.js`).
 
 v1.290.0 art restyle (design and mocks: `offline-apps-design/new-ideas/art-restyle/pip-town/`): Pip in an **Outlined
-Cartoon** look (a warm near-black ink line in three weights, big white eyes, thick tapered brows, an open smile, white
-shine slivers; same body, feet, cheeks and every hat, coat, badge and frame in the same place) and Pip Town in **Bold
+Cartoon** look, soft pass (a warm-brown ink line, round button eyes with two white shines, a small open smile, rosy
+cheeks, white shine slivers; same body, feet, cheeks and every hat, coat, badge and frame in the same place) and Pip Town in **Bold
 Pop** (one navy outline, navy blocks stepped down-right, bright roofs, navy hatching on the shade side; the hatch is cut
 to each shape in code, so no SVG ids). Style ideas (not code or images) came from the `illustration-outlined-cartoon`
 and `illustration-bold-pop` skills in MengTo/Skills (MIT).
