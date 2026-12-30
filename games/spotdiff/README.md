@@ -36,7 +36,7 @@ picture number. The 8 themes of v1.280.0 come after the first 8 in each style; e
 14-17 kinds of thing (codes `bedroom`, `classroom`, `farm`, `space`, `train`, `campsite`, `snow`,
 `aquarium`). The top row uses a short name for the long ones (Space, Station, Snowy).
 
-## Looks and puzzles (v1.283.0)
+## Looks and puzzles (v1.287.0)
 
 Any theme can be drawn in any of 7 looks: its own (Ink Sketch or Halftone Line, pictures as before) or
 another. `makeLevel(theme, seed, look)`; a look not the theme's own adds that look's salt and uses its rules.

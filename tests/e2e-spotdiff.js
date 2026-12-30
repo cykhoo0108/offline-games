@@ -184,7 +184,7 @@ async function pickPort() {
 
     // ---- picture list ----
     await page.click('#levels summary');
-    // v1.283.0: look chips, the current puzzle's 12 pictures, the look's 16 puzzles
+    // v1.287.0: look chips, the current puzzle's 12 pictures, the look's 16 puzzles
     const chips = await page.$$eval('.lk-chip', (bs) => bs.map((b) => b.dataset.look + (b.classList.contains('on') ? '*' : '')));
     check(chips.join(',') === 'ink*,ht,fl,oc,bp,li,fb', '7 look chips, Ink Sketch on: ' + chips.join(','));
     check(await page.locator('.thb').count() === 16, '16 puzzles in the list');
