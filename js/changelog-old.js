@@ -5,6 +5,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.283.0', date: '2026-12-30', items: [
+      { g: ['piprails', 'piphatchery', 'animalchess', 'gin', 'pipdefenders', 'hidden'], h: 'New: Learn to play', t: 'Pip Rails, Pip Hatchery, Animal Chess, Gin, Pip Defenders and Hidden Sums teach you your first game, one step at a time. Tap Learn to play in How to play to see it again.' },
+      { g: ['pipdefenders'], np: 1, h: 'Bigger Pip Defenders text', t: 'Pip Defenders: no text on the board or Home is smaller than 14 px.' }
+    ] },
     { version: 'v1.282.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Ten times bigger picnics', t: 'Pip Picnic: every picture is redrawn about 10 times bigger, 450 to 1250 blocks, with shade, shine and spots. Tiles carry 10 to 60 ants.' },
       { g: ['pippicnic'], h: 'Ants come in swarms', t: 'Pip Picnic: ants pour out as a swarm, and a tile\u2019s run takes a second or two however big it is.' },

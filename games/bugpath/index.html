@@ -51,8 +51,8 @@
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
         <p>Bugs walk the pencil path to your store. Each one that gets in bites off lives. You have 20. Hold every wave to win the stage.</p>
-        <p><b>Build.</b> Tap an empty square: a ring of towers opens round it. Tap one to read what it does, then tap it again to build. Kills and each wave held pay gold. A tower built between waves sells for all its gold until the next wave starts; after that, for 70%.</p>
-        <p><b>Upgrade.</b> Tap a tower: a card opens beside it, to upgrade it, pick what it shoots first, or sell it. Its last upgrade is a pick, A or B: you keep it, or sell the tower to choose again. The game keeps going while a menu is open; tap off it or press Esc to close it.</p>
+        <p><b>Build.</b> Tap an empty square: a ring of towers opens round it. Tap one to read it, again to build. Kills and waves held pay gold. A tower built between waves sells for all its gold until the next wave; after that, 70%. A new tree gets 2 free loaner towers a stage.</p>
+        <p><b>Upgrade.</b> Tap a tower: a card opens beside it, to upgrade it, pick what it shoots first, or sell it. Its last upgrade is a pick, A or B: you keep it, or sell the tower to choose again. The wave waits while a menu is open (a pause menu switch); tap off it or press Esc to close it.</p>
         <p><b>Waves.</b> Before each wave, a list on the board shows what comes and how many. A boss comes every 5 waves. <b>Call early:</b> once a wave's last bug is out, Start gives +gold. <b>Packs:</b> from the Garden on, some waves send 2 groups at once, marked TOGETHER. Some bugs hide: a tower needs a Lamp's light, or a tower that sees, to aim at them.</p>
         <p><b>Lives and stars.</b> A win gives 1 star, 2 with 10 or more lives left, 3 with all 20. Win a stage to open the next; stars open new worlds.</p>
         <p><b>Crumbs and the tree.</b> Every run pays Crumbs, win or lose. Spend them in the Tower tree: buy a row, then pick one of its boxes. Win a world's stage 5 for Swarm marks (harder, more Crumbs; a new best pays once). Tap a card's <b>Marks</b> for the list. 3 stars on any stage opens its Challenge.</p>
@@ -119,9 +119,11 @@
           <button id="libp" class="btn" type="button" hidden>Library</button>
           <button id="helpp" class="btn" type="button" hidden>How to play</button>
           <button id="livecp" class="btn" type="button" hidden aria-pressed="true" title="The bugs-left list counts down during a wave. Off: it shows between waves only.">Live bug counter: On</button>
+          <button id="holdp" class="btn" type="button" hidden aria-pressed="true" title="A wave waits while a build or tower menu is open. Off: it keeps going.">Pause while building: On</button>
         </div>
       </div>
       <p id="toast" class="toast bp-toast" role="status"></p>
+      <p id="holdtag" class="holdtag" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>Paused while you build</p>
       <div id="tmenu" class="tmenu" hidden></div>
       <div id="chghost" class="chghost" hidden></div>
     </div>

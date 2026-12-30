@@ -58,13 +58,14 @@
     var bans = BP.bansOf(UI.save, m), k = BP.kitOf(own, kit || UI.save.kit, BP.kitWorld(m), bans);   // v1.143.0 the stage's bans
     if (kit && !(PT && BP.pchKit(UI.ptCh) < BP.KIT)) UI.save.kit = BP.keepBanned(k, UI.save.kit, bans);   // (v1.255.0 a One Jar pick is not kept)
     var grid = UI.s ? UI.s.cols : 0;
-    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: PT ? UI.pantrySeed() : 0, pch: PT ? UI.ptCh : '' }); UI.sel = null; UI.cursor = null; UI.acc = 0;
+    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: PT ? UI.pantrySeed() : 0, pch: PT ? UI.ptCh : '', loan: true }); UI.sel = null; UI.cursor = null; UI.acc = 0;
     if (UI.s.cols !== grid) fit();   // a 9 x 13 Garden map after a 7 x 11 Desk map, or back
     saveRun();
     setMode('play');
     var PC = PT && BP.pchOf(UI.ptCh);
     var tip = !PT && BP.MAPS[m].tip && !UI.save.best[m] ? BP.MAPS[m].tip : '';   // v1.268.0 an extra map's tip, on its first play
-    toast(PC ? PC.name + ': ' + PC.rule.toLowerCase() + '. Hold ' + PC.goal + ' waves for the jar.' : PT ? 'Pantry Raid. The waves never stop: how far can you go?' : BP.MAPS[m].name + '. ' + (tip || 'Tap a square by the path to build.'), tip ? 5000 : 0);
+    toast(PC ? PC.name + ': ' + PC.rule.toLowerCase() + '. Hold ' + PC.goal + ' waves for the jar.' : PT ? 'Pantry Raid. The waves never stop: how far can you go?' : BP.MAPS[m].name + '. ' + (tip || (UI.s.loan ? loanSay(UI.s.loan) : 'Tap a square by the path to build.')), tip || UI.s.loan ? 5000 : 0);
+    if (!tip && UI.s.loan) UI.tell(BP.MAPS[m].name + '. ' + loanSay(UI.s.loan));
     if (tip) UI.tell(BP.MAPS[m].name + '. ' + tip);
     UI.firstTip = tip; UI.placeNew(); UI.firstTip = '';   // v1.148.0 floor tips (the tip goes in their card when it shows)
   }
@@ -140,7 +141,7 @@
     var m = UI.s.map, k = UI.s.kit.slice(), mk = UI.s.mk || 0;
     var cr = 0; if (UI.s.endless) UI.pantryEnd(); else if (UI.s.wave > 0 && !UI.s.over) { BP.noteBest(UI.save, UI.s); record(false); cr = BP.payCrumbs(UI.save, UI.s); }
     UI.s.paid = 1; UI.save.run = null; write();
-    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: UI.s.endless ? UI.pantrySeed() : 0, pch: UI.s.pch || '' }); UI.sel = null; UI.cursor = null; UI.acc = 0; UI.last = 0;
+    UI.s = BP.newGame(m, { tree: UI.save.tree, kit: k, mk: mk, seed: UI.s.endless ? UI.pantrySeed() : 0, pch: UI.s.pch || '', loan: true }); UI.sel = null; UI.cursor = null; UI.acc = 0; UI.last = 0;
     saveRun();
     setMode('play');
     var crS = cr ? ' +' + cr + ' crumbs.' : '';
@@ -153,6 +154,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !$('restart').hidden) { e.preventDefault(); e.stopPropagation(); closeRestart(true); }
   }, true);
+  // v1.295.0 Starter help (gamer review BUG-1): the loaners left, and a first build to try
+  function loanSay(n) { return 'Starter help: your first ' + (n === 1 ? 'tower is a free loaner' : n + ' towers are free loaners') + '. Try 2 Pins by a bend.'; }
   function pause() { if (UI.mode === 'play') { setMode('paused'); saveRun(); } }
   function resume() { if (UI.mode === 'paused') { UI.last = 0; setMode('play'); } }
   function waveDone(w) {
@@ -207,7 +210,11 @@
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = UI.last ? Math.min(0.1, (now - UI.last) / 1000) : 0; UI.last = now;
-    if (UI.mode !== 'play' || !UI.s) return;
+    if (UI.mode !== 'play' || !UI.s) { holdView(false); return; }
+    // v1.295.0 (gamer review BUG-2) Pause while building: an open menu (or a Move / Move flag square to pick) holds the wave
+    var held = !!(UI.buildHold && UI.s.running && !UI.s.over && (UI.sel || UI.moveT || UI.flagT));
+    holdView(held);
+    if (held) { UI.acc = 0; draw(); return; }
     var wasRun = UI.s.running, w = UI.s.wave, lives = UI.s.lives;
     UI.acc += dt * UI.speed;
     var n = 0;
@@ -225,6 +232,10 @@
     if (UI.s.running && UI.earlyNow() !== UI.egShown) UI.startView();   // review fix 12: the call-early gold counts down
     draw();
   }
+
+  var holdEl = $('holdtag'), holdOn = false;
+  function holdView(on) { if (on === holdOn) return; holdOn = on; holdEl.hidden = !on; UI.holdN = (UI.holdN || 0) + (on ? 1 : 0); }   // (holdN: e2e)
+  UI.held = function () { return holdOn; };
 
   // ---- input
   // v1.144.0 Free Move (Common row 7): after Move on a tower's card, the next square tapped is where it goes
@@ -372,6 +383,8 @@
   // v1.251.6 Live bug counter (og.bugpath.settings live): on, the bugs-left list counts down during a wave; off, it
   // shows between waves only (a slow phone's taps then never wait behind it)
   UI.liveView = function () { var b = $('livecp'); b.setAttribute('aria-pressed', String(UI.liveCount)); b.textContent = 'Live bug counter: ' + (UI.liveCount ? 'On' : 'Off'); };
+  UI.holdSet = function () { var b = $('holdp'); b.setAttribute('aria-pressed', String(UI.buildHold)); b.textContent = 'Pause while building: ' + (UI.buildHold ? 'On' : 'Off'); };
+  $('holdp').addEventListener('click', function () { UI.buildHold = !UI.buildHold; saveSet(); UI.holdSet(); tell(UI.buildHold ? 'Pause while building on: a wave waits while a menu is open.' : 'Pause while building off: the wave keeps going while a menu is open.'); });
   $('livecp').addEventListener('click', function () { UI.liveCount = !UI.liveCount; saveSet(); UI.liveView(); UI.nextList(); tell(UI.liveCount ? 'Live bug counter on: the list counts down during a wave.' : 'Live bug counter off: the list shows between waves only.'); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); });
   window.addEventListener('pagehide', pause);
