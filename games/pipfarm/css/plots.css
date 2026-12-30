@@ -1,33 +1,33 @@
 /* Pip Farm plots (v1.205.0): tilled soil (darker with Rich soil), a crop that grows with the die's face, the die in front,
    empty grass, flat, resting and weedy plots, the warning ring and the tags. Light only. */
-.field { position: relative; gap: 6px; padding: 8px; background: var(--grass); border: 0; border-radius: 0 0 5px 5px; }
-.field { --soil: #d6b588; --soil-d: #bf9b6a; }
-.field[data-soil="1"] { --soil: #b98858; --soil-d: #9c6c40; }
-.field[data-soil="2"] { --soil: #946440; --soil-d: #774c2c; }
-.field[data-soil="3"] { --soil: #75492a; --soil-d: #5a361c; }
+.field { position: relative; gap: 6px; padding: 8px; background: var(--pop-dots), var(--grass); border: 0; border-radius: 0 0 5px 5px; }
+.field { --soil: #f2c093; --soil-d: rgba(31, 28, 77, .3); }
+.field[data-soil="1"] { --soil: #dc9f70; }
+.field[data-soil="2"] { --soil: #c68660; }
+.field[data-soil="3"] { --soil: #a8653e; --soil-d: rgba(31, 28, 77, .38); }
 .plot { border-radius: 8px; overflow: visible; }
 .plot.dug { background: repeating-linear-gradient(180deg, var(--soil) 0 7px, var(--soil-d) 7px 9px);
-  box-shadow: inset 0 -3px 0 rgba(40, 20, 0, .18), 0 0 0 1.5px #5a3a1e; }
+  box-shadow: 0 0 0 2px var(--navy), 3px 3px 0 2px var(--navy); }
 .field[data-soil="3"] .plot.dug { background:
-  radial-gradient(circle at 20% 30%, #c9a070 0 1px, transparent 1.5px) 0 0 / 13px 11px,
+  radial-gradient(circle at 20% 30%, rgba(31, 28, 77, .45) 0 1px, transparent 1.5px) 0 0 / 13px 11px,
   repeating-linear-gradient(180deg, var(--soil) 0 7px, var(--soil-d) 7px 9px); }
 /* v1.209.0: plots are wider than tall (4:3), so the field takes less room and the guards have theirs. */
 .field .plot { aspect-ratio: 4 / 3; }
 .plot .crop { position: absolute; left: 2%; top: 6%; width: 60%; height: 86%; pointer-events: none; overflow: visible; transform-origin: 50% 100%; }
-.plot .die { position: absolute; right: 5%; bottom: 7%; width: 40%; z-index: 1; border-width: 2px; box-shadow: 0 2px 0 var(--fg); }
-.plot .gap { width: 72%; border: 2px dashed #5f8a42; border-radius: 8px; display: grid; place-items: center; color: #4a7a30; }
+.plot .die { position: absolute; right: 5%; bottom: 7%; width: 40%; z-index: 1; border-width: 2px; box-shadow: 2px 2px 0 var(--navy); }
+.plot .gap { width: 72%; border: 2px dashed rgba(31, 28, 77, .6); border-radius: 8px; display: grid; place-items: center; color: var(--navy); }
 .plot .gap:not(.flat)::after { content: "+"; font: 700 1.2rem/1 var(--font); opacity: .7; }
-.plot.flat { background: linear-gradient(170deg, var(--soil) 0 55%, var(--soil-d) 55%); box-shadow: 0 0 0 1.5px #5a3a1e; }
+.plot.flat { background: linear-gradient(170deg, var(--soil) 0 55%, #a8653e 55%); box-shadow: 0 0 0 2px var(--navy), 3px 3px 0 2px var(--navy); }
 .plot .gap.flat { width: 100%; height: 100%; border: 0; border-radius: 8px; color: var(--fg); font: 700 var(--fs-min)/1 var(--font);
-  background: repeating-linear-gradient(-30deg, transparent 0 9px, rgba(60, 90, 30, .55) 9px 11px); }
+  background: repeating-linear-gradient(-30deg, transparent 0 9px, rgba(31, 28, 77, .45) 9px 11px); }
 .plot.rest { filter: saturate(.35) brightness(1.12); }
-.plot.weedy { box-shadow: inset 0 0 0 3px #4c8a2e, 0 0 0 1.5px #5a3a1e; }
+.plot.weedy { box-shadow: inset 0 0 0 3px #34e2c4, 0 0 0 2px var(--navy), 3px 3px 0 2px var(--navy); }
 .die.rest { opacity: .55; }
 .die.weedy { opacity: .8; }
 
 /* The warning: a dashed ring around the plot that still needs a tap; its tag sits at the plot's top. */
 .die.warn { outline: 0; animation: none; }
-.plot.warn { outline: 3px dashed var(--spot); outline-offset: 1px; animation: pf-ring 1.2s ease-in-out infinite; }
+.plot.warn { outline: 3px dashed var(--pop-pink); outline-offset: 1px; animation: pf-ring 1.2s ease-in-out infinite; }
 @keyframes pf-ring { 50% { outline-offset: 3px; } }
 .plot .ev-tag, .plot .rest-tag { inset: 3px 2px auto 2px; }
 .plot.warn .rest-tag { visibility: hidden; }
@@ -52,10 +52,10 @@
 /* The 6 lock (v1.209.0): a locked 6 has a small lock at its top right till the harvest; a kept 6 (a chore rolled it)
    glows gold too. The harvest clears both (the plot is drawn again). */
 .plot .lk { position: absolute; top: -6px; right: -5px; z-index: 2; width: 18px; height: 20px; display: grid; place-items: center; pointer-events: none;
-  color: #4a2e14; background: var(--paper); border: 1.5px solid #4a2e14; border-radius: 5px; }
+  color: var(--navy); background: var(--paper); border: 2px solid var(--navy); border-radius: 5px; box-shadow: 1.5px 1.5px 0 var(--navy); }
 .plot .lk svg { width: 11px; height: 13px; }
-.plot.kept { box-shadow: inset 0 -3px 0 rgba(40, 20, 0, .18), 0 0 0 2.5px #e8a817, 0 0 10px 3px rgba(240, 180, 40, .75); }
-.plot.kept .lk { background: #f6c93a; }
+.plot.kept { box-shadow: 0 0 0 2px var(--navy), 0 0 0 5px var(--pop-lemon), 3px 3px 0 5px var(--navy); }
+.plot.kept .lk { background: var(--pop-lemon); }
 .plot.kept.tend-now .lk { animation: pf-lock .5s cubic-bezier(.2, .9, .3, 1.4) both; }
 @keyframes pf-lock { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .plot.kept.tend-now .lk { animation: none; } }
