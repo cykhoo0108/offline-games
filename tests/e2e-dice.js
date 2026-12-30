@@ -1,6 +1,6 @@
 // Browser test for Pip Climb. Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> node tests/e2e-dice.js [outDir] [shotsDir] [--shards N] [--only id,id]
-//        [--tags tag,tag] [--changed[=base]] [--verbose] [--list]
+//        [--tags tag,tag] [--changed[=base]] [--verbose] [--list] [--part K]   (--part K: only shard K of N; tools/gate.js)
 // v1.38.1: the checks are split into sections (SECTIONS below). The sections run in N shards (default 3), each its own
 // Node process, browser, server port (E2E_PORTS split per shard) and storage; each section starts from its own setup.
 // Quiet by default: FAIL lines (with the section), one line a shard and a total. --verbose prints every PASS line in
@@ -108,11 +108,12 @@ const WORD_TAGS = { pause: /pause|\bpz-|resign/i, quests: /quest|\blit\b/i, menu
 
 const ROOT = path.join(__dirname, '..');
 // Flags: --shards N, --only a,b, --tags a,b, --changed[=base], --verbose, --list; the rest: outDir, shotsDir.
-const OPT = { shards: 3, only: null, tags: null, changed: null, verbose: false, list: false }, POS = [];
+const OPT = { shards: 3, part: 0, only: null, tags: null, changed: null, verbose: false, list: false }, POS = [];
 for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i], eq = a.indexOf('='), k = a.startsWith('--') ? (eq > 0 ? a.slice(2, eq) : a.slice(2)) : null;
   const val = () => (eq > 0 ? a.slice(eq + 1) : process.argv[++i]);
   if (k === 'shards') OPT.shards = Math.max(1, +val() || 1);
+  else if (k === 'part') OPT.part = Math.max(1, +val() || 1);
   else if (k === 'only' || k === 'tags') OPT[k] = val().split(',').filter(Boolean);
   else if (k === 'changed') OPT.changed = eq > 0 ? a.slice(eq + 1) : 'main';
   else if (k === 'verbose' || k === 'list') OPT[k] = true;
@@ -565,8 +566,13 @@ async function worker() {
       await page.evaluate(() => { window.__dice.get().hp = 1; window.__dice.get().fight.pBlock = 0; });
       await page.evaluate(() => { const f = window.__dice.get().fight; f.step = Dice.FOES[f.foe].moves.findIndex((m) => m.k === 'hit'); f.stun = false; });
       await page.click('#end');
-    } else if (!(await page.locator('#picks .pick:not(.poor)').count())) await page.click('#pass');
-    else { await page.click('#picks .pick:not(.poor) >> nth=0'); if (!(await page.isDisabled('#take'))) await page.click('#take'); else await page.click('#pass'); }
+    } else {
+      // gate v1.278: wait for the pick screen to show (under load it can still be fading in), then use visible picks only
+      await page.waitForSelector('#picks .pick:not(.poor):visible, #pass:visible', { timeout: 10000 }).catch(() => {});
+      const pk = page.locator('#picks .pick:not(.poor):visible');
+      if (!(await pk.count())) await page.click('#pass');
+      else { await pk.first().click(); if (!(await page.isDisabled('#take'))) await page.click('#take'); else await page.click('#pass'); }
+    }
     await sleep(100);
   }
   s = await S();
@@ -5959,15 +5965,21 @@ function pick() {
 }
 const mmss = (ms) => Math.floor(ms / 60000) + 'm' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') + 's';
 function runner() {
-  const list = pick();
+  let list = pick();
   if (OPT.list) { list.forEach((x) => console.log(x.u.padEnd(14) + x.tags.join(' '))); return; }
   if (!list.length) { console.log('e2e-dice: no section picked'); process.exit(OPT.changed ? 0 : 1); }   // --changed with no tag hit: nothing to run
   // Longest first onto the least loaded shard; each shard keeps the section order.
   const n = Math.min(OPT.shards, list.length), shards = Array.from({ length: n }, () => ({ t: 0, units: [] }));
   list.slice().sort((a, b) => b.t - a.t).forEach((x) => { const sh = shards.reduce((a, b) => (b.t < a.t ? b : a)); sh.t += x.t; sh.units.push(x); });
   shards.forEach((sh) => sh.units.sort((a, b) => UNITS.indexOf(a) - UNITS.indexOf(b)));
+  // --part K (tools/gate.js): run only shard K of N in this process, so a gate can run the shards as its own jobs.
+  if (OPT.part) {
+    if (OPT.part > n) { console.log('e2e-dice: no shard ' + OPT.part + ' of ' + n); process.exit(0); }
+    const keep = shards[OPT.part - 1];
+    shards.length = 0; shards.push(keep); list = list.filter((x) => keep.units.includes(x));
+  }
   // E2E_PORTS split per shard.
-  const [lo, hi] = (process.env.E2E_PORTS || '8700-8799').split('-').map(Number), span = Math.floor((hi - lo + 1) / n);
+  const [lo, hi] = (process.env.E2E_PORTS || '8700-8799').split('-').map(Number), span = Math.floor((hi - lo + 1) / shards.length);
   if (span < 2) throw new Error('E2E_PORTS ' + lo + '-' + hi + ' is too small for ' + n + ' shards');
   const lines = {}, req = [], errs = [], t0 = Date.now();
   list.forEach((x) => { lines[x.u] = []; });
@@ -6011,7 +6023,7 @@ function runner() {
       const ls = [].concat(...sh.units.map((x) => lines[x.u])), f = ls.filter((l) => !l.startsWith('PASS ')).length;
       console.log('shard ' + (k + 1) + '/' + n + ': ' + (ls.length - f) + ' pass, ' + f + ' fail, ' + mmss(sh.ms) + ' (' + sh.units.map((x) => x.u).join(' ') + ')');
     });
-    console.log('e2e-dice: ' + pass + ' pass, ' + fail + ' fail, ' + n + ' shard' + (n > 1 ? 's' : '') + ', ' + mmss(Date.now() - t0));
+    console.log('e2e-dice: ' + pass + ' pass, ' + fail + ' fail, ' + (OPT.part ? 'shard ' + OPT.part + ' of ' + n : n + ' shard' + (n > 1 ? 's' : '')) + ', ' + mmss(Date.now() - t0));
     process.exit(fail ? 1 : 0);
   });
 }
