@@ -34,7 +34,13 @@ const GAMES = [
     },
     count: (p) => p.evaluate(() => window.GomokuUI.st.moves.length * 1000 + (window.GomokuUI.sel + 1)),
     // a free point: the tap picks it (sel changes)
-    target: (p) => p.evaluate(() => { const st = window.GomokuUI.st; for (let i = 0; i < 225; i++) if (!st.board[i] && i !== window.GomokuUI.sel) return '#board .pt[data-i="' + i + '"]'; return null; }) }
+    target: (p) => p.evaluate(() => { const st = window.GomokuUI.st; for (let i = 0; i < 225; i++) if (!st.board[i] && i !== window.GomokuUI.sel) return '#board .pt[data-i="' + i + '"]'; return null; }) },
+  { id: 'fence', dark: true, cell: '#board .hx[data-i]',
+    prep: async (p) => { await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('#board .hx'); },
+    reprep: async (p) => { if (await p.isVisible('#resume')) await p.click('#resume'); },
+    count: (p) => p.evaluate(() => +document.getElementById('board').getAttribute('data-moves')),
+    // an open inner hex that is not the runner's: a tap fences it
+    target: (p) => p.evaluate(() => { const b = document.getElementById('board'), r = b.getAttribute('data-runner'); const h = [...b.querySelectorAll('.hx[data-i]')].find((e) => e.getAttribute('class') === 'hx' && e.dataset.i !== r && Math.abs(+e.dataset.i - +r) > 2); return '#board .hx[data-i="' + h.dataset.i + '"]'; }) }
 ];
 
 (async () => {

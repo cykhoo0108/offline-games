@@ -75,3 +75,7 @@
 .howto-body p { margin: 0 0 6px; font-size: .9rem; line-height: 1.4; max-width: 60ch; }
 .muted { color: var(--muted); }
 .settings { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Zoom (review HI-2, js/grid-zoom.js): zoomed, the board is --gz-w wide (46 px hexes) and pans inside its place. */
+.gz-view.gz-on > .hexes { width: var(--gz-w); max-width: none; }
+.status .right .gz-btn { flex: none; }
