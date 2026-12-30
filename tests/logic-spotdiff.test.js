@@ -13,7 +13,9 @@ const S = require('../games/spotdiff/spotdiff.js');
 const ROOT = path.join(__dirname, '..');
 const N = 500;
 const NEW = ['bedroom', 'classroom', 'farm', 'space', 'train', 'campsite', 'snow', 'aquarium'];
-const ART = ['spotdiff-art.js'].concat(NEW.map((t) => 'art/' + t + '.js'));
+const LOOKS = ['fl', 'oc', 'bp', 'li', 'fb'];
+const ART = ['spotdiff-art.js'].concat(NEW.map((t) => 'art/' + t + '.js'), ['spotdiff-lookkit.js'], LOOKS.map((l) => 'looks/' + l + '.js'));
+const DATA = ['spotdiff-looks.js', 'spotdiff-puzzles.js', 'spotdiff-list.js'];
 
 test('spotdiff: 16 themes, 8 in each style; the first 8 keep their place', () => {
   assert.equal(S.THEME_LIST.length, 16);
@@ -200,25 +202,26 @@ test('spotdiff: in the menu, Stats and the offline list, small, no outside addre
   assert.equal(g.open(() => ({ v: 1, cur: { code: 'park-0012', found: [], t: 0 } })), null, 'nothing played: no Continue');
   assert.equal(g.open(() => null), null);
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  for (const f of ['', 'index.html', 'spotdiff.css', 'spotdiff.js', 'spotdiff-ui.js'].concat(ART)) assert.ok(sw.includes(`'./games/spotdiff/${f}'`), 'precached: ' + f);
+  for (const f of ['', 'index.html', 'spotdiff.css', 'spotdiff.js', 'spotdiff-ui.js'].concat(ART, DATA)) assert.ok(sw.includes(`'./games/spotdiff/${f}'`), 'precached: ' + f);
   assert.ok(sw.includes("'./js/vendor/rough.min.js'"));
   const html = fs.readFileSync(path.join(ROOT, 'games/spotdiff/index.html'), 'utf8');
   assert.ok(html.includes('../../js/vendor/rough.min.js'), 'uses the one vendored Rough.js');
-  for (const f of ART) assert.ok(html.includes('<script defer src="' + f + '"></script>'), 'loads ' + f);
+  for (const f of ART.concat(DATA)) assert.ok(html.includes('<script defer src="' + f + '"></script>'), 'loads ' + f);
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'games/spotdiff/looks')).sort(), LOOKS.map((l) => l + '.js').sort(), 'one rule file a new look');
   assert.deepEqual(fs.readdirSync(path.join(ROOT, 'games/spotdiff/art')).sort(), NEW.map((t) => t + '.js').sort(), 'one art file a new theme');
   assert.ok(!fs.existsSync(path.join(ROOT, 'games/spotdiff/rough.min.js')), 'no second copy');
   const stats = fs.readFileSync(path.join(ROOT, 'js', 'stats.js'), 'utf8');
   assert.ok(stats.includes("id: 'spotdiff'"));
   const dir = path.join(ROOT, 'games', 'spotdiff');
   let size = 0;
-  for (const f of fs.readdirSync(dir).concat(fs.readdirSync(path.join(dir, 'art')).map((a) => 'art/' + a))) {
-    if (f === 'art') continue;
+  for (const f of fs.readdirSync(dir).concat(fs.readdirSync(path.join(dir, 'art')).map((a) => 'art/' + a), fs.readdirSync(path.join(dir, 'looks')).map((a) => 'looks/' + a))) {
+    if (f === 'art' || f === 'looks') continue;
     const txt = fs.readFileSync(path.join(dir, f), 'utf8');
     size += Buffer.byteLength(txt);
     if (/\.js$/.test(f)) assert.ok(Buffer.byteLength(txt) < 40 * 1024, f + ' under 40 KB');
     if (f !== 'README.md') assert.ok(!/https?:\/\//.test(txt.replace(/'http:\/\/www\.w3\.org\/2000\/svg'/g, '')), f + ' has no outside address');
   }
-  assert.ok(size < 160 * 1024, 'size ' + size);
+  assert.ok(size < 200 * 1024, 'size ' + size);
 });
 
 // Old codes must open the same pictures after the 8 new themes came (hashes taken on v1.278.0).
