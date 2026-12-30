@@ -27,7 +27,7 @@
   var ZOOM_CELL = 30, SMALL_CELL = 22;   // zoomed squares; below SMALL_CELL the Zoom button shows
 
   var S = null, P = null, n = 0, cur = 0, hot = -1;
-  var cells = [], rowClues = [], colClues = [], checked = null;
+  var cells = [], rowClues = [], colClues = [];
   var runningSince = 0, lastSaved = 0, toastTimer = 0, stroke = null;
   var settings = readJSON(SET_KEY) || {};
 
@@ -178,7 +178,6 @@
     P = NG.fromCode(c.code);
     S = { code: P.code, daily: daily || null, size: P.size, elapsed: 0, cells: new Array(P.size * P.size).fill(0),
       history: [], checks: 0, solved: false, paused: false };
-    checked = null;
     buildBoard();
     cur = 0; hot = -1;
     levelSel.value = String(P.size);
@@ -238,7 +237,6 @@
     return true;
   }
   function afterMove(lastI) {
-    checked = null;
     startClock();
     var won = checkWin();
     save();
@@ -256,7 +254,6 @@
     if (!h) return;
     h.forEach(function (e) { S.cells[e[0]] = e[1]; });
     cur = h[h.length - 1][0];
-    checked = null;
     save();
     render();
   }
@@ -276,11 +273,12 @@
   function check() {
     if (!canPlay()) return;
     S.checks++;
+    // NON-02: Check says how many, never which, so fill-all-then-check cannot reveal the picture.
+    // Show mistakes (More) is the opt-in way to see them marked.
     var w = wrongCells();
-    checked = w;
     save();
     render();
-    toast(w.length ? w.length + (w.length === 1 ? ' square is' : ' squares are') + ' wrong, marked in red.' : 'No mistakes so far.');
+    toast(w.length ? w.length + (w.length === 1 ? ' square is' : ' squares are') + ' wrong.' : 'No mistakes so far.');
   }
 
   // Effects only: a line that now matches its clue gets a short sweep.
@@ -398,7 +396,7 @@
   function render() {
     var focused = document.activeElement && document.activeElement.classList.contains('nc');
     var wrong = {};
-    (checked || (settings.mistakes ? wrongCells() : [])).forEach(function (i) { wrong[i] = true; });
+    (settings.mistakes ? wrongCells() : []).forEach(function (i) { wrong[i] = true; });
     var hr = hot >= 0 ? (hot / n) | 0 : -1, hc = hot >= 0 ? hot % n : -1;
     for (var i = 0; i < n * n; i++) {
       var v = S.cells[i], el = cells[i], r = (i / n) | 0, c = i % n;

@@ -111,7 +111,7 @@
     var c = T.parseCode(code);
     if (!c) return;
     stopClock();
-    if (inProgress() && window.Stats) Stats.record('tiptoe', { result: 'loss', level: statLevel() });
+    if ((inProgress() || (S && S.over === 'loss' && S.undo)) && window.Stats) Stats.record('tiptoe', { result: 'loss', level: statLevel() });
     hideOverlay();
     B = T.fromCode(c.code);
     S = { code: B.code, daily: daily || null, elapsed: 0, cells: new Array(B.w * B.h).fill(0), moves: 0,
@@ -166,14 +166,14 @@
     if (!canPlay()) return;
     var v = S.cells[i];
     if (!started() && i !== B.start) { needStart(); return; }
-    var res;
+    var res, before = S.cells.slice();
     if (v === 0) res = T.openCell(B, S.cells, i);
     else if (v === 1) res = T.chord(B, S.cells, i);
     else return;   // a flag: hold or Flag mode takes it off
     if (!res.opened.length) return;
     S.moves++;
     startClock();
-    if (res.boom != null) { lose(res.boom); return; }
+    if (res.boom != null) { if (!S.assist) S.undo = before; lose(res.boom); return; }
     if (T.isWon(B, S.cells)) { win(); return; }
     save(); render();
     if (FX && res.opened.length > 8 && !FX.reduced()) FX.sweep(res.opened.slice(0, 60).map(function (q) { return cells[q]; }));
@@ -195,8 +195,9 @@
     S.over = 'win';
     for (var i = 0; i < S.cells.length; i++) if (B.mines[i]) S.cells[i] = 2;
     var prev = bestTime();
-    if (window.Stats) Stats.record('tiptoe', { result: 'win', timeMs: S.elapsed, level: statLevel(),
-      extra: { hex: B.hex ? 1 : 0 }, daily: !!S.daily && S.daily === T.dateKey() });
+    // An assisted win (MS-1: one step undone) counts as a win but sets no best time.
+    if (window.Stats) Stats.record('tiptoe', { result: 'win', timeMs: S.assist ? undefined : S.elapsed, level: statLevel(),
+      extra: { hex: B.hex ? 1 : 0, assist: !!S.assist }, daily: !!S.daily && S.daily === T.dateKey() });
     save(); render();
     if (FX) { FX.confetti(); FX.vibrate(30); }
     var note = prev && S.elapsed < prev ? ' (new best!)' : '';
@@ -206,7 +207,9 @@
     stopClock();
     S.over = 'loss';
     S.boom = i;
-    if (window.Stats) Stats.record('tiptoe', { result: 'loss', level: statLevel() });
+    // MS-1: the first hazard on a board can be undone once, so its loss is only counted
+    // when the player moves on without the undo (newGame, recordPending).
+    if (!S.undo && window.Stats) Stats.record('tiptoe', { result: 'loss', level: statLevel() });
     save(); render();
     if (FX) FX.vibrate(60);
     setTimeout(function () { if (S.over === 'loss') showResult(''); }, FX && FX.reduced() ? 300 : 900);
@@ -221,11 +224,26 @@
     var b = bestTime();
     $('ov-best').textContent = b ? fmt(b) + ' ' + levelName(B) + (note || '') : '\u2013';
     $('ov-again').hidden = won;
+    $('ov-undo').hidden = won || !S.undo;
+    $('ov-new').classList.toggle('primary', won || !S.undo);
+    if (won && S.assist) $('ov-text').textContent += ' One step was undone, so no best time.';
     $('ov-share').hidden = !won;
     overlay.classList.add('show');
-    (won ? $('ov-new') : $('ov-again')).focus();
+    (won ? $('ov-new') : S.undo ? $('ov-undo') : $('ov-again')).focus();
   }
   function hideOverlay() { overlay.classList.remove('show'); }
+  // MS-1: undo the step that hit the hazard (once a board). The win then counts as assisted.
+  function undoStep() {
+    if (!S || S.over !== 'loss' || !S.undo) return;
+    S.cells = S.undo;
+    S.undo = null;
+    S.assist = true;
+    S.over = null;
+    S.boom = null;
+    hideOverlay();
+    save(); render();
+    toast('Step undone. This board now counts as assisted.');
+  }
 
   // ---- pause ----
   function pause() {
@@ -403,6 +421,7 @@
   $('ov-new').addEventListener('click', function () { newGame(freshCode(B.level, B.hex)); });
   $('ov-again').addEventListener('click', function () { newGame(S.code, S.daily); });
   $('ov-close').addEventListener('click', hideOverlay);
+  $('ov-undo').addEventListener('click', undoStep);
   $('ov-share').addEventListener('click', function () {
     share('I cleared Mine Sweep ' + S.code + ' (' + levelName(B) + ') in ' + fmt(S.elapsed) + '. Can you beat it?');
   });

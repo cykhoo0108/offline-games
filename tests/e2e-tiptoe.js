@@ -163,13 +163,24 @@ function check(ok, msg) {
   await open(lossCode);
   await page.click(cell(bl.start));
   const bad = bl.mines.indexOf(1);
+  const playedPre = ((await stats()) || { played: 0 }).played;
   await page.click(cell(bad));
   await page.waitForSelector('#overlay.show', { timeout: 5000 });
   check((await page.textContent('#ov-title')) === 'Oops, a hazard' && await page.locator('#board .tc.boom').count() === 1, 'stepping on a hazard loses and shows it');
   check(await page.locator('#board .tc.mine').count() === bl.n - 1, 'the other hazards are shown');
   check(await page.isVisible('#ov-again') && !(await page.isVisible('#ov-share')), 'loss box: Try again, no Share result');
+  // MS-1: the first hazard on a board can be undone once; the win then counts as assisted.
+  const played0 = (await stats()).played;
+  check(await page.isVisible('#ov-undo'), 'loss box: Undo that step is offered the first time');
+  check(played0 === playedPre, 'Stats: a loss that can still be undone is not counted yet (' + played0 + ')');
+  await page.click('#ov-undo');
+  s = await save();
+  check(!s.over && s.assist === true && s.cells[bad] === 0 && s.cells[bl.start] === 1 && !(await page.isVisible('#overlay')), 'Undo: the board is back as before the step, play goes on');
+  await page.click(cell(bad));
+  await page.waitForSelector('#overlay.show', { timeout: 5000 });
+  check(!(await page.isVisible('#ov-undo')), 'a second hazard: no more undo');
   st = await stats();
-  check(st.played >= 2 && st.won === 1, 'Stats: the loss is counted');
+  check(st.played === played0 + 1 && st.won === 1, 'Stats: the loss is counted');
   await page.click('#ov-again');
   s = await save();
   check(s.code === lossCode && !s.over && s.cells.every((v) => v === 0), 'Try again: the same board, fresh');
@@ -251,6 +262,14 @@ function check(ok, msg) {
   await open('WM6-00003');
   await page.click(cell(T.fromCode('WM6-00003').start));
   await page.screenshot({ path: path.join(SHOTS, 'hex-dark-390.png'), fullPage: true });
+  // MS-3: dark hidden hexes stand well apart from open ones.
+  const lum = await page.evaluate(() => {
+    const L = (el) => { const c = getComputedStyle(el).backgroundColor, k = c.startsWith('color(') ? 255 : 1; const m = c.replace('srgb', '').match(/[\d.]+/g).map(Number); return k * (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]); };
+    const h = document.querySelector('#board .tc.h:not(.start)'), o = document.querySelector('#board .tc.o');
+    const img = getComputedStyle(h).backgroundImage;
+    return { h: h ? L(h) : 0, o: o ? L(o) : 0, edge: img.includes('gradient') };
+  });
+  check(lum.h - lum.o > 45 && lum.edge, 'dark hex: hidden cells are much lighter than open ones, with a top edge (' + Math.round(lum.h) + ' vs ' + Math.round(lum.o) + ')');
   await page.evaluate(() => localStorage.setItem('og.theme.v1', 'light'));
 
   // ---- how to play, Exit ----

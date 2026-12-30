@@ -279,6 +279,14 @@ function check(ok, msg) {
   await open('L25');
   for (let p = 0; p < 4; p++) await trace(7, D.answerLane(D.board('L25'), p));
   await page.screenshot({ path: path.join(SHOTS, 'dark-390.png'), fullPage: true });
+  // DL-1: dark mode uses the lighter pair set and a stronger tint.
+  const dk = await page.evaluate(() => {
+    const dot = document.querySelector('#board circle.dot[data-p="10"]') || document.querySelector('#board circle.dot');
+    const t = document.querySelector('#board rect.tint');
+    return { fill: getComputedStyle(dot).fill, p: dot.getAttribute('data-p'), tint: t ? getComputedStyle(t).opacity : null };
+  });
+  check(dk.fill !== 'rgb(40, 53, 147)' && dk.fill !== 'rgb(198, 40, 40)' && /^rgb/.test(dk.fill), 'dark: dots use the lighter pair colours (' + dk.p + ' ' + dk.fill + ')');
+  check(dk.tint === '0.34', 'dark: lane cells get the stronger tint (' + dk.tint + ')');
   await page.evaluate(() => localStorage.setItem('og.theme.v1', 'light'));
 
   // ---- saves from before v1.58 (30 levels a size, ids L0-L149) ----

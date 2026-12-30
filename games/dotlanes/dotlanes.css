@@ -27,6 +27,17 @@
 .dl-board:focus-visible { outline: 3px solid var(--pencil); outline-offset: 3px; }
 .dl-board .gl { stroke: var(--line); stroke-width: .03; }
 .dl-board .tint { opacity: .2; }
+/* Pair colours (dotlanes-ui.js uses var(--dlN)). Dark mode: lighter set, stronger tint, dark numbers (DL-1). */
+.dl-board {
+  --dl0: #c62828; --dl1: #1565c0; --dl2: #2e7d32; --dl3: #f9a825; --dl4: #6a1b9a; --dl5: #ef6c00; --dl6: #00838f;
+  --dl7: #ad1457; --dl8: #6d4c41; --dl9: #9e9d24; --dl10: #283593; --dl11: #757575; --dl12: #7cb342;
+}
+:root[data-theme="dark"] .dl-board {
+  --dl0: #ef6f6c; --dl1: #64b5f6; --dl2: #66bb6a; --dl3: #ffd54f; --dl4: #ce93d8; --dl5: #ffa04d; --dl6: #4dd0e1;
+  --dl7: #f48fb1; --dl8: #c8a68c; --dl9: #d4d65a; --dl10: #9fa8ff; --dl11: #bdbdbd; --dl12: #b5e07a;
+}
+:root[data-theme="dark"] .dl-board .tint { opacity: .34; }
+:root[data-theme="dark"] .dl-board .num { fill: #111; }
 .dl-board .lane { fill: none; stroke-width: .34; stroke-linecap: round; stroke-linejoin: round; }
 .dl-board .lane.on { stroke-width: .42; }
 .dl-board .dot { stroke: var(--card); stroke-width: .05; }

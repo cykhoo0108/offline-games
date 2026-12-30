@@ -92,7 +92,7 @@ function fire(page, hit) {
     }
     await page.waitForFunction(() => (document.getElementById('offline-status') || { textContent: '' }).textContent.includes('Ready'), null, { timeout: 20000 });
     // A new game is in Categories, not in a new player's My games.
-    check(await page.locator('#view-mine a[href="games/tackwheel/"]').count() === 0, 'not in My games for a new player');
+    check(await page.locator('#mine-list a[href="games/tackwheel/"]').count() === 0, 'not in My games for a new player');
     await page.goto(BASE + '#categories');
     await page.waitForSelector('#view-cats:not([hidden])');
     const card = page.locator('a.card[href="games/tackwheel/"]');
@@ -109,8 +109,15 @@ function fire(page, hit) {
     check((await page.textContent('#pn-text')).includes('Place 7 tacks'), 'start panel says how many tacks');
     check((await page.textContent('#left')) === '7' && (await page.textContent('#lv')) === '1' && (await page.textContent('#tries')) === '1', 'top row: level 1, 7 left, try 1');
     await page.screenshot({ path: path.join(OUT, 'start-390.png') });
-    await tapBoard(page);   // below the board, not on a button
-    check(await mode(page) === 'running' && await page.isHidden('#panel'), 'a tap anywhere starts');
+    // TW-2: a tap (or a scroll touch) outside the board does nothing.
+    const mb = await page.locator('#msg').boundingBox();
+    await page.mouse.click(mb.x + mb.width / 2, mb.y + mb.height / 2);
+    check(await mode(page) === 'ready', 'a tap outside the board does not start or fire');
+    await tapBoard(page);   // on the board, away from the panel's buttons
+    check(await mode(page) === 'running' && await page.isHidden('#panel'), 'a tap on the board starts');
+    await page.mouse.click(mb.x + mb.width / 2, mb.y + mb.height / 2);
+    await page.waitForTimeout(100);
+    check(await page.evaluate(() => !TackWheel.ui.fly && TackWheel.ui.st.placed === 0), 'a tap outside the board does not fire a tack');
     const t1 = await page.evaluate(() => TackWheel.ui.st.t);
     await page.waitForTimeout(300);
     check(await page.evaluate(() => TackWheel.ui.st.t) > t1 + 0.15, 'the wheel clock runs while playing');

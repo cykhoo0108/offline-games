@@ -1,6 +1,6 @@
 // Tack Wheel UI: canvas drawing, a requestAnimationFrame loop (the wheel's own
 // clock only runs while you play, so the same level always turns the same way),
-// one tap anywhere fires, pause (button, P, Esc, and on its own when the page is
+// one tap on the board fires, pause (button, P, Esc, and on its own when the page is
 // hidden), 100 levels + Daily, stars, saves in og.tackwheel.v1 (TackWheel.readSave).
 // Reduced motion: the wheel turns at 60% speed and nothing shakes.
 (function () {
@@ -85,7 +85,7 @@
     }
     if (m === 'paused') { pnTitle.textContent = 'Paused'; pnText.textContent = name() + '. ' + st.left + ' tacks left.'; goLabel.textContent = 'Resume'; }
     if (m === 'fail') { pnTitle.textContent = 'Missed'; pnText.textContent = 'Your tack touched another one.'; goLabel.textContent = 'Try again'; }
-    if (m === 'running') { lastFrame = 0; msgEl.textContent = 'Tap anywhere to fire.'; }
+    if (m === 'running') { lastFrame = 0; msgEl.textContent = 'Tap the board to fire.'; }
     else msgEl.textContent = '';
     if (showPanel && m !== 'win' && !levelsEl.contains(document.activeElement)) goBtn.focus({ preventScroll: true });
     live.textContent = showPanel && m !== 'win' ? pnTitle.textContent + '. ' + pnText.textContent : '';
@@ -283,11 +283,13 @@
   });
 
   // ---- input ----
-  // One tap anywhere fires, except on buttons, links and the open lists.
+  // A tap on the board fires (TW-2: only inside the board, where touch-action: none stops
+  // scrolling, so a touch that scrolls the page never fires). Not on the panel's buttons.
   document.addEventListener('pointerdown', function (e) {
     if (e.button > 0) return;
     var t = e.target;
-    if (t.closest && t.closest('button, a, input, select, summary, details, header, .update-banner')) return;
+    if (!t.closest || !t.closest('#wrap')) return;
+    if (t.closest('button, a, input, select, summary, details, header, .update-banner')) return;
     if (mode === 'running' || mode === 'ready') { e.preventDefault(); fire(); }
   });
   document.addEventListener('keydown', function (e) {

@@ -1286,3 +1286,15 @@ test('hidden: generation is fast enough for a phone (p95 per level)', () => {
     assert.ok(ts[94] < 60, `${mode}${lv} p95 ${ts[94].toFixed(1)} ms (phone ~5x, want < 300 ms)`);
   }
 });
+
+test('letters: firstWrongColumn finds the lowest column with a wrong filled letter (LET-2)', () => {
+  const p = { op: '+', terms: ['SEND', 'MORE'], result: 'MONEY' };
+  const sol = Letters.solve(p, { limit: 2 }).solution;
+  assert.equal(Letters.firstWrongColumn(p, sol, sol), -1);
+  assert.equal(Letters.firstWrongColumn(p, {}, sol), -1, 'nothing filled: nothing wrong');
+  const m = Object.assign({}, sol);
+  m.M = (sol.M + 1) % 10;   // M is only in the top columns (MORE's 4th, MONEY's 5th)
+  assert.equal(Letters.firstWrongColumn(p, m, sol), 3);
+  m.D = (sol.D + 1) % 10;   // D: the ones column
+  assert.equal(Letters.firstWrongColumn(p, m, sol), 0);
+});

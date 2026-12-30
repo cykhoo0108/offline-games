@@ -144,6 +144,17 @@
     return bad + (carry ? 1 : 0);
   }
 
+  // LET-2: the first column, from the right, that holds a filled letter with the wrong
+  // digit (0 = the ones column), or -1 when no filled letter is wrong.
+  function firstWrongColumn(p, map, solution) {
+    var cols = columns(p);
+    for (var i = 0; i < cols.length; i++) {
+      var ls = cols[i].add.concat([cols[i].res]);
+      for (var j = 0; j < ls.length; j++) if (map[ls[j]] != null && map[ls[j]] !== solution[ls[j]]) return i;
+    }
+    return -1;
+  }
+
   // ---- levels ----
   // lens: digit lengths of the terms (one is picked); letters: distinct letters [min, max].
   var LEVELS = {
@@ -375,7 +386,7 @@
   var Letters = {
     LEVELS: LEVELS, ABC: ABC, COL_NAMES: COL_NAMES,
     letters: letters, leading: leading, columns: columns, valid: valid,
-    solve: solve, checks: checks, badColumns: badColumns,
+    solve: solve, checks: checks, badColumns: badColumns, firstWrongColumn: firstWrongColumn,
     generate: generate, unsolvable: unsolvable, propagate: propagate, hint: hint,
     parseCode: parseCode, formatCode: formatCode, fromCode: fromCode, randomCode: randomCode,
     dateKey: dateKey, dailyCode: dailyCode, mulberry32: mulberry32

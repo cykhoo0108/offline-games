@@ -79,13 +79,15 @@
 }
 .tools .btn { padding: 8px 4px; font-size: .9rem; gap: 5px; white-space: nowrap; }
 
-.keys { width: var(--wide); display: grid; gap: 6px; touch-action: manipulation; user-select: none; }
+/* W-2: the keyboard uses nearly the full screen width, and each key's tap area reaches
+   into the gaps around it (::before), so the 10-key row has no dead space between keys. */
+.keys { width: min(calc(100vw - 6px), 480px); display: grid; gap: 6px; touch-action: manipulation; user-select: none; }
 .krow { display: flex; gap: 4px; justify-content: center; }
 .key {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 44px;
+  max-width: 46px;
   min-height: 52px;
   padding: 0;
   font-family: var(--serif);
@@ -93,6 +95,7 @@
   font-size: 1.15rem;
   text-transform: uppercase;
 }
+.key::before { content: ""; position: absolute; inset: -3px; }
 .key.wide { flex: 1.5 1 0; max-width: 68px; font-family: var(--font); font-size: .8rem; font-weight: 700; text-transform: none; }
 .key.wide .ic { width: 22px; height: 22px; }
 .key.c { background: var(--hit); border-color: var(--hit); color: var(--hit-fg); }
@@ -132,3 +135,7 @@
 .overlay .streak[hidden] { display: none; }
 .streak .flame { color: var(--spot); width: 1.4em; height: 1.4em; transform-origin: 50% 90%; }
 .ov-link a { color: var(--fg); text-underline-offset: 3px; }
+
+/* W-3: the meaning line on the result box. */
+.overlay .mean { margin: 4px 0 8px; color: var(--muted); font-size: .95rem; line-height: 1.35; }
+.overlay .mean b { color: var(--fg); font-family: var(--serif); letter-spacing: .04em; }
