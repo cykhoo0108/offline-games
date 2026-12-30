@@ -401,7 +401,7 @@
       if (wo && W(s, 'numb') && v >= W(s, 'numb') && v % 2 === 1 && f.hp > 0) { f.numb = D.NUMB; ev.push({ k: 'numb', n: D.NUMB }); }
       // The hit lands first, then the new stacks.
       var add = drip ? W(s, 'drip') : 1, was = f.corrode || 0;   // v1.56.0: the + (odd 2, even 1) is gone: the paths   // v1.56.0: the + (odd 2, even 1) is gone: the paths
-      f.corrode = Math.min(corCap(f), was + add + (W(s, 'corFirst') && (f.uses[c] || 0) > 1 ? 0 : W(s, 'cor')));   // v1.32.0 Dissolve (Acid Bow tree); v1.132.0 corFirst: the 1st shot a turn only
+      f.corrode = Math.min(corCap(f), was + add + ((W(s, 'corFirst') && (f.uses[c] || 0) > 1) || (W(s, 'corNone') && was > 0) ? 0 : W(s, 'cor')));   // v1.32.0 Dissolve (Acid Bow tree); v1.132.0 corFirst: the 1st shot a turn only; v1.297.0 corNone: only on a foe with no Corrode (Dissolve)
       ev.push({ k: 'corrode', n: f.corrode - was, total: f.corrode });
     } else if (id === 'longbow') {
       // v1.24.0: one shot from any number of dice the same turn. The first die deals itself
