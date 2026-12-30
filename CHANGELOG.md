@@ -9,6 +9,14 @@ in the menu footer):
 
 
 
+## v1.300.0
+
+- Pip Climb balance 4 (it_89cdea3f; report: offline-apps-design/reviews/pipclimb-tune4-2026-12-31/REPORT.md). Game-only.
+  - Long Bow tree, Quiver of Four (`longbow-b3`), and Crossbow tree, Last Bolt (`cross-b3`): also +1 max health for
+    each threat point (`fx.hpThr`, as Calm Shot in v1.299.0; 23 at every threat). No threats: no change. Bot, full L3
+    + all threats (200 codes): Long Bow 0 -> 7, Crossbow 0.5 -> 14. Text: tree boxes, icon text, What's new; test in
+    `logic-dicetree2`.
+
 ## v1.299.0
 
 - Pip Climb balance 3 (it_6c10035c; report: offline-apps-design/reviews/pipclimb-tune3-2026-12-31/REPORT.md). Game-only.
