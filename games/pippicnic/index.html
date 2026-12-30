@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/board.css">
   <link rel="stylesheet" href="css/tray.css">
+  <link rel="stylesheet" href="css/worlds.css">
 </head>
 <body class="pcbody">
   <header class="bar">
@@ -26,8 +27,8 @@
   </header>
   <main class="pc" id="pc">
     <div class="lv-row">
-      <p class="lv-name"><small>Level <b id="lv-num">1</b> of <span id="lv-of">8</span></small> <span id="lv-title">Ice cream</span></p>
-      <div class="lv-dots" id="lv-dots" role="group" aria-label="Levels"></div>
+      <p class="lv-name"><small><span id="lv-world">World 1 Meadow</span> &middot; Level <b id="lv-num">1</b> of <span id="lv-of">6</span></small> <span id="lv-title">Ice cream</span> <span class="lv-stars" id="lv-stars" role="img"></span></p>
+      <button id="b-worlds" class="btn wd-open" type="button" aria-label="Worlds and levels"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Worlds</button>
     </div>
     <div class="board-wrap no-zoom" id="wrap">
       <canvas id="board" role="img" aria-label="The picnic picture"></canvas>
@@ -43,7 +44,7 @@
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="sec"><span>Active slots</span><span id="slot-ct"></span></div>
     <div class="slots" id="slots" role="group" aria-label="Active slots"></div>
-    <div class="sec tray-sec"><span>Tray: tap a front tile</span><span id="tray-ct"></span></div>
+    <div class="sec tray-sec"><span>Tray: tap a ringed tile</span><span id="tray-ct"></span></div>
     <div class="tray" id="tray" role="group" aria-label="Tile tray"></div>
     <div class="pad" role="group" aria-label="Game">
       <button id="retry" class="btn" type="button" title="Start the level again (R)">Retry</button>
@@ -52,26 +53,39 @@
     <details class="howto" id="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
-        <p>Tiles wait in the tray, in columns. Tap the <b>front</b> tile of a column: it takes a free <b>active slot</b>.</p>
+        <p>Tiles wait in the tray grid. A tile is <b>open</b> (dark ring) in the top row, or next to an empty cell that links to the top. Tap an open tile: it takes a free <b>active slot</b>, and its cell empties, which can open the tiles behind it. Dim tiles are closed.</p>
         <p>Its ants come out of the ant hill and eat that many blocks of their colour, nearest first. They reach a block when it touches the cloth or an eaten space. Open blocks have a dark outline.</p>
         <p>Other colours are walls. A tile whose blocks are walled in <b>waits</b> in its slot. The moment another colour opens a way, it starts eating. A tile leaves its slot when its ants are done.</p>
         <p>The tiles hold exactly the blocks in the picture. If every slot waits and no ant can move, you are stuck: tap Retry to start the level again.</p>
-        <p class="muted">No timer. Keys: 1-3 tap a column, R retry, H hint. Tap tiles any time, even while ants walk.</p>
+        <p>Tray parts: <b>rocks</b> never move. A <b>?</b> tile shows its colour once open. <b>Ice</b> thaws once 2 tiles next to it are taken. A <b>lock</b> opens once the tile with the same key shape has left the tray. <b>Linked</b> tiles go together and need 2 free slots. The <b>blanket</b> is a spare slot: tap it when open for one more slot (it uses none).</p>
+        <p>24 levels in 4 Worlds. Clear 4 levels of a World to open the next. Stars: 3 with no Hint, 2 with 1-2 Hints, 1 with more.</p>
+        <p class="muted">No timer. Keys: Tab to a tile and Enter, R retry, H hint. Tap tiles any time, even while ants walk.</p>
       </div>
     </details>
   </main>
+  <section class="worlds" id="worlds" aria-labelledby="wd-title" hidden>
+    <div class="wd-bar">
+      <button id="wd-back" class="btn" type="button" hidden>All Worlds</button>
+      <h2 id="wd-title">Worlds</h2>
+      <button id="wd-close" class="btn" type="button">Play</button>
+    </div>
+    <div id="wd-list" class="wd-cards"></div>
+  </section>
   <p id="live" class="sr-only" aria-live="polite"></p>
   <script defer src="../../js/stats.js"></script>
   <script defer src="../../js/fx.js"></script>
   <script defer src="../../js/sfx.js"></script>
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="data/levels.js"></script>
+  <script defer src="logic/grid.js"></script>
   <script defer src="logic/picnic.js"></script>
+  <script defer src="logic/progress.js"></script>
   <script defer src="ui/art.js"></script>
   <script defer src="ui/fx.js"></script>
   <script defer src="ui/tray.js"></script>
   <script defer src="ui/play.js"></script>
   <script defer src="ui/zoom.js"></script>
+  <script defer src="ui/worlds.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
   <script defer src="../../js/mail.js"></script>
   <script defer src="../../js/link-data.js"></script>

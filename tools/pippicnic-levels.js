@@ -5,7 +5,7 @@
 // level's slots (some tiles placed early on purpose to wait, some as linked pairs, extra slots at set points), then
 // "peel" the grid: each tap of that order gets a cell that is open (and thawed, unlocked) at that moment. `dig` says
 // how often the peel takes the deepest open cell, which leaves the top rows to late tiles: they tempt from the start
-// and hold a slot when picked early (the trap). The level keeps its win line, which the rules replay to a win. The
+// and hold a slot when picked early (the trap). Harder still: fewer cells, so bigger tiles. The level keeps its win line, which the rules replay to a win. The
 // first (step, seed) whose casual-bot win % sits inside the level's band is the level.
 // Run: node tools/pippicnic-levels.js [--write] [--only 4]   (--write rewrites games/pippicnic/data/levels.js)
 'use strict';
@@ -24,7 +24,7 @@ const CFG = require('./pippicnic-plan.js');
 function counts(rows) { const n = {}; rows.join('').split('').forEach((c) => { if (c !== '.') n[c] = (n[c] || 0) + 1; }); return n; }
 
 // The grid's shape: an array of 0 (a cell) and -1 (no cell), then rocks (-2) that keep every cell linked to row 0.
-function shape(kind, w, h, rocks, r) {
+function shape(kind, w, h, rocks, r, cells) {
   const g = new Array(w * h).fill(0), cut = (x, y) => { if (x >= 0 && x < w && y >= 0 && y < h) g[y * w + x] = -1; };
   if (kind === 'notch') { cut(0, h - 1); cut(1, h - 1); cut(0, h - 2); cut(w - 1, h - 1); cut(w - 2, h - 1); cut(w - 1, h - 2); }
   if (kind === 'cup') { for (let y = h - 3; y < h; y++) for (let k = 0; k <= y - (h - 3); k++) { cut(k, y); cut(w - 1 - k, y); } }
@@ -39,6 +39,15 @@ function shape(kind, w, h, rocks, r) {
     return g.every((v, i) => v !== 0 || seen[i]);
   };
   let tries = 0;
+  // fewer cells (bigger tiles): cut cells from the outer edge of the lower rows, in mirrored pairs where it can
+  while (cells && g.filter((v) => v === 0).length > cells && tries++ < 2000) {
+    const y = Math.floor(h / 2) + Math.floor(r() * Math.ceil(h / 2)), x = Math.floor(r() * w), i = y * w + x, j = y * w + (w - 1 - x);
+    const edge = (q) => { const qx = q % w; return qx === 0 || qx === w - 1 || q + w >= w * h || G.nbrs(w, w * h, q).some((m) => g[m] === -1); };
+    if (g[i] !== 0 || !edge(i)) continue;
+    g[i] = -1; if (j !== i && g[j] === 0) g[j] = -1;
+    if (!linked()) { g[i] = 0; if (j !== i) g[j] = 0; }
+  }
+  tries = 0;
   for (let k = 0; k < rocks && tries < 400; tries++) {
     const i = w + Math.floor(r() * (w * (h - 2)));
     if (g[i] !== 0) continue;
@@ -175,10 +184,12 @@ function build(cfg, tries) {
   const art = C.remap(raw);
   const [w, h] = cfg.grid;
   for (let d = cfg.d0 || 0; d <= 30; d++) {
-    const pw = Math.min(0.8, (cfg.pw0 || 0.05) + 0.03 * d), dig = Math.min(1, (cfg.dig0 || 0) + 0.07 * d);
+    const pw = Math.min(0.8, (cfg.pw0 || 0.05) + 0.02 * d), dig = Math.min(1, (cfg.dig0 || 0) + 0.1 * d);
+    // past d 5, fewer cells (bigger tiles, more tiles that eat some and then wait)
+    const cut = Math.max(0, d - 5) * 2;
     for (let seed = 1; seed <= (tries || 8); seed++) {
       const r = P.rng(seed * 7919 + cfg.id * 31 + d * 101);
-      const base = shape(cfg.shape || 'full', w, h, (cfg.parts || {}).rock || 0, r);
+      const base = shape(cfg.shape || 'full', w, h, (cfg.parts || {}).rock || 0, r, cut ? Math.max(Math.round(w * h * 0.5), w * h - 8 - cut) : cfg.cells);
       const cells = base.filter((v) => v === 0).length, ntiles = cells - ((cfg.parts || {}).extra || 0);
       const pieces = split(art.rows, ntiles, r);
       if (!pieces) continue;

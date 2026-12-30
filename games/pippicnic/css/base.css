@@ -16,14 +16,6 @@
 .lv-row { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
 .lv-name { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.1; min-width: 0; }
 .lv-name small { display: block; font-family: var(--sans, system-ui); font-size: var(--fs-min); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.lv-dots { display: flex; gap: 3px; margin-left: auto; }
-.lv-dots .dot {
-  width: 32px; height: 32px; border-radius: 50%; border: 2px solid #8a5a33; background: #fffaf0; color: #5b3a26;
-  font: 700 var(--fs-sm)/1 system-ui, sans-serif; padding: 0; cursor: pointer;
-}
-.lv-dots .dot.done { background: #f2c4b8; }
-.lv-dots .dot.on { background: #d8413a; color: #fff; border-color: #8e2b2b; }
-.lv-dots .dot:disabled { opacity: .45; cursor: default; }
 .msg { margin: 0; min-height: 2.4em; text-align: center; color: var(--muted); font-size: var(--fs-play, 14px); line-height: 1.25; }
 .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pad .btn { min-height: 44px; justify-content: center; gap: 6px; padding: 6px 8px; background: #fffaf0; }
@@ -31,12 +23,6 @@
 .howto summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .howto[open] summary .ic { transform: rotate(90deg); }
 .howto-body p { margin: 6px 0; font-size: var(--fs-play, 14px); }
-@media (max-width: 420px) {
-  .lv-dots .dot { width: 30px; height: 30px; }
-}
-@media (max-width: 360px) {
-  .lv-dots .dot { width: 28px; height: 28px; }
-}
 @media (max-height: 700px) {
   .pc { gap: 6px; padding-top: 4px; }
   .msg { min-height: 2.5em; font-size: var(--fs-sm, 13px); }
