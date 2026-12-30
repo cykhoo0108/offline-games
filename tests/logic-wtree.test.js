@@ -450,7 +450,7 @@ test('v1.32.0 Tower Shield: Light Plate, Bulwark, Spiked Wall, Fortress; Shield 
   let s = at('tower', [n('tower', 'a1'), n('tower', 'ax')], [6]); put(s, 0); assert.equal(s.fight.pBlock, blk(6) + fx('tower-ax', 'blk'));
   s = at('tower', [n('tower', 'a1'), n('tower', 'ay')], [6]); put(s, 0); assert.equal(s.fight.thorns, G.towerThorns + fx('tower-ay', 'thorns'));   // v1.132.0: base Thorns on a 6
   s = at('tower', path('tower', 'a', 'x'), [6]); put(s, 0); s.fight.foe = 'slime'; s.fight.step = 1; D.endTurn(s);
-  assert.equal(s.fight.pBlock, Math.min(G.holdMax, blk(6) + fx('tower-ax', 'blk')));   // Fortress: the block left stays
+  assert.equal(s.fight.pBlock, Math.min(fx('tower-a3', 'keepMax') || G.holdMax, blk(6) + fx('tower-ax', 'blk')));   // Fortress: the block left stays (v1.298.0: up to keepMax 14)
   const edge = fx('tower-b1', 'hit');
   s = at('tower', [n('tower', 'b1')], [4]); put(s, 0); assert.equal(dealt(s), Math.max(0, edge - 1));   // Heavy Plate: 1 less a hit
   s = at('tower', [n('tower', 'b1'), n('tower', 'bx')], [4]); s.fight.grudge = 8; put(s, 0); assert.equal(dealt(s), edge + Math.floor(8 * fx('tower-bx', 'ghalf') / 4) - 1); assert.equal(s.fight.grudge, 8);

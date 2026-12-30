@@ -1652,7 +1652,7 @@ async function worker() {
     check(mu && mu.t === 'Mute 1' && /half mana/.test(mu.l) && /Mute next turn/.test(await p.textContent('#msg')), W + ' px the Mute chip shows by your health ' + JSON.stringify(mu));
     await mset(`s.fight.dice = [{ v: 4, on: -1 }]; s.fight.mana = 0;`);
     await tapc('#tray .die[data-d="0"]');
-    const mw = (await MS()).gear[0].dn ? 2 : 3;   // v1.33.0: a 4 (Oak Well: +1, not at Oak Well-), half, round up
+    const mw = (await MS()).gear[0].dn ? 1 : 3;   // v1.33.0: a 4 (Oak Well: +1; v1.298.0 Oak Well-: -2), half, round up
     check((await p.textContent('#gear .eq[data-c="0"] .pv')) === 'Mana +' + mw + ' (Mute: half)', W + ' px Mute: the well preview is half (round up): ' + await p.textContent('#gear .eq[data-c="0"] .pv'));
     await mshot('v126-mute');
     // A Mage fight won: Mage reward cards, tinted purple, with mana costs.
@@ -3205,7 +3205,7 @@ async function worker() {
   const SH144 = process.env.SHOTS156 || '';
   if (SH144) fs.mkdirSync(SH144, { recursive: true });
   const PS = [{ code: 'RSN-48213', a: 'Swing Again', b: 'Six Smash', br: ['Flurry', 'Heavy'], w: 'Sword', pp: ['A 2nd die a turn: deal it \u22121.', 'A 6 deals 2 more.'] },   // v1.132.0 (was: deal it too, 4 more)
-    { code: 'RGT-48213', a: 'Wall Back', b: 'Root Thorns', br: ['Wall', 'Counter'], w: 'Tower Shield', pp: ['Block left after the foe\u2019s move hits it: 1 for each 3.', 'A foe move that gives you Grudge also gives Thorns +2.'] }];
+    { code: 'RGT-48213', a: 'Wall Back', b: 'Root Thorns', br: ['Wall', 'Counter'], w: 'Tower Shield', pp: ['Takes 3\u20136.', 'Takes 3\u20136.'] }];   // v1.298.0: both ++ take a 3 (were 1 for each 3, Thorns +2)
   // v1.72.0: each path card also shows its ++ (a small line under the +): a few more weapons, beasts and hands.
   const PP = [{ id: 'short', pp: ['A 6 spills: hits of 1 and 2', 'twice a turn)'] }, { id: 'oak', pp: ['+1 as mana again', 'Chill +1 (3 times'] },   // v1.132.0
     { id: 'bear', pp: ['block 2 for each die', 'Corrode 4'] }, { id: 'hands', pp: ['never roll a 1 or 2', 'Twice a turn'] }, { id: 'acid', pp: ['Corrode up to 7', 'A 3 or 5'] }];
