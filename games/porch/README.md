@@ -35,6 +35,8 @@ Folder `games/porch/`, menu group **Two players** (it seats 2 to 8, and has a So
   other faiths, no politics. No `a` cards. It is **opt-in**: `off: true` in `CATS` puts it in `P.OFF_AT_FIRST`, and
   `P.firstOff(off, seen)` adds it to a save's `off` unless the save's `set.seen` already knows it (a new or older save:
   off; a player's own pick is kept). **All on** leaves it as picked. Faith alone fills every level, no top-up.
+- **Dreams** New Year cards (v1.284.0, 10 / 14 / 6 at the end of each list, no `a`; 5 `d`): the year ahead,
+  resolutions kept or broken, a habit to start or stop, a word for the year, a goal for this week / month / five years.
 - First Look cards speak as the reader (I, me, my); Open Up cards never do (so the reader answers too in Group).
   Intimacy cards are tasteful and suggestive, never graphic. Most cards are universal; Culture & Travel names many places.
 - Ids are the level and the place in its list (`l2.14`): add new cards at the end of a list, never reorder.

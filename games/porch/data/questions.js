@@ -250,7 +250,17 @@
       ['What do you guess my favourite Psalm is about?', '', 'faith'],
       ['When do you think my faith felt the most real to me?', 'd', 'faith'],
       ['Do you think I have ever had doubts? What about?', 'd', 'faith'],
-      ['What do you think gives me hope when life is hard?', 'd', 'faith']
+      ['What do you think gives me hope when life is hard?', 'd', 'faith'],
+      ['Do you think I make New Year resolutions? Do I keep them?', '', 'dream'],
+      ['What habit do you guess I want to start this year?', '', 'dream'],
+      ['What habit do you think I would most like to stop?', '', 'dream'],
+      ['What word do you think I would pick for the new year?', '', 'dream'],
+      ['Which place do you guess I want to visit this year?', '', 'dream'],
+      ['What do you think I want to learn before next New Year?', '', 'dream'],
+      ['How long do you guess my New Year plans last: a week, a month, all year?', '', 'dream'],
+      ['Who do you think I want to spend more time with this year?', '', 'dream'],
+      ['What small goal do you guess I could finish this week?', '', 'dream'],
+      ['What do you think I want to leave behind from last year?', 'd', 'dream']
     ],
     l2: [
       ['What small thing made your week better?', '', 'day'],
@@ -491,7 +501,21 @@
       ['When did someone forgive you in a way that showed you grace?', 'd', 'faith'],
       ['How has your faith changed since you were young?', 'd', 'faith'],
       ['Who do you pray for who might never know it?', 'd', 'faith'],
-      ['Which part of the Bible is still hard for you to understand?', 'd', 'faith']
+      ['Which part of the Bible is still hard for you to understand?', 'd', 'faith'],
+      ['Did you make a New Year resolution? What is it?', '', 'dream'],
+      ['Which resolution did you keep the longest, and which broke fast?', '', 'dream'],
+      ['What is one habit you want to start this year?', '', 'dream'],
+      ['What is one habit you would like to stop?', '', 'dream'],
+      ['If this year had one word, what would you pick?', '', 'dream'],
+      ['What is a small goal you could do this week?', '', 'dream'],
+      ['What do you want to get done by the end of this month?', '', 'dream'],
+      ['Where do you hope to be in five years?', 'd', 'dream'],
+      ['What is one place you want to visit this year?', '', 'dream'],
+      ['Who do you want to spend more time with this year?', '', 'dream'],
+      ['What do you hope to be better at by next New Year?', '', 'dream'],
+      ['How could someone here help you with a plan this year?', '', 'dream'],
+      ['What from last year do you want to leave behind?', 'd', 'dream'],
+      ['Did last year go the way you planned? What changed?', 'd', 'dream']
     ],
     l3: [
       ['What surprised you most about me today?', '', 'us'],
@@ -705,7 +729,13 @@
       ['How could we pray for each other this week, after today?', '', 'faith'],
       ['Which Christmas or Easter memory today felt like your own?', '', 'faith'],
       ['What did someone share about faith today that took courage?', 'd', 'faith'],
-      ['Which answer today helped you with a doubt of your own?', 'd', 'faith']
+      ['Which answer today helped you with a doubt of your own?', 'd', 'faith'],
+      ['From today, which plan of mine do you think I will really do?', '', 'dream'],
+      ['Which plan you heard today would you like to join?', '', 'dream'],
+      ['What could we do together this year, after today?', '', 'dream'],
+      ['What word would you pick for my year, from today?', '', 'dream'],
+      ['How could you help me keep one plan I shared today?', '', 'dream'],
+      ['From today, what do you hope I leave behind this year?', 'd', 'dream']
     ]
   };
   // The last card of a talk, by mode (pass: on paper or out loud, no typing; journal: one line to yourself).
