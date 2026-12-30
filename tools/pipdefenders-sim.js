@@ -1,5 +1,5 @@
 // Pip Defenders balance sim (not shipped): the greedy bot plays N seeds per hero x villain x mode.
-//   node tools/pipdefenders-sim.js [N=200] [--jobs 2] [--hero tin,ninja] [--villain dust] [--mode std,exp]
+//   node tools/pipdefenders-sim.js [N=200] [--jobs 2] [--hero tin,ninja] [--villain dust] [--mode std,exp,quick]
 // Prints one table: win %, average rounds, and how the losses ended (HP or mess).
 // The same seeds give the same numbers for any --jobs.
 'use strict';

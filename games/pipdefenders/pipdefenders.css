@@ -211,8 +211,10 @@
 .pd .opt h3 { font-size: var(--fs-play); }
 .pd .opt p { font-size: var(--fs-play); }
 .pd .opt[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--blue), var(--lift); }
-.pd .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.pd .seg .gb small { font-size: var(--fs-play); font-weight: 600; }   /* DEF-2: 14 px floor for text you read to play */
+.pd .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pd .seg .gb { padding-left: 4px; padding-right: 4px; }
+.pd .seg .gb small { display: block; font-size: var(--fs-play); font-weight: 600; }
+.pd .seg .gb small + small { font-weight: 500; }   /* DEF-2: 14 px floor for text you read to play */
 .pd .seg .gb[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--blue), var(--shadow); }
 .pd .cont { display: flex; align-items: center; gap: 10px; }
 .pd .cont .face { width: 54px; height: 44px; flex: none; }
