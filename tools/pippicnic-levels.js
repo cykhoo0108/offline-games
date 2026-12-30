@@ -223,17 +223,24 @@ function fmt(L) {
 }
 
 if (require.main === module) {
-  const only = process.argv.includes('--only') ? +process.argv[process.argv.indexOf('--only') + 1] : 0;
+  const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
+  // --only 4 or --only 4,9,11; CACHE=<dir> keeps each built level as <id>.json, and --write takes the cached ones
+  // for levels not built in this run (so one slow level can be rebuilt alone)
+  const only = arg('--only') ? arg('--only').split(',').map(Number) : null, cache = process.env.CACHE;
   const out = [];
   for (const cfg of CFG) {
-    if (only && cfg.id !== only) continue;
+    const file = cache && path.join(cache, cfg.id + '.json');
+    if (only && !only.includes(cfg.id)) { if (file && fs.existsSync(file)) out.push(JSON.parse(fs.readFileSync(file, 'utf8'))); continue; }
     const t = Date.now(), b = build(cfg);
     if (!b) { console.log(cfg.id, cfg.name, 'NO LEVEL in band'); process.exitCode = 1; continue; }
     const n = b.L.rows.join('').replace(/\./g, '').length;
     console.log(`${cfg.id} ${cfg.name} ${b.L.rows[0].length}x${b.L.rows.length} blocks ${n} grid ${cfg.grid.join('x')} tiles ${b.tiles} slots ${cfg.slots} d ${b.d} seed ${b.seed} casual ${b.casual.toFixed(3)} (${Date.now() - t} ms)`);
+    if (file) { fs.mkdirSync(cache, { recursive: true }); fs.writeFileSync(file, JSON.stringify(b.L)); }
     out.push(b.L);
   }
-  if (process.argv.includes('--write') && !only && out.length === CFG.length) {
+  out.sort((a, b) => a.id - b.id);
+  if (process.argv.includes('--write') && out.length !== CFG.length) console.log('not written: ' + out.length + ' of ' + CFG.length + ' levels');
+  if (process.argv.includes('--write') && out.length === CFG.length) {
     const head = '// Pip Picnic levels (v3: grid tray, tray parts, 4 Worlds): data only, made by tools/pippicnic-levels.js from\n' +
       '// the pictures in tools/pippicnic-art.js and tools/pippicnic-art2.js (our own art). rows: \'.\' empty, a letter a\n' +
       '// block; pal: letter -> [colour, name]; slots: active slots at the start; tray: the grid (logic/grid.js has the cell\n' +

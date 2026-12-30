@@ -66,6 +66,7 @@
   .slot, .tile, .tile.front { min-height: 46px; }
 }
 @media (max-height: 620px) {
+  .sec { display: none; }
   .tile .st { display: none; }
   .slot, .tile { min-height: 42px; }
 }

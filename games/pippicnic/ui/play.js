@@ -71,7 +71,7 @@
     wrap.style.height = '0px';
     var pad = document.querySelector('.pad').getBoundingClientRect().bottom + window.scrollY;
     var hidden = Math.max(0, st.grid.h - 4) * pitch();
-    var hMax = Math.max(160, window.innerHeight - pad + hidden - 6);
+    var hMax = Math.max(window.innerHeight < 620 ? 110 : 150, window.innerHeight - pad + hidden - 6);
     W = Math.min(W, Math.floor(hMax * cw / ch));
     var H = Math.round(W * ch / cw), dpr = Math.min(2, window.devicePixelRatio || 1);
     wrap.style.width = W + 'px'; wrap.style.height = H + 'px';

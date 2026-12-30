@@ -101,7 +101,7 @@ function check(ok, msg) {
       check(await page.locator('#tray .gt.open').count() > 0 && await page.locator('#tray .gt.closed').count() > 0, 'L1: open and closed tiles show');
       const below = L.line[0] + w;
       check(/closed/.test(await cell(page, below).getAttribute('class')), 'L1: the tile under the first tap is closed');
-      await cell(page, below).click();
+      await cell(page, below).click({ force: true });
       check((await st(page)).moves.length === 0 && /closed/.test((await st(page)).msg), 'L1: a closed tile is refused with a reason');
       await cell(page, L.line[0]).click();
       check(/open/.test(await cell(page, below).getAttribute('class')), 'L1: taking a tile opens the one under it');
@@ -167,13 +167,13 @@ function check(ok, msg) {
       check(/^\d+/.test((await cell(page, mys[0]).textContent()).trim()), 'L10 mystery: once open it shows its ants');
       L = await at(12);
       const fr = await page.evaluate(() => { const e = document.querySelector('#tray .gt.frozen'); return e ? +e.dataset.cell : -1; });
-      if (fr >= 0) { await cell(page, fr).click(); check(/Frozen/.test((await st(page)).msg), 'L12 ice: a frozen tile is refused: Frozen'); }
+      if (fr >= 0) { await cell(page, fr).click({ force: true }); check(/Frozen/.test((await st(page)).msg), 'L12 ice: a frozen tile is refused: Frozen'); }
       else check(await page.locator('#tray .gt.ice').count() === 5, 'L12 ice: 5 ice tiles');
       L = await at(14);
       const lk = L.tray.cells.split(' ').findIndex((t) => /L\d/.test(t));
       const s14 = P.status(P.start(L));
       check(await page.locator('#tray .gt .mk.lock').count() === 1 && await page.locator('#tray .gt .mk.key').count() === 1, 'L14 lock + key: one of each shows');
-      if (s14[lk] === 'locked') { await cell(page, lk).click(); check(/Locked/.test((await st(page)).msg), 'L14: a locked tile is refused: Locked'); }
+      if (s14[lk] === 'locked') { await cell(page, lk).click({ force: true }); check(/Locked/.test((await st(page)).msg), 'L14: a locked tile is refused: Locked'); }
       L = await at(16);
       check(await page.locator('#tray .gt .chain').count() === 3, 'L16 linked pair: 3 chains');
       const pj = L.line.findIndex((i) => { const t = L.tray.cells.split(' '); return /=$/.test(t[i]) || /=$/.test(t[i - 1] || ''); });

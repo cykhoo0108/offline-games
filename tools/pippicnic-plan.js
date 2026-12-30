@@ -16,13 +16,13 @@ module.exports = [
   L(8, 2, 'lemonade', 'Lemonade', [9, 9], 'full', 3, { rock: 5 }, [0.75, 0.94], 'Rocks never move. Dig around them.'),
   L(9, 2, 'strawberry', 'Strawberry', [9, 9], 'cup', 3, { rock: 6 }, [0.65, 0.86], 'Rocks wall paths in the tray. Plan which tile opens next.', { dig0: 0.2 }),
   L(10, 2, 'sandwich', 'Sandwich', [9, 9], 'arch', 3, { rock: 4, mys: 8 }, [0.58, 0.8], 'A ? tile shows its colour once it opens.', { dig0: 0.2 }),
-  L(11, 2, 'hotdog', 'Hot dog', [9, 9], 'waist', 3, { rock: 5, mys: 12 }, [0.5, 0.72], 'Mystery and rocks. Keep a slot free for a surprise.', { dig0: 0.3 }),
+  L(11, 2, 'hotdog', 'Hot dog', [9, 9], 'waist', 2, { rock: 5, mys: 12 }, [0.5, 0.72], 'Mystery and rocks. Keep a slot free for a surprise.', { dig0: 0.3 }),
   L(12, 2, 'kite', 'Kite', [9, 9], 'gaps', 3, { rock: 4, ice: 5 }, [0.42, 0.62], 'Ice thaws once 2 tiles next to it are taken.', { dig0: 0.3 }),
   // World 3 Forest: lock + key, linked pairs
   L(13, 3, 'donut', 'Donut', [9, 9], 'heart', 4, {}, [0.75, 0.94], 'The jam sits in the hole. Open the dough first.'),
   L(14, 3, 'pear', 'Pear', [9, 9], 'full', 3, { lock: 1, rock: 3 }, [0.68, 0.88], 'A lock opens once the tile with its key has left the tray.', { dig0: 0.2 }),
   L(15, 3, 'apple', 'Apple', [9, 9], 'notch', 3, { lock: 2, ice: 3 }, [0.6, 0.8], 'Two locks, two keys. Match the shapes.', { dig0: 0.2 }),
-  L(16, 3, 'ladybug', 'Ladybug', [9, 9], 'cup', 3, { pair: 3, rock: 3 }, [0.55, 0.76], 'Linked tiles go together: one tap, two slots.', { dig0: 0.2 }),
+  L(16, 3, 'ladybug', 'Ladybug', [9, 9], 'cup', 2, { pair: 3, rock: 3 }, [0.55, 0.76], 'Linked tiles go together: one tap, two slots.', { dig0: 0.2 }),
   L(17, 3, 'pretzel', 'Pretzel', [10, 10], 'waist', 3, { pair: 3, mys: 10 }, [0.48, 0.68], 'Keep 2 slots free when you want a linked pair.', { dig0: 0.3 }),
   L(18, 3, 'bee', 'Bumble bee', [10, 10], 'gaps', 3, { lock: 1, pair: 2, rock: 4 }, [0.42, 0.6], 'Locks, chains and rocks. Find the key first.', { dig0: 0.3 }),
   // World 4 Night picnic: extra slot, then mixes
