@@ -148,6 +148,11 @@ function startServer() {
   const sw = await stats('word');
   check((await page.textContent('#ov-title')) === 'Solved' && sw && sw.played === 1 && sw.won === 1 && sw.dist['3'] === 1,
     'Word: solving in 3 shows Solved and records played 1, won 1, distribution 3');
+  // W-3: the result box says what the word means when meanings.js has it.
+  const MEAN = require('../games/word/meanings.js');
+  const meanShown = await page.isVisible('#ov-mean');
+  check(MEAN[ansW] ? meanShown && (await page.textContent('#ov-mean-t')) === MEAN[ansW] + '.' : !meanShown,
+    'Word: the result box shows the meaning (' + ansW + ': ' + (MEAN[ansW] || 'none') + ')');
   await page.click('#ov-share');
   await page.waitForFunction(() => document.getElementById('status').textContent.length > 0);
   const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
@@ -198,6 +203,19 @@ function startServer() {
     'Enter word #: W-1812 (a retired answer) is refused; the game stays W-123');
   await page.keyboard.press('Escape');
   check(!(await codeOpen()) && (await wstate()).code === 'W-123', 'Enter word #: Esc closes the box and keeps the game');
+  // W-2: at 320 and 390 px the key row uses the screen width, and a tap in the gap between keys still hits a key.
+  const vp0 = page.viewportSize();
+  for (const W of [320, 360, 390]) {
+    await page.setViewportSize({ width: W, height: W === 320 ? 568 : 844 });
+    const k = await page.evaluate(() => {
+      const q = document.querySelector('.key[data-k="q"]'), w = document.querySelector('.key[data-k="w"]');
+      const a = q.getBoundingClientRect(), b = w.getBoundingClientRect(), row = q.parentNode.getBoundingClientRect();
+      const hit = document.elementFromPoint((a.right + b.left) / 2, a.top + a.height / 2);
+      return { slot: b.left - a.left, row: row.width, hit: hit && hit.closest('.key') ? hit.closest('.key').dataset.k : null, sw: document.documentElement.scrollWidth };
+    });
+    check(k.hit && k.sw <= W && k.row >= W - 8, `Word ${W} px: a tap between Q and W hits a key (${k.hit}), row ${Math.round(k.row)} px, tap slot ${k.slot.toFixed(1)} px, no sideways scroll`);
+  }
+  await page.setViewportSize(vp0);
   await page.click('#enter');
   check(await page.inputValue('#code-input') === '' && await page.textContent('#code-err') === '', 'Enter word #: opens empty, no old error');
   // The word being played, as a bare number: keeps its progress (no loss counted). Switching is checked offline below.

@@ -57,7 +57,7 @@ daily), `pictures.js` (the picture list), `nonogram-ui.js` (play screen),
   (450 ms), marks X. Drag paints a run along the row or column you started on,
   in one undo step (pointer events: touch, pen, mouse). The row and column
   under your finger light up; a clue goes grey when its line matches. Check
-  counts and marks wrong squares; Show mistakes (off by default) marks them as
+  counts wrong squares but does not say which (NON-02); Show mistakes (off by default) marks them as
   you go. Keys: arrows, Space fill, X mark, Backspace, C check, U undo, P pause.
 - **Win**: the picture fades in, in colour, top left first (no delay with
   reduced motion), its title under the grid, confetti. Random patterns take one

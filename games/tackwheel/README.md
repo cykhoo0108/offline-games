@@ -6,7 +6,7 @@ Folder `games/tackwheel/`, menu group **Quick play**. Back to the [main README](
 
 ## How to play and rules
 
-A wheel turns in the middle of the board. One tap anywhere (or Space) fires a
+A wheel turns in the middle of the board. One tap on the board (or Space) fires a
 tack up from the bottom; it sticks where it lands and turns with the wheel. If
 its head touches another tack's head (closer than `MIN_GAP`, about 7 degrees),
 the try fails and the level starts again. Place every tack to clear it. The

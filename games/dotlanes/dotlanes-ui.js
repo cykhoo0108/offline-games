@@ -11,8 +11,9 @@
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
   // Pair colours (13 at most). The number on each dot tells them apart too.
-  var COLOURS = ['#c62828', '#1565c0', '#2e7d32', '#f9a825', '#6a1b9a', '#ef6c00', '#00838f', '#ad1457',
-    '#6d4c41', '#9e9d24', '#283593', '#757575', '#7cb342'];
+  // The hex values live in dotlanes.css as --dl0..--dl12 (a lighter set in dark mode, DL-1).
+  var COLOURS = [];
+  for (var ci = 0; ci < 13; ci++) COLOURS.push('var(--dl' + ci + ')');
   var COLOUR_NAMES = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'teal', 'pink', 'brown', 'olive', 'indigo', 'grey', 'lime'];
   var DARK_TEXT = { 3: 1, 9: 1, 12: 1 };   // light colours get a dark number
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -81,7 +82,7 @@
     for (p = 0; p < b.k; p++) {
       for (i = 0; i < lanes[p].length; i++) {
         var c = lanes[p][i];
-        el('rect', { 'class': 'tint', x: c % n, y: (c / n) | 0, width: 1, height: 1, fill: COLOURS[p] }, g);
+        el('rect', { 'class': 'tint', x: c % n, y: (c / n) | 0, width: 1, height: 1, style: 'fill:' + COLOURS[p] }, g);
       }
     }
     for (i = 1; i < n; i++) {
@@ -91,12 +92,12 @@
     for (p = 0; p < b.k; p++) {
       if (lanes[p].length < 2) continue;
       var pts = lanes[p].map(function (q) { return xy(q, n).join(','); }).join(' ');
-      el('polyline', { 'class': 'lane' + (live && p === pen ? ' on' : ''), points: pts, stroke: COLOURS[p] }, svg);
+      el('polyline', { 'class': 'lane' + (live && p === pen ? ' on' : ''), points: pts, style: 'stroke:' + COLOURS[p] }, svg);
     }
     for (p = 0; p < b.k; p++) {
       for (var e = 0; e < 2; e++) {
         var d = b.dots[p][e], at = xy(d, n);
-        el('circle', { 'class': 'dot', cx: at[0], cy: at[1], r: 0.38, fill: COLOURS[p], 'data-p': p }, svg);
+        el('circle', { 'class': 'dot', cx: at[0], cy: at[1], r: 0.38, style: 'fill:' + COLOURS[p], 'data-p': p }, svg);
         var t = el('text', { 'class': 'num' + (DARK_TEXT[p] ? ' dk' : ''), x: at[0], y: at[1] + 0.01 }, svg);
         t.textContent = String(p + 1);
       }

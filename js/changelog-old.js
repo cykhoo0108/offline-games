@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.273.0', date: '2026-12-30', items: [
+      { g: ['bugpath'], np: 1, h: 'Fairer last picks', t: 'Bug Path: Pierce Shot hits its bug 16 (was 12) and the rest of its line 12, so it beats Scope on one bug too. Net Shot hits 8 (was 5): the net costs no damage.' },
+      { g: ['bugpath'], np: 1, h: 'Spit keeps pace', t: 'Bug Path: the Flytrap Spit box no longer loses a spit at each meal, so Twin Head spits as often as Quick Gut.' },
+      { g: ['bugpath'], np: 1, h: 'Clearer tower cards', t: 'Bug Path: Lamp, Factory and Honey Pot upgrades say \u201csame hit\u201d. The Storm Rod says it jumps only to Wet bugs: build a Rain Barrel, or take Dry Bolt.' }
+    ] },
     { version: 'v1.272.0', date: '2026-12-30', items: [
       { g: ['pipdelve'], h: 'Pip Delve: pick Easy', t: 'Pip Delve: your first deal asks Easy or Normal. Easy is for new players: 28 health, and no monster Kings or Aces. Switch any time with Mode at the top.' },
       { g: ['pipdelve'], np: 1, h: 'No minus best score', t: 'Pip Delve: Best score is your best win. Before your first win it says No win yet.' },

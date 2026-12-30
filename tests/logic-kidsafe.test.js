@@ -14,6 +14,7 @@ const { unsafeWords, retired } = require('../tools/codewords/retire.js');
 const Word = require('../games/word/word.js');
 const WordLists = require('../games/word/words.js');
 const BM = require('../games/barmodels/barmodels.js');
+const MEAN = require('../games/word/meanings.js');
 
 const UNSAFE = new Set(unsafeWords());
 // Words a clue for a child must not use (the unsafe list plus a few more).
@@ -109,5 +110,19 @@ test('bar models: hints and lines say 1 unit, 2 units; P6 percentage hint (BM-2)
       assert.doesNotMatch(t, /(^|[^0-9])([02-9]|\d\d+) (extra )?unit\b(?!s)(?! =)/, p.code + ': ' + t);
       assert.doesNotMatch(t, /\b1 extra unit of \S+ are\b/, p.code);
     }
+  }
+});
+
+test('word: meanings (W-3) are for live answers only and child-safe', () => {
+  const live = new Set();
+  for (let i = 0; i < Word.COUNT; i++) if (!Word.isRetired(i)) live.add(Word.answer(i));
+  const keys = Object.keys(MEAN);
+  assert.ok(keys.length > 900, 'meanings: ' + keys.length);
+  for (const k of keys) {
+    assert.ok(live.has(k), k + ' is not a live answer');
+    const m = MEAN[k];
+    assert.ok(typeof m === 'string' && m.length > 1 && m.length <= 60, k + ': ' + m);
+    assert.ok(!m.toLowerCase().includes(k), k + ': the meaning holds the word');
+    for (const x of m.toLowerCase().split(/[^a-z]+/)) assert.ok(!CLUE_BAD.has(x), k + ': ' + m);
   }
 });

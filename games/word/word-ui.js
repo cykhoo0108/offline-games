@@ -173,6 +173,10 @@
     $('ov-text').textContent = S.won
       ? 'In ' + S.rows.length + ' of ' + Word.TRIES + (S.rows.length === 1 ? ' try.' : ' tries.')
       : 'The word was ' + Word.answer(S.index).toUpperCase() + '.';
+    // W-3: what the word means, when we have a meaning for it (games/word/meanings.js).
+    var ans = Word.answer(S.index), mean = window.WordMeanings && WordMeanings[ans], mEl = $('ov-mean');
+    mEl.hidden = !mean;
+    if (mean) { $('ov-mean-w').textContent = ans.toUpperCase(); $('ov-mean-t').textContent = mean + '.'; }
     var streak = S.won && window.Stats ? Stats.summary('word').streak : 0, stEl = $('ov-streak');
     stEl.hidden = !streak;
     $('ov-streak-n').textContent = streak === 1 ? 'Streak started' : streak + '-day streak';

@@ -144,6 +144,25 @@ const firstTwist = (lv, none) => {
   await set(l3[2], free3[1] != null ? free3[1] : g3.solution[l3[1]]);
   await page.click('#check');
   check((await toast()).includes('2 letters are wrong'), 'Check counts 2 wrong letters: ' + (await toast()));
+  // LET-2: after a wrong Check, Show where marks the first column with a wrong letter, for one hint.
+  check(await page.isVisible('#where'), 'after a wrong Check, Show where is offered');
+  const hints0 = (await save()).hints;
+  await page.click('#where');
+  const marked = await page.$$eval('#sheet .g.bad-col', (els) => els.map((e) => e.dataset.l));
+  const map3 = (await save()).map, wantCol = L.firstWrongColumn(g3.puzzle, map3, g3.solution);
+  check(wantCol >= 0 && marked.length > 0 && marked.some((l) => map3[l] != null && g3.solution[l] !== map3[l]) && (await save()).hints === hints0 + 1 && !(await page.isVisible('#where')),
+    'Show where marks the column holding the wrong letter (' + marked.join('') + ', col ' + wantCol + '), costs 1 hint');
+  // 320, 360, 390 px (and dark at 390): no sideways scroll, the marked column and Show where fit.
+  const vpL = page.viewportSize();
+  for (const W of [320, 360, 390]) {
+    await page.setViewportSize({ width: W, height: W === 320 ? 568 : 800 });
+    if (W === 390) { await page.evaluate(() => localStorage.setItem('og.theme.v1', 'dark')); await page.reload(); await page.waitForSelector('.key', { state: 'attached' }); if (await page.isVisible('#resume')) await page.click('#resume'); }
+    const f = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, r: Math.max(...[...document.querySelectorAll('#sheet .g')].map((e) => e.getBoundingClientRect().right)) }));
+    check(f.sw <= W && f.r <= W, `${W} px${W === 390 ? ' dark' : ''}: the sum fits, no sideways scroll`);
+    await page.screenshot({ path: path.join(OUT, `where-${W}.png`) });
+  }
+  await page.evaluate(() => localStorage.setItem('og.theme.v1', 'light'));
+  await page.setViewportSize(vpL);
 
   // ---- pause, save, reopen paused ----
   await page.waitForTimeout(1200);

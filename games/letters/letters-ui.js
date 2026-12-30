@@ -11,7 +11,7 @@
   var overlay = $('overlay'), codeOv = $('code-ov'), codeInput = $('code-input'), codeErr = $('code-err');
   var pauseBtn = $('pause'), pauseOv = $('pause-ov'), resumeBtn = $('resume'), liveEl = $('pause-live');
   var undoBtn = $('undo'), clearBtn = $('clear'), hintBtn = $('hint'), revealBtn = $('reveal');
-  var checkBtn = $('check'), nosolBtn = $('nosol'), twistBtn = $('twist');
+  var checkBtn = $('check'), nosolBtn = $('nosol'), twistBtn = $('twist'), whereBtn = $('where');
   var mainEl = document.querySelector('.letters');
   var PLAY_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
@@ -68,6 +68,7 @@
     stopClock();
     if (started() && window.Stats) Stats.record('letters', { result: 'loss', level: 'l' + S.level });
     hideOverlay();
+    whereOn = false; badCol = -1;
     G = g;
     var map = {};
     Letters.letters(g.puzzle).forEach(function (l) { map[l] = null; });
@@ -207,6 +208,8 @@
     $('twist-tag').hidden = !S.twist;
     nosolBtn.hidden = !S.twist;
     checkBtn.parentNode.classList.toggle('both', !!S.twist);
+    whereBtn.hidden = !whereOn || S.solved || !!S.twist;
+    colGlyphs.forEach(function (els, c) { els.forEach(function (el) { el.classList.toggle('bad-col', c === badCol && !S.solved); }); });
     hintEl.textContent = S.hintText || INTRO;
     hintEl.classList.toggle('on', !!S.hintText);
     twistBtn.setAttribute('aria-pressed', String(twist));
@@ -263,6 +266,7 @@
     if (h) step.push([h, d]);
     S.history.push(step);
     if (S.history.length > 300) S.history.shift();
+    whereOn = false; badCol = -1;
     if (h) S.map[h] = null;
     S.map[l] = d;
     if (d != null) sel = nextEmpty(l);
@@ -279,6 +283,7 @@
     if (!S || S.solved || S.paused) return;
     var step = S.history.pop();
     if (!step) return;
+    whereOn = false; badCol = -1;
     for (var i = step.length - 1; i >= 0; i--) S.map[step[i][0]] = step[i][1];
     sel = step[0][0];
     save();
@@ -320,8 +325,23 @@
       var filled = LTR.filter(function (l) { return S.map[l] != null; }).length, w = wrongCount();
       if (!filled) { toast('Set some letters first.'); return; }
       if (!w) toast(filled === LTR.length ? 'A number cannot start with 0.' : 'So far so good: all ' + filled + ' are right.');
-      else { S.mistakes++; toast(plural(w, 'letter is', 'letters are') + ' wrong.'); }
+      else { S.mistakes++; whereOn = true; badCol = -1; toast(plural(w, 'letter is', 'letters are') + ' wrong.'); }
     }
+    save();
+    render();
+  }
+
+  // LET-2: after a wrong Check, "Show where" marks the first column (from the right)
+  // with a wrong letter. It costs a hint; a plain Check still says only how many.
+  var whereOn = false, badCol = -1;
+  function showWhere() {
+    if (!S || S.solved || S.paused || sim() || S.twist || !whereOn || !G.solution) return;
+    var c = Letters.firstWrongColumn(G.puzzle, S.map, G.solution);
+    whereOn = false;
+    if (c < 0) { render(); return; }
+    badCol = c;
+    S.hints++;
+    S.hintText = 'A letter in the marked column is wrong (' + (c === 0 ? 'the ones column' : 'column ' + (c + 1) + ' from the right') + ').';
     save();
     render();
   }
@@ -362,6 +382,7 @@
     S.map[l] = d;
     S.revealed[l] = true;
     S.hints++;
+    whereOn = false; badCol = -1;
     S.history = [];
     S.hintText = l + ' is ' + d + '.';
     sel = nextEmpty(l);
@@ -463,6 +484,7 @@
   clearBtn.addEventListener('click', function () { setDigit(null); });
   undoBtn.addEventListener('click', undo);
   hintBtn.addEventListener('click', hint);
+  whereBtn.addEventListener('click', showWhere);
   revealBtn.addEventListener('click', reveal);
   checkBtn.addEventListener('click', check);
   nosolBtn.addEventListener('click', noSolution);

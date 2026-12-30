@@ -180,10 +180,9 @@ function check(ok, msg) {
   await page.click(cell(wrongI));
   await page.click('#check');
   const toast = await page.textContent('#status');
-  check(toast.includes('1 square is wrong') && (await page.locator('#board .nc.wrong').count()) === 1 && (await save()).checks === 1 &&
-    (await page.textContent('#note')) === 'Checks: 1', 'Check: "' + toast + '", one square marked, Checks: 1');
+  check(toast.includes('1 square is wrong') && (await page.locator('#board .nc.wrong').count()) === 0 && (await save()).checks === 1 &&
+    (await page.textContent('#note')) === 'Checks: 1', 'Check: "' + toast + '", a count only, no square marked (NON-02), Checks: 1');
   await page.click(cell(wrongI));
-  check((await page.locator('#board .nc.wrong').count()) === 0, 'the marks go after the next move');
   await page.click('#show-mistakes');
   await page.click(cell(wrongI));
   check((await page.locator('#board .nc.wrong').count()) === 1 && (await page.getAttribute('#show-mistakes', 'aria-pressed')) === 'true',
