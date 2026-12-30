@@ -1,6 +1,6 @@
 # Spot the Difference
 
-Two drawn pictures that are almost the same. Tap each thing that changed. 8 themes in two looks, 9999
+Two drawn pictures that are almost the same. Tap each thing that changed. 16 themes in two looks, 9999
 pictures a theme, codes, a Daily, Hint, stars.
 
 Folder `games/spotdiff/`, menu group **Picture puzzles**. Back to the [main README](../../README.md).
@@ -27,11 +27,13 @@ plain phrase, and no one brand owns it. "Spot It" (a card game brand) is not use
 
 | Style | Themes | Differences | Smallest object that changes | Resize |
 |---|---|---|---|---|
-| Ink Sketch (colour) | Kitchen, Park, Garden, Playroom | 5-7 | 650 sq units | x1.42 or x0.6 |
-| Halftone Line (one ink, dots; a bit harder) | Beach, Market, Harbour, Café | 5-6 | 560 sq units | x1.3 or x0.68 |
+| Ink Sketch (colour) | Kitchen, Park, Garden, Playroom, Bedroom, Classroom, Farm, Space Station | 5-7 | 650 sq units | x1.42 or x0.6 |
+| Halftone Line (one ink, dots; a bit harder) | Beach, Market, Harbour, Café, Train Station, Campsite, Snowy Street, Aquarium | 5-6 | 560 sq units | x1.3 or x0.68 |
 
 Units: the picture is 400 x 300. The theme list (Pictures) shows each theme with its style and the next
-picture number.
+picture number. The 8 themes of v1.280.0 come after the first 8 in each style; each has its own backdrop and
+14-17 kinds of thing (codes `bedroom`, `classroom`, `farm`, `space`, `train`, `campsite`, `snow`,
+`aquarium`). The top row uses a short name for the long ones (Space, Station, Snowy).
 
 ## How a picture is made (`spotdiff.js`, no DOM)
 
@@ -45,19 +47,23 @@ picture number.
 3. Pick the differences (at least 4 kinds): only big enough objects; no two circles overlap; nothing
    leaves the picture; a move goes far enough that the old and new spots do not touch; hung things
    (Market lanterns) are never resized.
-4. If a rule fails, try again (up to 60 tries). All 9999 seeds of all 8 themes pass (0-0.9 retries on
+4. If a rule fails, try again (up to 60 tries). All 9999 seeds of all 16 themes pass (0-0.9 retries on
    average). The second picture is the first list with the changes applied.
 
 Codes are `theme-NNNN` (for example `park-0123`; `?p=park-0123` opens one). A theme plays its pictures
 in order; any code opens through the Pictures box. The Daily: FNV of the date picks the theme and seed.
+Days before 2027-01-01 pick from the first 8 themes as they always did; from then on from all 16.
+Adding a theme must not move old codes: the logic test pins old levels and drawings (hashes from v1.278.0).
 
-## Drawing (`spotdiff-art.js`)
+## Drawing (`spotdiff-art.js`, `art/<theme>.js`)
 
 Rough.js (the one copy in `js/vendor/rough.min.js`) turns small shape lists into SVG paths. Each object
 kind is one draw function in a local box; each theme one backdrop function. **Ink Sketch**: loose double
 outlines, fills that slip past the line, hatched shadows, googly eyes. **Halftone Line**: one ink, tones
 are dot patterns (`#sd-htl`, `#sd-htm` in `index.html`), thin outlines with one small gap, a soft wobble
-filter. Colours are CSS variables, so light and dark themes both work. The SVG is built in the page in
+filter. Colours are CSS variables, so light and dark themes both work. The first 8 themes draw in
+`spotdiff-art.js`; each newer theme has its own file in `art/` that adds its kinds to `D` and its backdrop
+to `BG`, with the shape helpers from `SpotDiffArt.P` (Space Station adds the colour `night`). The SVG is built in the page in
 about 20 ms (60-140 KB for both pictures); nothing is downloaded per picture.
 
 Style ideas (not code or images) came from the `illustration-ink-sketch` and `illustration-halftone-line`
@@ -73,9 +79,11 @@ skills in MengTo/Skills (MIT).
 
 ## Tests
 
-- `tests/logic-spotdiff.test.js`: 500 seeds a theme (5-7 / 5-6 differences, 4 kinds, no overlap, inside,
+- `tests/logic-spotdiff.test.js`: old codes and old Dailies pinned; new themes: every difference findable
+  (200 seeds each: big enough, not behind another thing, inside, covered by its circle); 500 seeds a theme (5-7 / 5-6 differences, 4 kinds, no overlap, inside,
   only the changed objects differ), same seed same level, codes, taps, stars, Daily over a year, save and
   load, every kind and theme draws, menu, Stats, precache, size, no outside addresses.
-- `tests/e2e-spotdiff.js`: the whole game in a browser (see its header).
+- `tests/e2e-spotdiff.js`: the whole game in a browser (see its header); each new theme is won at 320, 360
+  and 390 px, light and dark.
 
 Reduced motion: circles appear without drawing in, the hint does not pulse.

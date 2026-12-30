@@ -5,6 +5,12 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.272.0', date: '2026-12-30', items: [
+      { g: ['pipdelve'], h: 'Pip Delve: pick Easy', t: 'Pip Delve: your first deal asks Easy or Normal. Easy is for new players: 28 health, and no monster Kings or Aces. Switch any time with Mode at the top.' },
+      { g: ['pipdelve'], np: 1, h: 'No minus best score', t: 'Pip Delve: Best score is your best win. Before your first win it says No win yet.' },
+      { g: ['pipswirl'], np: 1, h: 'First fight is Calm', t: 'Pip Swirl: a new game starts in Calm, with no clock. Your pick is kept.' },
+      { g: ['pipswirl'], np: 1, h: 'Bigger fight taps', t: 'Pip Swirl: Pause, the hero cards, Timer, Calm, Tap, Undo and Go are easier to tap.' }
+    ] },
     { version: 'v1.271.0', date: '2026-12-30', items: [
       { g: ['snake'], h: 'A gentle Snake start', t: 'Snake: a 3-2-1 count before the snake moves, and it goes slower until your first apple. New players start on Slow.' },
       { g: ['hive'], h: 'Hints in one tap', t: 'Middle Letter: Hints sits beside Pause, one tap away. The hive\u2019s level, Easy or Classic, shows by its code.' },

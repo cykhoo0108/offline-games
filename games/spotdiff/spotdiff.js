@@ -63,10 +63,47 @@
     can: { w: 52, h: 36, col: 1, asym: 1 }, snail: { w: 40, h: 26, col: 1, asym: 1 },
     books: { w: 46, h: 36, col: 1, asym: 1 }, teddy: { w: 40, h: 46, col: 1 }, blocks: { w: 50, h: 40, col: 1, asym: 1 },
     drum: { w: 40, h: 36, col: 1 }, buoy: { w: 26, h: 40, col: 1 }, anchor: { w: 38, h: 46, col: 1 },
-    teacup: { w: 40, h: 24, col: 1, asym: 1 }, cake: { w: 44, h: 40, col: 1 }
+    teacup: { w: 40, h: 24, col: 1, asym: 1 }, cake: { w: 44, h: 40, col: 1 },
+    // v1.280.0: Bedroom, Classroom, Farm, Space Station (art/*.js)
+    mirror: { w: 40, h: 52, col: 1, asym: 1 }, poster: { w: 40, h: 50, col: 1, asym: 1 }, nightlamp: { w: 36, h: 52, col: 1, asym: 1 },
+    alarm: { w: 40, h: 42, col: 1, asym: 1 }, globe: { w: 36, h: 50, col: 1, asym: 1 }, dresser: { w: 76, h: 74, col: 1, asym: 1 },
+    slippers: { w: 44, h: 18, col: 1, asym: 1 }, laundry: { w: 44, h: 44, col: 1 }, guitar: { w: 34, h: 84, col: 1, asym: 1 },
+    worldmap: { w: 56, h: 40, col: 1, asym: 1 }, alphabet: { w: 60, h: 26, col: 1, asym: 1 }, drawing: { w: 40, h: 48, col: 1, asym: 1 },
+    apple: { w: 28, h: 32, col: 1, asym: 1, pal: { ink: ['red', 'green', 'yellow', 'pink'] } }, pencils: { w: 30, h: 46, col: 1, asym: 1 },
+    abacus: { w: 54, h: 40, col: 1, asym: 1 }, bell: { w: 36, h: 40, col: 1 }, schooldesk: { w: 74, h: 48, col: 1, asym: 1 },
+    backpack: { w: 40, h: 46, col: 1, asym: 1 }, easel: { w: 50, h: 86, col: 1, asym: 1 }, chairc: { w: 40, h: 60, col: 1, asym: 1 },
+    barn: { w: 84, h: 76, col: 1, asym: 1 }, windmill: { w: 64, h: 100, col: 1, asym: 1 },
+    haystack: { w: 56, h: 40, col: 1, pal: { ink: ['yellow', 'wood', 'woodl', 'green'] } }, silo: { w: 40, h: 92, col: 1 },
+    scarecrow: { w: 48, h: 80, col: 1, asym: 1 }, cow: { w: 70, h: 50, col: 1, asym: 1, pal: { ink: ['white', 'cream', 'woodl', 'yellow'] } },
+    pig: { w: 50, h: 34, col: 1, asym: 1, pal: { ink: ['pink', 'woodl', 'cream', 'red'] } },
+    sheep: { w: 50, h: 40, col: 1, asym: 1, pal: { ink: ['white', 'cream', 'metal', 'woodl'] } },
+    hen: { w: 34, h: 36, col: 1, asym: 1, pal: { ink: ['white', 'red', 'yellow', 'wood'] } }, tractor: { w: 72, h: 54, col: 1, asym: 1 },
+    pumpkin: { w: 40, h: 34, col: 1, asym: 1, pal: { ink: ['red', 'yellow', 'green', 'pink'] } }, milkcan: { w: 30, h: 46, col: 1 },
+    wheelbarrow: { w: 66, h: 36, col: 1, asym: 1 },
+    planet: { w: 56, h: 40, col: 1, asym: 1 }, satellite: { w: 60, h: 34, col: 1, asym: 1 }, rocket: { w: 34, h: 62, col: 1 },
+    comet: { w: 56, h: 26, col: 1, asym: 1 }, monitor: { w: 50, h: 44, col: 1, asym: 1 }, helmet: { w: 42, h: 40, col: 1 },
+    gauge: { w: 40, h: 40, col: 1, asym: 1 }, toolbox: { w: 52, h: 34, col: 1, asym: 1 }, robot: { w: 46, h: 70, col: 1, asym: 1 },
+    astronaut: { w: 44, h: 80, col: 1, asym: 1 }, tank: { w: 34, h: 48, col: 1 }, rover: { w: 64, h: 40, col: 1, asym: 1 },
+    alien: { w: 36, h: 40, col: 1, asym: 1, pal: { ink: ['green', 'teal', 'pink', 'yellow'] } },
+    // v1.280.0: Train Station, Campsite, Snowy Street, Aquarium
+    hangclock: { w: 40, h: 52, col: 1, asym: 1 }, departures: { w: 64, h: 52, col: 1, asym: 1 }, loco: { w: 100, h: 66, col: 1, asym: 1 },
+    carriage: { w: 94, h: 56, col: 1, asym: 1 }, signal: { w: 28, h: 86, col: 1, asym: 1 }, suitcase: { w: 46, h: 40, col: 1, asym: 1 },
+    trolley: { w: 60, h: 56, col: 1, asym: 1 }, pigeon: { w: 34, h: 28, col: 1, asym: 1 }, newsstand: { w: 50, h: 72, col: 1, asym: 1 },
+    ticketm: { w: 34, h: 64, col: 1, asym: 1 },
+    tent: { w: 70, h: 50, col: 1, asym: 1 }, pine: { w: 50, h: 96, col: 1 }, cabin: { w: 76, h: 70, col: 1, asym: 1 },
+    canoe: { w: 76, h: 26, col: 1, asym: 1 }, campfire: { w: 44, h: 40, col: 1 }, logseat: { w: 64, h: 26, col: 1, asym: 1 },
+    lanternc: { w: 26, h: 44, col: 1 }, mushroom: { w: 32, h: 32, col: 1 }, owl: { w: 34, h: 52, col: 1, asym: 1 }, pot: { w: 46, h: 36, col: 1, asym: 1 },
+    snowflake: { w: 34, h: 34, col: 1 }, house: { w: 74, h: 88, col: 1, asym: 1 }, snowpine: { w: 52, h: 92, col: 1 },
+    snowman: { w: 40, h: 72, col: 1, asym: 1 }, sled: { w: 58, h: 26, col: 1, asym: 1 }, gift: { w: 34, h: 38, col: 1 },
+    postbox: { w: 30, h: 58, col: 1, asym: 1 }, dog: { w: 50, h: 40, col: 1, asym: 1 }, hydrant: { w: 30, h: 40, col: 1 },
+    shovel: { w: 26, h: 66, col: 1 },
+    jelly: { w: 34, h: 52, col: 1, asym: 1 }, turtle: { w: 56, h: 32, col: 1, asym: 1 }, ray: { w: 58, h: 28, col: 1, asym: 1 },
+    bubbles: { w: 24, h: 44 }, octopus: { w: 52, h: 46, col: 1, asym: 1 }, seahorse: { w: 28, h: 54, col: 1, asym: 1 },
+    puffer: { w: 40, h: 36, col: 1, asym: 1 }, coral: { w: 46, h: 56, col: 1, asym: 1 }, chest: { w: 50, h: 40, col: 1, asym: 1 },
+    seaweed: { w: 30, h: 82, col: 1, asym: 1 }
   };
 
-  // Themes: style, label, salt (keeps theme streams apart), zones (rows of objects).
+  // Themes: style, label (short: for the narrow top row), salt (keeps theme streams apart), zones (rows of objects).
   // A zone: y = the row's floor line (+ up to dy), x0..x1 = where centres may go, n = [fewest, most],
   // hang: things hang from a line (never resized), kinds: what may stand there (a name twice = more often).
   var THEMES = {
@@ -103,10 +140,46 @@
     cafe: { style: 'ht', label: 'Caf\u00e9', salt: 97, zones: [
       { y: 74, dy: 4, x0: 30, x1: 370, n: [2, 3], kinds: ['clock', 'frame', 'pennant'] },
       { y: 182, dy: 0, x0: 36, x1: 364, n: [4, 5], kinds: ['mug', 'teacup', 'cake', 'jar', 'bottle', 'plant', 'teacup'] },
-      { y: 292, dy: 0, x0: 34, x1: 366, n: [3, 4], kinds: ['chair', 'stool', 'cat', 'plant', 'sign'] }] }
+      { y: 292, dy: 0, x0: 34, x1: 366, n: [3, 4], kinds: ['chair', 'stool', 'cat', 'plant', 'sign'] }] },
+    // v1.280.0: 8 more themes (their art is in art/<theme>.js)
+    bedroom: { style: 'ink', label: 'Bedroom', salt: 101, zones: [
+      { y: 86, dy: 6, x0: 30, x1: 370, n: [2, 3], kinds: ['frame', 'clock', 'mirror', 'poster'] },
+      { y: 150, dy: 0, x0: 40, x1: 360, n: [4, 5], kinds: ['books', 'teddy', 'nightlamp', 'alarm', 'globe', 'plant', 'jar'] },
+      { y: 290, dy: 4, x0: 30, x1: 370, n: [4, 5], kinds: ['dresser', 'slippers', 'laundry', 'guitar', 'cat', 'ball', 'teddy', 'slippers'] }] },
+    classroom: { style: 'ink', label: 'Classroom', salt: 113, zones: [
+      { y: 96, dy: 4, x0: 30, x1: 370, n: [2, 3], kinds: ['worldmap', 'alphabet', 'drawing', 'clock', 'drawing'] },
+      { y: 188, dy: 0, x0: 40, x1: 360, n: [4, 5], kinds: ['apple', 'pencils', 'abacus', 'bell', 'globe', 'books', 'plant'] },
+      { y: 292, dy: 2, x0: 30, x1: 370, n: [3, 4], kinds: ['schooldesk', 'backpack', 'bin', 'easel', 'chairc', 'backpack'] }] },
+    farm: { style: 'ink', label: 'Farm', salt: 127, zones: [
+      { y: 72, dy: 12, x0: 30, x1: 370, n: [2, 3], kinds: ['cloud', 'sun', 'bird', 'cloud', 'bird'] },
+      { y: 196, dy: 6, x0: 36, x1: 364, n: [2, 3], kinds: ['barn', 'windmill', 'haystack', 'silo', 'tree', 'scarecrow'] },
+      { y: 290, dy: 4, x0: 30, x1: 370, n: [4, 5], kinds: ['cow', 'pig', 'sheep', 'hen', 'tractor', 'pumpkin', 'milkcan', 'wheelbarrow', 'hen'] }] },
+    space: { style: 'ink', label: 'Space Station', short: 'Space', salt: 131, zones: [
+      { y: 104, dy: 8, x0: 40, x1: 360, n: [2, 3], kinds: ['planet', 'satellite', 'rocket', 'comet', 'planet'] },
+      { y: 196, dy: 0, x0: 40, x1: 360, n: [3, 4], kinds: ['monitor', 'helmet', 'gauge', 'toolbox', 'plant', 'jar', 'alien'] },
+      { y: 292, dy: 2, x0: 30, x1: 370, n: [3, 4], kinds: ['robot', 'astronaut', 'tank', 'rover', 'alien', 'toolbox'] }] },
+    train: { style: 'ht', label: 'Train Station', short: 'Station', salt: 137, zones: [
+      { y: 84, dy: 0, x0: 40, x1: 360, n: [2, 3], hang: 1, kinds: ['hangclock', 'departures', 'lantern'] },
+      { y: 194, dy: 2, x0: 56, x1: 344, n: [1, 2], kinds: ['loco', 'carriage', 'signal', 'carriage'] },
+      { y: 292, dy: 2, x0: 30, x1: 370, n: [4, 5], kinds: ['suitcase', 'bench', 'trolley', 'pigeon', 'newsstand', 'ticketm', 'bin', 'sign', 'cat', 'suitcase'] }] },
+    campsite: { style: 'ht', label: 'Campsite', salt: 149, zones: [
+      { y: 70, dy: 14, x0: 30, x1: 370, n: [2, 3], kinds: ['cloud', 'sun', 'bird', 'cloud'] },
+      { y: 200, dy: 8, x0: 34, x1: 366, n: [3, 4], kinds: ['tent', 'pine', 'cabin', 'pine', 'canoe', 'tent'] },
+      { y: 290, dy: 4, x0: 30, x1: 370, n: [4, 5], kinds: ['campfire', 'logseat', 'lanternc', 'mushroom', 'owl', 'pot', 'backpack', 'chair', 'bucket'] }] },
+    snow: { style: 'ht', label: 'Snowy Street', short: 'Snowy', salt: 163, zones: [
+      { y: 72, dy: 14, x0: 30, x1: 370, n: [2, 3], kinds: ['cloud', 'snowflake', 'bird', 'snowflake'] },
+      { y: 206, dy: 2, x0: 36, x1: 364, n: [2, 3], kinds: ['house', 'snowpine', 'lamp', 'house', 'snowpine'] },
+      { y: 292, dy: 2, x0: 30, x1: 370, n: [4, 5], kinds: ['snowman', 'sled', 'gift', 'postbox', 'dog', 'hydrant', 'shovel', 'bench', 'sign', 'gift'] }] },
+    aquarium: { style: 'ht', label: 'Aquarium', salt: 173, zones: [
+      { y: 96, dy: 14, x0: 30, x1: 370, n: [2, 3], kinds: ['jelly', 'turtle', 'fish', 'ray', 'bubbles'] },
+      { y: 190, dy: 8, x0: 34, x1: 366, n: [2, 3], kinds: ['octopus', 'seahorse', 'fish', 'puffer', 'turtle', 'seahorse'] },
+      { y: 292, dy: 2, x0: 30, x1: 370, n: [4, 5], kinds: ['coral', 'chest', 'star', 'crab', 'shell', 'seaweed', 'anchor', 'coral'] }] }
   };
-  // Picker order: the Ink Sketch themes, then the Halftone ones.
-  var THEME_LIST = ['kitchen', 'park', 'garden', 'playroom', 'beach', 'market', 'harbour', 'cafe'];
+  // Picker order: the first 8 themes, then the 8 from v1.280.0 (the list groups them by style).
+  var OLD_LIST = ['kitchen', 'park', 'garden', 'playroom', 'beach', 'market', 'harbour', 'cafe'];
+  var THEME_LIST = OLD_LIST.concat(['bedroom', 'classroom', 'farm', 'space', 'train', 'campsite', 'snow', 'aquarium']);
+  // Days before this one keep the 8-theme Daily they always had; from it on, the Daily picks from all 16.
+  var DAILY_ALL_FROM = '2027-01-01';
 
   // ---- boxes and circles ----
   function box(it) { var d = K[it.kind]; return { x: it.x - d.w * it.s / 2, y: it.y - d.h * it.s, w: d.w * it.s, h: d.h * it.s }; }
@@ -250,8 +323,8 @@
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
   function daily(key) {
-    var h = fnv('spotdiff ' + key);
-    return { theme: THEME_LIST[h % THEME_LIST.length], seed: 1 + (Math.floor(h / 8) % SEEDS) };
+    var h = fnv('spotdiff ' + key), list = key < DAILY_ALL_FROM ? OLD_LIST : THEME_LIST;
+    return { theme: list[h % list.length], seed: 1 + (Math.floor(h / list.length) % SEEDS) };
   }
 
   // ---- saving: og.spotdiff.v1 ----
@@ -295,7 +368,7 @@
   };
 
   var SpotDiff = {
-    W: W, H: H, SEEDS: SEEDS, STYLES: STYLES, K: K, THEMES: THEMES, THEME_LIST: THEME_LIST, TYPES: TYPES, STATS: STATS,
+    W: W, H: H, SEEDS: SEEDS, STYLES: STYLES, K: K, THEMES: THEMES, THEME_LIST: THEME_LIST, OLD_LIST: OLD_LIST, DAILY_ALL_FROM: DAILY_ALL_FROM, TYPES: TYPES, STATS: STATS,
     WRONG_MS: WRONG_MS, HINT_MS: HINT_MS,
     mulberry32: mulberry32, fnv: fnv, box: box, ring: ring, ringBox: ringBox, overlap: overlap,
     makeLevel: makeLevel, code: code, parseCode: parseCode, hitTest: hitTest, stars: stars,

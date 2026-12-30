@@ -231,7 +231,8 @@
       '<g' + wob + '>' + art + '</g><g class="rings">' + ringsSVG(level) + '</g><g class="marks"></g></svg>';
   }
 
-  var Art = { D: D, BG: BG, panelSVG: panelSVG, itemSVG: itemSVG };
+  // P: the shape helpers, for the theme files in art/ (each adds its kinds to D and its backdrop to BG).
+  var Art = { D: D, BG: BG, P: { R: R, T: T, arc: arc, RR: RR, star: star, leaf: leaf }, panelSVG: panelSVG, itemSVG: itemSVG };
   if (typeof module !== 'undefined' && module.exports) module.exports = Art;
   else root.SpotDiffArt = Art;
 })(this);

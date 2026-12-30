@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.280.0', date: '2026-12-30', items: [
+      { g: ['spotdiff'], h: '8 new places to look', t: 'Spot the Difference: 8 new themes. Ink Sketch: Bedroom, Classroom, Farm and Space Station. Halftone Line: Train Station, Campsite, Snowy Street and Aquarium.' },
+      { g: ['spotdiff'], np: 1, h: 'Same old pictures', t: 'Spot the Difference: old codes open the same pictures as before. From 1 January the Daily can pick any of the 16 themes.' }
+    ] },
     { version: 'v1.279.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Tap while ants walk', t: 'Pip Picnic: tap a tile any time. It takes its slot at once, and its ants join the ones already walking.' },
       { g: ['pippicnic'], h: 'Retry, no Undo', t: 'Pip Picnic: Undo is gone. Stuck? Tap Retry to start the level again.' }
@@ -47,12 +51,6 @@
       { g: ['bugpath'], np: 1, h: 'Fairer last picks', t: 'Bug Path: Pierce Shot hits its bug 16 (was 12) and the rest of its line 12, so it beats Scope on one bug too. Net Shot hits 8 (was 5): the net costs no damage.' },
       { g: ['bugpath'], np: 1, h: 'Spit keeps pace', t: 'Bug Path: the Flytrap Spit box no longer loses a spit at each meal, so Twin Head spits as often as Quick Gut.' },
       { g: ['bugpath'], np: 1, h: 'Clearer tower cards', t: 'Bug Path: Lamp, Factory and Honey Pot upgrades say \u201csame hit\u201d. The Storm Rod says it jumps only to Wet bugs: build a Rain Barrel, or take Dry Bolt.' }
-    ] },
-    { version: 'v1.272.0', date: '2026-12-30', items: [
-      { g: ['pipdelve'], h: 'Pip Delve: pick Easy', t: 'Pip Delve: your first deal asks Easy or Normal. Easy is for new players: 28 health, and no monster Kings or Aces. Switch any time with Mode at the top.' },
-      { g: ['pipdelve'], np: 1, h: 'No minus best score', t: 'Pip Delve: Best score is your best win. Before your first win it says No win yet.' },
-      { g: ['pipswirl'], np: 1, h: 'First fight is Calm', t: 'Pip Swirl: a new game starts in Calm, with no clock. Your pick is kept.' },
-      { g: ['pipswirl'], np: 1, h: 'Bigger fight taps', t: 'Pip Swirl: Pause, the hero cards, Timer, Calm, Tap, Undo and Go are easier to tap.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

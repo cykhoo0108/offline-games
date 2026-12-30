@@ -4,7 +4,7 @@
   --sd-ink: #1d1a18; --sd-white: #ffffff; --sd-cream: #fffaf0; --sd-wall: #fbf1dc; --sd-tile: #e6f3f4;
   --sd-red: #f0563d; --sd-yellow: #ffc83d; --sd-green: #5cb946; --sd-blue: #66cdea; --sd-teal: #2fb5a7; --sd-pink: #ff8fa0;
   --sd-leaf: #2f8a38; --sd-wood: #e6a35a; --sd-woodl: #f6d4a0; --sd-dark: #3b3431; --sd-metal: #bcc5cf;
-  --sd-sky: #dcf1fa; --sd-grass: #a6dc62; --sd-sand: #f6e0ab; --sd-sea: #9ed8ec;
+  --sd-sky: #dcf1fa; --sd-grass: #a6dc62; --sd-sand: #f6e0ab; --sd-sea: #9ed8ec; --sd-night: #2a3560;
   --sd-paper: #f4f1ea; --sd-htink: #111111;
   --sd-found: #1f9d55; --sd-miss: #e2332b; --sd-hint: #2d6fd0;
 }
@@ -12,7 +12,7 @@
   --sd-ink: #f1eadf; --sd-white: #ddd6ca; --sd-cream: #2b2824; --sd-wall: #26221e; --sd-tile: #1f2b2b;
   --sd-red: #c94a35; --sd-yellow: #c99a2e; --sd-green: #4a8f3a; --sd-blue: #3f8aa3; --sd-teal: #24877d; --sd-pink: #c06a77;
   --sd-leaf: #2c6b30; --sd-wood: #9c6d3c; --sd-woodl: #6f5536; --sd-dark: #0f0d0c; --sd-metal: #66707a;
-  --sd-sky: #1b2830; --sd-grass: #33502a; --sd-sand: #4a3f2a; --sd-sea: #1f4554;
+  --sd-sky: #1b2830; --sd-grass: #33502a; --sd-sand: #4a3f2a; --sd-sea: #1f4554; --sd-night: #0e1430;
   --sd-paper: #1b1a18; --sd-htink: #ebe6da;
   --sd-found: #4fd18b; --sd-miss: #ff6b5e; --sd-hint: #8ab8ff;
 }
@@ -63,7 +63,7 @@ svg.st-ht { background: var(--sd-paper); }
 .sc .f-pink { fill: var(--sd-pink); } .sc .f-leaf { fill: var(--sd-leaf); } .sc .f-wood { fill: var(--sd-wood); }
 .sc .f-woodl { fill: var(--sd-woodl); } .sc .f-dark { fill: var(--sd-dark); } .sc .f-metal { fill: var(--sd-metal); }
 .sc .f-sky { fill: var(--sd-sky); } .sc .f-grass { fill: var(--sd-grass); } .sc .f-sand { fill: var(--sd-sand); }
-.sc .f-sea { fill: var(--sd-sea); }
+.sc .f-sea { fill: var(--sd-sea); } .sc .f-night { fill: var(--sd-night); }
 /* found circles: drawn in when found */
 .sc .hit { display: none; }
 .sc .hit.found { display: inline; }

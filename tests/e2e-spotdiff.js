@@ -3,7 +3,8 @@
 // Categories card (New, not in My games), start panel, taps in both pictures, a wrong tap (+5 s), a tap on a
 // found one (free), Hint (+20 s, in both), pause hides the pictures, reload reopens paused, a clear (stars,
 // Stats, next picture), the picture list (both styles), codes (form and ?p=), Daily (button and ?daily),
-// reduced motion, Exit saves, 390 / 320 / 900 px, dark, offline, and no outside requests.
+// reduced motion, Exit saves, 390 / 320 / 900 px, dark, the 8 new themes (each won at 320 / 360 / 390, light
+// and dark), offline, and no outside requests.
 const path = require('path');
 const fs = require('fs');
 const net = require('net');
@@ -87,7 +88,7 @@ async function pickPort() {
       await new Promise((r2) => setTimeout(r2, 250));
     }
     await page.waitForFunction(() => (document.getElementById('offline-status') || { textContent: '' }).textContent.includes('Ready'), null, { timeout: 20000 });
-    check(await page.locator('#view-mine a[href="games/spotdiff/"]').count() === 0, 'not in My games for a new player');
+    check(await page.locator('#mine-list a[href="games/spotdiff/"]').count() === 0, 'not in My games for a new player');
     await page.goto(BASE + '#categories');
     await page.waitForSelector('#view-cats:not([hidden])');
     const card = page.locator('a.card[href="games/spotdiff/"]');
@@ -183,7 +184,10 @@ async function pickPort() {
 
     // ---- picture list ----
     await page.click('#levels summary');
-    check(await page.locator('.thb').count() === 8, '8 themes in the list');
+    check(await page.locator('.thb').count() === 16, '16 themes in the list');
+    const order = await page.$$eval('.th-group', (gs) => gs.map((g) => [...g.querySelectorAll('.thb')].map((b) => b.dataset.theme).join(',')));
+    check(order[0] === 'kitchen,park,garden,playroom,bedroom,classroom,farm,space' && order[1] === 'beach,market,harbour,cafe,train,campsite,snow,aquarium',
+      'new themes come after the old ones in each style: ' + order.join(' / '));
     const heads = await page.$$eval('.th-group h3', (hs) => hs.map((h) => h.textContent));
     check(heads.length === 2 && heads[0].includes('Ink Sketch') && heads[1].includes('Halftone Line'), 'the list shows both styles: ' + heads.join(' / '));
     check((await page.textContent('.thb[data-theme="beach"] small')).includes('Halftone Line') && (await page.textContent('.thb[data-theme="kitchen"] small')).includes('next 2'), 'each theme shows its style and next picture');
@@ -287,6 +291,34 @@ async function pickPort() {
       }
       if (W === 900) await p3.screenshot({ path: path.join(OUT, 'play-900.png') });
       await c3.close();
+    }
+
+    // ---- the 8 new themes (v1.280.0): open each, find every difference, win; 320 / 360 / 390, light and dark ----
+    const NEWT = ['bedroom', 'classroom', 'farm', 'space', 'train', 'campsite', 'snow', 'aquarium'];
+    for (const W of [320, 360, 390]) {
+      for (const scheme of ['light', 'dark']) {
+        const { context: c5, page: p5 } = await newPage(W, { colorScheme: scheme });
+        for (let k = 0; k < NEWT.length; k++) {
+          const t = NEWT[k], seed = 1 + ((W + k * 37 + (scheme === 'dark' ? 500 : 0)) % 9999), code = S.code(t, seed), lvN = S.makeLevel(t, seed);
+          await p5.goto(GAME + '?p=' + code);
+          await p5.waitForSelector('svg.sc', { state: 'attached' });
+          const info = await p5.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), n: document.querySelectorAll('svg.sc[data-side="L"] .hit').length,
+            style: document.getElementById('style-name').textContent, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+            a: document.querySelector('svg.sc[data-side="L"]').getBoundingClientRect().right }));
+          const tag = `${W} px ${scheme} ${code}`;
+          check(info.th === scheme && info.n === lvN.diffs.length && info.style === S.STYLES[lvN.style].name, tag + ': opens (' + info.n + ' differences, ' + info.style + ')');
+          check(info.sw <= info.cw && info.a <= W, tag + ': fits, no sideways scroll');
+          await p5.click('#go');
+          for (let i = 0; i < lvN.diffs.length; i++) await tapDiff(p5, i, i % 2 ? 'R' : 'L', lvN.diffs[i].type === 'move' && i % 3 === 0 ? 1 : 0);
+          const u5 = await ui(p5);
+          check(u5.found.length === lvN.diffs.length && u5.wrong === 0, tag + ': every difference found by its circle, no wrong taps');
+          check(await panelShown(p5, S.THEMES[t].label + ' ' + seed + ' cleared'), tag + ': cleared');
+          if (W === 390 && k < 2) await p5.screenshot({ path: path.join(OUT, 'new-' + t + '-' + scheme + '-390.png') });
+        }
+        const sv5 = await saved(p5);
+        check(NEWT.every((t) => Object.keys(sv5.best).some((c) => c.startsWith(t + '-'))), `${W} px ${scheme}: a clear saved for each new theme`);
+        await c5.close();
+      }
     }
 
     // ---- offline: stop the server, reload the game from the cache ----
