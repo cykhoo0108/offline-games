@@ -44,6 +44,7 @@
   };
   function showChooser() {
     sb.screen = 'mode'; sb.viewer = 0; sb.targetSea = sb.ownSea = sb.setupSea = null;
+    if (window.OGBack) OGBack.clear();   // the game's home: Exit
     choice = readRaw();
     setBand(0, 'New game');
     var c = SB.config(choice), sp = c.mode === 'special', tiny = choice.mode === 'tiny', dc = defCounts(choice), vc = choice.opp === 'cpu';
@@ -173,7 +174,7 @@
   // =================== setup ===================
   sb.setupSea = null; sb.ghost = null; sb.drag = null; var eatClick = false;
   function showSetup(p) {
-    sb.screen = 'setup'; sb.viewer = p; sb.aim = -1; sb.ghost = null; sb.drag = null;
+    sb.screen = 'setup'; sb.viewer = p; sb.aim = -1; sb.ghost = null; sb.drag = null; priv.backOn();
     if (sb.sel && !SB.shipDef(sb.st.cfg, sb.sel)) sb.sel = null;
     if (!sb.sel) sb.sel = nextUnplaced();
     setBand(p, cpu() ? 'Place your ships' : P(p) + ', place your ships');

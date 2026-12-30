@@ -43,7 +43,7 @@
 
   // =================== over ===================
   function showOver(fresh) {
-    sb.screen = 'over'; sb.targetSea = sb.ownSea = null;
+    sb.screen = 'over'; sb.targetSea = sb.ownSea = null; priv.backOn();
     var w = sb.st.winner, l = 1 - w;
     setBand(w, 'Game over');
     var how = sb.st.reason === 'sunk'

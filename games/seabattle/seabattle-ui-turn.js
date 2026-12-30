@@ -13,7 +13,7 @@
   function showCover() { return priv.showCover.apply(this, arguments); }   // in a later part
   function showOver() { return priv.showOver.apply(this, arguments); }   // in a later part
   priv.coverLine = coverLine; priv.doTurn = doTurn; priv.incoming = incoming; priv.newGame = newGame;
-  priv.onNew = onNew; priv.onResign = onResign; priv.passNow = passNow;
+  priv.backOn = backOn; priv.onNew = onNew; priv.onResign = onResign; priv.passNow = passNow;
   function doTurn(list) {
     var r = SB.turn(sb.st, list);
     if (!r) return;
@@ -220,6 +220,13 @@
   }
   function onNew() {
     if (inProgress() && !window.confirm('Start a new game? This game will be lost.')) return;
+    newGame();
+  }
+  // Setup, battle and the end: the header's Back (and the phone's back) goes up to New game (the chooser). A game in
+  // progress cannot wait there, so it asks first, as New game does; Cancel stays and keeps Back armed. Esc stays Pause.
+  function backOn() { if (window.OGBack) OGBack.set(leaveGame, { esc: false }); }
+  function leaveGame() {
+    if (inProgress() && !window.confirm('Leave this game? It will be lost.')) { backOn(); return; }
     newGame();
   }
   function newGame() {
