@@ -585,6 +585,13 @@ function check(ok, msg) {
       await page.click('#mine-h');
       check(!(await hq()).open, `${tag} a tap outside an empty box closes it`);
       await page.click('#q-open');
+      // v1.279.0 hidden aliases: 'ToS' (Tower of Saviour) finds Pip Swirl; the row shows only our own name and line.
+      await page.keyboard.type('ToS');
+      const tos = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#hq-res a.hq-row')].map((a) => a.dataset.game),
+        text: document.getElementById('hq-res').textContent, aria: [...document.querySelectorAll('#hq-res [aria-label]')].map((e) => e.getAttribute('aria-label')).join('|') }));
+      check(tos.rows.includes('pipswirl') && tos.text.includes('Pip Swirl') && !/savio|tower/i.test(tos.text + tos.aria), `${tag} search "ToS": Pip Swirl, no alias text shown: ` + tos.rows);
+      await page.click('#hq-clear');
+      await page.click('#q-open');
       await page.keyboard.type('sud');
       await page.click('#hq-clear');
       q1 = await hq();
