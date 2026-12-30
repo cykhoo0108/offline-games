@@ -8,6 +8,23 @@ The dice use the Pip Climb look (paper die, ink frame, ink pips), drawn by Pip F
 
 **Light only** (v1.205.0, house rule for art-led games): `<html data-theme-only="light">`; the app's Dark choice does not change this page.
 
+## Bold Pop look (art restyle, 2026-12-30)
+
+Design, mocks and shots `offline-apps-design/new-ideas/art-restyle/pipfarm/` (DESIGN.md, mock-3styles.html, anim-pick.html,
+REPORT.md, gen-symbols.js). Isometric Mono, Bold Pop and Ink Sketch were mocked on the same farm screen; Bold Pop was picked
+(crop stages read by size and colour, thick lines hold at 320 wide, static SVG). Art only: no rule, number, save field,
+layout or tap target changed.
+
+- **Look**: one navy ink `#1f1c4d` on every shape, a solid navy offset stepped down-right, flat bright fills (pink, lemon,
+  orange, lime, mint, aqua, sky, violet), navy hatch for shade and a navy dot texture on the sky, headland and field.
+- **SVG symbols** in `index.html` (crops, buildings, guards, pickets, bunting, stone) are drawn by `gen-symbols.js` in the
+  design folder; the farm props are recoloured by it. `pf-hatch` is the shared hatch pattern.
+- **Canvas** (`ui/art.js`): the sky is one flat colour per time of day with dots, no gradient; clouds, hills, trees, crows,
+  the mole, weeds, the storm, coins, pops, rings, the tarp and the farmer use `ink()` (fill, outline, optional offset).
+- **CSS**: palette variables in `css/scene.css` (`--navy`, `--pop-*`, `--pop-dots`); plots are tan to deep soil (Rich soil
+  0-3) with navy furrows and a navy offset; labels, the Tend button, tags and the event sign get the navy edge and offset.
+- Style ideas (not code or images) came from the `illustration-bold-pop` skill in MengTo/Skills (MIT).
+
 ## Tend +1 and the farm props (v1.221.0)
 
 Design, sims and shots `offline-apps-design/pipfarm-accessories/` (DESIGN.md, tap-hour.txt, shots/). User: 'each tend should
