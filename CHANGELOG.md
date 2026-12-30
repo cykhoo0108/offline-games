@@ -9,6 +9,14 @@ in the menu footer):
 
 
 
+## v1.283.1
+
+- "You got" card button fix (it_6d0c35be; report offline-apps-design/reviews/passport-404/REPORT.md): js/link-toast.js
+  built the first card of a page before it read the site root from its own script src, so every button on that first
+  card was relative to the game page. A missed daily won late (CalcuDoku on an iPhone) sent Open Passport to
+  games/calcudoku/passport/, a GitHub Pages 404. card() now sets the root first. New tests/e2e-passport404.js: a real
+  late win in CalcuDoku, Futoshiki and Sudoku, then the button loads <site>/passport/ with 200 (fails 9 on v1.283.0).
+
 ## v1.276.0
 
 - Pip Picnic v2 (it_39cd9d37; design and mocks: offline-apps-design/new-ideas/picnic/v2/): the owner's rules. A tray of

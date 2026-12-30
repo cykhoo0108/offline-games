@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.283.1', date: '2026-12-30', items: [
+      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'target', 'nonogram', 'codewords', 'letters'], np: 1, h: 'Open Passport works', t: 'Won a missed daily? The You got card\u2019s Open Passport now opens your Passport, not a page that is not there.' }
+    ] },
     { version: 'v1.283.0', date: '2026-12-30', items: [
       { g: ['piprails', 'piphatchery', 'animalchess', 'gin', 'pipdefenders', 'hidden'], h: 'New: Learn to play', t: 'Pip Rails, Pip Hatchery, Animal Chess, Gin, Pip Defenders and Hidden Sums teach you your first game, one step at a time. Tap Learn to play in How to play to see it again.' },
       { g: ['pipdefenders'], np: 1, h: 'Bigger Pip Defenders text', t: 'Pip Defenders: no text on the board or Home is smaller than 14 px.' }
@@ -44,11 +47,6 @@
     ] },
     { version: 'v1.275.2', date: '2026-12-30', items: [
       { g: ['bugpath'], np: 1, h: 'First tap lands', t: 'Bug Path with Reduce motion on: the board takes its new size at once when a stage starts, so the first tap picks the right square.' }
-    ] },
-    { version: 'v1.275.1', date: '2026-12-30', items: [
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], h: 'Zoom tip under the board', t: 'Sudoku and 4 maths games: the Small squares? tip now sits under the board, only when the keys still fit. It never covers a square.' },
-      { g: ['sudoku', 'calcudoku', 'futoshiki', 'skyscrapers', 'hidden'], np: 1, h: 'Zoom keeps up', t: 'Zoomed boards: when a quick slide stops short, the board still brings the chosen square fully into view.' },
-      { g: ['pipdelve', 'mancala'], h: 'Exit always works', t: 'Pip Delve and Mancala: Exit at the top works while the first Easy or Normal and Who plays? boxes are open.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

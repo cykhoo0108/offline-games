@@ -1,5 +1,5 @@
 {
-  "version": "v1.283.0",
+  "version": "v1.283.1",
   "files": {
     "./index.html": ["fbd61fec627c3ae7",19461,"",4718],
     "./manifest.webmanifest": ["29aa0238d652de40",715,"",288],
@@ -77,7 +77,7 @@
     "./js/passport-late.js": ["fd6bf16d92ba0e1a",3862,"",1711],
     "./js/link-hint.js": ["82f2a7bd446bbf14",3078,"",1451],
     "./js/link-ui.js": ["30ec6e6ebda771a0",9870,"",3737],
-    "./js/link-toast.js": ["5b70c88c5cb4bd61",8025,"",3372],
+    "./js/link-toast.js": ["611c76000302f433",8295,"",3493],
     "./js/menu/rewards.js": ["9b8ea6f2d93d330f",4459,"",1814],
     "./js/passport-week.js": ["b90d24ea329a615e",9551,"",3777],
     "./js/passport-ui.js": ["e93c7bed3ee19c7e",12061,"",4274],
@@ -125,8 +125,8 @@
     "./whatsnew/index.html": ["459fa28e23c7b55f",3350,"",1311],
     "./whatsnew/whatsnew.js": ["60aee13596504cf3",5952,"",2255],
     "./credits.html": ["60f84c90dae067c1",10079,"",3844],
-    "./js/changelog.js": ["d116450a0e2f9a9a",6261,"",2533],
-    "./js/changelog-old.js": ["108921323ad8ec4e",215922,"",62975],
+    "./js/changelog.js": ["7e6ae09ef196c06f",5892,"",2423],
+    "./js/changelog-old.js": ["d9b2f1831cd18604",216619,"",63129],
     "./js/whatsnew-card.js": ["3c3cad6221bf8182",2698,"",1342],
     "./stats/index.html": ["4aa31692810f1364",968,"",493],
     "./stats/redirect.js": ["9e4edd72fe4cdae7",370,"",259],
