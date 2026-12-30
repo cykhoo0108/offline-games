@@ -12,4 +12,5 @@
   else if (s) { if (s.G.over) U.end(); else U.play(); }
   else U.setup();
   root.addEventListener('pagehide', function () { U.save(); });
+  root.document.addEventListener('DOMContentLoaded', function () { U.arm(U.cur); });   // js/app.js loads after this file
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -107,10 +107,11 @@
     U.save();
     U.openTable();
   }
-  U.setup = function () { cfg = U.settings(); paint(); U.show('v-setup'); $('bar-end').textContent = ''; };
+  U.setup = function () { cfg = U.settings(); paint(); U.show('v-setup'); $('bar-end').textContent = ''; $('cont').hidden = !U.live(); };
   U.cfg = function () { return cfg; };
 
   $('start').addEventListener('click', function () { U.begin(null, null); });
+  $('cont').addEventListener('click', function () { if (!U.live()) return; if (U.TABLE.indexOf(U.S.mode) >= 0) U.openTable(); else U.play(); });
   // Today's daily, vs the bots (a saved daily of today that is not over goes on).
   U.daily = function () {
     var now = new Date(), S = U.S;
