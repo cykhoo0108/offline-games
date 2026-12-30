@@ -128,3 +128,7 @@
   .abc .btn { min-height: 44px; font-size: 1.05rem; }
   .kn .l { font-size: .95rem; }
 }
+
+/* Zoom (review CW-2, js/grid-zoom.js): on a phone with the Zoom shown, the code takes the top line and the counts
+   sit beside the timer and its buttons. */
+@media (max-width: 430px) { .cw .info:has(.gz-btn:not([hidden])) { grid-template-areas: "code code" "cnt time"; } }
