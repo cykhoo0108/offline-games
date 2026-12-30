@@ -555,6 +555,7 @@
     "Aim a 2nd die every turn, not once a fight.":"Aim a 2nd die every turn, not 1×/fight",
     "Your first bow shot in each fight deals 1 more.":"1st bow shot of each fight +1 {fist}",
     "Your first bow shot in each fight deals 1 more again.":"1st bow shot of each fight +1 {fist} more",
+    "+1 max health more. With threats on, +1 more for each threat point.":"+1 max health {maxhp} more · threats on: +1 {maxhp} a threat point",
     "Duck also blocks 1 more.":"Duck: +1 {shield}",
     "Each fight starts with the foe Dazed 1.":"Fight start: foe {dazed}1",
     "Trap rests 1 turn less.":"Trap rests 1 turn less",
