@@ -397,6 +397,7 @@
       // v1.56.0 Etch Drip: an even die deals nothing, Corrode +drip. Dull Sting: a die of `numb`+ numbs the next attack.
       var drip = wo && W(s, 'drip') && v % 2 === 0;
       n = drip ? 0 : (cd.low ? Math.floor(v / 2) : Math.ceil(v / 2)) + edge;   // v1.33.0 Acid Bow-: round down
+      if (pin && W(s, 'pierceAt') && (f.corrode || 0) < W(s, 'pierceAt')) pin = false;   // v1.297.0 Eat Through: only on a foe with Corrode pierceAt+
       if (!drip) ev.push({ k: 'dmg', n: (pin ? pierceFoe : hitFoe)(f, n) });
       if (wo && W(s, 'numb') && v >= W(s, 'numb') && v % 2 === 1 && f.hp > 0) { f.numb = D.NUMB; ev.push({ k: 'numb', n: D.NUMB }); }
       // The hit lands first, then the new stacks.

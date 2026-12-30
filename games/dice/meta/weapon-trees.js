@@ -75,7 +75,7 @@
     ],
     acid: [
       ['Corrosion', ['Strong Acid I', { corMax: 1 }, 'Corrode goes up to 6, not 5.'],
-        ['Eat Through', { pierce: 1, low: 0 }, 'Acid Bow shots go through the foe\u2019s guard.'], ['Acid Pool', { pool: 1 }, 'At the end of your turn the foe takes half its Corrode.'],
+        ['Eat Through', { pierce: 1, pierceAt: 3, low: 0 }, 'Acid Bow shots go through the foe\u2019s guard while it has Corrode 3 or more.'], ['Acid Pool', { pool: 1 }, 'At the end of your turn the foe takes half its Corrode.'],
         ['Dissolve', { cor: 1, corNone: 1 }, 'A shot on a foe with no Corrode gives Corrode +1 more.'], ['Strong Acid II', { corMax: 1 }, 'Corrode goes up to 7 (Etch Drip++: 9).', '1']],
       ['Venom', ['Sharp Tip', { at: 5, atAdd: 1 }, 'An Acid Bow shot of 5 or 6 deals 1 more.'],
         ['Weakening Acid', { weakC: 1, weakCAt: 5 }, 'A shot on a foe with Corrode 5+ leaves it Dazed 1.'], ['Fumes', { blk1: 1 }, 'The 1st shot each turn also blocks 1.'],
