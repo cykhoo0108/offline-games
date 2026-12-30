@@ -154,8 +154,12 @@
       set: many([['fly', 2], ['mold', 2], ['smell', 2], ['sour', 1], ['leftovers', 1], ['fuzz', 1], ['grudge', 1], ['gust', 1]]) }
   };
 
+  // Quick Duel (DEF-1): stage I only, about 6 rounds. Each round the main scheme gets `accel` more mess.
+  // Per hero: the villain's HP times `hp` (rounded), the main scheme `less` shorter. Sized by tools/pipdefenders-sim.js.
+  var QUICK = { accel: 1, hero: { tin: { hp: 0.6, less: 7 }, ninja: { hp: 0.6, less: 3 }, witch: { hp: 0.45, less: 3 } } };
+
   var ASPECTS = { own: 'Hero\u2019s own', guard: 'Guard', brave: 'Brave', lead: 'Lead', fair: 'Fair', plain: 'Plain' };
-  var Cards = { P: P, H: H, E: E, V: V, HOUSE: HOUSE, EXPERT: EXPERT, ASPECTS: ASPECTS };
+  var Cards = { P: P, H: H, E: E, V: V, HOUSE: HOUSE, EXPERT: EXPERT, QUICK: QUICK, ASPECTS: ASPECTS };
   if (typeof module === 'object' && module.exports) module.exports = Cards;
   else root.PipDefendersCards = Cards;
 })(this);

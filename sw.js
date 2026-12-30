@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.292.0';
+const CACHE_VERSION = 'v1.294.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -156,13 +156,13 @@ const PRECACHE = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   // posters (tools/posters.js writes these lines): start
+  './img/posters/kingdoms-v1.294.0.webp',
+  './img/posters/stacktac-v1.294.0.webp',
+  './img/posters/fivemoves-v1.294.0.webp',
+  './img/posters/pipdefenders-v1.294.0.webp',
   './img/posters/pippicnic-v1.290.0.webp',
   './img/posters/spotdiff-v1.289.0.webp',
   './img/posters/pipfarm-v1.288.0.webp',
-  './img/posters/sudoku.webp',
-  './img/posters/xiangqi.webp',
-  './img/posters/mancala.webp',
-  './img/posters/fivemoves.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -314,11 +314,13 @@ const PRECACHE = [
   './games/stacktac/index.html',
   './games/stacktac/stacktac.css',
   './games/stacktac/stacktac.js',
+  './games/stacktac/stacktac-ai.js',
   './games/stacktac/stacktac-ui.js',
   './games/fivemoves/',
   './games/fivemoves/index.html',
   './games/fivemoves/fivemoves.css',
   './games/fivemoves/fivemoves.js',
+  './games/fivemoves/fivemoves-ai.js',
   './games/fivemoves/fivemoves-ui.js',
   './games/seabattle/',
   './games/seabattle/index.html',
@@ -377,6 +379,7 @@ const PRECACHE = [
   './games/kingdoms/index.html',
   './games/kingdoms/kingdoms.css',
   './games/kingdoms/kingdoms.js',
+  './games/kingdoms/kingdoms-ai.js',
   './games/kingdoms/art.js',
   './games/kingdoms/kingdoms-ui.js',
   './games/kingdoms/kingdoms-ui-play.js',

@@ -222,10 +222,52 @@ function freePort(tries) {
   check((await page.textContent('#ov-title')) === 'Draw' && s.played === 3 && s.sums.draws === 1, 'a draw offer accepted: draws 1, played 3');
   await page.click('#ov-close');
 
+  // ---- vs Computer (v1.294.0): Easy; its reply after a pause, input locked, undo, reload keeps the mode, a game to the end ----
+  const s0 = await stats();
+  const myTurn = () => page.waitForFunction(() => document.getElementById('board').dataset.turn === '1' ||
+    document.getElementById('overlay').classList.contains('show'), null, { timeout: 5000 });
+  // One move for you, picked in the page by the computer's own code at Normal (card first, so a square is never ambiguous).
+  const mine = async () => {
+    const m = await page.evaluate(() => {
+      const g = JSON.parse(localStorage.getItem('og.fivemoves.v1')), st = FiveMoves.replay(g.seed, g.moves);
+      return st.turn === 1 && !st.result ? FiveMovesAI.pick(st, 'normal') : null;
+    });
+    if (!m) return false;
+    await card(1, m.slot);
+    if (m.pass) await page.click('#pass'); else { await sq(m.f); await sq(m.t); }
+    return true;
+  };
+  await page.click('#m-easy');
+  await myTurn();
+  check((await band()).includes('Your turn') && (await save()).cpu === 'easy' &&
+    (await page.getAttribute('#hand-top', 'aria-label')).includes('computer'), 'vs Computer: your turn; the top cards are the computer\u2019s');
+  const n0 = await moves();
+  await mine();
+  check((await band()).includes('thinking') && await moves() === n0 + 1, 'after your move: the computer is thinking');
+  await sq(12);
+  check((await page.textContent('.toast')).includes('computer is moving'), 'a tap during its turn is refused');
+  await myTurn();
+  check(await moves() === n0 + 2 && (await band()).includes('Your turn'), 'the computer replied after a short pause');
+  await page.click('#undo');
+  await myTurn();
+  check(await moves() === n0 && (await band()).includes('Your turn'), 'undo takes back your move and its reply');
+  await mine(); await myTurn();
+  await page.reload(); await page.waitForSelector('.sq .pc');
+  if (await page.isVisible('#panel')) await page.click('#resume');
+  check((await band()).includes('Your turn') && (await save()).cpu === 'easy', 'reload: still vs Computer, your turn');
+  for (let k = 0; k < 80 && !(await page.isVisible('#overlay.show')); k++) { await mine(); await myTurn(); }
+  await page.waitForSelector('#overlay.show', { timeout: 5000 });
+  s = await stats();
+  check(s.sums.cpuEasy === 1 && s.sums.p1 === s0.sums.p1 && s.sums.p2 === s0.sums.p2 && /You win|Computer wins/.test(await page.textContent('#ov-title')),
+    'a game vs Computer ends and counts as cpuEasy, not as Player 1 / 2 wins');
+  await page.click('#ov-close');
+  await page.click('#m-two');
+  check((await band()).includes('Player') && !(await save()).cpu, 'back to 2 players');
+
   // ---- no external requests ----
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`) && !u.startsWith('data:'));
   check(external.length === 0, 'no external network requests' + (external.length ? ': ' + external : ''));
-  const sizes = ['index.html', 'fivemoves.css', 'fivemoves.js', 'fivemoves-ui.js'].map((f) => fs.statSync(path.join(ROOT, 'games/fivemoves', f)).size);
+  const sizes = ['index.html', 'fivemoves.css', 'fivemoves.js', 'fivemoves-ai.js', 'fivemoves-ui.js'].map((f) => fs.statSync(path.join(ROOT, 'games/fivemoves', f)).size);
   console.log('INFO size games/fivemoves: ' + sizes.reduce((a, b) => a + b, 0) + ' bytes (' + sizes.join(' + ') + ')');
 
   // ---- screenshots: start, mid (highlighted moves), win; light + dark; 390 and 320 ----

@@ -13,7 +13,7 @@
   var priv = window.KingdomsUI = {};   // names shared between the screen parts (CODE-STRUCTURE.md)
   var kg = priv.st = {};   // values more than one part reads and some part changes
   function selUnit() { return priv.selUnit.apply(this, arguments); }   // in a later part
-  priv.P = P; priv.T = T; priv.anchorAt = anchorAt; priv.cellAt = cellAt; priv.centerOn = centerOn;
+  priv.P = P; priv.Ps = Ps; priv.wins = wins; priv.cpuMode = cpuMode; priv.T = T; priv.anchorAt = anchorAt; priv.cellAt = cellAt; priv.centerOn = centerOn;
   priv.clampView = clampView; priv.colors = colors; priv.draw = draw; priv.drawMini = drawMini; priv.esc = esc;
   priv.fxOn = fxOn; priv.ic = ic; priv.know = know; priv.load = load; priv.mk = mk; priv.moving = moving;
   priv.nm = nm; priv.point = point; priv.readSet = readSet; priv.redraw = redraw; priv.save = save;
@@ -31,18 +31,22 @@
 
   // ---------- storage ----------
   function readSet() {
-    try { var s = JSON.parse(localStorage.getItem(SET_KEY)); if (s && typeof s === 'object') return K.config(s); } catch (e) { /* default */ }
-    return K.config();
+    try { var s = JSON.parse(localStorage.getItem(SET_KEY)); if (s && typeof s === 'object') { var c = K.config(s); c.cpu = cpuMode(s.cpu); return c; } } catch (e) { /* default */ }
+    var d = K.config(); d.cpu = ''; return d;
   }
   function saveSet(c) { try { localStorage.setItem(SET_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } }
   function save() { if (!kg.st) return; try { localStorage.setItem(KEY, JSON.stringify(kg.st)); } catch (e) { /* storage full or blocked */ } }
   function load() {
-    try { var g = K.restore(JSON.parse(localStorage.getItem(KEY))); if (g) { kg.st = g; kg.rec = !!g.recorded; return true; } } catch (e) { /* none */ }
+    try { var g = K.restore(JSON.parse(localStorage.getItem(KEY))); if (g) { if (!cpuMode(g.cpu)) delete g.cpu; kg.st = g; kg.rec = !!g.recorded; return true; } } catch (e) { /* none */ }
     return false;
   }
 
   // ---------- small helpers ----------
-  function P(p) { return 'Player ' + (p + 1); }
+  // vs Computer (st.cpu 'easy' or 'normal'): Player 1 is You, Player 2 the Computer.
+  function cpuMode(v) { return v === 'easy' || v === 'normal' ? v : ''; }
+  function P(p) { return kg.st && kg.st.cpu ? (p ? 'Computer' : 'You') : 'Player ' + (p + 1); }
+  function Ps(p, low) { return kg.st && kg.st.cpu && !p ? (low ? 'your' : 'Your') : P(p) + '\u2019s'; }
+  function wins(p) { return kg.st && kg.st.cpu && !p ? 'You win' : P(p) + ' wins'; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function mk(p, cls) {
     return '<svg class="mk p' + p + (cls ? ' ' + cls : '') + '" viewBox="0 0 20 20" aria-hidden="true">' +

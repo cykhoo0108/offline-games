@@ -57,6 +57,11 @@
       <button id="ftf" data-more="opt" class="btn" type="button" aria-pressed="false" title="Phone flat between two players: the top side's cards and words are drawn upside down">Face-to-face</button>
       <button class="btn" type="button" data-fx-toggle data-more="fx" aria-pressed="true" title="Small celebrations when you do well (all games)">Effects</button>
     </div>
+    <div class="view" role="group" aria-label="Who plays">
+      <button id="m-two" data-more="opt" class="btn" type="button" aria-pressed="true" data-mode="two">2 players</button>
+      <button id="m-easy" data-more="opt" class="btn" type="button" aria-pressed="false" data-mode="easy" title="Play alone against the computer, Easy">vs Computer: Easy</button>
+      <button id="m-normal" data-more="opt" class="btn" type="button" aria-pressed="false" data-mode="normal" title="Play alone against the computer, Normal">vs Computer: Normal</button>
+    </div>
     <details class="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
@@ -66,6 +71,7 @@
           <p>The card you used goes to the side, and you take the spare card. Your rival then gets the card you used.</p>
           <p>Win by taking the rival leader, or by moving your leader onto the rival's home square: the square their leader started on.</p>
           <p class="muted">The spare card's mark (circle or triangle) says who starts. Share the deal code to play the same five cards again. If no piece can move, you pass and still swap a card.</p>
+          <p class="muted"><b>Alone?</b> More &gt; vs Computer: Easy or Normal. You play the blue circles at the bottom. Undo takes back your move and the computer's reply.</p>
         </div>
         <figure class="ex">
           <div id="howto-card"></div>
@@ -98,6 +104,7 @@
   <script defer src="../../js/penny-fx.js"></script>
   <script defer src="../../js/facetoface.js"></script>
   <script defer src="fivemoves.js"></script>
+  <script defer src="fivemoves-ai.js"></script>
   <script defer src="fivemoves-ui.js"></script>
   <script defer src="../../js/more.js"></script>
   <script defer src="../../js/app.js" data-root="../../"></script>
