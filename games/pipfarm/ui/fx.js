@@ -39,8 +39,8 @@
     function drawFx(f) {
       var p = 1 - f.t / f.life;
       if (f.type === 'pop') A.pop(g, f.text, f.x, f.y, p, f.size || 18);
-      else if (f.type === 'ring') A.ring(g, f.x, f.y, f.r, p, f.color || '#e0a020');
-      else if (f.type === 'puff') A.puff(g, f.x, f.y, p, f.color || '#7a4e2c', f.n || 8, f.seed || 1);
+      else if (f.type === 'ring') A.ring(g, f.x, f.y, f.r, p, f.color || '#ffe36e');
+      else if (f.type === 'puff') A.puff(g, f.x, f.y, p, f.color || '#c68660', f.n || 8, f.seed || 1);
       else if (f.type === 'tarp') A.tarp(g, f.x, f.y, f.w, f.h, p);
       else if (f.type === 'farmer') {   // runs from (x0, y0) to the plot in the first 40%, does the chore, then fades
         var q = A.clamp(p / 0.4);
@@ -61,14 +61,14 @@
       else if (f.type === 'bonk') {   // the mole digs up at the fence, hits a picket and goes back down
         var up = Math.sin(A.clamp(p / 0.7) * Math.PI);
         A.mole(g, f.x, f.y, f.w, up);
-        if (p > 0.3 && p < 0.6) { g.fillStyle = '#e8a817'; g.font = '700 ' + Math.round(f.w * 0.4) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('!', f.x + f.w * 0.45, f.y - f.w * 0.55); }
+        if (p > 0.3 && p < 0.6) { g.font = '800 ' + Math.round(f.w * 0.4) + 'px sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = A.NAVY; g.strokeText('!', f.x + f.w * 0.45, f.y - f.w * 0.55); g.fillStyle = A.C.lemon; g.fillText('!', f.x + f.w * 0.45, f.y - f.w * 0.55); }
       }
       else if (f.type === 'water') {   // drops arc from the Rain barrel over the field
         for (var d = 0; d < 7; d++) {
           var q2 = A.clamp(p * 1.4 - d * 0.06);
           if (q2 <= 0 || q2 >= 1) continue;
           var tx = f.x - f.w * (0.1 + d * 0.12), dx2 = f.x0 + (tx - f.x0) * q2, dy2 = f.y0 + (f.y - f.y0) * q2 - Math.sin(q2 * Math.PI) * 36;
-          g.fillStyle = '#4a90c8'; g.beginPath(); g.ellipse(dx2, dy2, 2.6, 3.6, 0, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(dx2, dy2, 2.8, 3.8, 0, 0, Math.PI * 2); A.ink(g, A.C.sky, 1.4);
         }
       }
       else if (f.type === 'leave') {   // crows fly up and away
@@ -189,12 +189,12 @@
       sendFarmer(r.chore, r.faces[r.chore]);
       var c = center(r.chore);
       if (c) popAt((r.kept ? 'Kept 6 \u00b7 +' : '+') + P.fmt(r.pay), c.x, c.y - c.h * 0.3, 14);
-      if (c && r.kept) F.push('ring', c.x, c.y, 0.7, { r: c.w * 0.55, color: '#e8a817' });
+      if (c && r.kept) F.push('ring', c.x, c.y, 0.7, { r: c.w * 0.55, color: '#ffe36e' });
       return;
     }
     popAt('+' + P.fmt(r.pay), fb.x + fb.w / 2, fb.y + 14, 19);
     r.twins.concat(r.lucky).slice(0, 4).forEach(function (i) {
-      var c = center(i); if (c) F.push('ring', c.x + c.w * 0.22, c.y + c.h * 0.22, 1.2 * 0.5, { r: c.w * 0.3, color: r.lucky.indexOf(i) >= 0 ? '#b3201e' : '#24548a' });
+      var c = center(i); if (c) F.push('ring', c.x + c.w * 0.22, c.y + c.h * 0.22, 1.2 * 0.5, { r: c.w * 0.3, color: r.lucky.indexOf(i) >= 0 ? '#ff5fa8' : '#4fe3ec' });
     });
   });
   // v1.209.0: a guard at work on its own spot (the headland, the fence), from the guard's box on the page.
@@ -218,7 +218,7 @@
         var p = center(i); if (!p) return;
         if (k === 'crows') F.push('leave', p.x, p.y, 0.8, { s: p.w * 0.14, n: 3 });
         else if (k === 'mole') F.push('puff', p.x - p.w * 0.2, p.y + p.h * 0.35, 0.6, { n: 10, seed: 7 + n });
-        else if (k === 'weeds') F.push('puff', p.x, p.y + p.h * 0.3, 0.6, { n: 9, seed: 11 + n, color: '#3f8a2a' });
+        else if (k === 'weeds') F.push('puff', p.x, p.y + p.h * 0.3, 0.6, { n: 9, seed: 11 + n, color: '#34e2c4' });
       });
     } else if (o.type === 'miss' && c && k === 'crows') {
       var q = center(c.plots[0]); if (q) F.push('leave', q.x, q.y, 1.1, { s: q.w * 0.14, n: 2 });
