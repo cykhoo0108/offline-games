@@ -67,7 +67,9 @@ async function pickPort() {
     return { x: q.x, y: q.y };
   }, [side, x, y]);
   const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  const tapAt = async (page, side, x, y) => { await frames(page); const p = await at(page, side, x, y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(30); };
+  // The rewards card (js/link-toast.js) sits over the lower picture for ~10 s after a win: a player closes it first.
+  const noToast = (page) => page.evaluate(() => { const t = document.querySelector('.ln-toast'); if (t && !t.hidden) t.querySelector('.lt-x').click(); });
+  const tapAt = async (page, side, x, y) => { await noToast(page); await frames(page); const p = await at(page, side, x, y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(30); };
   const tapDiff = async (page, i, side, ring) => {
     const lv = await page.evaluate(() => SpotDiff.ui.lv);
     const r = lv.diffs[i].rings[ring || 0];
