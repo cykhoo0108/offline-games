@@ -54,8 +54,8 @@
   });
 
   function wardrobe(s) { return L.wardrobe ? L.wardrobe(s) : []; }
-  function readyN(s) { return L.readyCount(st) + wardrobe(s).filter(function (w) { return w.ready; }).length; }
-  function dot() { var s = L.read(st), n = readyN(s), d = $('pp-tab-dot'); d.hidden = !n; d.textContent = n ? String(n) : ''; $('pp-tab-c').setAttribute('aria-label', 'Collection' + (n ? ', ' + n + ' to claim' : '')); }
+  // v1.286.0 the bubble and the Ready to claim strip read one list (L.claimables), so its number is always what the strip shows.
+  function dot() { var n = L.claimables(st).length, d = $('pp-tab-dot'); d.hidden = !n; d.textContent = n ? String(n) : ''; $('pp-tab-c').setAttribute('aria-label', 'Collection' + (n ? ', ' + n + ' to claim' : '')); }
 
   // ---- Tiles
   function tile(x, opt) {
@@ -70,7 +70,7 @@
     return '<section class="cl-blk"><h3>' + esc(title) + (all ? ' <span>' + have + ' of ' + all + '</span>' : '') + '</h3><div class="cl-grid">' + tiles.join('') + '</div></section>';
   }
   function wTile(w) {
-    var x = { id: w.id, name: w.name, game: '', kind: w.slot, open: w.own, own: w.own, ready: w.ready, starter: false, have: w.have, need: w.need, task: w.task || (w.price ? w.price + ' Pennies' : '') };
+    var x = { id: w.id, name: w.name, game: '', kind: w.slot, open: w.own, own: w.own, ready: w.ready && L.read(st).on, starter: false, have: w.have, need: w.need, task: w.task || (w.price ? w.price + ' Pennies' : '') };
     return tile(x, { kind: 'Pip ' + w.slot, on: w.on, task: x.task });
   }
   function draw() {
@@ -91,7 +91,13 @@
       return block(gname(g), xs.map(function (x) { return tile(x, { pin: pin === x.id }); }), xs.filter(function (x) { return x.open; }).length, xs.length);
     }
     if (filt === 'all' || filt === 'looks') GAMES.forEach(function (g) { out += gameBlock(g); });
-    if (filt === 'all' || filt === 'places') out += gameBlock('piprails');
+    if (filt === 'all' || filt === 'places') {
+      out += gameBlock('piprails');
+      // v1.286.0 other games' places (Pip Swap's Attic Trunk, Bug Path's Pantry Raid): drawn in no block before, so a Ready one
+      // counted in the bubble and could never be claimed
+      var pl = all.filter(function (x) { return x.kind === 'map' && x.game !== 'piprails'; });
+      if (pl.length) out += block('More places', pl.map(function (x) { return tile(x, { kind: gname(x.game) + ' place', pin: pin === x.id }); }), pl.filter(function (x) { return x.open; }).length, pl.length);
+    }
     if (filt === 'all' || filt === 'climb') out += climbBlocks(all, pin);
     // v1.230.0 Phase 5.1: early modes, one tile a game (bought in the game; Owned once used)
     if (filt === 'all' || filt === 'modes') {   // v1.233.0 Phase 7: gated modes, opened in their own game
@@ -124,7 +130,37 @@
       }).join('') + '</div><p class="cl-empty">Titles show on your Passport only, never on scores.</p></section>';
     }
     $('cl-list').innerHTML = out;
+    ready();
     dot();
+  }
+
+  // ---- v1.286.0 Ready to claim (offline-apps-design/new-ideas/collection-claim/DESIGN.md): every claimable thing at the top,
+  // each with its own Claim. Tap the row to open its sheet. Hidden when there is none.
+  function kindLine(c) { return c.wear ? 'Pip ' + c.kind : c.kind === 'map' && c.game !== 'piprails' ? gname(c.game) + ' place' : gname(c.game) + ' ' + (C.KINDS[c.kind] || '').toLowerCase(); }
+  function ready() {
+    var el = $('cl-ready'); if (!el) return;
+    var cs = L.claimables(st);
+    el.hidden = !cs.length;
+    el.innerHTML = cs.length ? '<h3 id="cl-ready-h">Ready to claim <span>' + cs.length + '</span></h3><ul>' + cs.map(function (c) {
+      return '<li><button type="button" class="cl-rrow" data-id="' + esc(c.id) + '" aria-label="' + esc(c.name + ', ' + kindLine(c) + ', open') + '"><span class="cl-art">' + A.of(c.id) + '</span><span class="t"><b>' + esc(c.name) + '</b><small>' + esc(kindLine(c)) + '</small></span></button>' +
+        '<button type="button" class="btn cl-rclaim" data-claim="' + esc(c.id) + '" aria-label="Claim ' + esc(c.name) + '">Claim</button></li>';
+    }).join('') + '</ul><p class="cl-say" id="cl-rsay" role="status"></p>' : '';
+  }
+  function claimHere(b) {
+    var id = b.getAttribute('data-claim'), wear = /^avatar\./.test(id), r = wear ? L.claimWear(st, id) : L.claimItem(st, id), li = b.closest('li');
+    var say = $('cl-rsay'), nm = li.querySelector('b').textContent;
+    if (!r.ok) { if (say) say.textContent = r.why === 'clock' ? 'Your clock went back. Try again later.' : 'Not yet.'; return; }
+    b.disabled = true; b.textContent = 'Claimed'; li.classList.add('done');
+    var art = li.querySelector('.cl-art'); if (art && !U.calm()) art.classList.add('cl-pop');
+    if (say) say.textContent = nm + ' claimed. ' + (wear ? 'Wear it in Pip Town.' : 'It is yours.');
+    dot();
+    if (typeof root.ppRedraw === 'function') root.ppRedraw();
+    setTimeout(function () {
+      draw();
+      var next = $('cl-ready').querySelector('[data-claim]');
+      if (next) next.focus(); else $('pp-tab-c').focus();
+      var s2 = $('cl-rsay'); if (s2) s2.textContent = nm + ' claimed.';
+    }, U.calm() ? 0 : 600);
   }
 
   // v1.231.0 Pip Climb Mastery: a block a class (pennants, gold trophies, its banner), then the Climb Tower. The Armsmaster's
@@ -154,6 +190,7 @@
     sheetId = id;
     var el = $('cl-sheet'), lock, btns = '';
     if (w) {
+      w = Object.assign({}, w, { ready: w.ready && s.on });   // v1.286.0 claimWear needs Linked games on
       lock = !w.own && !w.ready;
       h = '<span class="cl-big">' + A.of(id) + '</span><h2 id="cl-sh">' + esc(w.name) + '</h2><p class="cl-meta">Your Pip &middot; ' + esc(w.slot) + ' &middot; a look</p>' +
         '<span class="cl-st' + (w.ready ? ' ready' : w.own ? ' own' : '') + '">' + (w.ready ? 'Ready' : w.own ? 'Owned' : 'Locked') + '</span>' +
@@ -227,6 +264,8 @@
   });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cl-sheet').hidden) closeSheet(); });
   $('cl').addEventListener('click', function (e) {
+    var rc = e.target.closest('[data-claim]');
+    if (rc) { if (!rc.disabled) claimHere(rc); return; }
     var t = e.target.closest('[data-id]'), f = e.target.closest('[data-f]'), ti = e.target.closest('[data-title]');
     if (t) { lastFocus = t; sheet(t.getAttribute('data-id')); return; }
     if (f) { filt = f.getAttribute('data-f'); draw(); var nb = $('cl-filt').querySelector('[data-f="' + filt + '"]'); if (nb) nb.focus(); return; }

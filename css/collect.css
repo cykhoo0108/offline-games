@@ -85,3 +85,22 @@
 .cl-pop { animation: cl-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes cl-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .cl-pop { animation: none; } }
+
+/* v1.286.0 Ready to claim: every claimable thing at the top of the Collection (js/collect-ui.js ready()) */
+.cl-ready { background: var(--card); border: 1.5px solid #d9a63a; border-radius: 12px; padding: 8px 10px 4px; box-shadow: 0 0 0 3px color-mix(in srgb, #e6ad1f 25%, transparent); }
+.cl-ready[hidden] { display: none; }
+.cl-ready h3 { margin: 0 0 2px; display: flex; align-items: baseline; gap: 8px; font: 700 1.05rem var(--serif); }
+.cl-ready h3 span { margin-left: auto; padding: 1px 8px; border-radius: 10px; background: #e6ad1f; color: #2a1f05; font: 800 .8rem var(--font); }
+.cl-ready ul { list-style: none; margin: 0; padding: 0; }
+.cl-ready li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+.cl-ready li:first-child { border-top: 0; }
+.cl-rrow { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.cl-rrow:focus-visible, .cl-rclaim:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+.cl-rrow .cl-art { width: 40px; height: 40px; flex: none; }
+.cl-rrow .t { min-width: 0; display: flex; flex-direction: column; }
+.cl-rrow b { font-size: .92rem; line-height: 1.15; overflow-wrap: anywhere; }
+.cl-rrow small { font-size: var(--fs-min); color: var(--muted); }
+.cl-ready .cl-rclaim { flex: none; min-height: 44px; min-width: 76px; border: 0; border-radius: 22px; background: #e6ad1f; color: #2a1f05; font: 800 .9rem var(--font); }
+.cl-ready .cl-rclaim:disabled { background: none; color: var(--muted); }
+.cl-ready li.done .cl-rrow { opacity: .6; }
+.cl-ready .cl-say { min-height: 0; margin-bottom: 4px; }
