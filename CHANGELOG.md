@@ -9,6 +9,21 @@ in the menu footer):
 
 
 
+## v1.294.0
+
+- Solo play (it_20b06439; report: offline-apps-design/new-ideas/solo-play/REPORT.md). Game-only.
+  - Map Rivals (KING-1): new-game box Players: 2 players / vs Computer: Easy / Normal. `kingdoms-ai.js` (pure, no fog
+    cheating). No pass cover vs computer; its visible steps play 420 ms apart, input locked. Casual bot wins: Easy 70.0 %,
+    Normal 42.0 % (400 games each, Small map).
+  - Cup Cover (ST-1) and Five Moves (FM-2): More > 2 players / vs Computer: Easy / Normal. `stacktac-ai.js`,
+    `fivemoves-ai.js` (negamax with per-level mistakes). Casual bot wins: Cup Cover 3x3 69.5 / 40.0 %, 4x4 70 / 33 %;
+    Five Moves 70-71.5 / 41-41.5 %.
+  - Pip Defenders (DEF-1): Quick Duel, stage I only with per-hero HP and scheme (`QUICK` in data/cards.js); bot wins
+    57.5-73 % in 5.2-6.8 rounds. Mode labels Quick ~5 / Standard ~15 / Expert ~15 min. Standard and Expert unchanged.
+  - Saves: `cpu` in settings and game saves (none = 2 players, as before). Vs-computer stats go to `cpuEasy`,
+    `cpuEasyWin`, `cpuNormal`, `cpuNormalWin` (not shown until js/stats.js registers them).
+  - tests/e2e-facetoface.js: the Five Moves hint check taps a pawn (a card tap opens the close-up since FM-1; it was red on main).
+
 ## v1.292.0
 
 - Spot the Difference: the puzzle picker moved to the top (it_543e5134; report: offline-apps-design/new-ideas/spotdiff-picker-top/).
