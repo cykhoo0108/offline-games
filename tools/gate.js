@@ -320,4 +320,4 @@ async function main() {
 function verdictFor(mode, failed) { return failed.length ? 'FAIL' : mode === 'only' ? 'PARTIAL' : 'PASS'; }
 
 if (require.main === module) main().then((code) => process.exit(code), (e) => { live.forEach(killTree); console.error('gate: ' + (e && e.stack || e)); process.exit(2); });
-module.exports = { classify, swDiffDataOnly, verdictFor };
+module.exports = { classify, swDiffDataOnly, verdictFor, discover };
