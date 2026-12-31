@@ -1,0 +1,42 @@
+/* RPG fight motion: the fx canvas, lunges, cast glow, the hurt shake + flash, HP colour bands and drain, the log. */
+.fg-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+/* HP bands by % left (engine RPG.hpBand): green > 50, yellow > 25, orange > 10, red. EN keeps its sky blue. */
+.rp-bar.b-g i { background: #3ccf6e; }
+.rp-bar.b-y i { background: #ffd23f; }
+.rp-bar.b-o i { background: #ff9a3c; }
+.rp-bar.b-r i { background: #ff4d4d; }
+.fg-hp .rp-bar.b-g i { background: #3ccf6e; }
+.fg-hp .rp-bar.b-y i { background: #ffd23f; }
+.fg-hp .rp-bar.b-o i { background: #ff9a3c; }
+.fg-hp .rp-bar.b-r i { background: #ff4d4d; }
+.fg-party .rp-bar i, .fg-hp .rp-bar i { transition: width .65s cubic-bezier(.22, .8, .3, 1), background-color .3s; }
+.fg-party .rp-bar.en i { background: var(--sky); }
+/* motion */
+.lunge-up { animation: fxLungeUp .3s ease-out; }
+.lunge-dn { animation: fxLungeDn .3s ease-out; }
+.cast { animation: fxCast .35s ease-out; }
+.hurt { animation: fxHurt .3s linear, fxFlashHit .3s linear; }
+.hurt.big { animation: fxHurtBig .36s linear, fxFlashHit .36s linear; }
+.fg-pc.hurt { animation: fxHurt .3s linear, fxCardHit .3s linear; }
+.fg-pc.hurt.big { animation: fxHurtBig .36s linear, fxCardHit .36s linear; }
+/* reduced motion: a still flash (a class on for 300 ms, no animation) */
+.hit-still { filter: sepia(1) saturate(7) hue-rotate(-40deg); }
+.fg-pc.hit-still { filter: none; background: #ffc9c2; }
+@keyframes fxLungeUp { 40% { transform: translateY(-22px) scale(1.04); } }
+@keyframes fxLungeDn { 40% { transform: translateY(16px) scale(1.06); } }
+@keyframes fxCast { 50% { filter: drop-shadow(0 0 6px #fff) brightness(1.25); transform: translateY(-6px); } }
+@keyframes fxHurt { 0% { transform: translateX(0); } 15% { transform: translateX(-4px); } 35% { transform: translateX(4px); } 55% { transform: translateX(-3px); } 75% { transform: translateX(2px); } 100% { transform: translateX(0); } }
+@keyframes fxHurtBig { 0% { transform: translateX(0); } 12% { transform: translateX(-7px); } 30% { transform: translateX(7px); } 48% { transform: translateX(-5px); } 66% { transform: translateX(4px); } 84% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
+@keyframes fxFlashHit { 0% { filter: none; } 20% { filter: brightness(2.3); } 45% { filter: sepia(1) saturate(7) hue-rotate(-40deg) brightness(1.05); } 100% { filter: none; } }
+@keyframes fxCardHit { 0% { background: var(--paper); } 20% { background: #ffffff; } 45% { background: #ffc9c2; } 100% { background: var(--paper); } }
+.fx-pop.miss { color: #fff; font-size: 18px; }
+/* the battle log: last 3 lines, tap for the whole fight */
+.fg-log { display: block; width: calc(100% - 16px); margin: 6px 8px 14px; padding: 5px 9px; text-align: left; font: 700 12.5px/1.35 system-ui, sans-serif; color: var(--n);
+  background: var(--paper); border: 2.5px solid var(--n); border-radius: 10px; box-shadow: 2px 2px 0 var(--n); cursor: pointer; min-height: 0; }
+.fg-log .k { display: flex; justify-content: space-between; font: 900 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.fg-log ol { list-style: none; margin: 2px 0 0; padding: 0; }
+.fg-log li { padding: 1px 0; opacity: .7; }
+.fg-log li.new { opacity: 1; }
+.fg-log li.r { font-weight: 900; opacity: .55; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.fg-log.open ol { max-height: 190px; overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) { .fg-party .rp-bar i, .fg-hp .rp-bar i { transition: none; } }

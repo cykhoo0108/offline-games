@@ -11,13 +11,15 @@
     foes: ['nibbler', 'moth', 'crab', 'beetle', 'bigcrab', 'golembody', 'valvearm', 'steampuff'],
     groups: ['g_nib2', 'g_moth2', 'g_moth3', 'g_crabnib', 'g_beetcrab', 'g_bigcrab', 'g_mothnib', 'g_crab2', 'g_beetmoth', 'g_crab2nib', 'g_golem'],
     bosses: ['pumpgolem'],
-    items: ['mendgel', 'grease', 'grit', 'dust', 'shard', 'scrap', 'goggles'],
-    gear: ['pea', 'brass', 'coil', 'wrench', 'heavywrench', 'vest', 'coat', 'dunecoat', 'rustplate', 'lampcharm', 'pumpgear', 'frostlens'],
+    items: ['mendgel', 'grease', 'grit', 'dust', 'shard', 'scrap', 'goggles', 'tamcrate'],
+    gear: ['pea', 'brass', 'coil', 'wrench', 'heavywrench', 'vest', 'coat', 'dunecoat', 'rustplate', 'lampcharm', 'pumpgear', 'frostlens', 'windcharm'],
     maps: ['ch1'],
     dungeons: ['pumpworks'],
-    scenes: ['intro', 'goggles', 'roots', 'hush'],
-    jobs: ['lostgoggles', 'nightlights'],
-    shops: ['ember', 'trader1']
+    scenes: ['intro', 'goggles', 'roots', 'hush', 'dunes', 'shade'],
+    jobs: ['lostgoggles', 'nightlights', 'tamcrate', 'riddle'],
+    shops: ['ember', 'trader1'],
+    towns: ['ember'],
+    people: ['bo', 'wren', 'tess', 'nan', 'pell', 'moll', 'tam', 'fenn', 'board']
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = IDS;
   else root.RPGStarIds = IDS;

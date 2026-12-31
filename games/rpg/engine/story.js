@@ -42,11 +42,11 @@
   };
 
   // ---- Job Board ----
-  // A job: { name, client, text, need: { flag } | { won: place }, reward: { gold, exp, items } }.
+  // A job: { name, client, text, need: { flag } | { won: place } | { asks: [questions] }, reward: { gold, exp, items } }.
   // State: 'open' (not taken), 'taken', 'ready' (taken and done, turn in at the board), 'done'.
   RPG.jobMet = function (D, st, jid) {
     var n = D.jobs[jid].need;
-    return n.flag ? !!st.flags[n.flag] : n.won ? !!st.map.won[n.won] : false;
+    return n.flag ? !!st.flags[n.flag] : n.won ? !!st.map.won[n.won] : n.asks ? !!st.flags['asks:' + jid] : false;
   };
   RPG.jobState = function (D, st, jid) {
     var j = st.jobs[jid];

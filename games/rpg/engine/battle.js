@@ -93,19 +93,19 @@
       var tH = st.heroes[tg];
       if (tH.down && !I.revive) { ev.push({ t: 'skip', hero: h, why: 'down' }); st.items[act.item]++; return; }
       if (I.revive && tH.down) { tH.down = false; tH.hp = 1; }
-      if (I.heal) { var mx = RPG.heroStats(D, st, tg).hp, before = tH.hp; tH.hp = Math.min(mx, tH.hp + I.heal); ev.push({ t: 'heal', hero: h, target: tg, n: tH.hp - before, item: act.item }); }
-      if (I.en) { var me2 = RPG.heroStats(D, st, tg).en, e0 = tH.en; tH.en = Math.min(me2, tH.en + I.en); ev.push({ t: 'en', hero: h, target: tg, n: tH.en - e0, item: act.item }); }
+      if (I.heal) { var mx = RPG.heroStats(D, st, tg).hp, before = tH.hp; tH.hp = Math.min(mx, tH.hp + I.heal); ev.push({ t: 'heal', hero: h, target: tg, n: tH.hp - before, item: act.item, hp: tH.hp }); }
+      if (I.en) { var me2 = RPG.heroStats(D, st, tg).en, e0 = tH.en; tH.en = Math.min(me2, tH.en + I.en); ev.push({ t: 'en', hero: h, target: tg, n: tH.en - e0, item: act.item, en: tH.en }); }
       if (I.cure) { var t2 = b.hs[tg]; ['daze', 'burn'].forEach(function (k) { if (t2[k]) { t2[k] = 0; ev.push({ t: 'cure', hero: tg, status: k }); } }); }
       return;
     }
     if ((act.type === 'tech' || act.type === 'skill') && T) {
       if (T.cost && H.en < T.cost) { ev.push({ t: 'skip', hero: h, why: 'en' }); return; }
       if (T.uses && !(H.uses[act.tech] > 0)) { ev.push({ t: 'skip', hero: h, why: 'uses' }); return; }
-      if (T.cost) H.en -= T.cost;
+      if (T.cost) { H.en -= T.cost; ev.push({ t: 'spend', hero: h, en: H.en }); }
       if (T.uses) H.uses[act.tech]--;
       if (T.heal || T.cure) {
         var th = heroTarget(st, act.target || h);
-        if (T.heal) { var hm = RPG.heroStats(D, st, th).hp, h0 = st.heroes[th].hp; st.heroes[th].hp = Math.min(hm, h0 + RPG.healAmount(T.heal, me.lv)); ev.push({ t: 'heal', hero: h, target: th, n: st.heroes[th].hp - h0, tech: act.tech }); }
+        if (T.heal) { var hm = RPG.heroStats(D, st, th).hp, h0 = st.heroes[th].hp; st.heroes[th].hp = Math.min(hm, h0 + RPG.healAmount(T.heal, me.lv)); ev.push({ t: 'heal', hero: h, target: th, n: st.heroes[th].hp - h0, tech: act.tech, hp: st.heroes[th].hp }); }
         if (T.cure) ['daze', 'burn'].forEach(function (k) { if (b.hs[th][k]) { b.hs[th][k] = 0; ev.push({ t: 'cure', hero: th, status: k }); } });
         return;
       }
@@ -114,8 +114,10 @@
       if (!f) return;
       if (act.type === 'tech') {
         d = RPG.techDamage(T.power, me.lv, RPG.elemMult(D.foes[f.id].el, T.el));
-        ev.push({ t: 'tech', hero: h, foe: f.uid, tech: act.tech, dmg: d, el: T.el });
+        var te = { t: 'tech', hero: h, foe: f.uid, tech: act.tech, dmg: d, el: T.el };
+        ev.push(te);
         hurtFoe(D, st, b, f, d, ev, h);
+        te.hp = f.hp;
         return;
       }
       // a skill that hits: `hits` plain hits at `mult`, each can miss unless T.sure
@@ -138,14 +140,16 @@
     else if (F.hard) mult *= F.hard;                // a hard part (a shell): Hits do less until it is frozen
     res = sure ? { hit: true, crit: false, dmg: Math.max(1, Math.round(RPG.hitDamage(me.atk, ft.def, false) * mult)) } : RPG.rollHit(r, me, ft, mult);
     if (F.hitMult != null && res.hit) res.dmg = Math.max(1, Math.round(res.dmg * F.hitMult));
-    ev.push({ t: 'hit', hero: h, foe: f.uid, dmg: res.dmg, crit: res.crit, miss: !res.hit, tech: tech });
+    var he = { t: 'hit', hero: h, foe: f.uid, dmg: res.dmg, crit: res.crit, miss: !res.hit, tech: tech };
+    ev.push(he);
     if (res.hit) hurtFoe(D, st, b, f, res.dmg, ev, h);
+    he.hp = f.hp;
   }
   function comboAct(D, st, b, r, run, C, cid, ev) {
     var lead = run[0], T0 = null, tgt = null, power = 0, lv = 1, el = null;
     run.forEach(function (s) {
       var T = D.techs[s.act.tech], H = st.heroes[s.hero];
-      if (T.cost) H.en -= T.cost;
+      if (T.cost) { H.en -= T.cost; ev.push({ t: 'spend', hero: s.hero, en: H.en }); }
       if (T.uses) H.uses[s.act.tech]--;
       if (T.power) { power += T.power; lv = Math.max(lv, st.heroes[s.hero].lv); el = el || T.el; if (s.act.target != null && tgt == null) tgt = s.act.target; }
       T0 = T0 || T;
@@ -155,8 +159,10 @@
     st.book[cid] = true;
     if (!f) return;
     var d = Math.round(RPG.techDamage(power, lv, RPG.elemMult(D.foes[f.id].el, el)) * (C.mult || 1));
-    ev.push({ t: 'combo', id: cid, heroes: run.map(function (s) { return s.hero; }), foe: f.uid, dmg: d, first: first });
+    var ce = { t: 'combo', id: cid, heroes: run.map(function (s) { return s.hero; }), foe: f.uid, dmg: d, first: first };
+    ev.push(ce);
     hurtFoe(D, st, b, f, d, ev, lead.hero);
+    ce.hp = f.hp;
     // frozen for the rest of this round and the next C.rounds rounds
     if (C.effect === 'freeze' && !f.down) { f.st.frozen = (C.rounds || 2) + 1; ev.push({ t: 'status', foe: f.uid, status: 'frozen', from: lead.hero }); }
   }
@@ -178,9 +184,9 @@
     var ft = fs(D, f);
     tg.forEach(function (h) {
       var hs = RPG.heroStats(D, st, h), res = RPG.rollHit(r, ft, hs, M.power || 1);
-      if (!res.hit) { ev.push({ t: 'fhit', foe: f.uid, hero: h, move: M.name, miss: true, dmg: 0 }); return; }
+      if (!res.hit) { ev.push({ t: 'fhit', foe: f.uid, hero: h, move: M.name, look: M.look, miss: true, dmg: 0 }); return; }
       var dealt = hurtHero(D, st, b, h, res.dmg, ev);
-      ev.push({ t: 'fhit', foe: f.uid, hero: h, move: M.name, dmg: dealt, crit: res.crit });
+      ev.push({ t: 'fhit', foe: f.uid, hero: h, move: M.name, look: M.look, dmg: dealt, crit: res.crit, hp: st.heroes[h].hp });
       if (M.status) tryStatus(D, r, st, b, h, M, ev, f.uid);
     });
   }
@@ -191,7 +197,7 @@
       ev.push({ t: 'big', name: B.big.name });
       RPG.liveHeroes(st).forEach(function (h) {
         var mx = RPG.heroStats(D, st, h).hp, dealt = hurtHero(D, st, b, h, Math.round(mx * B.big.pct / 100), ev, B.big.pierce);
-        ev.push({ t: 'fhit', boss: true, hero: h, move: B.big.name, dmg: dealt });
+        ev.push({ t: 'fhit', boss: true, hero: h, move: B.big.name, dmg: dealt, hp: st.heroes[h].hp });
         if (B.big.status) tryStatus(D, r, st, b, h, B.big, ev, 'boss');
       });
     }
@@ -209,7 +215,7 @@
   function endRound(D, st, b, ev) {
     st.party.forEach(function (h) {
       var s = b.hs[h], H = st.heroes[h];
-      if (s.burn > 0 && !H.down) { var n = Math.max(1, Math.round(RPG.heroStats(D, st, h).hp * D.status.burn.pct / 100)); hurtHero(D, st, b, h, n, ev); ev.push({ t: 'burn', hero: h, dmg: n }); s.burn--; }
+      if (s.burn > 0 && !H.down) { var n = Math.max(1, Math.round(RPG.heroStats(D, st, h).hp * D.status.burn.pct / 100)); hurtHero(D, st, b, h, n, ev); ev.push({ t: 'burn', hero: h, dmg: n, hp: H.hp }); s.burn--; }
       if (s.half > 0) s.half--;
       s.guard = false;
     });

@@ -100,6 +100,7 @@
       if (D.start.scene) need('scenes', D.start.scene, 'start.scene');
       RPG.keys(D.start.items).forEach(function (it) { need('items', it, 'start.items.' + it); });
     }
+    if (RPG.checkTowns) bad = bad.concat(RPG.checkTowns(D));
     return bad;
   };
   // The id manifest: every defined id is listed, every listed id is defined. Returns bad paths.

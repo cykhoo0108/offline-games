@@ -39,7 +39,7 @@
     var P = RPG.curMap(D, st).places[pid];
     if (P.kind === 'fight') return !!st.map.won[pid];
     if (P.kind === 'chest') return !!st.opened['map:' + pid];
-    if (P.kind === 'scene') return !!st.seen[P.scene];
+    if (P.kind === 'scene' || P.kind === 'event') return !!st.seen[P.scene];
     return !!st.map.seen[pid];
   };
 
@@ -65,10 +65,7 @@
         run = P.kind === 'fight' ? run + 1 : 0;
         if (run > 3) bad.push('path ' + i + ': more than 3 fights in a row at ' + p);
         if (P.kind === 'scene' && D.scenes[P.scene] && D.scenes[P.scene].main) scenes.push(P.scene);
-        if (P.kind === 'trap') {
-          var up = RPG.linked(M, p).filter(function (q) { return M.places[q].row > P.row; });
-          if (up.some(function (q) { return ['chest', 'camp'].indexOf(M.places[q].kind) < 0; })) bad.push('trap ' + p + ': next place is not a chest or camp');
-        }
+        if (P.kind === 'trap') bad.push('trap ' + p + ': traps are gone; use an event with a fixed choice');
       });
       if ((M.main || []).join() !== scenes.join()) bad.push('path ' + i + ': main scenes ' + scenes.join(',') + ' (want ' + (M.main || []).join(',') + ')');
     });
