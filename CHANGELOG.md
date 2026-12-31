@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.303.0
+
+- Pinch zoom (map-zoom, 4ca59d1c) and top Back one level up (back-audit, d75017a5), shipped together by the owner's call
+  (report: offline-apps-design/reviews/ship-zoom-back-1231/REPORT.md). Shared files: `js/grid-zoom.js`, `css/grid-zoom.css`,
+  `js/app.js` (OGBack.set: no double push after a same-tick clear).
+  - Zoom: Pip Rails (rings >= 44 px), Pip Hatchery, Pip Atlas (a pinch places nothing), Gomoku, Hem In, Codewords;
+    `tests/e2e-mapzoom.js`.
+  - Back: one level up in 14 games (Bug Path, Pip Climb, Kingdoms, Pip Atlas, Pip Burrow, Pip Defenders, Pip Hatchery,
+    Pip Parade, Pip Rails, Pip Rows, Pip Swirl, Porch, Sea Battle, Tile); `tests/e2e-back*.js`.
+
 ## v1.302.0
 
 - Pip Climb balance 5 (it_9e497d05; report: offline-apps-design/reviews/pipclimb-tune5-2026-12-31/REPORT.md). Game-only.

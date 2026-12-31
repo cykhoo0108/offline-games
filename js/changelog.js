@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.303.0', date: '2026-12-31', items: [
+      { g: ['piprails', 'piphatchery', 'pipatlas', 'gomoku', 'fence', 'codewords'], h: 'Pinch to zoom', t: 'Pip Rails, Pip Hatchery, Pip Atlas, Gomoku, Hem In and Codewords: pinch the board to zoom in, so small cells are easier to tap.' },
+      { g: ['bugpath', 'dice', 'kingdoms', 'pipatlas', 'pipburrow', 'pipdefenders', 'piphatchery', 'pipparade', 'piprails', 'piprows', 'pipswirl', 'porch', 'seabattle', 'tile'], np: 1, h: 'Back goes one step up', t: 'Back at the top now goes one step up, like from a game to its map, setup or cover. Your game is kept.' }
+    ] },
     { version: 'v1.302.0', date: '2026-12-31', items: [
       { g: ['dice'], np: 1, h: 'Shields and Acid Bow on threat runs', t: 'Pip Climb threat runs: more max health from Double Spike (Spiked Shield, +3 per 2 threat points), Held Wall (Shove Shield, +1 a point) and Twin Vials (Acid Bow, +1 per 3).' }
     ] },
@@ -39,9 +43,6 @@
       { g: ['kingdoms'], h: 'Map Rivals: play alone', t: 'Map Rivals: pick vs Computer, Easy or Normal, in the new game box. The computer plays its turn on your screen, one step at a time. No phone to pass.' },
       { g: ['stacktac', 'fivemoves'], h: 'Cup Cover and Five Moves solo', t: 'Cup Cover and Five Moves: More > vs Computer: Easy or Normal. You go at the bottom. The computer moves after a short pause. Undo takes back your move and its reply.' },
       { g: ['pipdefenders'], h: 'Pip Defenders: Quick Duel', t: 'Pip Defenders: Quick Duel is one villain stage, about 6 rounds, about 5 minutes. Each mode now shows how long it takes.' }
-    ] },
-    { version: 'v1.292.0', date: '2026-12-30', items: [
-      { g: ['spotdiff'], np: 1, h: 'Puzzles at the top', t: 'Spot the Difference: tap the puzzle name at the top to pick a look and a puzzle. Before a picture starts, Pick a puzzle opens the same list.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
