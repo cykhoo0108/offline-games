@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.301.0
+
+- Pip Picnic ant animation (it_e813531a). Game-only.
+  - Ants walk at a steady 12 cells/s: removed the board-size speed floor (a full-board crossing in ~1.25s) and the
+    2.2s whole-run squeeze. Departures spread over ~1.8s; carried food is drawn at the jaws (0.9r) and ants are at
+    least 5.5 px. A quiet chomp plays when an ant bites, through the shared Sound effects setting.
+  - New 1x / 2x speed button, saved with the game. Rules still settle on the tap; a win/loss gets at most a 1s
+    finish; reduced motion eats at once.
+
 ## v1.300.0
 
 - Pip Climb balance 4 (it_89cdea3f; report: offline-apps-design/reviews/pipclimb-tune4-2026-12-31/REPORT.md). Game-only.

@@ -10,7 +10,7 @@
   var KEY = 'og.sfx.v1';
   var ctx = null, master = null, noiseBuf = null, base = 0, last = {};
   // Busy sounds: at most one per this many ms (Bug Path shots, many hits at once), so taps never lag.
-  var GAP = { shoot: 90, squish: 60, hit: 50, place: 40, flip: 40, dice: 120 };
+  var GAP = { shoot: 90, squish: 60, hit: 50, place: 40, flip: 40, dice: 120, chomp: 110 };
 
   function read() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') return s; } catch (e) { /* default */ }
@@ -110,7 +110,8 @@
       noise(0.02, { f: 4000, q: 2, g: 0.3 });
     },
     shoot: function () { noise(0.05, { f: 1200, to: 400, q: 1, g: 0.3 }); },
-    squish: function () { noise(0.1, { ft: 'lowpass', f: 1200, to: 150, q: 4, g: 0.5 }); tone(260, 0.08, { to: 90, g: 0.2 }); }
+    squish: function () { noise(0.1, { ft: 'lowpass', f: 1200, to: 150, q: 4, g: 0.5 }); tone(260, 0.08, { to: 90, g: 0.2 }); },
+    chomp: function () { noise(0.05, { ft: 'lowpass', f: 1100, to: 350, q: 2, g: 0.14 }); tone(150, 0.06, { to: 80, g: 0.07 }); }
   };
 
   // play(name, { delay: ms, combo }). false when off, hidden, not yet unlocked, rate-limited or unknown.

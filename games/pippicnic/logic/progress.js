@@ -1,6 +1,7 @@
 // Pip Picnic progress (v3): Worlds, which levels are open, stars, and moving old saves over. Pure logic (no DOM).
 // Save og.pippicnic.v3 = { done: { id: true }, stars: { id: 1-3 }, cur: level id, moves: [cell taps], hints: n,
-// tray: 2 }. tray 2 = the small trays (v1.290.0): taps saved on an older tray mean other cells, so they drop.
+// tray: 2, speed: 1|2 }. tray 2 = the small trays (v1.290.0): taps saved on an older tray mean other cells, so they drop.
+// speed is the ant animation's 1x/2x setting (v1.301.0); the rules never wait on it.
 // A level is open when it is cleared, or its World is open and it is the World's first level or the level before it
 // is cleared. World 1 is always open; World N+1 opens once 4 levels of World N are cleared; a World with a cleared
 // level in it stays open (nobody is locked out of a level they beat).
@@ -44,7 +45,7 @@
   R.FROM_V2 = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 7, 7: 13, 8: 6 };
   // v1 (5 levels) -> v2: Ice cream, Toadstool, Cherries, Big toadstool, Cupcake.
   R.FROM_V1 = { 1: 1, 2: 2, 3: 3, 4: 5, 5: 6 };
-  R.fresh = function () { return { done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY }; };
+  R.fresh = function () { return { done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY, speed: 1 }; };
   // An old save's cleared levels, as v3 ids, with 3 stars each (the old game had no stars). The level in play
   // restarts: old column taps mean nothing on the grid.
   R.migrate = function (o, from) {
@@ -75,6 +76,7 @@
     var same = s.cur === out.cur && s.tray === R.TRAY;
     out.moves = same && Array.isArray(s.moves) ? s.moves.filter(function (m) { return typeof m === 'number'; }) : [];
     out.hints = same ? s.hints | 0 : 0;
+    out.speed = s.speed === 2 ? 2 : 1;
     return out;
   };
 

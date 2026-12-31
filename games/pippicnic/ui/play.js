@@ -1,7 +1,8 @@
-// Pip Picnic screen (v3): the board canvas, the active slots, the grid tray, Retry / Hint, the level row, the win
+// Picnic screen (v3): the board canvas, the active slots, the grid tray, Retry / Hint, the level row, the win
 // and stuck cards, and the save (logic/progress.js: og.pippicnic.v3, old v2/v1 saves moved over once). A tap made
 // while ants walk acts at once: the rules run, the tile takes its slot and its ants join the live run (PicnicFx
 // Ants.add). No Undo: Retry starts the level again. Effects off or reduced motion: a tap eats at once, no ants walk.
+// The 1x/2x button changes only the walk's speed. A win/loss hurries the last walk into a short finish.
 // The Worlds screen is ui/worlds.js; it calls PicnicUI.start(id).
 (function () {
   'use strict';
@@ -27,6 +28,20 @@
 
   // ---- save ----
   var sv = R.load(localStorage, LEVELS);
+  sv.speed = sv.speed === 2 ? 2 : 1;
+  var speedBtn = $('speed');
+  function paintSpeed() {
+    speedBtn.textContent = sv.speed + '\u00d7';
+    speedBtn.setAttribute('aria-pressed', String(sv.speed === 2));
+    speedBtn.setAttribute('aria-label', 'Ant speed ' + sv.speed + 'x. Tap for ' + (sv.speed === 2 ? '1x' : '2x') + '.');
+    speedBtn.title = 'Ant speed: 1x or 2x';
+  }
+  function setSpeed(n) {
+    sv.speed = n === 2 ? 2 : 1;
+    if (anim) anim.ants.speed = sv.speed;
+    paintSpeed(); save();
+  }
+  paintSpeed();
   function save() {
     if (lv) { sv.cur = lv.id; sv.moves = st.moves.slice(); sv.hints = hints; }
     try { localStorage.setItem(R.KEY, JSON.stringify(sv)); } catch (e) { /* not saved */ }
@@ -106,6 +121,7 @@
     if (anim) {
       var ev = anim.ants.step(dt), changed = false;
       ev.started.forEach(function (id) { anim.slots.forEach(function (x) { if (x.id === id && x.state !== 'eat') { x.state = 'eat'; changed = true; } }); });
+      ev.bite.forEach(function () { sfx('chomp'); });
       ev.gone.forEach(function (e) {
         anim.slots.forEach(function (x) { if (x.id === e.id) x.n--; }); changed = true;
         var p = Art.cellXY(view, e.i); crumbs.add(p.x, p.y, lv.pal[e.c][0], e.i);
@@ -175,6 +191,7 @@
       animSlots(); flyAll(r, rects); kick();
     } else if (!calm() && r.log.length) {
       anim = { ants: new PF.Ants(view, prev.cells, r.log, lv.pal), cells: prev.cells, slots: slotList(prev).concat(tiles) };
+      anim.ants.speed = sv.speed;
       animSlots(); flyAll(r, rects);
       kick();
     } else {
@@ -182,6 +199,10 @@
       crumbs.list = [];
     }
     report(r);
+    if (anim) {                        // the rules settled on the tap; only a short finish may wait for the art
+      anim.ants.speed = sv.speed;
+      if (P.won(st) || P.lost(st)) anim.ants.finish(1.0);
+    }
     if (!anim) after(r);
     else { canvas.dataset.moves = st.moves.join(','); }
     save();
@@ -261,6 +282,7 @@
 
   $('retry').addEventListener('click', retry);
   $('hint').addEventListener('click', hint);
+  speedBtn.addEventListener('click', function () { sfx('tap'); setSpeed(sv.speed === 2 ? 1 : 2); });
   pnNext.addEventListener('click', function () { var n = nextId(); if (n) start(n); });
   pnAgain.addEventListener('click', function () { start(lv.id); });
   $('b-how').addEventListener('click', function () { var d = $('howto'); d.open = true; d.scrollIntoView({ block: 'nearest' }); });
@@ -277,7 +299,8 @@
   window.PicnicUI = { pick: pick, retry: retry, hint: hint, start: function (id) { start(id); }, state: function () { return st; },
     level: function () { return lv; }, mode: function () { return mode; }, busy: function () { return !!anim; }, save: function () { return sv; },
     shown: function () { return shownCells(); }, shownSlots: function () { return anim ? anim.slots.length : st.slots.length; },
-    open: function (id) { return R.levelOpen(sv, LEVELS, id); }, resize: function () { paintTray(); size(); } };
+    open: function (id) { return R.levelOpen(sv, LEVELS, id); }, resize: function () { paintTray(); size(); },
+    speed: function () { return sv.speed; }, setSpeed: setSpeed };
 
   var q = /[?&]level=(\d+)/.exec(location.search);
   if (q && R.levelOpen(sv, LEVELS, +q[1])) start(+q[1]);

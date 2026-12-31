@@ -171,7 +171,11 @@
     g.beginPath(); g.ellipse(-r * 0.55, 0, r * 0.45, r * 0.34, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.ellipse(0, 0, r * 0.25, r * 0.2, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.ellipse(r * 0.55, 0, r * 0.28, r * 0.26, 0, 0, Math.PI * 2); g.fill();
-    if (carry) { g.fillStyle = carry; g.fillRect(-r * 0.75, -r * 0.2, r * 0.4, r * 0.4); }
+    if (carry) {                     // the food at the jaws, big enough to see: 0.9r with a dark edge
+      var cs = r * 0.9, cx = r * 0.9, cy = -cs / 2;
+      g.fillStyle = carry; g.fillRect(cx, cy, cs, cs);
+      g.strokeStyle = '#3b2a20'; g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
+    }
     g.restore();
   };
 
@@ -192,7 +196,11 @@
     var co = Math.cos(ang), si = Math.sin(ang), S = sp.S;
     g.setTransform(m.a * co, m.a * si, -m.a * si, m.a * co, m.a * x + m.e, m.a * y + m.f);
     g.drawImage(sp.c, f * S * sp.k, 0, S * sp.k, S * sp.k, -S / 2, -S / 2, S, S);
-    if (carry) { g.fillStyle = carry; g.fillRect(-r * 0.75, -r * 0.2, r * 0.4, r * 0.4); }
+    if (carry) {
+      var cs = r * 0.9, cx = r * 0.9, cy = -cs / 2;
+      g.fillStyle = carry; g.fillRect(cx, cy, cs, cs);
+      g.strokeStyle = '#3b2a20'; g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
+    }
   };
 
   // A small ant for tile faces (SVG markup).

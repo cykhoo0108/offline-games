@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.301.0', date: '2026-12-31', items: [
+      { g: ['pippicnic'], h: 'Ants you can follow home', t: 'Pip Picnic: ants walk at a watchable pace and carry each block home in their jaws, with a quiet chomp. The new 1x / 2x button sets their speed. The puzzle still settles the moment you tap.' }
+    ] },
     { version: 'v1.300.0', date: '2026-12-31', items: [
       { g: ['dice'], np: 1, h: 'Long Bow and Crossbow on threat runs', t: 'Pip Climb: the Long Bow box Quiver of Four and the Crossbow box Last Bolt also give +1 max health for each threat point you pick (23 with every threat). Runs with no threats: no change.' }
     ] },
@@ -41,11 +44,6 @@
       { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
       { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },
       { g: ['pippicnic'], np: 1, h: 'Your stars are kept', t: 'Pip Picnic: cleared levels and stars stay. The level you were on starts again on its new tray.' }
-    ] },
-    { version: 'v1.289.0', date: '2026-12-30', items: [
-      { g: ['spotdiff'], h: '5 new picture looks', t: 'Spot the Difference: 5 new looks. Flat, Outlined Cartoon, Bold Pop, Line Interior and Flat with Black. Any theme can be drawn in any look.' },
-      { g: ['spotdiff'], h: 'Short puzzles of 8', t: 'Spot the Difference: a puzzle is now one theme in one look, with 8 pictures. 112 puzzles to clear, with stars per picture and a done mark. Each card shows a strip of its theme.' },
-      { g: ['spotdiff'], np: 1, h: 'Your progress is kept', t: 'Spot the Difference: pictures you cleared count in their puzzle. Codes still open any picture: park-0123, or park-0123-fl in Flat. From 1 January the Daily can pick any look.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

@@ -22,6 +22,9 @@ v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/pic
   takes both, needs 2 free slots), **extra slot** (a blanket tile with no ants: tap it when open for one more active
   slot for the rest of the level; it needs no free slot; at most 2 a level, never above 6 slots).
 - A tap made while ants walk acts at once. Effects off or reduced motion: a tap eats at once.
+- Ants walk at a steady 12 cells/s and carry each block home in their jaws. A quiet chomp plays when an ant bites
+  (the shared Sound effects setting). The 1x/2x button under the tray sets their speed (saved with the game). A win or loss
+  hurries the last walk home into a 1 s finish; the rules never wait for the animation.
 
 ## Worlds, stars, save
 
@@ -30,7 +33,7 @@ v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/pic
 World N; a World with a clear in it stays open. Inside a World a level opens when the one before it is cleared.
 Stars: 3 with no Hint, 2 with 1-2 Hints, 1 with more (best kept).
 
-Save: `og.pippicnic.v3` = `{ done, stars, cur, moves (cell taps of the level in play), hints, tray: 2 }`. A save
+Save: `og.pippicnic.v3` = `{ done, stars, cur, moves (cell taps of the level in play), hints, tray: 2, speed: 1|2 }`. A save
 without `tray: 2` (made on the v1.287.0 trays) keeps its clears and stars; the level in play restarts. A v2 save moves over
 once: clears go to their new places (1-5 stay, Cupcake 6 -> 7, Donut 7 -> 13, Basket 8 -> 6) with 3 stars; the level
 in play restarts. A v1 save goes through the same map. Stats: one record per level cleared (`pippicnic`). Light only.
@@ -59,7 +62,7 @@ level: exact counts, its parts, the line wins, Hint wins, casual win % in band, 
 | `logic/progress.js` | Worlds, open levels, stars, the save and old-save moves (`window.PicnicProgress`) |
 | `data/levels.js` | The 24 levels (`window.PicnicLevels`) |
 | `ui/art.js` | Cloth, napkin, blocks, ant hill, ants, the tile ant; layers, only changed cells redrawn |
-| `ui/fx.js` | One ant per eat along the real path; later picks join the live run; ant stamps; crumb pops |
+| `ui/fx.js` | One ant per eat along the real path, at a steady 12 cells/s; later picks join the live run; ant stamps; crumb pops |
 | `ui/tray.js` | Active slots (with locked spare slots) and the grid tray (DOM) |
 | `ui/play.js` | The play screen, keys (R, H) and the save |
 | `ui/worlds.js` | The Worlds screen: 4 cards, a World's 6 levels |
