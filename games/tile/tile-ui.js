@@ -41,7 +41,15 @@
   function show(id) {
     ['cover', 'play', 'gift', 'depth', 'end'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
     $('foot').hidden = id !== 'cover' && id !== 'play';
+    // A floor, the gift, going down, the run's end: the header's Back (Esc, the phone's back) goes to the cover (Continue)
+    if (window.OGBack) { if (id === 'cover') OGBack.clear(); else OGBack.set(leaveRun); }
     window.scrollTo(0, 0);
+  }
+  function leaveRun() {
+    if (busy) { OGBack.set(leaveRun); return; }   // the floor is ending (a short pause): stay, keep Back armed
+    $('paused').classList.remove('show'); $('pause').setAttribute('aria-pressed', 'false'); $('paste-ov').classList.remove('show');
+    if (st) { tick(); save(); }
+    guideAfter = null; showCover();
   }
 
   function el(n, a, p, txt) {
@@ -615,9 +623,10 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if ($('paste-ov').classList.contains('show')) { $('paste-ov').classList.remove('show'); return; }
-        if ($('paused').classList.contains('show')) { unpause(); return; }
-        if (st && st.phase === 'play' && (sel || mode !== 'move')) { sel = null; mode = 'move'; renderPlay(hint(), false); }
+        // preventDefault: the Back's Esc (js/app.js) waits its turn
+        if ($('paste-ov').classList.contains('show')) { e.preventDefault(); $('paste-ov').classList.remove('show'); return; }
+        if ($('paused').classList.contains('show')) { e.preventDefault(); unpause(); return; }
+        if (st && st.phase === 'play' && (sel || mode !== 'move')) { e.preventDefault(); sel = null; mode = 'move'; renderPlay(hint(), false); }
       }
       if ((e.key === 'p' || e.key === 'P') && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) {
         if ($('paused').classList.contains('show')) unpause(); else pause();

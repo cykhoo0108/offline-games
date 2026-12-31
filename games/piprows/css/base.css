@@ -29,6 +29,7 @@ body { background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); bac
 .cap { font-size: var(--fs-min); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); margin: 0 0 4px; }
 .muted { color: var(--muted); }
 .wide { width: 100%; font-size: 1.05rem; min-height: 50px; }
+#cont[hidden] { display: none; }
 .tag { background: var(--spot); color: var(--spot-fg); border-radius: 2px; padding: 0 5px; font-size: .75rem; font-weight: 700; }
 .note { margin: 0; font-size: .88rem; color: var(--muted); text-align: center; }
 .links, .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

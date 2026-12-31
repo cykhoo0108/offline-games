@@ -31,7 +31,7 @@
   function store() { return ui.store.apply(this, arguments); }
   function tapAt() { return ui.tapAt.apply(this, arguments); }
   function write() { return ui.write.apply(this, arguments); }
-  ui.closeOv = closeOv; ui.finish = finish; ui.openOv = openOv; ui.pausePanel = pausePanel; ui.sheet = sheet;
+  ui.closeOv = closeOv; ui.leaveFight = leaveFight; ui.finish = finish; ui.openOv = openOv; ui.pausePanel = pausePanel; ui.sheet = sheet;
   // ---- end, pause, menu ----------------------------------------------------------------------
   function finish() {
     pause();
@@ -91,7 +91,17 @@
     $('ov-how').onclick = function () { closeOv(); ui.backTo = 'game'; show('how'); };
     $('ov-lib').onclick = function () { closeOv(); openLib('heroes'); };
     $('ov-quit').onclick = function () { closeOv(); store(); ui.S = null; show('home'); };
-    if ($('ov-exit')) $('ov-exit').onclick = function () { store(); var a = document.querySelector('[data-exit]'); if (a) a.click(); }; // the app bar's own Exit (js/app.js saves)
+    // to the menu, as the app bar's Exit does (js/app.js: og:exit saves; pagehide marks it recent). Not a click on that
+    // button: in a fight it reads Back (to the world's map)
+    if ($('ov-exit')) $('ov-exit').onclick = function () { store(); var a = document.querySelector('header.bar a[data-exit]'); try { document.dispatchEvent(new Event('og:exit')); } catch (e) { /* still go */ } if (a) location.href = a.href; };
+  }
+  // The fight's Back (the header's Back, the phone's back; Esc keeps opening the pause panel): save, close any panel,
+  // to the home on this world's map, where Continue picks the fight up. A fight that ended: its end panel's Home.
+  function leaveFight() {
+    if (PQGearUI.isOpen()) PQGearUI.close();
+    $('sheet').hidden = true; closeOv();
+    if (ui.S && ui.S.phase !== 'won' && ui.S.phase !== 'lost') { pause(); store(); }
+    ui.S = null; show('home');
   }
   $('b-pause').addEventListener('click', pausePanel);
   function openOv() { $('ov').hidden = false; var b = $('ov-panel').querySelector('button'); if (b) b.focus(); }

@@ -95,7 +95,19 @@
     // v1.169.1 the sub-screens (Stats / Your progress, Library, Hero tree, Pip shop): the header's Exit is Back, as are Esc
     // and the phone's back (js/app.js OGBack). Back = the screen's own Back / Done. Every other screen: Exit.
     var bk = { stats: closeStats, lib: closeLib, tree: toCover, shop: toCover }[id];
-    if (window.OGBack) { if (bk) OGBack.set(bk); else OGBack.clear(); }
+    // Back audit: a run's screens go one level up too. Practice: to the cover. Gear sheet: to the map / pick.
+    // A live fight has no page header: Back opens Pause (the way out is there). Paused, or any other run screen:
+    // the cover, the run kept (paused and saved, as on Exit), Continue resumes it. The game keeps its own Esc
+    // on the fight, Pause and the gear sheet.
+    var bo = null;
+    if (!bk && id !== 'cover') {
+      if (ui.T) bk = tutBack;
+      else if (id === 'gearsheet') { bk = function () { priv.closeGear(); }; bo = { esc: false }; }
+      else if (ui.S && ui.S.paused && live()) { bk = runBack; bo = { esc: false }; }
+      else if (id === 'fight') { bk = fightBack; bo = { esc: false, header: false }; }
+      else bk = runBack;
+    }
+    if (window.OGBack) { if (bk) OGBack.set(bk, bo); else OGBack.clear(); }
     if (id !== 'fight') fitSet(0);
     dd.classList.toggle('over', id === 'over');
     $('status').hidden = !(id === 'map' || id === 'fight' || id === 'pick' || id === 'gearsheet' || id === 'gift' || id === 'event');
@@ -158,6 +170,12 @@
     else { renderPick(); show('pick'); }
   }
   function toCover() { ui.T = null; ui.sel = -1; renderCover(); show('cover'); window.scrollTo(0, 0); }
+  function tutBack() { ui.rr = null; ui.tutThen = null; toCover(); }
+  function runBack() { priv.pause(); save(); toCover(); }
+  function fightBack() {   // a phone back with the Hands sheet open closes just the sheet
+    if (!$('hand-sheet').hidden) { priv.closeLook(); OGBack.set(fightBack, { esc: false, header: false }); return; }
+    priv.pause();
+  }
 
   function renderStatus(s) {
     var lbl = $('st-lbl');

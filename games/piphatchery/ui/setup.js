@@ -13,6 +13,7 @@
   };
 
   U.home = function () {
+    ['menu', 'ask', 'pick', 'namebox'].forEach(U.close);   // Back (or the phone's back) from a screen with one open
     U.show('v-home');
     var G = U.G && U.G.phase !== 'over' ? U.G : null, live = G || (U.HOST && !U.G);
     $('b-cont').hidden = !live;

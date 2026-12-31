@@ -3,7 +3,7 @@
 // Covers: offline load, New game (code), both players, pan / zoom / mini-map / double tap, move
 // with undo, attack with its preview, train, research, gather, a level-up reward, capture a
 // village, the cover between turns (nothing of the map in the page), reload and hidden page
-// land on the cover, Exit saves, a scripted game to a capital-capture win, stats, 320 px.
+// land on the cover, Back in a turn, the cover's Exit saves, a scripted game to a capital-capture win, stats, 320 px.
 //
 // It serves a scratch copy of the repo on 127.0.0.1 (a random port in 8700-8799, never 8000
 // or 8765). Until the game is in sw.js, the copy's PRECACHE gets the Map Rivals files added.
@@ -319,9 +319,11 @@ async function serve(dir) {
   check(foeAfter ? foeAfter.hp === K.UNITS[foe.type].hp - fc.hit : fc.kills, 'attack: the damage matches the preview');
   check(K.unitById(s, atk.id).hp === 10 - fc.back, 'attack: the strike back matches the preview');
 
-  // ---- Exit saves and pauses ----
+  // ---- Exit saves and pauses (in a turn the header reads Back, to New game; the cover keeps Exit) ----
   const before = JSON.stringify(await save());
-  await page.click('header .exit');
+  check((await page.textContent('header .exit')).trim() === 'Back', 'a turn: the header reads Back');
+  await page.click('#pause'); await page.waitForSelector('#cover:not([hidden])');
+  await page.click('#cover .cv-menu');
   await page.waitForURL(BASE);
   check(JSON.stringify(await save()) === before || (await save()).round === JSON.parse(before).round, 'Exit: the game is saved');
   await page.goto(GAME);

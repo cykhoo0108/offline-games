@@ -48,8 +48,23 @@
   U.show = function (id) {
     ['v-setup', 'v-play', 'v-end', 'v-how', 'v-host', 'v-table'].forEach(function (v) { $(v).hidden = v !== id; });
     U.cur = id;
+    U.arm(id);
     root.scrollTo && root.scrollTo(0, 0);
   };
+  // The header's Back: the setup screen is this game's home (Exit there); How to play goes where it came from; a game
+  // screen goes to the setup, saved, where Continue picks it up. ui/start.js arms it again once js/app.js has run.
+  U.arm = function (id) {
+    if (!root.OGBack) return;
+    if (id === 'v-setup') OGBack.clear();
+    else if (id === 'v-how') OGBack.set(function () { $('how-back').click(); });
+    else OGBack.set(U.toSetup);
+  };
+  U.toSetup = function () {
+    ['peek', 'code-ov'].forEach(function (o) { $(o).classList.remove('show'); });
+    $('cover').hidden = true;
+    U.save(); U.setup();
+  };
+  U.live = function () { var S = U.S; return !!S && (TABLE.indexOf(S.mode) >= 0 ? !S.T.over : !S.G.over); };
   var tt = 0;
   U.toast = function (msg) {
     var el = $('toast');

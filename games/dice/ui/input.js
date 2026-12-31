@@ -34,7 +34,7 @@
       temperGo = priv.temperGo, tick = priv.tick, toCover = priv.toCover, toast = priv.toast, treeSub = priv.treeSub,
       treeSwitch = priv.treeSwitch, triCls = priv.triCls, useRefresh = priv.useRefresh, won = priv.won,
       wpPick = priv.wpPick;
-  priv.renderRestart = renderRestart;
+  priv.renderRestart = renderRestart; priv.pause = pause;
   // ---- pause ----
   function pause() {
     if (!ui.S || ui.T || !live() || ui.S.paused) return;
@@ -493,7 +493,7 @@
     if (e.key === 'p' || e.key === 'P') { if (ui.S && ui.S.paused) resume(); else pause(); return; }
     // v1.82.1 Escape on Pause: closes the Resign ask if it is open, else resumes (a sheet on top takes it first).
     if (e.key === 'Escape' && !e.defaultPrevented && !$('pause-ov').hidden) { e.preventDefault(); if (!$('pz-rask').hidden) $('pz-rno').click(); else resume(); return; }
-    if (ui.gearOpen && e.key === 'Escape') { closeGear(); return; }
+    if (ui.gearOpen && e.key === 'Escape') { e.preventDefault(); closeGear(); return; }   // (not again as the next screen's Back, js/app.js OGBack)
     var s = cur();
     if (!s || s.phase !== 'fight' || (ui.S && ui.S.paused && !ui.T)) return;
     if (e.key === 'Escape' && ui.rr) { rerollTap(); return; }
