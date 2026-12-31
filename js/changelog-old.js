@@ -5,6 +5,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.290.0', date: '2026-12-30', items: [
+      { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
+      { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },
+      { g: ['pippicnic'], np: 1, h: 'Your stars are kept', t: 'Pip Picnic: cleared levels and stars stay. The level you were on starts again on its new tray.' }
+    ] },
     { version: 'v1.289.0', date: '2026-12-30', items: [
       { g: ['spotdiff'], h: '5 new picture looks', t: 'Spot the Difference: 5 new looks. Flat, Outlined Cartoon, Bold Pop, Line Interior and Flat with Black. Any theme can be drawn in any look.' },
       { g: ['spotdiff'], h: 'Short puzzles of 8', t: 'Spot the Difference: a puzzle is now one theme in one look, with 8 pictures. 112 puzzles to clear, with stars per picture and a done mark. Each card shows a strip of its theme.' },

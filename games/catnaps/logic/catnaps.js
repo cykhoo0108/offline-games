@@ -343,10 +343,11 @@
     if (C.cats(st).length === st.n) st.result = 'win';
     return { ok: true, mark: mark, mistake: false, result: st.result };
   };
-  // A tap goes empty -> X -> cat -> empty.
+  // A tap goes empty -> X -> empty; a cat also clears. Cats are placed directly (setMark) by a
+  // double-tap, a long press, or the C key, so an X never has to pass through a cat.
   C.tap = function (st, i) {
     var m = st.marks[i];
-    return C.setMark(st, i, m === EMPTY ? X : m === X ? CAT : EMPTY);
+    return C.setMark(st, i, m === EMPTY ? X : EMPTY);
   };
   // A hint: first an X on a cell the answer needs (take it off), then the next logical step.
   // { i, kind: 'unx' | 'cat' | 'x', why }; it is not played here (the page shows it, then plays it).

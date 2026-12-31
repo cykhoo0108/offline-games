@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.301.1
+
+- Cat Naps controls fix: an X can be cleared without first placing a cat.
+  - Tap: empty -> X -> empty; a tap on a cat clears it too. Double-tap or press and hold (~450 ms) places a cat,
+    without first flashing an X or counting as two taps. A red X from a wrong cat stays locked.
+  - Keyboard X / C / Space / Enter keep working; Space follows the new tap rule.
+  - Tests: logic (tap clears X with no mistake / heart lost, cat clears); e2e (tap X then clear with 3 hearts,
+    double-tap and long-press cats, keys, wrong-cat red X). In-game help and README updated.
+
 ## v1.301.0
 
 - New game: Cat Naps (`games/catnaps`, Number grids, daily; it_5c7cc37a). A one-star region puzzle (the Star

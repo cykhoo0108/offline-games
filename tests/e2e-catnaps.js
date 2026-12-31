@@ -1,8 +1,8 @@
 // Browser test for Cat Naps. Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> E2E_PORTS=8600-8624 node tests/e2e-catnaps.js [outDir] [shotsDir]
-// Plays through: menu card, a board code = the rules' board, tap X -> cat -> clear, a wrong cat (heart, red X),
-// Hint, Clear X, Pause, reload + Continue, a win (the answer), a loss (3 wrong cats), Same board again,
-// Medium / Hard sizes, Daily (+ ?daily), a bad code, keys, 390 and 320 px, offline, 0 outside requests, no errors.
+// Plays through: menu card, a board code = the rules' board, tap X -> clear (hearts kept), double-tap a cat,
+// a wrong cat (heart, red X), Hint, Clear X, Pause, reload + Continue, a win (the answer), a loss (3 wrong cats),
+// Same board again, Medium / Hard sizes, Daily (+ ?daily), a bad code, keys, 390 and 320 px, offline, 0 outside requests, no errors.
 // shotsDir: start / mid / win at 390 and 320, light and dark.
 // Port: E2E_PORTS range (default 8700-8799), never 8765 (the local games app), never 8000.
 const path = require('path');
@@ -63,8 +63,9 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   const mark = async (i) => Number(await page.getAttribute(`rect.cell[data-i="${i}"]`, 'data-mark'));
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('og.catnaps.v1')));
   const stats = () => page.evaluate(() => { const a = JSON.parse(localStorage.getItem('og.stats.v1') || 'null'); return a && a.games.catnaps || null; });
-  const tap = (i) => page.click(`rect.cell[data-i="${i}"]`, { force: true });
-  const cat = async (i) => { for (let k = 0; k < 3 && await mark(i) !== C.CAT; k++) { const before = await mark(i); await tap(i); if (await mark(i) === before) break; } };
+  const tap = async (i) => { await page.click(`rect.cell[data-i="${i}"]`, { force: true }); await page.waitForTimeout(400); };
+  const doubleTap = async (i) => { await page.dblclick(`rect.cell[data-i="${i}"]`, { force: true }); await page.waitForTimeout(400); };
+  const cat = async (i) => { await doubleTap(i); };
   const playCode = async (c) => { await page.fill('#code-in', c); await page.click('#play-code'); };
 
   // ---- menu first, so the service worker is installed; then the game ----
@@ -92,17 +93,33 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   check(shown === C.create(CODE).region.join(''), 'same code = same patches as the rules');
   const ans = answer(CODE), bad = notAnswer(CODE);
 
-  // ---- tap: X, cat, clear; dots around a cat ----
+  // ---- tap: X then clear (no heart lost); double-tap: a cat; a tap clears the cat ----
   await tap(ans[0]);
   check(await mark(ans[0]) === C.X && await page.locator('path.mark-x').count() === 1, 'one tap: an X');
+  check(await page.locator('#hearts svg.full').count() === 3 && (await attr('data-mistakes')) === '0', 'an X costs no heart');
   await tap(ans[0]);
-  check(await mark(ans[0]) === C.CAT && await page.locator('g.cat').count() === 1, 'two taps: a cat');
+  check(await mark(ans[0]) === C.EMPTY && await page.locator('path.mark-x').count() === 0, 'tap an X: clear, no mistake');
+  check(await page.locator('#hearts svg.full').count() === 3 && (await attr('data-mistakes')) === '0', 'clearing an X keeps all 3 hearts');
+  await doubleTap(ans[0]);
+  check(await mark(ans[0]) === C.CAT && await page.locator('g.cat').count() === 1, 'double-tap: a cat, with no X left behind');
+  check((await saved()).taps === 3, 'double-tap counts as one tap, not an X then a cat');
   check(await page.locator('circle.mark-dot').count() > 0, 'cells the cat rules out get a dot');
   await tap(ans[0]);
-  check(await mark(ans[0]) === C.EMPTY && await page.locator('g.cat').count() === 0, 'three taps: clear');
+  check(await mark(ans[0]) === C.EMPTY && await page.locator('g.cat').count() === 0, 'tap a cat: clear');
+
+  // ---- long press: a cat ----
+  const lpBox = await page.locator(`rect.cell[data-i="${ans[0]}"]`).boundingBox();
+  await page.mouse.move(lpBox.x + lpBox.width / 2, lpBox.y + lpBox.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  check(await mark(ans[0]) === C.CAT && await page.locator('#hearts svg.full').count() === 3, 'long press: a cat, no X on the way');
+  await tap(ans[0]);
+  check(await mark(ans[0]) === C.EMPTY, 'tap clears the long-press cat');
 
   // ---- a wrong cat: a heart, a red X, a red line ----
-  await tap(bad[0]); await tap(bad[0]);
+  await doubleTap(bad[0]);
   check(await mark(bad[0]) === C.X && await page.locator('path.mark-x.wrong').count() === 1, 'a wrong cat turns into a red X');
   check(await page.locator('#hearts svg.full').count() === 2 && (await attr('data-mistakes')) === '1', 'it costs a heart');
   check((await page.getAttribute('#msg', 'class')).includes('oops'), 'the message says so, in red');
@@ -124,8 +141,25 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   await page.focus('#board');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('x');
-  check(await mark(1) === C.X || (await mark(1)) === C.CAT, 'keys: arrow + X marks a cell');
-  if (await mark(1) === C.X) await page.keyboard.press('x');
+  if (await mark(1) !== C.X) await page.keyboard.press('x');
+  check(await mark(1) === C.X, 'keys: arrow + X marks a cell');
+  await page.keyboard.press(' ');
+  check(await mark(1) === C.EMPTY, 'keys: Space clears an X like a tap');
+  await page.keyboard.press(' ');
+  check(await mark(1) === C.X, 'keys: Space on an empty cell marks an X');
+  await page.keyboard.press('x');
+  check(await mark(1) === C.EMPTY, 'keys: X clears it again');
+  const kc = ans[0] % 5;
+  for (let k = 1; k < kc; k++) await page.keyboard.press('ArrowRight');
+  for (let k = 1; k > kc; k--) await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('c');
+  check(await mark(ans[0]) === C.CAT, 'keys: C places a cat');
+  await page.keyboard.press(' ');
+  check(await mark(ans[0]) === C.EMPTY, 'keys: Space on a cat clears it like a tap');
+  await page.keyboard.press('c');
+  check(await mark(ans[0]) === C.CAT, 'keys: C places a cat again');
+  await page.keyboard.press('c');
+  check(await mark(ans[0]) === C.EMPTY, 'keys: C clears a cat');
 
   // ---- Pause, reload, Continue ----
   await page.click('#pause');
@@ -172,7 +206,7 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   await playCode('M-01234');
   check(await page.locator('rect.cell').count() === 49, 'Medium code: 7 x 7');
   const bad2 = notAnswer('M-01234');
-  for (const i of bad2.slice(0, 3)) { await tap(i); await tap(i); }
+  for (const i of bad2.slice(0, 3)) { await doubleTap(i); }
   check((await attr('data-result')) === 'lose', 'three wrong cats: out of hearts');
   await page.waitForSelector('#overlay.show');
   check((await page.textContent('#ov-title')) === 'The nap is over', 'loss box');
@@ -210,8 +244,8 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
     check(m.sw <= w && m.bw <= w && m.right <= w, `${w}px: nothing wider than the screen (page ${m.sw}, board ${Math.round(m.bw)})`);
     check(m.cell >= 30 && m.minH >= 44, `${w}px: 9 x 9 cells ${m.cell.toFixed(1)} px, buttons 44 px+`);
     const a = answer('H-05555')[4];
-    await tap(a); await tap(a);
-    check(await mark(a) === C.CAT, `${w}px: two taps place a cat`);
+    await doubleTap(a);
+    check(await mark(a) === C.CAT, `${w}px: double-tap places a cat`);
     await page.screenshot({ path: path.join(OUT, `play-${w}.png`), fullPage: true });
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -232,7 +266,7 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   if (await page.isVisible('#panel')) await page.click('#resume');
   await page.click('#new');
   const off = answer(await page.textContent('#code'))[0];
-  await tap(off); await tap(off);
+  await doubleTap(off);
   check(await mark(off) === C.CAT, 'offline: a new board and a cat');
   await context.setOffline(false);
 

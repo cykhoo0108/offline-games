@@ -96,16 +96,20 @@ test('catnaps: deduce() steps are always right (a cat step is in the answer, an 
   }
 });
 
-test('catnaps: taps go empty -> X -> cat -> empty; a right cat stays, a wrong one costs a heart', () => {
+test('catnaps: a tap on X clears it with no mistake; a cat clears too; a wrong cat costs a heart', () => {
   const st = C.create('E-00042'), n = st.n, cells = answerCells(st);
   const right = cells[0], wrong = cells[0] % n === 0 ? right + 1 : right - 1;
   assert.equal(C.tap(st, right).mark, C.X);
-  assert.equal(C.tap(st, right).mark, C.CAT);
+  const cleared = C.tap(st, right);
+  assert.equal(cleared.mark, C.EMPTY);
+  assert.equal(cleared.mistake, false);
   assert.equal(st.mistakes, 0);
-  assert.equal(C.tap(st, right).mark, C.EMPTY);
-  C.tap(st, wrong);
-  const r = C.tap(st, wrong);
-  assert.ok(r.mistake);
+  assert.equal(C.heartsLeft(st), 3);
+  C.setMark(st, right, C.CAT);
+  assert.equal(st.mistakes, 0);
+  assert.equal(C.tap(st, right).mark, C.EMPTY, 'a tap on a cat clears it');
+  assert.equal(st.mistakes, 0);
+  C.setMark(st, wrong, C.CAT);
   assert.equal(st.marks[wrong], C.X, 'a wrong cat leaves a red X');
   assert.deepEqual(st.wrong, [wrong]);
   assert.equal(C.heartsLeft(st), 2);

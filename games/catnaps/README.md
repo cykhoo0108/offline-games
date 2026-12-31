@@ -12,10 +12,13 @@ Star Battle (one star) or LinkedIn Queens, also played as cat apps such as *Meow
 
 - **Board**: n × n cells cut into n patches (each in one piece). Put n cats: one a row, one a column, one a patch.
   No two cats touch, sides or corners.
-- **Taps**: a cell goes empty → X → cat → empty. Cells a cat already rules out (its row, column, patch and the
-  8 around it) show a small dot. Keys: arrows move the focus, X, C, Space / Enter (cycle), Delete, H hint, N new, P pause.
+- **Taps**: tap a cell for an X, tap it again to clear; a tap on a cat clears it too. Double-tap a cell, or press and
+  hold for about half a second, to place a cat. Cells a cat already rules out (its row, column, patch and the
+  8 around it) show a small dot. Keys: arrows move the focus, X, C, Space / Enter (the tap rule), Delete, H hint,
+  N new, P pause.
 - **Hearts**: a cat on a cell that is not in the answer costs a heart, and the cell keeps a red X (it cannot be
-  changed). 3 hearts a board; the third mistake loses. An X on an answer cell costs nothing (a Hint takes it off).
+  changed). 3 hearts a board; the third mistake loses. An X on an answer cell costs nothing, and you can tap it off
+  (a Hint also takes it off).
 - **Win**: all n cats placed (every placed cat is right, so n cats = solved).
 - **Hint** (`CatNaps.hint`): first an X on a cell the answer needs (taken off); else the next logical step, played
   and explained: (1) a row, column or patch with one cell left gets its cat; (2) k patches that fit only in k rows
@@ -48,7 +51,7 @@ games/catnaps/   index.html
 Run from the repo root.
 
 ```sh
-node --test tests/logic-catnaps.test.js   # codes, rule clashes, solver counts, same code = same board (pinned), one answer + no guessing on 260 boards, steps always right, taps, hearts, lose, hints to a win, save/load
-# play through: menu card, code, X / cat / clear, a wrong cat, Hint, Clear X, keys, Pause, reload, Exit + Continue, a win, a loss, Same board again, Medium, Hard, Daily, ?daily, a bad code, 390 + 320 px, 0 outside requests, offline, no errors:
+node --test tests/logic-catnaps.test.js   # codes, rule clashes, solver counts, same code = same board (pinned), one answer + no guessing on 260 boards, steps always right, tap X clear, cat clear, double-tap cat, hearts, lose, hints to a win, save/load
+# play through: menu card, code, X / clear, double-tap cat, long press, a wrong cat, Hint, Clear X, keys, Pause, reload, Exit + Continue, a win, a loss, Same board again, Medium, Hard, Daily, ?daily, a bad code, 390 + 320 px, 0 outside requests, offline, no errors:
 NODE_PATH=/path/to/node_modules E2E_PORTS=8600-8624 node tests/e2e-catnaps.js <outDir> [shotsDir]
 ```

@@ -1,4 +1,5 @@
-// Cat Naps: the page. An SVG grid; tap a cell for an X, again for a cat, again to clear (or arrows + X / C / Space).
+// Cat Naps: the page. An SVG grid; tap a cell for an X, again to clear; double-tap or press and hold for a cat.
+// Keyboard: arrows + X / C / Space / Enter. A cat also clears on a tap. Red Xs (proven wrong) stay.
 // Hearts, Hint, Clear X, New / Daily / a board code, Easy / Medium / Hard, Pause (P, and when the page is hidden).
 // Saved after every tap (og.catnaps.v1: code, marks, red Xs, mistakes, hints, time) and reopened paused.
 (function () {
@@ -14,6 +15,9 @@
 
   var set = { level: 'easy' }, st = null, paused = false, recorded = false, elapsed = 0, since = 0, focus = -1;
   var cells = [], marksG = null, note = '', noteKind = '', hintAt = -1, clockT = 0;
+  // Pointer input: a single tap waits TAP_DELAY so a double-tap can place a cat without an X flashing first.
+  var TAP_DELAY = 320, DOUBLE_MS = 300, LONG_MS = 450, MOVE_PX = 12;
+  var gesture = null, pendingTap = null, tapTimer = 0, lastTap = null;
   try { var s0 = JSON.parse(localStorage.getItem(SET_KEY)); if (s0 && C.LEVELS[s0.level]) set.level = s0.level; } catch (e) { /* defaults */ }
 
   // ---- build the board for st.n ----
@@ -123,6 +127,7 @@
     var s = C.create(code);
     if (!s) return false;
     if (window.FX && FX.clear) FX.clear();   // a new board starts clean: no confetti from the last win
+    resetInput();
     st = s; paused = false; recorded = false; elapsed = 0; focus = -1; note = ''; noteKind = ''; hintAt = -1;
     set.level = s.level; saveSet();
     overlay.classList.remove('show');
@@ -179,6 +184,7 @@
   }
   function hint() {
     if (!st || paused || st.result) return;
+    clearPendingTap();
     var h = C.useHint(st);
     if (!h) return;
     if (!since) runClock(true);
@@ -188,6 +194,7 @@
   }
   function clearX() {
     if (!st || paused || st.result) return;
+    clearPendingTap();
     for (var i = 0; i < st.marks.length; i++) if (st.marks[i] === C.X && st.wrong.indexOf(i) < 0) st.marks[i] = C.EMPTY;
     note = ''; noteKind = ''; hintAt = -1;
     save(); render();
@@ -195,6 +202,7 @@
   function setPaused(v, quiet) {
     if (!st || st.result || !st.taps) v = false;
     if (v === paused) { if (v) save(); return; }
+    if (v) { clearPendingTap(); cancelGesture(); }
     paused = v;
     runClock(!v && !st.result);
     save(); render();
@@ -224,12 +232,93 @@
     var c = Math.floor((p.x - PAD) / 10), r = Math.floor((p.y - PAD) / 10);
     return r >= 0 && r < st.n && c >= 0 && c < st.n ? r * st.n + c : -1;
   }
-  boardEl.addEventListener('click', function (e) { if (st) act(cellAt(e)); });
+  function clearPendingTap() {
+    if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; }
+    pendingTap = null;
+  }
+  function cancelGesture() {
+    if (gesture && gesture.timer) clearTimeout(gesture.timer);
+    gesture = null;
+  }
+  function resetInput() { clearPendingTap(); cancelGesture(); lastTap = null; }
+  // A tap on another cell while one is waiting: play the first now rather than lose it.
+  function flushPendingTap() {
+    var p = pendingTap;
+    if (!p) return;
+    clearPendingTap();
+    if (st === p.game) act(p.i);
+  }
+  function queueTap(i, game) {
+    pendingTap = { i: i, game: game };
+    lastTap = { i: i, at: Date.now() };
+    tapTimer = setTimeout(function () {
+      tapTimer = 0;
+      var p = pendingTap;
+      pendingTap = null; lastTap = null;
+      if (p && st === p.game) act(p.i);
+    }, TAP_DELAY);
+  }
+  function placeCat(g) {
+    clearPendingTap();
+    if (st === g.game) act(g.i, C.CAT);
+  }
+  boardEl.addEventListener('pointerdown', function (e) {
+    if (!st || paused || st.result || e.isPrimary === false) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var i = cellAt(e);
+    if (i < 0) return;
+    e.preventDefault();
+    var second = !!(pendingTap && pendingTap.i === i && lastTap && lastTap.i === i &&
+      Date.now() - lastTap.at <= DOUBLE_MS);
+    if (pendingTap) {
+      if (second) clearPendingTap();   // the first tap never plays: no X flash, no extra tap count
+      else flushPendingTap();
+    }
+    if (gesture) cancelGesture();
+    var g = { id: e.pointerId, i: i, x: e.clientX, y: e.clientY, at: Date.now(),
+      long: false, moved: false, double: second, game: st, timer: 0 };
+    gesture = g;
+    try { boardEl.setPointerCapture(e.pointerId); } catch (ignore) { /* no capture */ }
+    g.timer = setTimeout(function () {
+      g.timer = 0;
+      if (gesture !== g || g.moved || st !== g.game) return;
+      g.long = true;
+      placeCat(g);
+    }, LONG_MS);
+  });
+  boardEl.addEventListener('pointermove', function (e) {
+    var g = gesture;
+    if (!g || e.pointerId !== g.id || g.moved) return;
+    if (Math.abs(e.clientX - g.x) > MOVE_PX || Math.abs(e.clientY - g.y) > MOVE_PX) {
+      g.moved = true;
+      if (g.timer) { clearTimeout(g.timer); g.timer = 0; }
+    }
+  });
+  boardEl.addEventListener('pointerup', function (e) {
+    var g = gesture;
+    if (!g || e.pointerId !== g.id) return;
+    e.preventDefault();
+    if (g.timer) { clearTimeout(g.timer); g.timer = 0; }
+    gesture = null;
+    if (g.moved || st !== g.game || cellAt(e) !== g.i) return;
+    if (g.double || g.long || Date.now() - g.at >= LONG_MS) { placeCat(g); return; }
+    queueTap(g.i, g.game);
+  });
+  function cancelPointer(e) {
+    if (!gesture || e.pointerId !== gesture.id) return;
+    cancelGesture();
+  }
+  boardEl.addEventListener('pointercancel', cancelPointer);
+  boardEl.addEventListener('lostpointercapture', cancelPointer);
+  boardEl.addEventListener('contextmenu', function (e) { if (st && cellAt(e) >= 0) e.preventDefault(); });
+  // Assistive-tech activation can send a click with no pointer events and detail 0.
+  boardEl.addEventListener('click', function (e) { if (st && e.detail === 0) { clearPendingTap(); act(cellAt(e)); } });
   boardEl.setAttribute('tabindex', '0');
   boardEl.addEventListener('keydown', function (e) {
     if (!st || paused || st.result) return;
     var n = st.n, k = e.key;
     if (focus < 0) focus = 0;
+    clearPendingTap();
     var r = Math.floor(focus / n), c = focus % n;
     if (k === 'ArrowLeft') c = Math.max(0, c - 1);
     else if (k === 'ArrowRight') c = Math.min(n - 1, c + 1);

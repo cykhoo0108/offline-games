@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.301.1', date: '2026-12-31', items: [
+      { g: ['catnaps'], h: 'Clearing an X in Cat Naps', t: 'Cat Naps: tap for an X, tap again to clear; double-tap or press and hold for a cat. A wrong cat still costs a heart and leaves a red X.' }
+    ] },
     { version: 'v1.301.0', date: '2026-12-31', items: [
       { g: ['catnaps'], h: 'New: Cat Naps', t: 'New in Number grids: Cat Naps. Put one sleeping cat in every row, column and coloured patch, and no two cats may touch. Easy, Medium and Hard sizes, a Daily, 3 hearts, and hints that say why.' }
     ] },
@@ -39,11 +42,6 @@
     ] },
     { version: 'v1.292.0', date: '2026-12-30', items: [
       { g: ['spotdiff'], np: 1, h: 'Puzzles at the top', t: 'Spot the Difference: tap the puzzle name at the top to pick a look and a puzzle. Before a picture starts, Pick a puzzle opens the same list.' }
-    ] },
-    { version: 'v1.290.0', date: '2026-12-30', items: [
-      { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
-      { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },
-      { g: ['pippicnic'], np: 1, h: 'Your stars are kept', t: 'Pip Picnic: cleared levels and stars stay. The level you were on starts again on its new tray.' }
     ] }
 
   ];
