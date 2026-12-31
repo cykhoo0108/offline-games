@@ -122,6 +122,7 @@
   function start(code) {
     var s = C.create(code);
     if (!s) return false;
+    if (window.FX && FX.clear) FX.clear();   // a new board starts clean: no confetti from the last win
     st = s; paused = false; recorded = false; elapsed = 0; focus = -1; note = ''; noteKind = ''; hintAt = -1;
     set.level = s.level; saveSet();
     overlay.classList.remove('show');
@@ -135,7 +136,10 @@
     if (!recorded) {
       recorded = true;
       var won = st.result === 'win', b = best(), newBest = false;
-      if (won && !(b[st.level] <= elapsed)) { newBest = b[st.level] != null; b[st.level] = elapsed; try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* ignore */ } }
+      if (won && !(b[st.level] <= elapsed)) {
+        newBest = b[st.level] == null;   // no best on this level yet: this win is the best yet
+        b[st.level] = elapsed; try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* ignore */ }
+      }
       if (window.Stats) Stats.record('catnaps', { result: won ? 'win' : 'loss', timeMs: won ? elapsed : 0, level: st.level, daily: st.daily,
         extra: { mistakes: st.mistakes, hints: st.hints, daily: st.daily ? 1 : 0 } });
       var L = C.LEVELS[st.level], fast = best()[st.level];

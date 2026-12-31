@@ -154,9 +154,17 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   check((await attr('data-result')) === 'win', 'every cat placed: a win');
   await page.waitForSelector('#overlay.show');
   check((await page.textContent('#ov-title')) === 'All asleep!' && /0 mistakes/.test(await page.textContent('#ov-text')), 'win box: "All asleep!" with mistakes and hints');
+  check((await page.textContent('#ov-text')).includes('Fastest yet!'), 'the first win on a level says "Fastest yet!", not "Fastest: 0:00."');
+  const hadFx = await page.evaluate(() => !!document.querySelector('canvas.fx-canvas'));
+  check(hadFx, 'the win threw confetti');
   let s = await stats();
   check(s && s.played === 1 && s.won === 1 && s.best.easy && s.best.easy.timeMs > 0, 'Stats: a win, best time on Easy');
   await page.screenshot({ path: path.join(OUT, 'win.png') });
+  await page.click('#ov-again');
+  check((await page.textContent('#code')) === CODE && (await attr('data-mistakes')) === '0' && !(await page.isVisible('#overlay')), 'Try again: the same board, fresh');
+  check(await page.evaluate(() => !document.querySelector('canvas.fx-canvas')), 'Try again: the old confetti is gone (no fx canvas left over the new board)');
+  for (const i of ans) await cat(i);
+  await page.waitForSelector('#overlay.show');
   await page.click('#ov-close');
   check(!(await page.isVisible('#overlay')) && await page.isDisabled('#hint'), 'See board: the end board, no Hint');
 
@@ -169,7 +177,7 @@ const notAnswer = (code) => { const a = new Set(answer(code)), b = C.create(code
   await page.waitForSelector('#overlay.show');
   check((await page.textContent('#ov-title')) === 'The nap is over', 'loss box');
   s = await stats();
-  check(s.played === 2 && s.won === 1 && s.streak === 0, 'Stats: a loss ends the streak');
+  check(s.played === 3 && s.won === 2 && s.streak === 0, 'Stats: a loss ends the streak');
   await page.click('#ov-again');
   check((await page.textContent('#code')) === 'M-01234' && (await attr('data-mistakes')) === '0' && !(await page.isVisible('#overlay')), 'Same board again: hearts back');
 
