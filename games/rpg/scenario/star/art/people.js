@@ -8,7 +8,7 @@
   // look: coat, hair, skin, hat ('band' | 'cap' | 'bun' | 'beard' | 'mess' | 'hood' | '')
   var LOOK = {
     bo: { coat: P.orange, hair: N, skin: P.skin2, hat: 'band' },
-    wren: { coat: P.violet, hair: '#ffffff', skin: P.skin, hat: 'bun' },
+    ivy: { coat: P.violet, hair: '#ffffff', skin: P.skin, hat: 'bun' },
     tess: { coat: P.red, hair: N, skin: P.skin, hat: 'cap' },
     nan: { coat: P.sky, hair: P.orange, skin: P.skin, hat: 'nurse' },
     pell: { coat: P.lime, hair: P.sand2, skin: P.skin, hat: 'mess', small: true },

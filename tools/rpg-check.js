@@ -6,16 +6,17 @@
 const path = require('path');
 const RPG = require('../games/rpg/engine/rpg.js');
 
-function reachable(D, dgId) {
+function reachable(D, dgId, table) {
   // Walk every room with every switch pressed and every cracked wall open; return unreachable things.
-  const bad = [], G = D.dungeons[dgId];
+  // table: 'dungeons' (default) or 'towns' (people must be reachable too).
+  const bad = [], G = D[table || 'dungeons'][dgId];
   G.rooms.forEach((R, ri) => {
     const W = R.tiles[0].length, H = R.tiles.length, seen = new Set(), q = [R.start || (G.rooms.flatMap((x) => x.doors || []).find((d) => d.to === ri) || {}).toAt];
     const solid = (x, y) => {
       const c = (R.tiles[y] || '').charAt(x);
-      if (!c || c === '#') return true;
+      if (!c || !'.DEGX'.includes(c)) return true;
       const at = (a) => a && a[0] === x && a[1] === y;
-      return Object.values(R.chests || {}).some((k) => at(k.at)) || (R.sw && at(R.sw.at)) || at(R.camp) || at(R.pad) || (R.boss && at(R.boss.at));
+      return Object.values(R.chests || {}).some((k) => at(k.at)) || (R.sw && at(R.sw.at)) || at(R.camp) || at(R.pad) || (R.boss && at(R.boss.at)) || Object.values(R.npcs || {}).some((n) => at(n.at));
     };
     if (!q[0]) { bad.push(dgId + ' room ' + ri + ': no way in'); return; }
     while (q.length) {
@@ -28,6 +29,8 @@ function reachable(D, dgId) {
     Object.keys(R.chests || {}).forEach((c) => { if (!near(R.chests[c].at)) bad.push(dgId + ' room ' + ri + ': chest ' + c + ' cannot be reached'); });
     (R.doors || []).forEach((d, i) => { if (!seen.has(d.at.join(','))) bad.push(dgId + ' room ' + ri + ': door ' + i + ' cannot be reached'); });
     if (R.boss && !near(R.boss.at)) bad.push(dgId + ' room ' + ri + ': boss cannot be reached');
+    Object.keys(R.npcs || {}).forEach((n) => { if (!near(R.npcs[n].at)) bad.push(dgId + ' room ' + ri + ': ' + n + ' cannot be reached'); });
+    if (R.exit && !seen.has(R.exit.join(','))) bad.push(dgId + ' room ' + ri + ': the exit cannot be reached');
     (R.foes || []).forEach((f) => f.route.forEach((p) => { if ((R.tiles[p[1]] || '').charAt(p[0]) !== '.') bad.push(dgId + ' room ' + ri + ': foe ' + f.id + ' walks on ' + p); }));
   });
   return bad;
@@ -40,6 +43,7 @@ function check(name) {
   const D = def.data, bad = [];
   Object.keys(D.maps).forEach((m) => RPG.mapRules(D, D.maps[m]).forEach((x) => bad.push('maps.' + m + ': ' + x)));
   Object.keys(D.dungeons).forEach((g) => reachable(D, g).forEach((x) => bad.push(x)));
+  Object.keys(D.towns || {}).forEach((t) => reachable(D, t, 'towns').forEach((x) => bad.push(x)));
   return bad;
 }
 

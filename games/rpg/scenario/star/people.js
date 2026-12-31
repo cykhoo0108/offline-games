@@ -6,7 +6,7 @@
     file: 'people.js',
     people: {
       bo: { name: 'Coach Bo', color: '#ffb547' },
-      wren: { name: 'Old Wren', color: '#8f5cff' },
+      ivy: { name: 'Old Ivy', color: '#8f5cff' },
       tess: { name: 'Tess the smith', color: '#ff6b5a' },
       nan: { name: 'Nurse Nan', color: '#5bb8f7' },
       pell: { name: 'Pell', color: '#b9f14d' },

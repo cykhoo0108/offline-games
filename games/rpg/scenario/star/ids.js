@@ -19,7 +19,7 @@
     jobs: ['lostgoggles', 'nightlights', 'tamcrate', 'riddle'],
     shops: ['ember', 'trader1'],
     towns: ['ember'],
-    people: ['bo', 'wren', 'tess', 'nan', 'pell', 'moll', 'tam', 'fenn', 'board']
+    people: ['bo', 'ivy', 'tess', 'nan', 'pell', 'moll', 'tam', 'fenn', 'board']
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = IDS;
   else root.RPGStarIds = IDS;
