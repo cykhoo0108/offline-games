@@ -21,7 +21,7 @@
 .mp-pin-t { font: 900 13px system-ui, sans-serif; fill: #fff; }
 .sh-peekbtn { all: unset; cursor: pointer; display: block; flex: 1; min-width: 0; }
 .sh-peekbtn:focus-visible { outline: 3px solid var(--n); outline-offset: 2px; border-radius: 4px; }
-.sh-peek { display: grid; gap: 6px; margin-top: -4px; }
+.sh-peek { display: grid; gap: 6px; padding: 8px 10px; }
 .sh-peek > small { font-size: 12px; }
 .sh-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; }
 .sh-h b { min-width: 3.2em; }
