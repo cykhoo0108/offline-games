@@ -15,6 +15,11 @@
   // Stable noise 0..1 for a number (no flicker, no Math.random per frame).
   function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   A.rnd = rnd;
+  // The app theme (js/theme.js) for canvas colours. The food colours stay fixed; cloth and ink follow the page.
+  A.theme = function () {
+    return typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  };
+  A.ink = function () { return A.theme() === 'dark' ? '#f0e6d8' : '#2b1d14'; };
 
   // Lay out a w x h picture in a W x H canvas: a 1-cell cloth rim on every side and room under it for the ant hill.
   A.HILL = 1.3; // the hill's room, in cells
@@ -54,22 +59,23 @@
   function blit(g, L) { g.drawImage(L.c, 0, 0, L.W, L.H); }
   var still = { key: '', L: null };
   A.cloth = function (g, W, H) {
-    var k = g.getTransform ? g.getTransform().a : 1, key = W + 'x' + H + '@' + k;
+    var k = g.getTransform ? g.getTransform().a : 1, key = W + 'x' + H + '@' + k + '@' + A.theme();
     if (still.key !== key) { still.L = layer(g, W, H); still.key = key; still.nap = ''; if (still.L) clothRaw(still.L.g, W, H); }
     if (still.L) blit(g, still.L); else clothRaw(g, W, H);
   };
   // Gingham cloth over the whole canvas, with a few crumbs, a leaf and a folded napkin corner.
   function clothRaw(g, W, H) {
-    g.fillStyle = '#fff8f1'; g.fillRect(-4, -4, W + 8, H + 8);
+    var dark = A.theme() === 'dark';
+    g.fillStyle = dark ? '#20201e' : '#fff8f1'; g.fillRect(-4, -4, W + 8, H + 8);
     var s = 22;
-    g.fillStyle = 'rgba(226, 92, 86, 0.16)';
+    g.fillStyle = dark ? 'rgba(226, 92, 86, 0.22)' : 'rgba(226, 92, 86, 0.16)';
     for (var x = 0; x < W + s; x += s * 2) g.fillRect(x, -4, s, H + 8);
     for (var y = 0; y < H + s; y += s * 2) g.fillRect(-4, y, W + 8, s);
-    g.fillStyle = 'rgba(226, 92, 86, 0.12)';
+    g.fillStyle = dark ? 'rgba(226, 92, 86, 0.16)' : 'rgba(226, 92, 86, 0.12)';
     for (x = 0; x < W + s; x += s * 2) for (y = 0; y < H + s; y += s * 2) g.fillRect(x, y, s, s);
     // napkin corner, top right
-    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(W, 0); g.lineTo(W - 46, 0); g.lineTo(W, 46); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(90, 60, 40, 0.18)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = dark ? '#30302c' : '#ffffff'; g.beginPath(); g.moveTo(W, 0); g.lineTo(W - 46, 0); g.lineTo(W, 46); g.closePath(); g.fill();
+    g.strokeStyle = dark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(90, 60, 40, 0.18)'; g.lineWidth = 1; g.stroke();
     // a leaf, bottom left
     g.save(); g.translate(18, H - 16); g.rotate(-0.6);
     g.fillStyle = '#7fb26a'; g.beginPath(); g.ellipse(0, 0, 11, 5, 0, 0, Math.PI * 2); g.fill();
@@ -92,9 +98,10 @@
   };
   function napkinRaw(g, v) {
     var pad = Math.max(4, v.cell * 0.35), x = v.x - pad, y = v.y - pad, w = v.cell * v.w + pad * 2, h = v.cell * v.h + pad * 2;
-    g.fillStyle = 'rgba(90, 50, 30, 0.10)'; rr(g, x + 2, y + 4, w, h, 10); g.fill();
-    g.fillStyle = '#fffdf8'; rr(g, x, y, w, h, 10); g.fill();
-    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(200, 120, 100, 0.45)'; g.lineWidth = 1.2;
+    var dark = A.theme() === 'dark';
+    g.fillStyle = dark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(90, 50, 30, 0.10)'; rr(g, x + 2, y + 4, w, h, 10); g.fill();
+    g.fillStyle = dark ? '#262624' : '#fffdf8'; rr(g, x, y, w, h, 10); g.fill();
+    g.setLineDash([4, 4]); g.strokeStyle = dark ? 'rgba(255, 220, 200, 0.28)' : 'rgba(200, 120, 100, 0.45)'; g.lineWidth = 1.2;
     rr(g, x + 4, y + 4, w - 8, h - 8, 7); g.stroke(); g.setLineDash([]);
   }
 
@@ -121,8 +128,8 @@
       g.beginPath(); g.arc(x + o + s, y + o, s * (1 - k) * 0.9, 0, Math.PI * 2); g.fill(); g.restore();
     }
     if (open && k >= 1) { // ants can reach it now: a dark ring with a light inner line (shows on every colour)
-      g.strokeStyle = '#2b1d14'; g.lineWidth = 2.4; rr(g, x + 1.3, y + 1.3, c - 2.6, c - 2.6, c * 0.24); g.stroke();
-      g.strokeStyle = '#fff6c9'; g.lineWidth = 1; rr(g, x + 1.3, y + 1.3, c - 2.6, c - 2.6, c * 0.24); g.stroke();
+      g.strokeStyle = A.ink(); g.lineWidth = 2.4; rr(g, x + 1.3, y + 1.3, c - 2.6, c - 2.6, c * 0.24); g.stroke();
+      g.strokeStyle = A.theme() === 'dark' ? '#2b1d14' : '#fff6c9'; g.lineWidth = 1; rr(g, x + 1.3, y + 1.3, c - 2.6, c - 2.6, c * 0.24); g.stroke();
     }
     if (mark) { // a walled-in block of a waiting tile, when stuck: a red ring
       g.strokeStyle = '#c0392b'; g.lineWidth = 2; rr(g, x + 1, y + 1, c - 2, c - 2, c * 0.25); g.stroke();
@@ -159,7 +166,8 @@
   // An ant at x, y facing ang (radians), size r (body length / 2), legs moving with step.
   A.ant = function (g, x, y, ang, r, step, carry) {
     g.save(); g.translate(x, y); g.rotate(ang);
-    g.strokeStyle = '#3b2a20'; g.lineWidth = Math.max(1, r * 0.14); g.lineCap = 'round';
+    var ink = A.ink();
+    g.strokeStyle = ink; g.lineWidth = Math.max(1, r * 0.14); g.lineCap = 'round';
     var sw = Math.sin(step) * r * 0.25;
     for (var l = -1; l <= 1; l++) {
       var lx = l * r * 0.35, a = (l === 0 ? sw : -sw);
@@ -167,14 +175,14 @@
       g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx - a, r * 0.7); g.stroke();
     }
     g.beginPath(); g.moveTo(r * 0.8, 0); g.lineTo(r * 1.25, -r * 0.35); g.moveTo(r * 0.8, 0); g.lineTo(r * 1.25, r * 0.35); g.stroke();
-    g.fillStyle = '#3b2a20';
+    g.fillStyle = ink;
     g.beginPath(); g.ellipse(-r * 0.55, 0, r * 0.45, r * 0.34, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.ellipse(0, 0, r * 0.25, r * 0.2, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.ellipse(r * 0.55, 0, r * 0.28, r * 0.26, 0, 0, Math.PI * 2); g.fill();
     if (carry) {                     // the food at the jaws, big enough to see: 0.9r with a dark edge
       var cs = r * 0.9, cx = r * 0.9, cy = -cs / 2;
       g.fillStyle = carry; g.fillRect(cx, cy, cs, cs);
-      g.strokeStyle = '#3b2a20'; g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
+      g.strokeStyle = ink; g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
     }
     g.restore();
   };
@@ -183,7 +191,7 @@
   var sprites = {};
   A.antSprite = function (r, k) {
     if (typeof document === 'undefined') return null;
-    var key = r.toFixed(2) + '@' + k; if (sprites[key]) return sprites[key];
+    var key = r.toFixed(2) + '@' + k + '@' + A.theme(); if (sprites[key]) return sprites[key];
     var S = Math.ceil(r * 2.8), c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = Math.ceil(S * 2 * k); c.height = Math.ceil(S * k);
     g.setTransform(k, 0, 0, k, 0, 0);
@@ -199,7 +207,7 @@
     if (carry) {
       var cs = r * 0.9, cx = r * 0.9, cy = -cs / 2;
       g.fillStyle = carry; g.fillRect(cx, cy, cs, cs);
-      g.strokeStyle = '#3b2a20'; g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
+      g.strokeStyle = A.ink(); g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
     }
   };
 

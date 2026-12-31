@@ -171,12 +171,12 @@
         '........................................'
       ],
       tray: { cols: [
-        'r26 r28 r40 p32 r21 r23',
-        'n35 r34 n27 w36 g29 w22 r18 r29',
-        'r37 g19 d31 w16 g36 d36 r33',
-        'r29 r22 r40 r46 d27'
+        'g27 w27 r15 r38 r24 r39 r40',
+        'r35 r33 w31 r20',
+        'p32 g25 n33 r32 d27 d36',
+        'n29 r28 r30 r22 r32 d31 w16 r38 g32'
       ] },
-      line: [2,1,0,3,0,3,2,1,0,2,1,0,3,1,1,1,1,2,3,0,3,2,0,1,2,2] },
+      line: [0,3,3,3,3,1,0,3,3,2,0,1,0,0,2,0,2,0,2,1,2,3,3,3,1,2] },
     { id: 5, world: 1, name: 'Big toadstool', slots: 3,
       tip: 'A tempting front tile that waits holds its slot. Think before you tap.',
       pal: { r: ['#d8413a', 'Red'], k: ['#2e2a33', 'Ink'], w: ['#f8ecd0', 'Cream'], m: ['#7a1f3a', 'Plum'], n: ['#7b4a26', 'Brown'], y: ['#f7cc2a', 'Yellow'], s: ['#9fd6ee', 'Sky'], g: ['#6bbf45', 'Green'], d: ['#2f6a36', 'Leaf'] },
@@ -274,12 +274,12 @@
         '.....kmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.....'
       ],
       tray: { cols: [
-        'k27 n45 n34 v52 k40 k31',
-        'm44 o54 m26 n24 o52',
-        'o41 n40 k45 o22 k46 o56 y33 k50 n53 y42 n54 m45',
-        'n53 n33 r42 b58 r28 w38 w44'
+        'o54 b58 w59 n65 o50 k33 n43',
+        'k45 k35 n43 v52 o35 m48 k39 r34',
+        'o41 y47 n28 y28 k54 n44',
+        'n31 n54 w23 k33 r36 n28 m42 m25 o45'
       ] },
-      line: [0,1,2,2,2,2,2,0,1,1,3,2,3,1,3,3,2,2,0,2,3,3,0,2,3,2,0,0,1,2] },
+      line: [3,1,3,2,0,1,0,1,3,3,3,3,1,1,3,2,1,0,2,3,1,2,0,1,2,0,2,0,3,0] },
     { id: 7, world: 2, name: 'Cupcake', slots: 3,
       tip: 'Look at every front before you tap.',
       pal: { d: ['#2f6a36', 'Leaf'], m: ['#7a1f3a', 'Plum'], p: ['#f28cb4', 'Pink'], r: ['#d8413a', 'Red'], w: ['#f8ecd0', 'Cream'], b: ['#3f74c9', 'Blue'], o: ['#ef8a26', 'Orange'], y: ['#f7cc2a', 'Yellow'] },

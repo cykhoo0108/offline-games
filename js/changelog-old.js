@@ -5,6 +5,18 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.295.0', date: '2026-12-30', items: [
+      { g: ['bugpath'], h: 'Free towers for new players', t: 'Bug Path: on a Desk or Garden stage, your first 2 towers are free loaners while your tree is new. A loaner sells back for its upgrades only.' },
+      { g: ['bugpath'], h: 'Pause while building', t: 'Bug Path: the wave waits while a build ring or tower card is open, so you can read and pick. Turn it off in the pause menu.' }
+    ] },
+    { version: 'v1.294.0', date: '2026-12-30', items: [
+      { g: ['kingdoms'], h: 'Map Rivals: play alone', t: 'Map Rivals: pick vs Computer, Easy or Normal, in the new game box. The computer plays its turn on your screen, one step at a time. No phone to pass.' },
+      { g: ['stacktac', 'fivemoves'], h: 'Cup Cover and Five Moves solo', t: 'Cup Cover and Five Moves: More > vs Computer: Easy or Normal. You go at the bottom. The computer moves after a short pause. Undo takes back your move and its reply.' },
+      { g: ['pipdefenders'], h: 'Pip Defenders: Quick Duel', t: 'Pip Defenders: Quick Duel is one villain stage, about 6 rounds, about 5 minutes. Each mode now shows how long it takes.' }
+    ] },
+    { version: 'v1.292.0', date: '2026-12-30', items: [
+      { g: ['spotdiff'], np: 1, h: 'Puzzles at the top', t: 'Spot the Difference: tap the puzzle name at the top to pick a look and a puzzle. Before a picture starts, Pick a puzzle opens the same list.' }
+    ] },
     { version: 'v1.290.0', date: '2026-12-30', items: [
       { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
       { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },

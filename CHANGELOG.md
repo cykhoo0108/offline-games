@@ -9,6 +9,52 @@ in the menu footer):
 
 
 
+## v1.303.2
+
+- Pip Picnic PR3 second-recheck fixes.
+  - Win/stuck panel: zoom is suppressed and the board re-lays out while the panel is open, the panel can
+    overflow the board wrap, and its buttons stay side by side and compact on short screens. At 320x568
+    Play again is visible and tappable instead of hitting the zoom button.
+  - Reward card: an `oglink` reward that arrives while the win/stuck panel is open is queued and shown
+    after the panel closes, above Active slots and clear of the tray. The e2e covers Play again, Next level
+    and the queued card at 390x844, 375x667 and 320x568.
+  - `CACHE_VERSION` v1.303.2.
+
+## v1.303.1
+
+- Pip Picnic PR3 recheck fixes.
+  - The "You got" card is hidden while the win/stuck panel is open, so it cannot cover Next level or Play
+    again. At 320x568 a Play again tap no longer lands on the card's Passport link. It keeps clear of Active
+    slots, the Tray heading and the tray while play continues.
+  - `#slot-live` uses the same filtered list as the drawn slot row and refreshes when the ant animation
+    changes it.
+  - `CACHE_VERSION` v1.303.1.
+
+## v1.303.0
+
+- Pip Picnic PR3: Retry confirm, screen readers, dark mode, Random/Daily, PR2 check fixes (it_c93fb80d).
+  - Retry (button and R key) asks before wiping a level in progress; Cancel keeps the exact state. Fresh or finished
+    levels restart without a question. No Undo, per the owner's ruling.
+  - Screen readers: a board live region announces blocks left after each tap; only usable fronts are tab stops,
+    with colour, column and cards-behind in the name; face-down backs are aria-hidden; slot progress bars are
+    progressbars and a slot live region announces progress.
+  - Dark mode follows the app's `js/theme.js` (Auto / Light / Dark). Cloth, napkin, open-block ink and ants repaint
+    on `themechange`; the fixed food palette stays readable. The win card is placed above the tray with taps passing
+    through its empty area, and the round zoom button moved into the page flow below the picture.
+  - Random and Daily levels are built by the shared column dealer (`PicnicGrid.deal`) from a fixed level's winning
+    card order, then checked with `P.check`, a line replay and the solver. Daily uses FNV-1a of local `YYYYMMDD` +
+    `PICNIC`; generated games save their seed/taps separately and never mark campaign levels done.
+  - L4-L6 retuned so the casual-bot curve rises through them (about 89%, 82%, 70%; L7 about 73%). Hint title no
+    longer says "nest".
+  - Added a logic test for taking the spare-slot blanket with every slot full: it needs no slot, adds one, and
+    stops at 6.
+  - Play-check follow-up: Worlds screen/buttons now use theme variables and pass a dark contrast walk over
+    every Pip Picnic screen and panel; Daily/Random wins record Stats (`daily: true` for today's Daily, which
+    clears the menu mark); generated wins say "Daily cleared!" / "Random cleared!"; the "You got" card sits
+    above Active slots and the Tray heading; `#slot-live` follows the drawn slots; menu subtitle no longer
+    says "ant nests".
+  - Release: `CACHE_VERSION` v1.303.0, `sw-files.json`, What's new, CHANGELOG, game README.
+
 ## v1.302.0
 
 - Pip Picnic column queue (it_cc84f9e6). Game-only.

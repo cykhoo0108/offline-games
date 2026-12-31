@@ -12,6 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const P = require('../games/pippicnic/logic/picnic.js');
 const G = require('../games/pippicnic/logic/grid.js');
 const R = require('../games/pippicnic/logic/progress.js');
+const D = require('../games/pippicnic/logic/generate.js');
 const LEVELS = require('../games/pippicnic/data/levels.js');
 const C = require('../tools/pippicnic-colors.js');
 const PLAN = require('../tools/pippicnic-plan.js');
@@ -149,6 +150,23 @@ test('pippicnic: an extra slot needs no slot, adds one for the rest of the level
   assert.ok(P.check({ rows: RING, slots: 1, tray: tray('w2 r10', '+ +', '+') }).some((x) => /extra/.test(x)), 'at most 2');
 });
 
+test('pippicnic: a blanket is takeable with every slot full, adds one slot and never goes above 6', () => {
+  const L = { rows: ['rrrrrr'], slots: 2, tray: tray('+', 'r2', 'r2', 'r2') };
+  assert.deepEqual(P.check(L), []);
+  let s = P.start(L);
+  // Fill both slots with waiting tiles: free = 0, but the blanket is still a legal tap.
+  s.slots = [{ c: 'w', n: 1, total: 1, id: 90 }, { c: 'w', n: 1, total: 1, id: 91 }];
+  assert.equal(s.cap - s.slots.length, 0);
+  assert.ok(P.canPick(s).includes(0), 'the blanket is takeable with all slots full');
+  let r = P.pick(s, 0);
+  assert.ok(r.ok, r.why); assert.equal(r.state.cap, 3, 'adds one slot');
+  assert.equal(r.state.slots.length, 2, 'it uses no slot');
+  // At the cap of 6 a further blanket leaves it at 6, never 7.
+  s = P.start(L); s.cap = 6;
+  s.slots = [0, 1, 2, 3, 4, 5].map((i) => ({ c: 'r', n: 1, total: 1, id: 100 + i }));
+  r = P.pick(s, 0);
+  assert.ok(r.ok, r.why); assert.equal(r.state.cap, 6, 'never above 6');
+});
 test('pippicnic: the buried-tile trap: a wrong early pick buries the colour you need', () => {
   const L = { rows: RING, slots: 1, tray: tray('w2', 'r4', 'r6') };
   assert.deepEqual(P.check(L), []);
@@ -242,6 +260,57 @@ test('pippicnic: 24 levels in 4 Worlds of 6: 3-5 columns, exact counts, solver w
   }
 });
 
+test('pippicnic: casual-bot difficulty rises through L4-L6 (no easy dip)', () => {
+  const rates = [4, 5, 6].map((id) => P.winRate(LEVELS[id - 1], 'casual', 300, 11));
+  assert.ok(rates[0] < 0.95, `L4 is below the old 96% (${rates[0]})`);
+  assert.ok(rates[0] > rates[1], `L4 (${rates[0]}) is easier than L5 (${rates[1]})`);
+  assert.ok(rates[1] > rates[2], `L5 (${rates[1]}) is easier than L6 (${rates[2]})`);
+  assert.ok(rates[2] < 0.8, `L6 (${rates[2]}) leads into L7 at about 73%`);
+});
+
+test('pippicnic: random levels are seeded, dealt by the shared column dealer and solver-checked', () => {
+  const realSolve = P.solve;
+  let calls = 0;
+  P.solve = function () { calls++; return realSolve.apply(P, arguments); };
+  let a, b;
+  try {
+    a = D.generate(12345, LEVELS, 'random');
+    b = D.generate(12345, LEVELS, 'random');
+  } finally { P.solve = realSolve; }
+  assert.ok(calls > 0, 'the generator runs the solver');
+  assert.ok(a, 'seed 12345 deals a level');
+  assert.deepEqual(a, b, 'same seed: the same level');
+  assert.equal(a.gen.kind, 'random');
+  assert.ok(a.gen.states > 0, 'the solver visited states');
+  assert.deepEqual(P.check(a), [], 'exact tile counts, parts and slot cap');
+  assert.equal(a.tray.cols.length, G.columns(a.slots), 'built on the column dealer');
+  assert.ok(P.won(P.replay(a, a.line)), 'the dealt line wins by construction');
+  assert.equal(P.solve(a).wins, 1, 'and the solver proves it');
+  const c = D.generate(54321, LEVELS, 'random');
+  assert.ok(c, 'another seed deals a level');
+  assert.notDeepEqual(c.tray, a.tray, 'a different seed changes the deal');
+  assert.ok(D.generate(2723777243, LEVELS, 'random'), 'a full-part deal that needs retries still returns a winnable level');
+});
+
+test('pippicnic: daily uses the local date as its seed, is the same all day and solves on 31 days', () => {
+  const day = new Date(2027, 0, 1, 23, 59);
+  assert.equal(D.dateKey(day), '20270101');
+  assert.equal(D.dailySeed(day), D.dailySeed(new Date(2027, 0, 1, 0, 1)), 'time of day does not matter');
+  assert.notEqual(D.dailySeed(day), D.dailySeed(new Date(2027, 0, 2)), 'the next day differs');
+  const a = D.daily(day, LEVELS), b = D.daily(new Date(2027, 0, 1), LEVELS);
+  assert.deepEqual(a, b, 'same date: the same level');
+  assert.equal(a.gen.kind, 'daily'); assert.equal(a.gen.date, '20270101');
+  assert.equal(a.gen.seed, D.dailySeed(day), 'the date is the seed');
+  assert.deepEqual(P.check(a), []);
+  for (let i = 0; i < 31; i++) {
+    const g = D.daily(new Date(2027, 0, 1 + i), LEVELS);
+    assert.ok(g, 'day ' + i + ' dealt');
+    assert.deepEqual(P.check(g), [], 'day ' + i + ' is valid');
+    assert.ok(P.won(P.replay(g, g.line)), 'day ' + i + ' line wins');
+    assert.equal(P.solve(g).wins, 1, 'day ' + i + ' solver wins');
+  }
+});
+
 test('pippicnic: Worlds: World 1 open, the next opens after 4 clears, a World with a clear stays open; stars', () => {
   const sv = R.fresh();
   assert.ok(R.worldOpen(sv, LEVELS, 1) && !R.worldOpen(sv, LEVELS, 2));
@@ -279,6 +348,18 @@ test('pippicnic: old saves: v2 and v1 clears move to their new places with 3 sta
   assert.equal(s.cur, 3); assert.deepEqual(s.moves, [], 'grid-tray taps dropped'); assert.equal(s.hints, 0); assert.equal(s.tray, R.TRAY);
   s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true }, stars: { 1: 3 }, cur: 2, moves: [3], hints: 1, tray: R.TRAY }) }), LEVELS);
   assert.deepEqual(s.moves, [3], 'taps on the current queue stay'); assert.equal(s.hints, 1);
+});
+
+test('pippicnic: a random/daily game in play is saved by seed and restored without touching campaign progress', () => {
+  const store = (o) => { const m = Object.assign({}, o); return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, m }; };
+  const base = { done: { 1: true }, stars: { 1: 3 }, cur: 1, moves: [], hints: 0, tray: R.TRAY, speed: 1 };
+  let s = R.load(store({ 'og.pippicnic.v3': JSON.stringify(Object.assign({}, base, { gen: { kind: 'daily', seed: 580993474, date: '20261231', moves: [1, 2, 1], hints: 1 } })) }), LEVELS);
+  assert.deepEqual(s.gen, { kind: 'daily', seed: 580993474, date: '20261231', moves: [1, 2, 1], hints: 1 });
+  assert.deepEqual(s.done, { 1: true }, 'campaign clears are separate');
+  s = R.load(store({ 'og.pippicnic.v3': JSON.stringify(Object.assign({}, base, { gen: { kind: 'random', seed: 42, moves: [0], hints: 0 } })) }), LEVELS);
+  assert.deepEqual(s.gen, { kind: 'random', seed: 42, date: null, moves: [0], hints: 0 });
+  s = R.load(store({ 'og.pippicnic.v3': JSON.stringify(Object.assign({}, base, { gen: { kind: 'bogus', seed: 42 } })) }), LEVELS);
+  assert.equal(s.gen, null, 'an unknown mode is ignored');
 });
 
 test('pippicnic: ant speed 1x/2x is saved with the game and defaults to 1x', () => {
@@ -355,7 +436,7 @@ test('pippicnic: 2x plays the same walk in half the time; a settled win/loss get
 test('pippicnic: the page loads the files, sw.js caches them, code files under 40 KB, no inline script or style', () => {
   const html = fs.readFileSync(path.join(ROOT, 'games/pippicnic/index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const files = ['logic/grid.js', 'logic/picnic.js', 'logic/progress.js', 'data/levels.js', 'ui/art.js', 'ui/fx.js', 'ui/tray.js', 'ui/play.js', 'ui/zoom.js', 'ui/worlds.js',
+  const files = ['logic/grid.js', 'logic/picnic.js', 'logic/generate.js', 'logic/progress.js', 'data/levels.js', 'ui/art.js', 'ui/fx.js', 'ui/tray.js', 'ui/play.js', 'ui/zoom.js', 'ui/worlds.js',
     'css/base.css', 'css/board.css', 'css/tray.css', 'css/worlds.css'];
   for (const f of files) {
     assert.ok(html.includes(f), 'page loads ' + f);

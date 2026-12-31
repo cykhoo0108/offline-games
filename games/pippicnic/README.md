@@ -1,7 +1,10 @@
 # Pip Picnic
 
-An ant colony colour puzzle. v4 (3-5 column queue, retuned levels) since v1.302.0; v3.1 (small trays, no numbers on tray tiles) since v1.290.0; v3 (grid tray, tray parts, 4 Worlds) since v1.287.0; v2 (tiles, active slots) since
-v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/picnic/v3/` (v2 in `../v2/`).
+An ant colony colour puzzle. v5 (Retry confirm, screen-reader support, dark mode, random and daily picnics) since v1.303.0;
+v1.303.2 keeps the win/stuck buttons reachable and shows the queued reward card after the panel; v1.303.1
+hides the reward card over win/stuck panels and matches slot announcements to the drawn row;
+v4 (3-5 column queue, retuned levels) since v1.302.0; v3.1 (small trays, no numbers on tray tiles) since v1.290.0; v3
+(grid tray, tray parts, 4 Worlds) since v1.287.0; v2 (tiles, active slots) since v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/picnic/v3/` (v2 in `../v2/`).
 
 ## Rules
 
@@ -16,6 +19,7 @@ v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/pic
   ants down and shows a progress bar; at 0 it leaves its slot.
 - Per colour, the tiles' ants add up to the blocks exactly.
 - Win: every block eaten. Stuck: no tap can be made (Slots are full: tap Retry). No Undo: Retry starts the level again.
+  Retry asks before it wipes a level in progress (button and R key); a fresh or finished level restarts at once.
 - Tray parts: **ice** (frozen until 2 tiles have been taken anywhere in the tray), **lock + key** (a lock on a front
   opens once its key card has left its column), **linked pair** (one double card: one tap takes both tiles, needs 2
   free slots), **extra slot** (a blanket card with no ants: tap it at the front for one more active slot for the rest
@@ -39,6 +43,21 @@ moves over once: clears go to their new places (1-5 stay, Cupcake 6 -> 7, Donut 
 the level in play restarts. A v1 save goes through the same map. Stats: one record per level cleared (`pippicnic`).
 Light only.
 
+## Random and Daily
+
+`logic/generate.js` builds a fresh level from one of the 24 pictures. It takes that level's winning card order and
+runs it through the same column dealer as `tools/pippicnic-levels.js` (`PicnicGrid.deal`), then checks exact counts,
+replays the dealt line and runs the solver before returning the level. So every deal is winnable by construction
+and independently solver-checked. Random uses a fresh 32-bit seed; Daily uses FNV-1a of the local `YYYYMMDD` date
+plus `PICNIC`, the same for everyone that day and offline. Generated games keep their own `{ kind, seed, date,
+moves, hints }` in `gen` and never mark campaign levels done.
+
+The page follows `js/theme.js` (Auto / Light / Dark). The board's cloth, ink and ants repaint on `themechange`;
+tiles keep the fixed high-contrast palette. Screen readers get a board live region (blocks left after each tap),
+only the usable front cards in the tab order (colour, column and cards behind in the name), hidden card backs, and
+slot progress bars plus a live announcement. The win card sits above the tray and lets taps through, and the zoom
+button is in the page flow below the picture.
+
 ## Colours
 
 One fixed palette for all levels (`tools/pippicnic-colors.js`): 13 colours, any two CIEDE2000 20+ apart (closest
@@ -53,7 +72,8 @@ order with the real slots, then deal that order into the columns so every level 
 put on a front that is seen frozen; a lock is on a front with its key hidden deeper in another column. Each level
 keeps its win `line` (column taps; Hint follows it while your taps do) and is checked with the solver.
 `node tools/pippicnic-sim.js` prints the table and bot win rates; `tests/logic-pippicnic.test.js` checks every level:
-exact counts, its parts, the solver and the line win, Hint wins, casual win % in band, colours apart.
+exact counts, its parts, the solver and the line win, Hint wins, casual win % in band, colours apart. v1.303.0
+retuned L4-L6 so casual difficulty rises through them (about 89%, 82%, 70%, then L7 about 73%).
 
 ## Files
 
@@ -61,6 +81,7 @@ exact counts, its parts, the solver and the line win, Hint wins, casual win % in
 |---|---|
 | `logic/grid.js` | The column queue, pure (`window.PicnicGrid`): parse, front cards, ice, locks, pairs, which columns can be tapped |
 | `logic/picnic.js` | Rules, pure (`window.Picnic`): pick, settle, won, lost, solve, hint, bots |
+| `logic/generate.js` | Seeded random and daily levels (`window.PicnicGenerate`): uses the shared column dealer, then solver-checks |
 | `logic/progress.js` | Worlds, open levels, stars, the save and old-save moves (`window.PicnicProgress`) |
 | `data/levels.js` | The 24 levels (`window.PicnicLevels`) |
 | `ui/art.js` | Cloth, napkin, blocks, ant hill, ants, the tile ant; layers, only changed cells redrawn |

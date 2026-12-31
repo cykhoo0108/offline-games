@@ -9,7 +9,7 @@
   'use strict';
   var U = root.OGLinkUI, doc = root.document;
   if (!U || !doc || !root.addEventListener) return;
-  var el = null, timer = 0, BASE = '', MAX = 4;
+  var el = null, timer = 0, BASE = '', MAX = 4, pending = null;
   // The site root from this script's own src ('../../' on a game page). Set before card() builds any href: the
   // first card used to run before build() and sent 'passport/' relative to the game (a 404, v1.283.1).
   function base() {
@@ -18,13 +18,31 @@
   }
   function build() {
     el = doc.createElement('div');
-    el.className = 'ln-toast lt-card'; el.setAttribute('role', 'status'); el.hidden = true;
+    el.className = 'ln-toast lt-card' + (here('pippicnic') ? ' lt-pass' : ''); el.setAttribute('role', 'status'); el.hidden = true;
     el.innerHTML = '<div class="lt-top"><b class="lt-h">You got</b><button type="button" class="lt-x" aria-label="Close">\u00d7</button></div>' +
       '<ul class="lt-rows"></ul><p class="lt-spend" hidden></p><a class="btn primary lt-go" href="#">Open</a>';
     el.querySelector('.lt-x').addEventListener('click', hide);
     doc.body.appendChild(el);
   }
   function hide() { if (el) el.hidden = true; clearTimeout(timer); }
+  function panelOpen() { return here('pippicnic') && !!doc.querySelector('#panel:not([hidden])'); }
+  // Pip Picnic's active slots and tray sit at the bottom where this card normally lands. Put the card above the
+  // Active slots heading (and therefore above the tray), cap its height, and let taps through its empty areas
+  // (its buttons still work). Other games keep the normal bottom position.
+  function place() {
+    if (!el) return;
+    el.style.bottom = ''; el.style.maxHeight = ''; el.style.overflowY = '';
+    if (!here('pippicnic')) return;
+    if (panelOpen()) { hide(); return; }
+    var slots = doc.getElementById('slots'), head = slots && slots.previousElementSibling;
+    var shownHead = head && /\bsec\b/.test(head.className) && head.getClientRects().length;
+    var t = shownHead ? head : slots || doc.getElementById('tray');
+    var r = t && t.getBoundingClientRect();
+    if (!r || r.top <= 0 || r.top >= root.innerHeight) return;
+    el.style.bottom = Math.round(root.innerHeight - r.top + 8) + 'px';
+    el.style.maxHeight = Math.max(120, Math.round(r.top - 70)) + 'px';
+    el.style.overflowY = 'auto';
+  }
   function store() { try { return root.localStorage; } catch (e) { return null; } }
   function here(id) { return new RegExp('/games/' + id + '/').test(root.location.pathname); }
 
@@ -92,6 +110,8 @@
   }
 
   function show(d) {
+    if (panelOpen()) { pending = d; hide(); return; }
+    pending = null;
     var c = card(d);
     if (!c.rows.length) return;
     if (!el) build();
@@ -101,6 +121,7 @@
     var sp = el.querySelector('.lt-spend'); sp.hidden = !c.spend; sp.textContent = c.spend;
     var a = el.querySelector('.lt-go'); a.href = c.go.href; a.textContent = c.go.label;
     el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
+    place();
     if (!U.calm()) el.classList.add('lt-in');
     clearTimeout(timer); timer = setTimeout(hide, 6000 + 1500 * c.rows.length);
   }
@@ -114,5 +135,16 @@
     }
     setTimeout(later, 700);
   });
+  // The win/stuck panel is modal for the reward card: queue a card that arrives while it is open, and show it
+  // once the panel closes (Play again / Next level / Retry). Other games never set pending.
+  (function watchPanel() {
+    var p = doc.getElementById('panel');
+    if (!p || !root.MutationObserver) return;
+    new root.MutationObserver(function () {
+      if (!p.hidden && pending) { hide(); return; }
+      if (p.hidden && pending) { var d = pending; pending = null; setTimeout(function () { show(d); }, 0); }
+    }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
+  })();
+  root.addEventListener('resize', function () { if (el && !el.hidden) place(); });
   root.OGLinkToast = { card: card, show: show };
 })(typeof window !== 'undefined' ? window : globalThis);

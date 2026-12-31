@@ -81,61 +81,8 @@ function order(rows, cfg, pieces, r, pw) {
   return P.won(s) ? out : null;
 }
 
-function take(pool, n, r, used) {
-  const out = [];
-  for (let k = 0; k < n && pool.length; k++) {
-    const j = Math.floor(r() * pool.length), v = pool.splice(j, 1)[0];
-    if (used.has(v)) { k--; continue; }
-    used.add(v); out.push(v);
-  }
-  return out;
-}
-
-// Deal the winning order round-robin into 3-5 columns and put the parts on taps that keep the order legal.
-function deal(cfg, seq, r) {
-  const ncols = CFG.columns(cfg.slots), cols = Array.from({ length: ncols }, () => []);
-  const parts = cfg.parts || {}, used = new Set(), marks = {};
-  const before = []; let took = 0;
-  seq.forEach((m) => { before.push(took); if (m.t) took += m.t.length; });
-  // Any assignment works as long as each column's cards stay in tap order: the win line appends a card to its
-  // column and takes it at once. Random assignment puts later cards at the front of some columns, so a front can
-  // be a trap that hides the colour needed behind it. Round-robin would make every front the next safe tap.
-  const colOf = seq.map(() => Math.floor(r() * ncols));
-  if (new Set(colOf).size < ncols) return null;
-  const depthOf = [], seenCol = {};
-  colOf.forEach((c, k) => { depthOf[k] = seenCol[c] || 0; seenCol[c] = depthOf[k] + 1; });
-  const singles = [];
-  seq.forEach((m, k) => { if (m.t && m.t.length === 1) singles.push(k); });
-  // Locks are dealt to the front of a column so the player sees the lock while the key is still hidden behind
-  // other cards. The key goes to an earlier tap, ideally another column and below its front.
-  const lockPool = singles.filter((k) => k > 2 && depthOf[k] === 0 && !used.has(k));
-  for (let q = 0; q < (parts.lock || 0); q++) {
-    if (!lockPool.length) return null;
-    const i = lockPool.splice(Math.floor(r() * lockPool.length), 1)[0];
-    const deep = singles.filter((k) => k < i && !used.has(k) && colOf[k] !== colOf[i] && depthOf[k] >= 1);
-    const earlier = singles.filter((k) => k < i && !used.has(k) && colOf[k] !== colOf[i]);
-    const any = deep.length ? deep : earlier.length ? earlier : singles.filter((k) => k < i && !used.has(k));
-    if (!any.length) return null;
-    const j = any[Math.floor(r() * any.length)], id = q + 1;
-    used.add(i); used.add(j);
-    marks[i] = Object.assign(marks[i] || {}, { lock: id });
-    marks[j] = Object.assign(marks[j] || {}, { key: id });
-  }
-  // Ice is dealt to the front of a column on a tap that comes after 2 tiles have been taken, so the player sees
-  // it frozen from the start. Deeper ice would be melted before the player ever saw it.
-  const icePool = singles.filter((k) => before[k] >= G.ICE_AFTER && k > 1 && depthOf[k] === 0 && !used.has(k));
-  take(icePool, parts.ice || 0, r, used).forEach((k) => { marks[k] = Object.assign(marks[k] || {}, { ice: true }); });
-  if (Object.keys(marks).filter((k) => marks[k].ice).length !== (parts.ice || 0)) return null;
-  seq.forEach((m, k) => {
-    const mk = marks[k] || {};
-    let tok;
-    if (m.x) tok = '+';
-    else if (m.t.length === 2) tok = m.t[0][0] + m.t[0][1] + '=' + m.t[1][0] + m.t[1][1];
-    else tok = m.t[0][0] + m.t[0][1] + (mk.ice ? '*' : '') + (mk.key ? 'K' + mk.key : '') + (mk.lock ? 'L' + mk.lock : '');
-    cols[colOf[k]].push(tok);
-  });
-  return { cols: cols.map((c) => c.join(' ')), line: seq.map((m, k) => colOf[k]) };
-}
+// Deal the winning order into the columns (shared logic/grid.js implementation).
+function deal(cfg, seq, r) { return G.deal({ slots: cfg.slots, parts: cfg.parts }, seq, r); }
 
 function build(cfg, tries) {
   const pics = Object.assign({}, PICS, PICS2), raw = pics[cfg.pic] && pics[cfg.pic]();

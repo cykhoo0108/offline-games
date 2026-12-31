@@ -12,9 +12,9 @@ module.exports = [
   L(1, 1, 'icecream', 'Ice cream', 3, 22, {}, [0.97, 1], 'Tap a front tile: it takes a free slot and its ants eat its colour. The next tile slides up.'),
   L(2, 1, 'toadstool', 'Toadstool', 3, 24, {}, [0.94, 1], 'Each column shows only its front tile. The rest wait face-down.'),
   L(3, 1, 'cherries', 'Cherries', 3, 24, {}, [0.92, 1], 'A tile whose blocks are walled in waits in its slot, then eats once a way opens.'),
-  L(4, 1, 'melon', 'Melon', 3, 26, {}, [0.85, 0.98], 'Layers: rind, pith, flesh, seeds. Dig down for the colour you need next.'),
-  L(5, 1, 'bigtoadstool', 'Big toadstool', 3, 28, {}, [0.78, 0.9], 'A tempting front tile that waits holds its slot. Think before you tap.'),
-  L(6, 1, 'basket', 'Basket', 3, 30, {}, [0.68, 0.8], 'Ink walls everything in. Ink goes first.'),
+  L(4, 1, 'melon', 'Melon', 3, 26, {}, [0.86, 0.94], 'Layers: rind, pith, flesh, seeds. Dig down for the colour you need next.'),
+  L(5, 1, 'bigtoadstool', 'Big toadstool', 3, 28, {}, [0.76, 0.88], 'A tempting front tile that waits holds its slot. Think before you tap.'),
+  L(6, 1, 'basket', 'Basket', 3, 30, {}, [0.65, 0.75], 'Ink walls everything in. Ink goes first.'),
   // World 2 Beach: ice, and fewer columns on the rocky pictures
   L(7, 2, 'cupcake', 'Cupcake', 3, 24, {}, [0.68, 0.74], 'Look at every front before you tap.'),
   L(8, 2, 'lemonade', 'Lemonade', 3, 26, { ice: 2 }, [0.62, 0.76], 'Ice melts once 2 tiles have been taken from the tray.'),

@@ -44,7 +44,9 @@
       d.className = 'tile in-slot ' + (wait ? 'wait' : 'eat') + (wait && opts.shake ? ' shake' : '');
       d.dataset.id = t.id; d.dataset.c = t.c; d.dataset.total = total; d.dataset.left = t.n; paint(d, p[0]);
       d.innerHTML = tileHTML(t.c, t.n, wait ? '<i class="zz" aria-hidden="true"></i>waits' : 'eats', total);
-      d.setAttribute('role', 'img');
+      d.setAttribute('role', 'progressbar');
+      d.setAttribute('aria-valuemin', '0'); d.setAttribute('aria-valuemax', String(total)); d.setAttribute('aria-valuenow', String(eaten));
+      d.setAttribute('aria-valuetext', t.n + ' of ' + total + ' ants left, ' + eaten + ' blocks eaten');
       d.setAttribute('aria-label', p[1] + ' tile, ' + t.n + ' of ' + total + ' ants left, ' + eaten + ' blocks eaten, ' +
         (wait ? 'waiting: its blocks are walled in' : 'eating'));
       box.appendChild(d);
@@ -92,12 +94,16 @@
         paint(el, pal[t.tiles[0].c][0]); el.dataset.c = t.tiles[0].c;
         el.innerHTML = cardFace(t, pal);
       }
-      var label = cardLabel(t, pal) + (s === 'frozen' ? ', frozen' : s === 'locked' ? ', locked' : '') + ', column ' + (c + 1);
+      var behind = grid.cols[c].length - g[c] - 1;
+      // The front's accessible name carries the colour, column and depth. Frozen/locked fronts stay out of the
+      // tab order (tabindex -1), so Tab visits only cards the player can actually take.
+      var label = cardLabel(t, pal) + (s === 'frozen' ? ', frozen' : s === 'locked' ? ', locked' : '') +
+        ', column ' + (c + 1) + ', ' + (behind ? behind + (behind === 1 ? ' card' : ' cards') + ' behind' : 'no cards behind');
       el.setAttribute('aria-label', label);
+      el.tabIndex = open ? 0 : -1;
       if (!open) el.setAttribute('aria-disabled', 'true');
       (function (k) { el.addEventListener('click', function () { if (opts.onPick) opts.onPick(k); }); })(c);
       col.appendChild(el);
-      var behind = grid.cols[c].length - g[c] - 1;
       if (behind > 0) {
         var backs = document.createElement('div'); backs.className = 'qbacks'; backs.setAttribute('aria-hidden', 'true');
         for (var k2 = 0; k2 < Math.min(3, behind); k2++) { var b = document.createElement('div'); b.className = 'qback'; backs.appendChild(b); }

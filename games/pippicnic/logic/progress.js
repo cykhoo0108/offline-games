@@ -3,6 +3,8 @@
 // tray: 3, speed: 1|2 }. tray 3 = the column queue (v1.302.0): a tap is a column whose front card was taken; taps
 // saved on an older tray mean other cells, so they drop and that level restarts (clears and stars stay).
 // speed is the ant animation's 1x/2x setting (v1.301.0); the rules never wait on it.
+// gen is a random/daily game in play: { kind, seed, date, moves, hints }. It is separate from the 24 campaign
+// levels: generated wins never mark a campaign level done. Same seed + same fixed levels always rebuilds the level.
 // A level is open when it is cleared, or its World is open and it is the World's first level or the level before it
 // is cleared. World 1 is always open; World N+1 opens once 4 levels of World N are cleared; a World with a cleared
 // level in it stays open (nobody is locked out of a level they beat).
@@ -46,7 +48,7 @@
   R.FROM_V2 = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 7, 7: 13, 8: 6 };
   // v1 (5 levels) -> v2: Ice cream, Toadstool, Cherries, Big toadstool, Cupcake.
   R.FROM_V1 = { 1: 1, 2: 2, 3: 3, 4: 5, 5: 6 };
-  R.fresh = function () { return { done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY, speed: 1 }; };
+  R.fresh = function () { return { done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY, speed: 1, gen: null }; };
   // An old save's cleared levels, as v3 ids, with 3 stars each (the old game had no stars). The level in play
   // restarts: old column taps mean nothing on the grid.
   R.migrate = function (o, from) {
@@ -78,6 +80,12 @@
     out.moves = same && Array.isArray(s.moves) ? s.moves.filter(function (m) { return typeof m === 'number'; }) : [];
     out.hints = same ? s.hints | 0 : 0;
     out.speed = s.speed === 2 ? 2 : 1;
+    var g = s.gen;
+    out.gen = same && g && typeof g === 'object' && (g.kind === 'random' || g.kind === 'daily') &&
+      typeof g.seed === 'number' && isFinite(g.seed)
+      ? { kind: g.kind, seed: g.seed >>> 0, date: /^\d{8}$/.test(g.date || '') ? g.date : null,
+          moves: Array.isArray(g.moves) ? g.moves.filter(function (m) { return typeof m === 'number'; }) : [], hints: g.hints | 0 }
+      : null;
     return out;
   };
 
