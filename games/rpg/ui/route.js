@@ -14,12 +14,25 @@
     var H = 100 + rows * 64;
     return { W: 360, H: H, xy: function (P) { return [30 + P.x * 300, H - 52 - P.row * 64]; } };
   }
+  // The map's ground (art.mapBg[look]) and its props (art.mapDeco[kind] at [kind, x, row]), from map.scenery.
+  function scenery(M, G) {
+    var Sc = M.scenery, A = ui.art, s = '';
+    if (!Sc) return '';
+    var y = function (row) { return G.xy({ x: 0, row: row })[1]; };
+    if (A.mapBg && A.mapBg[Sc.look]) s += A.mapBg[Sc.look](G.W, G.H, y);
+    (Sc.deco || []).forEach(function (d) {
+      var f = A.mapDeco && A.mapDeco[d[0]], c = G.xy({ x: d[1], row: d[2] });
+      if (f) s += '<g class="mp-deco" transform="translate(' + Math.round(c[0]) + ' ' + Math.round(c[1]) + ')">' + f() + '</g>';
+    });
+    return '<g aria-hidden="true">' + s + '</g>';
+  }
   function look(pid) {
     var D = ui.D, S = ui.S, k = RPG.placeLook(D, S, pid);
     return k === 'fight' && S.map.won[pid] ? 'replay' : k;
   }
   function svg() {
     var D = ui.D, S = ui.S, M = RPG.curMap(D, S), G = geo(M), A = ui.art, K = root.RPGArt, next = RPG.nextPlaces(D, S), s = '';
+    s += scenery(M, G);
     M.links.forEach(function (l) {
       var a = G.xy(M.places[l[0]]), b = G.xy(M.places[l[1]]), walked = S.map.seen[l[0]] && S.map.seen[l[1]];
       s += '<path d="M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1] + '" stroke="' + K.N + '" stroke-width="' + (walked ? 4 : 2.4) + '"' + (walked ? '' : ' stroke-dasharray="4 7"') + ' stroke-linecap="round"/>';

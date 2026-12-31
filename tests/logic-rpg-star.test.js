@@ -71,3 +71,24 @@ test('balance (lean, 200 runs): the no-farm bot reaches the boss at Lv 5 and cle
   assert.ok(r.bossFirstTry >= 55 && r.bossFirstTry <= 92, 'boss first try ' + r.bossFirstTry);
   assert.ok(r.boss.lv5NoCombo.win < 15, 'no combo ' + r.boss.lv5NoCombo.win);
 });
+
+test('route-map scenery: every map has a ground look, and every prop is placed clear of the places and paths', () => {
+  // the same geometry as ui/route.js geo(): 360 wide, 64 px a row, x 30 + x * 300
+  const KINDS = ['rock', 'dune', 'tuft', 'plant', 'dome', 'mill', 'glass', 'pipe', 'ruin', 'palm', 'kite', 'wheel', 'cliff', 'streak', 'crystal'];
+  for (const [m, M] of Object.entries(D.maps)) {
+    assert.ok(M.scenery && /^[a-z]+$/.test(M.scenery.look), m + ': scenery.look');
+    let rows = 0; for (const p of Object.values(M.places)) rows = Math.max(rows, p.row);
+    const H = 100 + rows * 64, xy = (x, r) => [30 + x * 300, H - 52 - r * 64];
+    const pts = Object.values(M.places).map((p) => xy(p.x, p.row));
+    const segs = M.links.map(([a, b]) => [xy(M.places[a].x, M.places[a].row), xy(M.places[b].x, M.places[b].row)]);
+    const dseg = (p, [a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+    assert.ok(M.scenery.deco.length >= 12, m + ': a dozen props or more');
+    for (const [k, x, r] of M.scenery.deco) {
+      const p = xy(x, r), w = m + ' ' + k + ' at ' + x + ',' + r;
+      assert.ok(KINDS.includes(k), w + ': known kind');
+      assert.ok(p[0] >= 12 && p[0] <= 348 && p[1] >= 14 && p[1] <= H - 10, w + ': inside the map');
+      assert.ok(pts.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 38), w + ': clear of every place');
+      assert.ok(segs.every((s) => dseg(p, s) > 20), w + ': clear of every path');
+    }
+  }
+});

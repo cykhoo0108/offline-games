@@ -9,6 +9,11 @@
     file: 'maps/ch1.js',
     maps: {
       ch1: { name: 'Dry Wells', leg: 'Ember Dome to the Old Pump Works', start: 'p0', boss: 'p14', main: ['goggles'], chapter: 1, bg: 'sand',
+        // the map's ground and props, placed by hand clear of every place and path (tests/logic-rpg-star.test.js)
+        scenery: { look: 'desert', deco: [['dome', 0.1, 0.1], ['mill', 0.88, 0.3], ['mill', 0.98, 0.9], ['tuft', 0.12, 1.1], ['dune', 0.25, -0.4],
+          ['tuft', 0.75, -0.4], ['plant', 0.05, 2.1], ['dune', 0.95, 2.1], ['plant', 0.0, 3.6], ['rock', 1.0, 3.6], ['dune', 0.3, 4.1],
+          ['rock', 0.75, 4.1], ['tuft', 0.0, 4.6], ['glass', 0.5, 5.1], ['glass', 1.0, 5.1], ['rock', 0.0, 6.6], ['rock', 0.05, 7.1],
+          ['pipe', 0.15, 7.6], ['ruin', 0.85, 7.3], ['ruin', 0.3, 8.1], ['pipe', 0.75, 8.1], ['rock', 0.95, 7.8]] },
         end: { title: 'Chapter 1 cleared!', text: 'The wells fill again. Thanks for trying! The Wind Road is open.' },
         places: {
           p0: { row: 0, x: 0.5, kind: 'town', name: 'Ember Dome', town: 'ember' },

@@ -46,4 +46,21 @@
     s += '<rect y="230" width="390" height="100" fill="' + P.cream + '"/>' + line('M0 230 H390', 2.6);
     return K.wrap('0 0 390 330', s, 'aria-hidden="true" preserveAspectRatio="none"');
   };
+  // Route-map ground for the Wind Road (same helpers as art/places.js): the gate's sand, wind dunes, the green
+  // Wellspring oasis, caravan sand, the Kite cliffs, then the stone round the Moth Cave.
+  A.mapBg.windroad = function (W, H, y) {
+    return '<rect x="' + -W + '" width="' + 3 * W + '" height="' + H + '" fill="#ddd0b8"/>' +
+      A.mapBand(W, H, y(8.8), 14, '#ecd6b0', 1) + A.mapBand(W, H, y(6.6), 16, '#fbdc9c', 1) + A.mapBand(W, H, y(3.9), 14, '#fde7b6') +
+      A.mapBand(W, H, y(1.6), 16, '#fff0cf') +
+      '<ellipse cx="' + W / 2 + '" cy="' + (y(3) - 4) + '" rx="' + W * 0.36 + '" ry="30" fill="#d8f3d2" stroke="#9ad56b" stroke-width="2" stroke-dasharray="6 5"/>' +
+      line('M10 ' + y(0.9) + ' q30 -8 60 0 t60 0 M230 ' + y(2.2) + ' q30 -8 60 0 t60 0 M20 ' + y(5.4) + ' q30 -8 60 0 M250 ' + y(6.2) + ' q30 -8 60 0', 2, '#ffffff');
+  };
+  A.mapDeco.palm = function () {
+    return K.tube('M0 12 Q-2 0 2 -8', '#c68660', 4) + sh('M2 -8 Q-10 -14 -16 -6 Q-8 -10 2 -8 Q10 -16 16 -8 Q8 -10 2 -8 Q2 -18 -4 -18 Q4 -14 2 -8z', '#7cbf59', { ex: 1, w: 1.8 });
+  };
+  A.mapDeco.kite = function () { return line('M-8 12 L4 -4', 1.6) + sh('M4 -14 L12 -4 L4 6 L-4 -4z', P.pink, { ex: 2, w: 2 }) + line('M4 -14 V6 M-4 -4 H12', 1.2); };
+  A.mapDeco.wheel = function () { return circ(0, 0, 11, P.cream, { ex: 2, w: 2 }) + circ(0, 0, 3, N, { ex: 0 }) + line('M0 -11 V11 M-11 0 H11 M-8 -8 L8 8 M8 -8 L-8 8', 1.2); };
+  A.mapDeco.cliff = function () { return sh('M-16 10 L-12 -6 L-4 -12 L6 -10 L14 -2 L16 10z', '#d9b98a', { ex: 3, w: 2, tex: 'h', band: [6, -14, 12, 26] }) + line('M-8 -4 l4 8 M4 -6 l-2 10', 1.4); };
+  A.mapDeco.streak = function () { return line('M-14 -3 q7 -5 14 0 t14 0 M-8 5 q6 -4 12 0', 2.2, '#ffffff') + line('M-14 -3 q7 -5 14 0 t14 0', 0.8, '#e2c58c'); };
+  A.mapDeco.crystal = function () { return sh('M-8 10 l2 -14 l5 -4 l3 18z', '#4fe3ec', { ex: 2, w: 1.8 }) + sh('M2 10 l3 -10 l5 4 l-1 6z', '#b8f2f6', { ex: 2, w: 1.8 }); };
 })(typeof window !== 'undefined' ? window : globalThis);
