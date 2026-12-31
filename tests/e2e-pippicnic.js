@@ -137,6 +137,14 @@ function check(ok, msg) {
       await page.reload(); await page.waitForSelector('#tray .gt');
       const r = await st(page);
       check(r.lv === 3 && r.moves.join() === LEVELS[2].line.slice(0, 3).join(), 'reload keeps the level and its taps');
+      // 1x / 2x ant speed: the button toggles, saves with the game and survives a reload
+      check((await page.locator('#speed').textContent()).trim() === '1\u00d7', 'speed: a fresh game starts at 1x');
+      await page.click('#speed');
+      check((await saved(page)).speed === 2, 'speed: 2x is saved with the game');
+      await page.reload(); await page.waitForSelector('#tray .gt');
+      check((await page.locator('#speed').textContent()).trim() === '2\u00d7' && await page.evaluate(() => PicnicUI.speed()) === 2,
+        'speed: 2x is still on after a reload');
+      await page.evaluate(() => PicnicUI.setSpeed(1));
       await context.close();
     }
 

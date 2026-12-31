@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var Art = root.PicnicArt || (typeof require === 'function' ? require('./art.js') : null);
-  var SPEED = 7.5, GAP = 0.1, BITE = 0.22;
+  var SPEED = 12, GAP = 0.14, BITE = 0.32;
 
   // The walk from the hill to block i over the rim and empty cells: { pts: [{x, y}], cells: [board index], d: [px] }.
   function pathTo(v, cells, i) {
@@ -103,16 +103,16 @@
   function Ants(v, cells, log, pal) {
     this.v = v; this.t = 0; this.pal = pal; this.list = []; this.gone = {}; this.started = {};
     this.board = cells.slice(); this.walk = new Walk(v, this.board); this.goneAt = {}; this.end = 0; this.rate = 1; this.done = true; this.at = {};
-    this.sp = Math.max(SPEED * v.cell, (v.w + v.h) * v.cell * 0.8);
+    this.sp = SPEED * v.cell;      // steady 12 cells/s: a trip is a walk, not a board-wide dash
+    this.speed = 1;                // the player's 1x / 2x toggle (set by ui/play.js)
     this.add(log);
   }
   // A pick made while this run walks joins it: its ants start from now, path over the board the rules already
   // have (blocks earlier picks ate are open), and wait at any cell an earlier ant has not eaten yet.
   Ants.prototype.add = function (log) {
-    // big boards: ants walk at least the board's width and height in about a second, and a pick's ants leave the
-    // hill within about a second however many there are, so a tile's run takes 1-2 s at any size
+    // A tile's ants leave the hill over about 1.8 s, so a line of carriers reads as individual walks.
     var v = this.v, sp = this.sp, board = this.board, goneAt = this.goneAt, self = this, t0 = this.t + 0.15;
-    var gap = Math.min(GAP, 0.9 / Math.max(1, log.length));
+    var gap = Math.min(GAP, 1.8 / Math.max(1, log.length));
     log.forEach(function (e, n) {
       var r = self.walk.path(e.i); self.walk.open(e.i);
       var start = t0 + n * gap, openAt = start;
@@ -123,17 +123,20 @@
       self.at[e.i] = a;
       self.list.push(a);
     });
-    // a long walk (deep tunnels) speeds up so what is left never takes much over 2 s
-    var cap = 2.2;
-    this.rate = this.end - this.t > cap ? (this.end - this.t) / cap : 1;
     if (log.length) this.done = false;
+  };
+  // The board is already settled when a win/loss shows; hurry the last walk home into a short finish (seconds).
+  Ants.prototype.finish = function (sec) {
+    var left = this.end - this.t;
+    if (left > sec) this.rate = left / sec;
   };
   // Moves the clock. Returns { gone: [eats whose block just left], started: [slot ids that just began eating] }.
   Ants.prototype.step = function (dt) {
-    this.t += dt * this.rate;
-    var out = { gone: [], started: [] }, self = this;
+    this.t += dt * this.rate * this.speed;
+    var out = { gone: [], started: [], bite: [] }, self = this;
     this.list.forEach(function (a) {
       if (!self.started[a.e.id] && self.t >= a.openAt) { self.started[a.e.id] = true; out.started.push(a.e.id); }
+      if (!a.bite && self.t >= a.arrive) { a.bite = true; out.bite.push(a.e); }
       if (!a.out && self.t >= a.arrive + BITE) { a.out = true; self.gone[a.e.i] = true; out.gone.push(a.e); }
     });
     if (this.t >= this.end) this.done = true;
@@ -148,9 +151,9 @@
   Ants.prototype.where = function (a) { return a.pts[a.pts.length - 1]; };
   // A swarm: at most MAX ants on show (with more, every k-th ant stands for k), each a stamp of a pre-drawn
   // ant (two leg poses) instead of a dozen paths.
-  var MAX = 90;
+  var MAX = 40;
   Ants.prototype.draw = function (g) {
-    var self = this, v = this.v, r = Math.max(3, Math.min(9, v.cell * 0.42)), sp = this.sp, live = [];
+    var self = this, v = this.v, r = Math.max(5.5, Math.min(10, v.cell * 0.45)), sp = this.sp, live = [];
     this.list.forEach(function (a) { if (self.t >= a.start && self.t <= a.back) live.push(a); });
     var step = Math.ceil(live.length / MAX), k0 = g.getTransform ? g.getTransform() : null, spr = Art.antSprite(r, k0 ? k0.a : 1);
     for (var n = 0; n < live.length; n += step) {

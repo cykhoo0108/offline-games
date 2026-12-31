@@ -303,6 +303,55 @@ test('pippicnic: old saves: v2 and v1 clears move to their new places with 3 sta
   assert.deepEqual(s.moves, [3], 'taps on the current tray stay'); assert.equal(s.hints, 1);
 });
 
+test('pippicnic: ant speed 1x/2x is saved with the game and defaults to 1x', () => {
+  const store = (o) => { const m = Object.assign({}, o); return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, m }; };
+  let s = R.load(store({}), LEVELS);
+  assert.equal(s.speed, 1, 'fresh save: 1x');
+  s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY, speed: 2 }) }), LEVELS);
+  assert.equal(s.speed, 2, '2x is kept');
+  s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: {}, stars: {}, cur: 1, moves: [], hints: 0, tray: R.TRAY, speed: 3 }) }), LEVELS);
+  assert.equal(s.speed, 1, 'an unknown speed falls back to 1x');
+});
+
+test('pippicnic: ants walk a steady 12 cells/s with no board-size floor and no 2.2s squeeze', () => {
+  global.PicnicArt = require('../games/pippicnic/ui/art.js');
+  const F = require('../games/pippicnic/ui/fx.js');
+  for (const L of [LEVELS[0], LEVELS[8], LEVELS[23]]) {
+    const v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
+    const s = P.start(L), r = P.pick(s, L.line[0]);
+    assert.ok(r.ok, L.name + ' first tap');
+    const ants = new F.Ants(v, s.cells, r.log, L.pal);
+    assert.equal(ants.sp, 12 * v.cell, L.name + ': speed is 12 cells/s');
+    assert.equal(ants.rate, 1, L.name + ': no whole-run compression');
+    assert.ok(ants.list.length > 0);
+    for (const a of ants.list) {
+      const trip = a.back - a.start;
+      assert.ok(Math.abs(trip - (2 * a.L / ants.sp + 0.32)) < 1e-9, L.name + ': the trip is out, bite and home');
+      assert.ok(trip >= 0.4 && trip <= 7, L.name + ': a trip is watchable (' + trip.toFixed(2) + 's)');
+    }
+    assert.ok(ants.end <= 9, L.name + ': the first batch is not an endless march (' + ants.end.toFixed(2) + 's)');
+  }
+});
+
+test('pippicnic: 2x plays the same walk in half the time; a settled win/loss gets a short finish', () => {
+  global.PicnicArt = require('../games/pippicnic/ui/art.js');
+  const F = require('../games/pippicnic/ui/fx.js');
+  const L = LEVELS[0], v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
+  const s = P.start(L), r = P.pick(s, L.line[0]);
+  const one = new F.Ants(v, s.cells, r.log, L.pal), two = new F.Ants(v, s.cells, r.log, L.pal);
+  two.speed = 2;
+  const run = (a) => { let t = 0; while (!a.done && t < 30) { a.step(1 / 60); t += 1 / 60; } assert.ok(a.done); return t; };
+  const t1 = run(one), t2 = run(two);
+  assert.ok(Math.abs(t1 - 2 * t2) < 0.05, '1x ' + t1.toFixed(2) + 's, 2x ' + t2.toFixed(2) + 's');
+  const last = new F.Ants(v, s.cells, r.log, L.pal);
+  last.step(1);
+  last.finish(0.5);
+  const left = last.end - last.t;
+  assert.ok(left > 0.5, 'there is a walk left to hurry');
+  let t = 0; while (!last.done && t < 2) { last.step(1 / 60); t += 1 / 60; }
+  assert.ok(last.done && t <= 0.5 + 1 / 60, 'the short finish takes about 0.5s (' + t.toFixed(2) + 's)');
+});
+
 test('pippicnic: the page loads the files, sw.js caches them, code files under 40 KB, no inline script or style', () => {
   const html = fs.readFileSync(path.join(ROOT, 'games/pippicnic/index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
