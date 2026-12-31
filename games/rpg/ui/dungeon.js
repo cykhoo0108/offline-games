@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
-  var T = 40, trail = [], walking = false, queue = null;
+  var T = 40, trail = [], faces = [], walking = false, queue = null;
 
   function el() { return doc.querySelector('[data-scr="dungeon"]'); }
   function tileSet() { var G = RPG.dgDef(ui.D, ui.S); return (G.look && ui.art.tileSets && ui.art.tileSets[G.look]) || ui.art.tiles; }
@@ -47,6 +47,9 @@
     }
     return '';
   }
+  // A hero walking: the back going up, the front going down, a side view going left or right (art.walk[id](dir));
+  // a hero with no walk art shows the back view.
+  function walkArt(id, dir) { var W = ui.art.walk && ui.art.walk[id]; return W ? W(dir) : ui.art.hero[id](); }
   function view() {
     var D = ui.D, S = ui.S, R = RPG.dgRoom(D, S), W = R.tiles[0].length, H = R.tiles.length, s = '';
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) s += tileSvg(RPG.dgTile(D, S, x, y), x, y, R);
@@ -57,8 +60,9 @@
       s += '<g class="dg-foe" data-dgfoe="' + f.id + '">' + sprite(ui.art.foe[D.groups[f.group].foes[0]](), f.x, f.y, T * 0.95) + '</g>';
     });
     var g = S.dg, back = trail.filter(function (p) { return p[0] !== g.x || p[1] !== g.y; }).slice(-1);
-    back.forEach(function (p) { s += sprite(ui.art.hero[S.party[1] || S.party[0]](), p[0], p[1], T * 0.8); });
-    s += '<g id="dg-me">' + sprite(ui.art.hero[S.party[0]](), g.x, g.y, T * 0.85) + '</g>';
+    var dir = g.face || 'down', fdir = faces.length > 1 ? faces[faces.length - 2] : dir;
+    back.forEach(function (p) { s += sprite(walkArt(S.party[1] || S.party[0], fdir), p[0], p[1], T * 0.8); });
+    s += '<g id="dg-me" data-face="' + dir + '">' + sprite(walkArt(S.party[0], dir), g.x, g.y, T * 0.85) + '</g>';
     return '<svg viewBox="0 0 ' + W * T + ' ' + H * T + '" class="dg-svg" id="dg-svg" role="img" aria-label="' + ui.esc(R.name) + ' map. Tap a tile to walk.">' + root.RPGArt.defs() + s + '</svg>';
   }
   function hint() {
@@ -97,15 +101,16 @@
     if (ui.$('dg-jobs')) ui.$('dg-jobs').onclick = function () { ui.show('place', { kind: 'jobs', back: 'dungeon' }); };
     if (ui.$('dg-leave')) ui.$('dg-leave').onclick = leave;
   }
-  function leave() { if (ui.talking()) ui.talkEnd(); RPG.dgLeave(ui.D, ui.S); trail = []; ui.save(); ui.show('route'); }
+  function leave() { if (ui.talking()) ui.talkEnd(); RPG.dgLeave(ui.D, ui.S); trail = []; faces = []; ui.save(); ui.show('route'); }
   // One step; returns true when walking may go on.
   function step(dir) {
     if (ui.talking()) { ui.talkEnd(); }
     var D = ui.D, S = ui.S, from = [S.dg.x, S.dg.y], r = RPG.dgStep(D, S, dir);
     if (!r.moved) { render(); return false; }
     trail.push(from); if (trail.length > 3) trail.shift();
+    faces.push(dir); if (faces.length > 3) faces.shift();
     if (r.exit) { leave(); return false; }
-    if (r.door) { trail = []; S.safe = { dg: RPG.copy(S.dg) }; ui.save(); ui.toast(RPG.dgRoom(D, S).name + ' · saved'); render(); return false; }
+    if (r.door) { trail = []; faces = []; S.safe = { dg: RPG.copy(S.dg) }; ui.save(); ui.toast(RPG.dgRoom(D, S).name + ' · saved'); render(); return false; }
     if (r.fight) { ui.save(); ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, RPG.dgDef(ui.D, ui.S).bg); return false; }
     ui.save(); render();
     return true;

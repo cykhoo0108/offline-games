@@ -44,6 +44,38 @@
     return circ(26, 30, 4, skin, { ex: 0 }) + circ(64, 30, 4, skin, { ex: 0 }) +
       sh('M45 8 C60 8 64 20 63 32 C62 42 55 46 45 46 C35 46 28 42 27 32 C26 20 30 8 45 8z', hair, { tex: 'h', band: [54, 0, 14, 50] });
   }
+  // ---- the same people seen from the front and from the side (facing right), same viewBox, for walking ----
+  function frontBody(coat, skin, tex) {
+    return tube('M22 60 L14 92', coat, 9) + tube('M68 60 L76 92', coat, 9) +
+      circ(13, 96, 5, skin) + circ(77, 96, 5, skin) +
+      sh('M38 38 h14 v12 h-14z', skin, { ex: 0 }) +
+      sh(TORSO, coat, { tex: tex || 'h', band: tex ? null : [56, 40, 20, 90] }) + line('M38 50 L45 60 L52 50', 1.6) + line('M45 60 L45 118', 1.4);
+  }
+  // hair: the colour of a short top cap, or null when the hero draws their own hair over it. mood: smile | flat
+  function frontHead(hair, skin, mood) {
+    return circ(26, 30, 4, skin, { ex: 0 }) + circ(64, 30, 4, skin, { ex: 0 }) +
+      sh('M45 8 C60 8 64 20 63 32 C62 42 55 46 45 46 C35 46 28 42 27 32 C26 20 30 8 45 8z', skin, { tex: 'h', band: [58, 0, 10, 50] }) +
+      (hair ? sh('M27 28 C26 12 34 7 45 7 C56 7 64 12 63 28 C58 20 52 18 45 18 C38 18 32 20 27 28z', hair, { ex: 0, w: 2.2 }) : '') +
+      '<ellipse cx="38" cy="30" rx="2.4" ry="3.2" fill="' + N + '"/><ellipse cx="52" cy="30" rx="2.4" ry="3.2" fill="' + N + '"/>' +
+      (mood === 'flat' ? line('M41 39 h8', 2.2) : line('M40 38 q5 4 10 0', 2.2));
+  }
+  var STORSO = 'M32 60 Q31 50 40 48 L52 48 Q61 50 60 60 L58 120 L33 120 Z';
+  function sideBody(coat, skin, tex) {
+    return tube('M38 58 L32 90', coat, 8) + circ(31, 94, 4.5, skin) +
+      sh('M40 38 h12 v12 h-12z', skin, { ex: 0 }) +
+      sh(STORSO, coat, { tex: tex || 'h', band: tex ? null : [50, 40, 14, 90] }) +
+      tube('M50 58 L60 90', coat, 8) + circ(61, 94, 4.5, skin);
+  }
+  function sideHead(hair, skin) {
+    return sh('M46 8 C60 8 65 20 64 30 L68 34 L64 36 C62 42 56 46 46 46 C36 46 29 40 29 30 C29 18 34 8 46 8z', skin, { tex: 'h', band: [60, 0, 10, 50] }) +
+      (hair ? sh('M29 34 C26 16 34 7 47 7 C58 7 64 13 64 20 C56 18 50 19 46 24 C43 30 38 35 29 34z', hair, { ex: 0, w: 2.2 }) : '') +
+      circ(37, 31, 3.6, skin, { ex: 0, w: 2 }) +
+      '<ellipse cx="56" cy="28" rx="2.2" ry="3" fill="' + N + '"/>' + line('M56 39 q4 1 7 -1', 2);
+  }
+  // A side view facing right, turned to face left (a mirror about the middle of the viewBox -4 -6 98 130).
+  // shortcut: the mirror also turns the navy extrusion down-left; at walk size (about 34 px) it is 1 px.
+  function faceLeft(body) { return '<g transform="translate(90 0) scale(-1 1)">' + body + '</g>'; }
+
   // ---- a 3/4 face for story scenes (viewBox 0 0 96 120). mood: flat | smile | sad | open ----
   function face(skin, mood, coat) {
     var mouth = mood === 'smile' ? line('M45 58 q6 5 12 0', 2.2) : mood === 'sad' ? line('M45 62 q6 -4 12 0', 2.2) :
@@ -60,7 +92,7 @@
   function uri(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
 
   var A = { N: N, P: P, SW: SW, defs: defs, sh: sh, circ: circ, rect: rect, tube: tube, line: line, wrap: wrap,
-    backBody: backBody, backHead: backHead, face: face, badge: badge, uri: uri };
+    backBody: backBody, backHead: backHead, frontBody: frontBody, frontHead: frontHead, sideBody: sideBody, sideHead: sideHead, faceLeft: faceLeft, face: face, badge: badge, uri: uri };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.RPGArt = A;
 })(typeof window !== 'undefined' ? window : globalThis);
