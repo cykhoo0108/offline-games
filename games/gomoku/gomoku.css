@@ -200,3 +200,7 @@
   .setup .tgl { margin-top: 4px; }
   .setup .tgl + .tgl { margin-top: 0; }
 }
+
+/* Zoom (review GO-1, js/grid-zoom.js): zoomed, the board is --gz-w wide (46 px points) and pans inside its place. */
+.gz-view.gz-on > .board { width: var(--gz-w); --cell: calc(var(--gz-w) / 15); }
+.gm .status .gz-btn { flex: none; }

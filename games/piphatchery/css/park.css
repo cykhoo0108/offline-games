@@ -46,3 +46,12 @@
 .pexit.circled { background: var(--sun); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c77d12; }
 .pexit.tour { background: #ffe58a; }
 .map .grid .cell.bld.k-gate > svg { left: 50%; transform: translateX(-30%); }
+
+/* Zoom (review HATCH-1, js/grid-zoom.js, ui/park.js): zoomed, squares are 46 px (--cell on .pk-map) and the exits
+   44 px each way; the map pans inside its place. */
+.pk-zoomed .map { --m: 46px; margin: 0; }
+.pk-zoomed .pexit { width: calc(var(--cell) * .96); left: calc(var(--m) + var(--x) * var(--cell) + var(--cell) * .02); }
+.pk-zoomed .pexit.sW, .pk-zoomed .pexit.sE { width: calc(var(--m) - 2px); height: calc(var(--cell) * .96); top: calc(var(--m) + var(--y) * var(--cell) + var(--cell) * .02); }
+.pk-zoomed .pexit.sW { left: 0; }
+.pk-zoomed .pexit.sE { left: calc(var(--m) + 10 * var(--cell) + 2px); }
+.ph-h .gz-btn { margin-left: auto; align-self: center; }

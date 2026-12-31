@@ -69,3 +69,10 @@
   .pa-body .ctrl .btn { min-height: 52px; }
   .pa .alert .card { width: 86px; }
 }
+
+/* Zoom (review ATLAS-2, js/grid-zoom.js): the button sits left of the hint; zoomed, the map is --gz-w wide (46 px
+   squares) and a finger drag pans it (a tap places, ui/play.js). */
+.pa .hintrow { display: flex; align-items: center; gap: 8px; }
+.pa .hintrow .hint { flex: 1; }
+.pa .hintrow .gz-btn { flex: none; margin: 4px 0; }
+.gz-view.gz-on > #mapbox { width: var(--gz-w); touch-action: pan-x pan-y; }
