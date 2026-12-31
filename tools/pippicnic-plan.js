@@ -1,45 +1,40 @@
-// Pip Picnic level plan (v3.1, small tray): 4 Worlds of 6, the picture, grid size and shape, slots, tray parts and
-// the casual-bot band. Dev-only, read by tools/pippicnic-levels.js. parts: rock, mys (mystery covers), ice, lock
-// (lock + key pairs), pair (linked pairs), extra (extra slots).
-// Tray size rule (owner, v1.290.0): the tray is 5x5. Only a walled level (rocks + holes at least 30% of the grid)
-// is bigger, with 2-3 slots (corridors leave few choices, so fewer slots keep it a test): 6 wide (so a tile stays 44 px or more at 320 wide) and 8-10 rows. A 5x5 tray keeps walls under 30%
-// (at most 7 of 25). tools/pippicnic-levels.js builds to this rule and tests/logic-pippicnic.test.js checks it.
+// Pip Picnic level plan (v4, column queue): 4 Worlds of 6, the picture, slots, tile count, tray parts and the
+// casual-bot band. Dev-only, read by tools/pippicnic-levels.js. parts: ice (frozen fronts), lock (lock + key pairs),
+// pair (linked pairs, one double card), extra (extra slots). Mystery and rocks are gone with the grid tray.
+// Columns = clamp(slots + 1, 3, 5): one more visible front than the player has slots. The generator deals each
+// level's winning order round-robin into that many columns, so every level is winnable by construction; the tests
+// also run the solver on all 24.
 'use strict';
-const WALL = 0.3;
-const L = (id, world, pic, name, grid, shape, slots, parts, band, tip, more) => Object.assign({ id, world, pic, name, grid, shape, slots, parts, band, tip }, more || {});
+const L = (id, world, pic, name, slots, tiles, parts, band, tip, more) => Object.assign({ id, world, pic, name, slots, tiles, parts, band, tip }, more || {});
+const columns = (slots) => Math.max(3, Math.min(5, slots + 1));
 module.exports = [
-  // World 1 Meadow: the old pictures, the grid tray alone
-  L(1, 1, 'icecream', 'Ice cream', [5, 5], 'full', 3, {}, [0.97, 1], 'Tap a tile in the top row. It takes a free slot and its ants eat its colour.'),
-  L(2, 1, 'toadstool', 'Toadstool', [5, 5], 'notch', 3, {}, [0.97, 1], 'Taking a tile opens the one under it. Dim tiles are closed for now.'),
-  L(3, 1, 'cherries', 'Cherries', [5, 5], 'gaps', 3, {}, [0.97, 1], 'A tile whose blocks are walled in waits in its slot, then eats once a way opens.'),
-  L(4, 1, 'melon', 'Melon', [5, 5], 'arch', 3, {}, [0.72, 0.94], 'Layers: rind, pith, flesh, seeds. Dig down for the colour you need next.', { dig0: 0.2 }),
-  L(5, 1, 'bigtoadstool', 'Big toadstool', [5, 5], 'notch', 3, {}, [0.58, 0.8], 'Top-row tiles tempt you. A tile that waits holds its slot.', { dig0: 0.3 }),
-  L(6, 1, 'basket', 'Basket', [5, 5], 'full', 4, {}, [0.45, 0.65], 'Ink walls everything in. Ink goes first.', { dig0: 0.3 }),
-  // World 2 Beach: rock, mystery, ice
-  L(7, 2, 'cupcake', 'Cupcake', [5, 5], 'notch', 3, {}, [0.82, 0.98], 'Look down the grid before you tap.'),
-  L(8, 2, 'lemonade', 'Lemonade', [5, 5], 'full', 3, { rock: 3 }, [0.75, 0.94], 'Rocks never move. Dig around them.'),
-  L(9, 2, 'strawberry', 'Strawberry', [6, 8], 'full', 2, { rock: 15 }, [0.65, 0.86], 'Rocks wall paths in the tray. Plan which tile opens next.', { dig0: 0.2 }),
-  L(10, 2, 'sandwich', 'Sandwich', [5, 5], 'full', 3, { rock: 2, mys: 5 }, [0.58, 0.8], 'A ? tile shows its colour once it opens.', { dig0: 0.2 }),
-  L(11, 2, 'hotdog', 'Hot dog', [6, 8], 'waist', 2, { rock: 10, mys: 6 }, [0.5, 0.72], 'Mystery and rocks. Keep a slot free for a surprise.', { dig0: 0.3 }),
-  L(12, 2, 'kite', 'Kite', [5, 5], 'full', 3, { rock: 2, ice: 3 }, [0.42, 0.62], 'Ice thaws once 2 tiles next to it are taken.', { dig0: 0.3 }),
+  // World 1 Meadow: the queue on its own, learning to read the fronts
+  L(1, 1, 'icecream', 'Ice cream', 3, 22, {}, [0.97, 1], 'Tap a front tile: it takes a free slot and its ants eat its colour. The next tile slides up.'),
+  L(2, 1, 'toadstool', 'Toadstool', 3, 24, {}, [0.94, 1], 'Each column shows only its front tile. The rest wait face-down.'),
+  L(3, 1, 'cherries', 'Cherries', 3, 24, {}, [0.92, 1], 'A tile whose blocks are walled in waits in its slot, then eats once a way opens.'),
+  L(4, 1, 'melon', 'Melon', 3, 26, {}, [0.85, 0.98], 'Layers: rind, pith, flesh, seeds. Dig down for the colour you need next.'),
+  L(5, 1, 'bigtoadstool', 'Big toadstool', 3, 28, {}, [0.78, 0.9], 'A tempting front tile that waits holds its slot. Think before you tap.'),
+  L(6, 1, 'basket', 'Basket', 3, 30, {}, [0.68, 0.8], 'Ink walls everything in. Ink goes first.'),
+  // World 2 Beach: ice, and fewer columns on the rocky pictures
+  L(7, 2, 'cupcake', 'Cupcake', 3, 24, {}, [0.68, 0.74], 'Look at every front before you tap.'),
+  L(8, 2, 'lemonade', 'Lemonade', 3, 26, { ice: 2 }, [0.62, 0.76], 'Ice melts once 2 tiles have been taken from the tray.'),
+  L(9, 2, 'strawberry', 'Strawberry', 2, 30, { ice: 2 }, [0.58, 0.74], 'Three columns: every front counts. Ice melts after two picks.'),
+  L(10, 2, 'sandwich', 'Sandwich', 3, 28, { ice: 3 }, [0.55, 0.75], 'Frozen fronts melt after two tiles have been taken. Keep a slot free.'),
+  L(11, 2, 'hotdog', 'Hot dog', 2, 32, { ice: 2 }, [0.58, 0.72], 'Three columns and ice. A waiting tile holds one of only two slots.'),
+  L(12, 2, 'kite', 'Kite', 3, 30, { ice: 3 }, [0.5, 0.68], 'Frozen fronts melt after two tiles have been taken.'),
   // World 3 Forest: lock + key, linked pairs
-  L(13, 3, 'donut', 'Donut', [5, 5], 'heart', 4, {}, [0.75, 0.94], 'The jam sits in the hole. Open the dough first.'),
-  L(14, 3, 'pear', 'Pear', [5, 5], 'full', 2, { lock: 1, rock: 1 }, [0.68, 0.88], 'A lock opens once the tile with its key has left the tray.', { dig0: 0.2 }),
-  L(15, 3, 'apple', 'Apple', [5, 5], 'full', 3, { lock: 2, ice: 2 }, [0.6, 0.8], 'Two locks, two keys. Match the shapes.', { dig0: 0.2 }),
-  L(16, 3, 'ladybug', 'Ladybug', [5, 5], 'full', 2, { pair: 2, rock: 1 }, [0.55, 0.76], 'Linked tiles go together: one tap, two slots.', { dig0: 0.2 }),
-  L(17, 3, 'pretzel', 'Pretzel', [5, 5], 'full', 3, { pair: 2, mys: 5 }, [0.48, 0.68], 'Keep 2 slots free when you want a linked pair.', { dig0: 0.3 }),
-  L(18, 3, 'bee', 'Bumble bee', [6, 9], 'gaps', 2, { lock: 1, pair: 2, rock: 13 }, [0.42, 0.6], 'Locks, chains and rocks. Find the key first.', { dig0: 0.3 }),
+  L(13, 3, 'donut', 'Donut', 4, 26, {}, [0.45, 0.62], 'Five columns and four slots. The jam sits in the hole.'),
+  L(14, 3, 'pear', 'Pear', 2, 28, { lock: 1 }, [0.46, 0.62], 'A lock opens once the tile with its key shape has left its column.'),
+  L(15, 3, 'apple', 'Apple', 3, 30, { lock: 2, ice: 1 }, [0.42, 0.5], 'Two locks, two keys. Match the shapes.'),
+  L(16, 3, 'ladybug', 'Ladybug', 2, 32, { pair: 2 }, [0.36, 0.52], 'A linked pair is one card: one tap, two slots.'),
+  L(17, 3, 'pretzel', 'Pretzel', 2, 36, { pair: 2, ice: 2 }, [0.36, 0.52], 'Keep 2 slots free when you want a linked pair.'),
+  L(18, 3, 'bee', 'Bumble bee', 2, 36, { lock: 1, pair: 2, ice: 1 }, [0.33, 0.49], 'Locks, chains and ice. Find the key first.'),
   // World 4 Night picnic: extra slot, then mixes
-  L(19, 4, 'teapot', 'Teapot', [5, 5], 'full', 2, { extra: 1, rock: 1 }, [0.75, 0.92], 'The blanket tile is a spare slot. Tap it when it opens.', { dig0: 0.2 }),
-  L(20, 4, 'pieslice', 'Pie slice', [5, 5], 'full', 3, { extra: 1, ice: 3 }, [0.62, 0.82], 'Reach the blanket early. A fourth slot makes room.', { dig0: 0.2 }),
-  L(21, 4, 'cheese', 'Cheese', [6, 8], 'arch', 3, { pair: 2, rock: 11 }, [0.55, 0.74], 'Chains and rocks. Count your free slots.', { dig0: 0.3 }),
-  L(22, 4, 'lollipop', 'Lollipop', [5, 5], 'full', 3, { extra: 1, mys: 5, lock: 1 }, [0.48, 0.66], 'A lock, a key and hidden tiles. The blanket helps.', { dig0: 0.3 }),
-  L(23, 4, 'cookie', 'Cookie', [5, 5], 'full', 3, { pair: 2, lock: 1, ice: 2 }, [0.42, 0.6], 'Ice, a lock and chains. Think two taps ahead.', { dig0: 0.3 }),
-  L(24, 4, 'honeyjar', 'Honey jar', [6, 10], 'gaps', 3, { extra: 2, pair: 2, lock: 1, rock: 16 }, [0.38, 0.56], 'The last picnic. Every part at once.', { dig0: 0.3 })
+  L(19, 4, 'teapot', 'Teapot', 2, 35, { ice: 1 }, [0.46, 0.55], 'Night picnic. Ice, two slots and a long queue: pick the fronts with care.'),
+  L(20, 4, 'pieslice', 'Pie slice', 2, 35, { extra: 1, ice: 2 }, [0.4, 0.56], 'Reach the blanket early. A fourth slot makes room.'),
+  L(21, 4, 'cheese', 'Cheese', 3, 34, { pair: 2, ice: 2 }, [0.36, 0.52], 'Chains and ice. Count your free slots.'),
+  L(22, 4, 'lollipop', 'Lollipop', 3, 45, { extra: 1, lock: 1, ice: 2 }, [0.28, 0.34], 'A lock, a key and ice. The blanket helps.'),
+  L(23, 4, 'cookie', 'Cookie', 3, 36, { pair: 2, lock: 1, ice: 2 }, [0.28, 0.48], 'Ice, a lock and chains. Think two taps ahead.'),
+  L(24, 4, 'honeyjar', 'Honey jar', 2, 45, { extra: 1, pair: 2, lock: 1, ice: 1 }, [0.25, 0.4], 'The last picnic. Every part at once.')
 ];
-module.exports.WALL = WALL;
-// Walls of a built grid (cell values: 0 a cell, -1 no cell, -2 rock) and whether its size keeps the rule.
-module.exports.sizeOk = function (w, h, walls) {
-  const big = walls >= WALL * w * h;
-  return big ? w === 6 && h >= 8 && h <= 10 : w === 5 && h === 5;
-};
+module.exports.columns = columns;
