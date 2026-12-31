@@ -330,7 +330,7 @@
     "./games/pippicnic/logic/picnic.js": ["ec8a68d445efb043",14697,"pippicnic",5202],
     "./games/pippicnic/logic/progress.js": ["753c249d18f82a0a",4965,"pippicnic",2008],
     "./games/pippicnic/ui/art.js": ["3c6a186d11c5751d",12221,"pippicnic",4217],
-    "./games/pippicnic/ui/fx.js": ["ca2a830e84dd7899",10892,"pippicnic",3986],
+    "./games/pippicnic/ui/fx.js": ["832d93d63a660426",11056,"pippicnic",4068],
     "./games/pippicnic/ui/tray.js": ["12d2a9aa1b51ccf4",6883,"pippicnic",2720],
     "./games/pippicnic/ui/play.js": ["687719c27fee7a4f",17024,"pippicnic",6144],
     "./games/pippicnic/ui/zoom.js": ["a6e11ab72a8b764b",4178,"pippicnic",1678],

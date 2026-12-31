@@ -326,11 +326,33 @@ test('pippicnic: ants walk a steady 12 cells/s with no board-size floor and no 2
     assert.ok(ants.list.length > 0);
     for (const a of ants.list) {
       const trip = a.back - a.start;
-      assert.ok(Math.abs(trip - (2 * a.L / ants.sp + 0.32)) < 1e-9, L.name + ': the trip is out, bite and home');
+      assert.ok(Math.abs(trip - (2 * a.L / a.sp + 0.32)) < 1e-9, L.name + ': the trip is out, bite and home');
       assert.ok(trip >= 0.4 && trip <= 7, L.name + ': a trip is watchable (' + trip.toFixed(2) + 's)');
     }
     assert.ok(ants.end <= 9, L.name + ': the first batch is not an endless march (' + ants.end.toFixed(2) + 's)');
   }
+});
+
+test('pippicnic: far trips are capped at about 6 s at 1x on the honey jar (L24)', () => {
+  global.PicnicArt = require('../games/pippicnic/ui/art.js');
+  const F = require('../games/pippicnic/ui/fx.js');
+  const L = LEVELS[23], v = PicnicArt.layout(360, 400, L.rows[0].length, L.rows.length);
+  let s = P.start(L), ants = null, seen = 0, capped = 0;
+  for (const k of L.line) {
+    const r = P.pick(s, k);
+    assert.ok(r.ok, 'L24 tap ' + k);
+    if (!ants) ants = new F.Ants(v, s.cells, r.log, L.pal); else ants.add(r.log);
+    for (const a of ants.list.slice(seen)) {
+      const trip = a.back - a.start;
+      assert.ok(trip <= 6.0001, 'L24: 1x trip ' + trip.toFixed(2) + 's stays within 6 s');
+      if (a.sp > ants.sp) capped++;
+    }
+    seen = ants.list.length;
+    s = r.state;
+  }
+  assert.ok(P.won(s), 'L24 won');
+  assert.ok(capped > 0, 'some far trip needed the cap (' + capped + ')');
+  assert.ok(ants.list.some((a) => a.sp === ants.sp), 'near trips keep the steady 12 cells/s');
 });
 
 test('pippicnic: 2x plays the same walk in half the time; a settled win/loss gets a short finish', () => {

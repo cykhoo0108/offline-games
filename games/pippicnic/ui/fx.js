@@ -115,9 +115,11 @@
     var gap = Math.min(GAP, 1.8 / Math.max(1, log.length));
     log.forEach(function (e, n) {
       var r = self.walk.path(e.i); self.walk.open(e.i);
+      // Far blocks may need a little more than 12 cells/s, so a 1x trip stays within 6 s; near trips keep 12.
+      var aSp = Math.max(sp, 2 * r.L / (6 - BITE));
       var start = t0 + n * gap, openAt = start;
-      r.cells.forEach(function (c, j) { if (goneAt[c] != null) { start = Math.max(start, goneAt[c] - r.d[j] / sp + 0.02); openAt = Math.max(openAt, goneAt[c]); } });
-      var go = r.L / sp, a = { e: e, pts: r.pts, L: r.L, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: self.list.length };
+      r.cells.forEach(function (c, j) { if (goneAt[c] != null) { start = Math.max(start, goneAt[c] - r.d[j] / aSp + 0.02); openAt = Math.max(openAt, goneAt[c]); } });
+      var go = r.L / aSp, a = { e: e, pts: r.pts, L: r.L, sp: aSp, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: self.list.length };
       goneAt[e.i] = a.arrive + BITE;
       self.end = Math.max(self.end, a.back);
       self.at[e.i] = a;
@@ -153,14 +155,14 @@
   // ant (two leg poses) instead of a dozen paths.
   var MAX = 40;
   Ants.prototype.draw = function (g) {
-    var self = this, v = this.v, r = Math.max(5.5, Math.min(10, v.cell * 0.45)), sp = this.sp, live = [];
+    var self = this, v = this.v, r = Math.max(5.5, Math.min(10, v.cell * 0.45)), live = [];
     this.list.forEach(function (a) { if (self.t >= a.start && self.t <= a.back) live.push(a); });
     var step = Math.ceil(live.length / MAX), k0 = g.getTransform ? g.getTransform() : null, spr = Art.antSprite(r, k0 ? k0.a : 1);
     for (var n = 0; n < live.length; n += step) {
       var a = live[n], p, carry = null;
-      if (self.t < a.arrive) p = at(a.pts, (self.t - a.start) * sp);
+      if (self.t < a.arrive) p = at(a.pts, (self.t - a.start) * a.sp);
       else if (self.t < a.arrive + BITE) { p = at(a.pts, a.L); p.ang += Math.sin(self.t * 30) * 0.2; }
-      else { if (!a.rev) a.rev = a.pts.slice().reverse(); p = at(a.rev, (self.t - a.arrive - BITE) * sp); carry = self.pal[a.e.c][0]; }
+      else { if (!a.rev) a.rev = a.pts.slice().reverse(); p = at(a.rev, (self.t - a.arrive - BITE) * a.sp); carry = self.pal[a.e.c][0]; }
       g.globalAlpha = Math.max(0, Math.min(1, (a.back - self.t) * 4, (self.t - a.start) * 6));
       if (spr && k0) Art.stamp(g, spr, k0, p.x, p.y, p.ang, Math.floor(self.t * 7 + a.seed) & 1, carry, r);
       else Art.ant(g, p.x, p.y, p.ang, r, self.t * 22 + a.seed, carry);
