@@ -1,8 +1,8 @@
-// Pip Picnic logic tests (v3): the grid tray (only open tiles: the top row, or next to an empty cell linked to the
-// top), the tray parts (rock, mystery, ice, lock + key, linked pair, extra slot), the buried-tile trap, the v2 rules
-// that stay (waiting tiles start the moment a way opens, slots jam, exact counts, the fast settle), the fixed
-// palette (no two colours of a level closer than CIEDE2000 20), Worlds / stars / old saves, and every level:
-// its win line wins, Hint from the start wins, the casual-bot win % sits in its band.
+// Pip Picnic logic tests (v4): the column queue (only each column's front card is takeable, the cards behind are
+// face-down), the tray parts (ice, lock + key, linked pair, extra slot), the buried-tile trap, the v2/v3 rules that
+// stay (waiting tiles start the moment a way opens, slots jam, exact counts, the fast settle), the fixed palette
+// (no two colours of a level closer than CIEDE2000 20), Worlds / stars / old saves, and every level: 3-5 columns, its
+// win line wins, the solver proves a win, Hint from the start wins, the casual-bot win % sits in its band.
 // Run: node --test tests/logic-pippicnic.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,11 +17,11 @@ const C = require('../tools/pippicnic-colors.js');
 const PLAN = require('../tools/pippicnic-plan.js');
 
 const RING = ['rrrr', 'rwwr', 'rrrr'];
-// a tray: rows of cells, joined
-const tray = (w, ...rows) => ({ w, cells: rows.join(' ') });
+// a queue: one space-separated token list per column, front first (an empty string is an empty column)
+const tray = (...cols) => ({ cols });
 
 test('pippicnic: the owner\'s example: White waits behind Red, then eats once Red opens a way', () => {
-  const L = { rows: RING, slots: 2, tray: tray(2, 'w2 r10') };
+  const L = { rows: RING, slots: 2, tray: tray('w2', 'r10') };
   assert.deepEqual(P.check(L), []);
   let s = P.start(L);
   let r = P.pick(s, 0);
@@ -38,7 +38,7 @@ test('pippicnic: the owner\'s example: White waits behind Red, then eats once Re
 });
 
 test('pippicnic: one slot: White first jams (lost), Red first wins; solve and hint find it', () => {
-  const L = { rows: RING, slots: 1, tray: tray(2, 'w2 r10') };
+  const L = { rows: RING, slots: 1, tray: tray('w2', 'r10') };
   const a = P.pick(P.start(L), 0).state;
   assert.ok(P.lost(a)); assert.deepEqual(P.canPick(a), []);
   assert.equal(P.pick(a, 1).why, 'full', 'no free slot');
@@ -51,7 +51,7 @@ test('pippicnic: one slot: White first jams (lost), Red first wins; solve and hi
 });
 
 test('pippicnic: a tile eats exactly its number, nearest the hill first, then leaves', () => {
-  const L = { rows: RING, slots: 1, tray: tray(1, 'r4', 'r6', 'w2') };
+  const L = { rows: RING, slots: 1, tray: tray('r4', 'r6', 'w2') };
   let r = P.pick(P.start(L), 0);
   assert.equal(r.log.length, 4); assert.equal(r.state.left, 8); assert.equal(r.state.slots.length, 0);
   assert.ok(r.log[0].i >= 8, 'bottom row first: the hill sits under the bottom middle');
@@ -61,136 +61,107 @@ test('pippicnic: a tile eats exactly its number, nearest the hill first, then le
 });
 
 test('pippicnic: a tile with more ants than open blocks eats some and waits holding its slot', () => {
-  const L = { rows: ['wrrr', 'rwrr', 'rrrr'], slots: 2, tray: tray(2, 'w2 r10') };
+  const L = { rows: ['wrrr', 'rwrr', 'rrrr'], slots: 2, tray: tray('w2', 'r10') };
   let s = P.pick(P.start(L), 0).state;
   assert.equal(s.left, 11); assert.equal(s.slots[0].n, 1, 'ate 1, waits for 1');
+  assert.equal(s.slots[0].total, 2, 'the slot remembers the whole tile for its progress mark');
   s = P.pick(s, 1).state;
   assert.ok(P.won(s));
 });
 
-test('pippicnic: grid tray: only open tiles: the top row, or next to an empty cell linked to the top', () => {
-  // 3 wide: row 0 a b c, row 1 d - e (a cut cell), row 2 f g h
-  const L = { rows: ['rrrrrrrr', 'rrrrrrrr'], slots: 6, tray: tray(3, 'r1 r2 r1', 'r2 - r2', 'r2 r3 r3') };
+test('pippicnic: queue: only the front card of a column can be taken; taking it promotes the next at once', () => {
+  const L = { rows: ['rrrrrrrrrrrr'], slots: 6, tray: tray('r2', 'r2', 'r2 r2', 'r2 r2') };
   assert.deepEqual(P.check(L), []);
   let s = P.start(L);
-  assert.deepEqual(P.canPick(s), [0, 1, 2], 'top row only');
-  assert.deepEqual(P.status(s), ['open', 'open', 'open', 'closed', 'none', 'closed', 'closed', 'closed', 'closed']);
-  assert.equal(P.pick(s, 3).why, 'closed', 'a closed tile is refused');
-  // take the middle top tile: its cell is empty, but the cut cell under it is a wall, so nothing below opens
-  const m = P.pick(s, 1).state;
-  assert.deepEqual(P.canPick(m), [0, 2]);
-  // take the top-left: the tile under it opens, then the bottom-left, then the bottom middle
-  s = P.pick(s, 0).state;
-  assert.deepEqual(P.canPick(s), [1, 2, 3]);
-  s = P.pick(s, 3).state;
-  assert.ok(P.canPick(s).includes(6) && !P.canPick(s).includes(7));
-  s = P.pick(s, 6).state;
-  assert.ok(P.canPick(s).includes(7), 'opens along a chain of empty cells');
-  // an empty cell that does not link to the top opens nothing
-  const g = [0, 5, 5, 5, 0, 5, 5, 5, 5].map((v) => (v ? 1 : 0)), gr = { w: 3, cell: g.map((v) => v || 0) };
-  const reach = G.reach(gr, g);
-  assert.equal(reach[4], 0, 'a pocket in the middle is not linked');
-  assert.ok(!G.isOpen(gr, g, 7, reach), 'so the tile under it stays closed');
-});
-
-test('pippicnic: rock never opens and walls the path; it is not a tile', () => {
-  const L = { rows: ['rrrrrr'], slots: 3, tray: tray(2, 'r2 #', 'r2 r2') };
-  assert.deepEqual(P.check(L), []);
-  let s = P.start(L);
-  assert.deepEqual(P.status(s).slice(0, 2), ['open', 'rock']);
-  assert.deepEqual(P.canPick(s), [0], 'the tile under the rock is closed');
-  s = P.pick(s, 0).state;
-  assert.deepEqual(P.canPick(s), [2]);
+  assert.deepEqual(P.canPick(s), [0, 1, 2, 3], 'one front per column, 4 columns');
+  assert.deepEqual(P.status(s), ['open', 'open', 'open', 'open']);
+  assert.equal(P.leftIn(s, 2), 2);
   s = P.pick(s, 2).state;
-  assert.deepEqual(P.canPick(s), [3], 'it opens from the side, not through the rock');
-  assert.equal(P.tilesLeft(s), 1);
-});
-
-test('pippicnic: mystery tiles are normal tiles to the rules; the mark is kept for the page', () => {
-  const L = { rows: ['rrrr'], slots: 2, tray: tray(1, 'r2', 'r2?') };
-  const s = P.start(L);
-  assert.ok(s.grid.tiles[s.g[1]].mys, 'parsed as a mystery');
-  assert.equal(P.status(s)[1], 'closed');
-  assert.equal(P.status(P.pick(s, 0).state)[1], 'open', 'open now: the page shows its colour');
-});
-
-test('pippicnic: ice is frozen until 2 tiles next to it are taken', () => {
-  // ice in the top middle, open from the start but frozen
-  const L = { rows: ['rrrrrrrr'], slots: 6, tray: tray(3, 'r1 r2* r1', 'r1 r2 r1') };
-  let s = P.start(L);
-  assert.equal(P.status(s)[1], 'frozen');
-  assert.equal(P.pick(s, 1).why, 'frozen');
-  s = P.pick(s, 0).state;
-  assert.equal(P.status(s)[1], 'frozen', 'one taken: cracked, still frozen');
-  assert.equal(G.taken(s.grid, s.g, 1), 1);
+  assert.equal(s.g[2], 1, 'the column head advanced');
+  assert.equal(P.leftIn(s, 2), 1);
+  assert.deepEqual(P.canPick(s), [0, 1, 2, 3], 'the promoted card is the new front');
+  assert.equal(P.tileAt(s, 2).tiles[0].n, 2);
   s = P.pick(s, 2).state;
-  assert.equal(P.status(s)[1], 'open', 'two taken: thawed');
-  assert.ok(P.pick(s, 1).ok);
+  assert.equal(P.leftIn(s, 2), 0);
+  assert.equal(P.status(s)[2], 'empty', 'an empty column stays empty');
+  assert.ok(!P.canPick(s).includes(2));
+  assert.equal(P.pick(s, 2).why, 'empty');
 });
 
-test('pippicnic: a lock opens once its key tile has left the tray', () => {
-  const L = { rows: ['rrrrr'], slots: 6, tray: tray(3, 'r1L1 r1 r1', 'r1 - r1K1') };
+test('pippicnic: ice melts once 2 tiles have been taken anywhere, not just next to it', () => {
+  const L = { rows: ['rrrrrr'], slots: 6, tray: tray('r2*', 'r2', 'r2') };
+  let s = P.start(L);
+  assert.equal(P.status(s)[0], 'frozen');
+  assert.equal(P.pick(s, 0).why, 'frozen');
+  s = P.pick(s, 1).state;
+  assert.equal(P.status(s)[0], 'frozen', 'one tile taken: still frozen');
+  assert.equal(s.took, 1);
+  s = P.pick(s, 2).state;
+  assert.equal(P.status(s)[0], 'open', 'two tiles taken: thawed');
+  assert.ok(P.pick(s, 0).ok);
+});
+
+test('pippicnic: a lock opens once its key card has left its column', () => {
+  const L = { rows: ['rrrrrr'], slots: 6, tray: tray('r2L1', 'r2', 'r2K1') };
   assert.deepEqual(P.check(L), []);
-  assert.ok(P.check({ rows: ['rr'], slots: 2, tray: tray(2, 'r1L2 r1') }).some((x) => /lock 2 has no key/.test(x)));
+  assert.ok(P.check({ rows: ['rr'], slots: 2, tray: tray('r1L2', 'r1') }).some((x) => /lock 2 has no key/.test(x)));
   let s = P.start(L);
   assert.equal(P.status(s)[0], 'locked');
   assert.equal(P.pick(s, 0).why, 'locked');
+  s = P.pick(s, 1).state;
+  assert.equal(P.status(s)[0], 'locked', 'the key card is still in the tray');
   s = P.pick(s, 2).state;
-  assert.equal(P.status(s)[0], 'locked', 'the key is still in the tray');
-  s = P.pick(s, 5).state;
   assert.equal(P.status(s)[0], 'open', 'key gone: the lock opens');
 });
 
-test('pippicnic: a linked pair goes together, needs 2 free slots, either end can be tapped', () => {
-  const L = { rows: ['rrrrwwww'], slots: 2, tray: tray(2, 'r4= w4') };
+test('pippicnic: a linked pair is one card, takes both tiles, needs 2 free slots', () => {
+  const L = { rows: ['rrrrwwww'], slots: 2, tray: tray('r4=w4') };
   assert.deepEqual(P.check(L), []);
   let s = P.start(L);
-  const r = P.pick(s, 1);
+  const r = P.pick(s, 0);
   assert.ok(r.ok); assert.equal(r.tiles.length, 2);
-  assert.deepEqual(r.tiles.map((t) => t.c), ['w', 'r'], 'the tapped tile takes its slot first');
+  assert.deepEqual(r.tiles.map((t) => t.c), ['r', 'w']);
   assert.ok(P.won(r.state));
-  // only one free slot: refused
-  const L2 = { rows: ['rrrrwwwwkk'], slots: 2, tray: tray(3, 'k2 r4= w4') };
-  s = P.pick(P.start({ rows: ['wwwwkkrrrr'], slots: 2, tray: tray(3, 'k2 r4= w4') }), 0).state;
-  s.slots = [{ c: 'k', n: 1, id: 99 }];   // one slot held
+  // one free slot: refused; no free slot: full
+  const L2 = { rows: ['rrrrwwwwkk'], slots: 2, tray: tray('k2', 'r4=w4') };
+  s = P.start(L2); s.slots = [{ c: 'k', n: 1, total: 1, id: 99 }];
   assert.equal(P.pick(s, 1).why, 'pair');
-  assert.ok(P.check(L2).length === 0);
-  // a link with no tile to its right is bad data
-  assert.ok(P.check({ rows: ['rr'], slots: 2, tray: tray(2, 'r1 r1=') }).some((x) => /linked/.test(x)));
+  s.slots = [{ c: 'k', n: 1, total: 1, id: 99 }, { c: 'k', n: 1, total: 1, id: 100 }];
+  assert.equal(P.pick(s, 1).why, 'full');
+  assert.ok(P.check({ rows: ['rr'], slots: 2, tray: tray('r1=') }).length, 'a pair token needs two tiles');
 });
 
-test('pippicnic: an extra slot: needs no slot, adds one for the rest of the level, at most 6 and 2 a level', () => {
-  const L = { rows: RING, slots: 1, tray: tray(2, 'w2 r4', '+ r6') };
+test('pippicnic: an extra slot needs no slot, adds one for the rest of the level, at most 6 and 2 a level', () => {
+  const L = { rows: RING, slots: 1, tray: tray('w2', 'r4', '+', 'r6') };
   assert.deepEqual(P.check(L), []);
   let s = P.pick(P.start(L), 0).state;          // White waits in the only slot
-  assert.ok(!P.lost(s), 'not lost: the blanket is open... once reachable');
+  assert.ok(!P.lost(s), 'not lost: the blanket is still takeable with a full slot row');
   assert.deepEqual(P.canPick(s), [2], 'with the slot full, only the blanket can be tapped');
   s = P.pick(s, 2).state;
   assert.equal(s.cap, 2); assert.equal(P.extrasLeft(s), 0);
   s = P.pick(s, 1).state; s = P.pick(s, 3).state;
   assert.ok(P.won(s));
-  // early or late matters: tap the blanket last and the White jam is a loss
-  const late = { rows: RING, slots: 1, tray: tray(2, 'w2 r4', 'r6 +') };
-  assert.ok(P.lost(P.pick(P.start(late), 0).state), 'blanket buried under White: White first jams');
-  assert.ok(P.solve(late).wins === 1);
-  assert.ok(P.check({ rows: RING, slots: 5, tray: tray(2, 'w2 r10', '+ +') }).some((x) => /extra/.test(x)), 'never above 6');
-  assert.ok(P.check({ rows: RING, slots: 1, tray: tray(2, 'w2 r10', '+ +', '+ -') }).some((x) => /extra/.test(x)), 'at most 2');
+  // early or late matters: take the blanket last and the White jam is a loss
+  const late = { rows: RING, slots: 1, tray: tray('w2', 'r4 +', 'r6') };
+  assert.ok(P.lost(P.pick(P.start(late), 0).state), 'blanket behind Red: White first jams');
+  assert.equal(P.solve(late).wins, 1);
+  assert.ok(P.check({ rows: RING, slots: 5, tray: tray('w2 r10', '+ +') }).some((x) => /extra/.test(x)), 'never above 6');
+  assert.ok(P.check({ rows: RING, slots: 1, tray: tray('w2 r10', '+ +', '+') }).some((x) => /extra/.test(x)), 'at most 2');
 });
 
 test('pippicnic: the buried-tile trap: a wrong early pick buries the colour you need', () => {
-  // Red 6 sits under White. Red 4 first opens the ring, then White, then Red 6. White first holds the only slot.
-  const L = { rows: RING, slots: 1, tray: tray(2, 'w2 r4', 'r6 -') };
+  const L = { rows: RING, slots: 1, tray: tray('w2', 'r4', 'r6') };
   assert.deepEqual(P.check(L), []);
   assert.deepEqual(P.solve(L).line, [1, 0, 2]);
-  assert.ok(P.lost(P.pick(P.start(L), 0).state), 'White first: stuck with Red 6 buried');
+  assert.ok(P.lost(P.pick(P.start(L), 0).state), 'White first: stuck with Red 6 still in its column');
 });
 
 test('pippicnic: check catches wrong counts and palettes; replay skips refused taps; pick never changes its state', () => {
-  assert.ok(P.check({ rows: RING, slots: 2, tray: tray(2, 'w2 r9') }).some((x) => /r: 10 blocks, tiles hold 9/.test(x)));
-  assert.ok(P.check({ rows: RING, slots: 2, tray: tray(2, 'w2 r10'), pal: { r: ['#f00', 'Red'] } }).some((x) => /w: not in the palette/.test(x)));
-  assert.ok(P.check({ rows: RING, slots: 0, tray: tray(2, 'w2 r10') }).length);
-  assert.ok(P.check({ rows: RING, slots: 2, tray: tray(3, 'w2 r10') }).length, 'cells not in rows of w');
-  const s = P.replay({ rows: RING, slots: 1, tray: tray(2, 'w2 r10') }, [0, 1, 1]);
+  assert.ok(P.check({ rows: RING, slots: 2, tray: tray('w2', 'r9') }).some((x) => /r: 10 blocks, tiles hold 9/.test(x)));
+  assert.ok(P.check({ rows: RING, slots: 2, tray: tray('w2', 'r10'), pal: { r: ['#f00', 'Red'] } }).some((x) => /w: not in the palette/.test(x)));
+  assert.ok(P.check({ rows: RING, slots: 0, tray: tray('w2', 'r10') }).length);
+  assert.ok(P.check({ rows: RING, slots: 2, tray: { cols: 'r2 r2' } }).length, 'cols must be a list of columns');
+  const s = P.replay({ rows: RING, slots: 1, tray: tray('w2', 'r10') }, [0, 1, 1]);
   assert.deepEqual(s.moves, [0], 'the taps after the jam are refused');
   const t = P.start(LEVELS[3]), before = JSON.stringify(t);
   P.pick(t, 0); P.pick(t, 1); P.hint(t, 200);
@@ -220,7 +191,6 @@ test('pippicnic: big boards: the fast settle eats the same blocks as the plain r
 test('pippicnic: colours: one fixed palette, no two colours of a level under CIEDE2000 20, at most 9 a level', () => {
   assert.ok(Math.abs(C.de('#000000', '#ffffff') - 100) < 0.01);
   assert.ok(Math.abs(C.de('#ff0000', '#ff0000')) < 1e-9);
-  // the old brown pair players mixed up
   assert.ok(C.de('#8a5a33', '#b9844a') < 20, 'brown and light brown were too close');
   assert.deepEqual(C.close(C.PAL), [], 'every palette pair is 20 or more apart');
   for (const L of LEVELS) {
@@ -231,7 +201,7 @@ test('pippicnic: colours: one fixed palette, no two colours of a level under CIE
   }
 });
 
-test('pippicnic: 24 levels in 4 Worlds of 6: exact counts, the win line wins, Hint wins, casual bot in band', () => {
+test('pippicnic: 24 levels in 4 Worlds of 6: 3-5 columns, exact counts, solver wins, line wins, Hint wins, bot in band', () => {
   assert.equal(LEVELS.length, 24);
   LEVELS.forEach((L, k) => {
     const cfg = PLAN[k];
@@ -239,22 +209,30 @@ test('pippicnic: 24 levels in 4 Worlds of 6: exact counts, the win line wins, Hi
     assert.deepEqual(P.check(L), [], L.name);
     assert.ok(L.tip && L.name && L.slots >= 2, L.name);
     const gr = G.parse(L.tray);
-    // the tray size rule: 5x5 unless walled (rocks + holes >= 30%), then 6 wide and 8-10 rows
-    const walls = gr.cell.filter((v) => v < 0).length;
-    assert.ok(PLAN.sizeOk(gr.w, gr.h, walls), L.name + ' grid ' + gr.w + 'x' + gr.h + ' walls ' + walls);
-    assert.deepEqual([gr.w, gr.h], cfg.grid, L.name + ' grid as planned');
-    // the parts the plan asks for are there
-    const t = gr.tiles.slice(1), has = { rock: gr.cell.filter((v) => v === -2).length, mys: t.filter((x) => x.mys).length,
-      ice: t.filter((x) => x.ice).length, lock: t.filter((x) => x.lock).length, pair: t.filter((x) => x.link).length, extra: t.filter((x) => x.x).length };
+    assert.ok(gr.w >= 3 && gr.w <= 5, L.name + ' has 3-5 columns (' + gr.w + ')');
+    assert.equal(gr.w, PLAN.columns(L.slots), L.name + ' columns = slots + 1, clamped to 3-5');
+    // the parts the plan asks for are there (mystery and rocks are gone)
+    const cards = gr.cards.slice(1), has = { ice: cards.filter((x) => x.ice).length, lock: cards.filter((x) => x.lock).length,
+      pair: cards.filter((x) => x.tiles.length > 1).length, extra: cards.filter((x) => x.x).length };
     for (const p of Object.keys(has)) assert.equal(has[p], (cfg.parts || {})[p] || 0, L.name + ' ' + p);
+    // the solver proves a win from the start
+    const solved = P.solve(L, 200000);
+    assert.equal(solved.wins, 1, L.name + ' solver wins');
+    // the stored line is a legal sequence of front taps and wins
     let s = P.start(L);
-    for (const i of L.line) { const r = P.pick(s, i); assert.ok(r.ok, L.name + ' line tap ' + i + ' ' + r.why); s = r.state; }
+    for (const c of L.line) {
+      assert.ok(c >= 0 && c < gr.w, L.name + ' line column ' + c);
+      assert.ok(P.tileAt(s, c), L.name + ' line taps a column with a front card');
+      const r = P.pick(s, c);
+      assert.ok(r.ok, L.name + ' line tap ' + c + ' ' + r.why); s = r.state;
+    }
     assert.ok(P.won(s), L.name + ' line wins');
+    // Hint follows the line and wins
     s = P.start(L);
     let guard = 0;
     while (!P.won(s) && guard++ < 150) { const h = P.hint(s, 200, L.line); assert.notEqual(h, null, L.name); s = P.pick(s, h).state; }
     assert.ok(P.won(s), L.name + ' hint line wins');
-    const c = P.winRate(L, 'casual', 200, 11);
+    const c = P.winRate(L, 'casual', 300, 11);
     assert.ok(c >= cfg.band[0] && c <= cfg.band[1], `${L.name} casual ${c} not in ${cfg.band}`);
   });
   // every World ends on its hardest level
@@ -294,13 +272,13 @@ test('pippicnic: old saves: v2 and v1 clears move to their new places with 3 sta
   assert.deepEqual(s.done, {}); assert.equal(s.cur, 1);
   s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true }, stars: { 1: 2 }, cur: 9, moves: [1] }) }), LEVELS);
   assert.equal(s.cur, 2, 'a locked saved level falls back to the open one'); assert.deepEqual(s.moves, []);
-  // v3 save from before the small trays: clears and stars stay, the taps of the level in play drop (other cells now)
-  st = store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true, 2: true }, stars: { 1: 3, 2: 2 }, cur: 3, moves: [4, 9], hints: 1 }) });
+  // a save from the grid tray (tray 2): clears and stars stay, the taps of the level in play drop (other cells now)
+  st = store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true, 2: true }, stars: { 1: 3, 2: 2 }, cur: 3, moves: [4, 9], hints: 1, tray: 2 }) });
   s = R.load(st, LEVELS);
   assert.deepEqual(s.done, { 1: true, 2: true }); assert.deepEqual(s.stars, { 1: 3, 2: 2 });
-  assert.equal(s.cur, 3); assert.deepEqual(s.moves, [], 'old-tray taps dropped'); assert.equal(s.hints, 0); assert.equal(s.tray, R.TRAY);
+  assert.equal(s.cur, 3); assert.deepEqual(s.moves, [], 'grid-tray taps dropped'); assert.equal(s.hints, 0); assert.equal(s.tray, R.TRAY);
   s = R.load(store({ 'og.pippicnic.v3': JSON.stringify({ done: { 1: true }, stars: { 1: 3 }, cur: 2, moves: [3], hints: 1, tray: R.TRAY }) }), LEVELS);
-  assert.deepEqual(s.moves, [3], 'taps on the current tray stay'); assert.equal(s.hints, 1);
+  assert.deepEqual(s.moves, [3], 'taps on the current queue stay'); assert.equal(s.hints, 1);
 });
 
 test('pippicnic: ant speed 1x/2x is saved with the game and defaults to 1x', () => {

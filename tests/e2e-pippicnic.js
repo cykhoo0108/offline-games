@@ -1,19 +1,19 @@
-// Browser test for Pip Picnic (v3: grid tray, tray parts, Worlds). Dev-only, not shipped.
+// Browser test for Pip Picnic (v4: column queue, tray parts, Worlds). Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pippicnic.js [outDir]
-// At 390 x 664, 360 x 640, 320 x 568, 390 x 844 and iPad 820 x 1180: no sideways scroll, the tray's top 4 rows on
-// the first screen, tray tiles 44 px or more, no number on a tray tile, light only, no text under 12 px. Level 1 by taps to a clear (win card, 3
-// stars, Stats, save v3); the open-tile rule in the page (a closed tile is refused, the tile under a taken one
-// opens); taps while ants walk act at once and the board ends equal to the rules; a jam (Slots are full, Retry);
-// Hint marks an open cell and a clear with it gives 2 stars; reload keeps the taps; every tray part on its first
-// level (rock 8, mystery 10, ice 12, lock 14, linked pair 16, extra slot 19); an old-tray v3 save keeps its clears; the Worlds screen (4 cards, locked
-// World 3, a World's 6 levels, a tap starts a level), the unlock (4 clears of World 1 open World 2 and its card
-// pops), old v2 / v1 saves land on their new levels; reduced motion: all 24 levels clear in the browser; the menu
-// card; offline; no outside requests.
+// At 390x664, 360x640, 320x568, 375x667, 390x844 and iPad 820x1180: no sideways scroll, the whole queue tray on
+// the first screen, front tiles 44 px or more, one face-up front per column, face-down backs with "N left", no
+// number on a front, light only, no text under 12 px; the board uses the freed tray space. Level 1 by taps to a
+// clear (win card, 3 stars, Stats, save v3); queue promotion and dead backs; taps while ants walk act at once; a
+// jam (Slots are full, Retry); Hint marks a front and a clear with it gives 2 stars; reload keeps the taps; every
+// tray part on its first level (ice 8, lock 14, linked pair 16, extra slot 20); an old-tray v3 save keeps its
+// clears; the Worlds screen and unlock; old v2 / v1 saves; reduced motion: all 24 levels clear; slot progress;
+// the menu card; offline; no outside requests.
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { freePortSync, startServer } = require('./e2e-port');
 const P = require('../games/pippicnic/logic/picnic.js');
+const G = require('../games/pippicnic/logic/grid.js');
 const LEVELS = require('../games/pippicnic/data/levels.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -57,57 +57,70 @@ function check(ok, msg) {
   const st = (page) => page.evaluate(() => ({ moves: PicnicUI.state().moves.slice(), mode: PicnicUI.mode(), lv: PicnicUI.level().id, cap: PicnicUI.state().cap,
     busy: PicnicUI.busy(), msg: document.getElementById('msg').textContent, slots: PicnicUI.state().slots.length }));
   const saved = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
-  const cell = (page, i) => page.locator(`#tray [data-cell="${i}"]`);
+  const cell = (page, c) => page.locator(`#tray .gt[data-col="${c}"]`);
   const same = (page) => page.evaluate(() => JSON.stringify(PicnicUI.shown()) === JSON.stringify(PicnicUI.state().cells));
   const idle = (page) => page.waitForFunction(() => !PicnicUI.busy(), null, { timeout: 15000 }).then(() => true, () => false);
   const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + '.png') });
   const setSave = (page, s) => page.evaluate((a) => localStorage.setItem(a[0], JSON.stringify(a[1])), [KEY, s]);
   const go = async (page, url) => { await page.goto(url || GAME); await page.waitForSelector('#tray .gt'); };
-  // tap the line's cells through the page (evaluate: deeper rows may sit under the fold on short phones)
   const tapLine = (page, line) => page.evaluate((l) => { l.forEach((i) => PicnicUI.pick(i)); }, line);
 
   try {
-    // ---- layout on 5 screens ----
-    for (const [W, H] of [[390, 664], [360, 640], [320, 568], [390, 844], [820, 1180]]) {
+    // ---- layout on 6 screens ----
+    for (const [W, H] of [[390, 664], [360, 640], [320, 568], [375, 667], [390, 844], [820, 1180]]) {
       const tag = W + 'x' + H;
       const { context, page } = await newPage(W, H);
       await go(page);
-      for (const id of [1, 24]) {
+      for (const id of [1, 13, 24]) {
+        const L = LEVELS[id - 1], gr = G.parse(L.tray);
         await setSave(page, { done: ALL, stars: {}, cur: id, moves: [] });
         await go(page);
         const lay = await page.evaluate(() => {
-          const r = (s) => document.querySelector(s).getBoundingClientRect(), tr = r('#tray'), w = PicnicUI.state().grid.w;
-          const pitch = parseFloat(getComputedStyle(document.getElementById('tray')).getPropertyValue('--pitch'));
-          const tiles = [].slice.call(document.querySelectorAll('#tray .gt')), tw = Math.min.apply(null, tiles.map((e) => Math.min(e.offsetWidth, e.offsetHeight)));
-          const nums = tiles.filter((e) => /\d/.test(e.textContent)).length;
-          return { sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, top4: tr.top + 4 + 4 * pitch, pitch, w, trw: tr.width, tw, nums,
-            only: document.documentElement.getAttribute('data-theme-only'), slotsBottom: r('#slots').bottom,
-            small: [].filter.call(document.querySelectorAll('.gt b, .tile .face b, .tile .st, .sec, .slot, .msg, .lv-name small'),
+          const r = (s) => document.querySelector(s).getBoundingClientRect(), tr = r('#tray');
+          const tiles = [].slice.call(document.querySelectorAll('#tray .gt'));
+          const backs = [].slice.call(document.querySelectorAll('#tray .qleft')).map((e) => +(/^(\d+)/.exec(e.textContent) || [])[1]);
+          return { sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, trayBottom: tr.bottom,
+            boardH: r('#wrap').height, w: PicnicUI.level().rows[0].length + 2, h: PicnicUI.level().rows.length + 3.3,
+            boardW: r('#wrap').width, cols: PicnicUI.level().tray.cols.length, fronts: tiles.length,
+            perCol: [].map.call(document.querySelectorAll('#tray .qcol'), (e) => e.querySelectorAll('.gt').length),
+            backs, qbacks: document.querySelectorAll('#tray .qback').length,
+            hidden: [].filter.call(document.querySelectorAll('#tray [data-c]'), (e) => !e.classList.contains('gt')).length,
+            tw: Math.min.apply(null, tiles.map((e) => Math.min(e.offsetWidth, e.offsetHeight))),
+            nums: tiles.filter((e) => /\d/.test(e.textContent)).length,
+            only: document.documentElement.getAttribute('data-theme-only'),
+            small: [].filter.call(document.querySelectorAll('.gt b, .tile .face b, .tile .st, .sec, .slot, .msg, .lv-name small, .qleft'),
               (e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12).length };
         });
         check(lay.sw <= lay.iw, `${tag} L${id} no sideways scroll (${lay.sw} <= ${lay.iw})`);
-        check(lay.top4 <= lay.ih + 1, `${tag} L${id} the tray's top 4 rows are on the first screen (${Math.round(lay.top4)} <= ${lay.ih})`);
-        check(lay.tw >= 44, `${tag} L${id} tray tiles ${lay.tw} px (>= 44, grid ${lay.w} wide)`);
-        check(lay.nums === 0, `${tag} L${id} no number on a tray tile (${lay.nums})`);
+        check(lay.trayBottom <= lay.ih + 1, `${tag} L${id} the whole queue tray is on the first screen (${Math.round(lay.trayBottom)} <= ${lay.ih})`);
+        check(lay.fronts === lay.cols && lay.perCol.every((n) => n === 1), `${tag} L${id} one face-up front per column (${lay.fronts} fronts, ${lay.cols} columns)`);
+        check(lay.backs.join(',') === gr.cols.map((c) => c.length - 1).filter((n) => n > 0).join(','),
+          `${tag} L${id} each stack says how many cards are left (${lay.backs.join(',')})`);
+        check(lay.qbacks > 0 && lay.hidden === 0, `${tag} L${id} face-down backs carry no colour`);
+        check(lay.tw >= 44, `${tag} L${id} front tiles ${lay.tw} px (>= 44, ${lay.cols} columns)`);
+        check(lay.nums === 0, `${tag} L${id} no number on a front tile (${lay.nums})`);
         check(lay.only === 'light', `${tag} light only`);
         check(lay.small === 0, `${tag} L${id} no text under 12 px (${lay.small})`);
+        check(lay.boardH >= 100, `${tag} L${id} board is drawn (${Math.round(lay.boardH)} px tall)`);
+        if (W === 375 && H === 667) {
+          const cellPx = Math.floor(Math.min(lay.boardW / lay.w, lay.boardH / lay.h));
+          // The old grid tray measured 4 px (L1) and 3 px (L13, L24) at this size, with rows below the fold.
+          const oldPx = { 1: 4, 13: 3, 24: 3 }[id];
+          check(cellPx > oldPx, `375x667 L${id} board uses the freed tray space (${cellPx} px per food block, was ${oldPx})`);
+        }
         await shot(page, `l${id}-${tag}`);
       }
       await context.close();
     }
 
-    // ---- level 1 to a clear, the open-tile rule, mid-run taps ----
+    // ---- level 1 to a clear; only the front of a column is a button ----
     {
       const { context, page } = await newPage(390, 844);
       await go(page);
-      const L = LEVELS[0], w = L.tray.w;
-      check(await page.locator('#tray .gt.open').count() > 0 && await page.locator('#tray .gt.closed').count() > 0, 'L1: open and closed tiles show');
-      const below = L.line[0] + w;
-      check(/closed/.test(await cell(page, below).getAttribute('class')), 'L1: the tile under the first tap is closed');
-      await cell(page, below).click({ force: true });
-      check((await st(page)).moves.length === 0 && /closed/.test((await st(page)).msg), 'L1: a closed tile is refused with a reason');
+      const L = LEVELS[0];
+      check(await page.locator('#tray .gt').count() === L.tray.cols.length, 'L1: one front per column');
       await cell(page, L.line[0]).click();
-      check(/open/.test(await cell(page, below).getAttribute('class')), 'L1: taking a tile opens the one under it');
+      check((await st(page)).moves.length === 1, 'L1: the front takes the tap');
       await cell(page, L.line[1]).click();
       check((await st(page)).moves.length === 2, 'L1: two fast taps both land');
       check(/^\d+/.test((await page.textContent('#slots .tile .face b')).trim()), 'L1: the tile in a slot counts its ants');
@@ -122,12 +135,21 @@ function check(ok, msg) {
       const stat = await page.evaluate(() => window.Stats && Stats.get && Stats.get('pippicnic') && Stats.summary ? Stats.summary('pippicnic') : null);
       check(stat === null || stat.played >= 1, 'L1: Stats recorded the clear');
       await shot(page, 'l1-won');
-      // Hint: marks an open cell; a clear with a hint gives 2 stars
-      await page.click('#pn-next');
-      await page.waitForFunction(() => PicnicUI.level().id === 2);
+      // queue promotion: tapping a front reveals the next card of the same column; a back is not a button
+      await page.evaluate(() => PicnicUI.start(1));
+      const c = L.tray.cols.findIndex((x) => x.split(' ').length > 1);
+      const before = await page.evaluate((k) => PicnicUI.state().g[k], c);
+      await cell(page, c).click();
+      check(await page.evaluate((k) => PicnicUI.state().g[k], c) === before + 1, `L1: column ${c} promotes its next card at once`);
+      check(await cell(page, c).getAttribute('data-c') !== null, 'L1: the promoted front shows its colour');
+      const moves = (await st(page)).moves.length;
+      if (await page.locator('#tray .qback').count()) await page.locator('#tray .qback').first().click({ force: true });
+      check((await st(page)).moves.length === moves, 'L1: a face-down back is not a tap target');
+      // Hint: marks an open front; a clear with a hint gives 2 stars
+      await page.evaluate(() => PicnicUI.start(2));
       await page.click('#hint');
-      const h = await page.evaluate(() => { const e = document.querySelector('#tray .gt.hinted'); return e ? { open: e.classList.contains('open'), i: +e.dataset.cell } : null; });
-      check(h && h.open && h.i === LEVELS[1].line[0], 'L2: Hint rings an open cell, the first of the win line');
+      const h = await page.evaluate(() => { const e = document.querySelector('#tray .gt.hinted'); return e ? { open: e.classList.contains('open'), c: +e.dataset.col } : null; });
+      check(h && h.open && h.c === LEVELS[1].line[0], 'L2: Hint rings the front of the win line');
       await tapLine(page, LEVELS[1].line);
       await idle(page);
       check((await saved(page)).stars[2] === 2, 'L2: a clear with one hint gives 2 stars');
@@ -150,9 +172,8 @@ function check(ok, msg) {
 
     // ---- a jam ----
     {
-      const { context, page } = await newPage(360, 640);
-      const id = [6, 5, 4].find((k) => jamCase(LEVELS[k - 1]));
-      const jam = jamCase(LEVELS[id - 1]);
+      const { context, page } = await newPage(360, 640, { reducedMotion: 'reduce' });
+      const id = 6, jam = jamCase(LEVELS[id - 1]);
       await go(page);
       await setSave(page, { done: ALL, stars: {}, cur: id, moves: [] }); await go(page);
       await tapLine(page, jam); await idle(page);
@@ -160,7 +181,8 @@ function check(ok, msg) {
       await shot(page, 'stuck-360');
       await page.click('#pn-again');
       check((await st(page)).moves.length === 0 && (await st(page)).mode === 'play', 'Retry from the card starts again');
-      check(!/undo/i.test(await page.textContent('body')), 'no Undo anywhere');
+      const controls = await page.evaluate(() => [].map.call(document.querySelectorAll('button'), (e) => e.textContent).join(' '));
+      check(!/undo/i.test(controls), 'no Undo control');
       await context.close();
     }
 
@@ -170,40 +192,53 @@ function check(ok, msg) {
       await go(page);
       const at = async (id) => { await setSave(page, { done: ALL, stars: {}, cur: id, moves: [] }); await go(page); return LEVELS[id - 1]; };
       let L = await at(8);
-      const rocks = L.tray.cells.split(' ').filter((t) => t === '#').length;
-      check(rocks > 0 && await page.locator('#tray .gc.rock').count() === rocks, `L8 rock: ${rocks} rocks in the tray`);
-      L = await at(10);
-      const mys = await page.evaluate(() => [].map.call(document.querySelectorAll('#tray .gt.mys'), (e) => +e.dataset.cell));
-      check(mys.length > 0 && (await cell(page, mys[0]).textContent()).trim() === '?', 'L10 mystery: closed ? tiles show only ?');
-      const k = L.line.findIndex((i, j) => j > 0 && P.status(P.replay(L, L.line.slice(0, j)))[mys[0]] === 'open');
-      await tapLine(page, L.line.slice(0, k));
-      check(!/mys/.test(await cell(page, mys[0]).getAttribute('class')) && (await cell(page, mys[0]).getAttribute('data-c')), 'L10 mystery: once open it shows its colour');
-      L = await at(12);
-      const fr = await page.evaluate(() => { const e = document.querySelector('#tray .gt.frozen'); return e ? +e.dataset.cell : -1; });
-      if (fr >= 0) { await cell(page, fr).click({ force: true }); check(/Frozen/.test((await st(page)).msg), 'L12 ice: a frozen tile is refused: Frozen'); }
-      else check(await page.locator('#tray .gt.ice').count() === L.tray.cells.split(' ').filter((t) => /\*/.test(t)).length, 'L12 ice: the ice tiles show');
+      check(await page.locator('#tray .gt.ice').count() === 2, 'L8 ice: both frozen cards are on fronts at the start');
+      const frozen = await page.evaluate(() => Picnic.status(PicnicUI.state()).indexOf('frozen'));
+      check(frozen >= 0, 'L8 ice: a front is frozen');
+      await cell(page, frozen).click({ force: true });
+      check(/Frozen/.test((await st(page)).msg), 'L8 ice: a frozen front is refused: Frozen');
+      await tapLine(page, L.line.slice(0, 2));
+      check(await page.evaluate(() => Picnic.status(PicnicUI.state()).indexOf('frozen') < 0), 'L8 ice: two tiles taken melt it');
       L = await at(14);
-      const lk = L.tray.cells.split(' ').findIndex((t) => /L\d/.test(t));
-      const s14 = P.status(P.start(L));
-      check(await page.locator('#tray .gt .mk.lock').count() === 1 && await page.locator('#tray .gt .mk.key').count() === 1, 'L14 lock + key: one of each shows');
-      if (s14[lk] === 'locked') { await cell(page, lk).click({ force: true }); check(/Locked/.test((await st(page)).msg), 'L14: a locked tile is refused: Locked'); }
+      const gr14 = G.parse(L.tray), lockCol = gr14.cards.find((c) => c && c.lock).col;
+      check(await page.locator('#tray .gt .mk.lock').count() === 1, 'L14 lock: the lock is on a front');
+      await cell(page, lockCol).click({ force: true });
+      check(/Locked/.test((await st(page)).msg), 'L14: a locked front is refused: Locked');
+      const keyTap = L.line.findIndex((c, j) => { const s = P.replay(L, L.line.slice(0, j + 1)); return G.keyGone(gr14, s.g, 1); });
+      await tapLine(page, L.line.slice(0, keyTap + 1));
+      check(await page.evaluate((c) => Picnic.status(PicnicUI.state())[c] === 'open', lockCol), 'L14: the lock opens once its key card has left its column');
       L = await at(16);
-      const chains = L.tray.cells.split(' ').filter((t) => /=$/.test(t)).length;
-      check(chains > 0 && await page.locator('#tray .gt .chain').count() === chains, `L16 linked pair: ${chains} chains`);
-      const pj = L.line.findIndex((i) => { const t = L.tray.cells.split(' '); return /=$/.test(t[i]) || /=$/.test(t[i - 1] || ''); });
-      await tapLine(page, L.line.slice(0, pj));
-      const before = (await st(page)).moves.length;
-      const used0 = await page.evaluate(() => PicnicUI.state().next);
-      await page.evaluate((i) => PicnicUI.pick(i), L.line[pj]);
+      const gr16 = G.parse(L.tray), pairCol = gr16.cards.find((c) => c && c.tiles.length > 1).col;
+      const pairStep = L.line.findIndex((c, j) => { const s = P.replay(L, L.line.slice(0, j)); const t = P.tileAt(s, pairCol); return t && t.tiles.length > 1; });
+      await tapLine(page, L.line.slice(0, pairStep));
+      check(await page.locator('#tray .gt.pair').count() >= 1 && await page.locator('#tray .gt.pair .chain').count() === await page.locator('#tray .gt.pair').count(), 'L16 linked pair: one double card with a chain');
+      const before = (await st(page)).moves.length, used0 = await page.evaluate(() => PicnicUI.state().next);
+      await page.evaluate((i) => PicnicUI.pick(i), pairCol);
       check((await st(page)).moves.length === before + 1 && await page.evaluate(() => PicnicUI.state().next) === used0 + 2, 'L16: one tap places both linked tiles');
-      L = await at(19);
-      check(await page.locator('#slots .slot.locked').count() === 1, 'L19 extra slot: a locked spare slot shows by the slots');
-      const xi = L.tray.cells.split(' ').indexOf('+'), xj = L.line.indexOf(xi);
-      await tapLine(page, L.line.slice(0, xj));
+      L = await at(20);
+      check(await page.locator('#slots .slot.locked').count() === 1, 'L20 extra slot: a locked spare slot shows by the slots');
+      const gr20 = G.parse(L.tray), xCol = gr20.cards.find((c) => c && c.x).col;
+      const xStep = L.line.findIndex((c, j) => { const s = P.replay(L, L.line.slice(0, j)); return P.tileAt(s, xCol) && P.tileAt(s, xCol).x; });
+      await tapLine(page, L.line.slice(0, xStep));
       const cap0 = (await st(page)).cap;
-      await page.evaluate((i) => PicnicUI.pick(i), xi);
-      check((await st(page)).cap === cap0 + 1 && await page.locator('#slots .slot.locked').count() === 0, `L19: the blanket opens one more slot (${cap0} -> ${cap0 + 1})`);
-      await shot(page, 'l19-extra');
+      await page.evaluate((i) => PicnicUI.pick(i), xCol);
+      check((await st(page)).cap === cap0 + 1 && await page.locator('#slots .slot.locked').count() === 0, `L20: the blanket opens one more slot (${cap0} -> ${cap0 + 1})`);
+      await shot(page, 'l20-extra');
+      await context.close();
+    }
+
+    // ---- per-slot progress mark ----
+    {
+      const { context, page } = await newPage(390, 844, { reducedMotion: 'reduce' });
+      await go(page);
+      await setSave(page, { done: ALL, stars: {}, cur: 1, moves: [] }); await go(page);
+      await tapLine(page, LEVELS[0].line.slice(0, 8));
+      const prog = await page.evaluate(() => {
+        const e = [].find.call(document.querySelectorAll('#slots .tile'), (x) => +x.dataset.total > +x.dataset.left);
+        return e ? { total: +e.dataset.total, left: +e.dataset.left, width: e.querySelector('.prog i').style.width, aria: e.getAttribute('aria-label') } : null;
+      });
+      check(prog && prog.total > prog.left && parseFloat(prog.width) > 0 && /blocks eaten/.test(prog.aria),
+        `slot progress: a big tile shows how far along it is (${prog && prog.left}/${prog && prog.total}, bar ${prog && prog.width})`);
       await context.close();
     }
 
@@ -241,7 +276,7 @@ function check(ok, msg) {
       check(await page.evaluate(() => { const s = PicnicUI.save(); return s.done[1] && s.done[5] && !s.done[4]; }), 'v1 save: Big toadstool moves to 5');
       await setSave(page, { done: { 1: true, 2: true }, stars: { 1: 3, 2: 2 }, cur: 3, moves: [LEVELS[2].line[0]], hints: 1 }); await go(page);
       check(await page.evaluate(() => { const s = PicnicUI.save(), u = PicnicUI.state(); return s.done[1] && s.done[2] && s.stars[2] === 2 && PicnicUI.level().id === 3 && u.moves.length === 0; }),
-        'old-tray v3 save: clears and stars kept, level 3 restarts on the new tray');
+        'old-tray v3 save: clears and stars kept, level 3 restarts on the new queue');
       await context.close();
     }
 
