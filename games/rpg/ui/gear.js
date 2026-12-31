@@ -6,7 +6,6 @@
   var hero = null, pick = null, back = null, info = null, tab = 'gear';
   var TABS = [['gear', 'Gear'], ['skills', 'Skills'], ['techs', 'Techs']];
   var LBL = { hp: 'HP', atk: 'ATK', def: 'DEF', aim: 'AIM', dodge: 'DODGE', will: 'WILL', en: 'EN' };
-  var GRADE = { c: 'Common', r: 'Rare', e: 'Epic', l: 'Legend' };
 
   ui.itemText = function (id) {
     var D = ui.D, g = D.gear[id];
@@ -30,11 +29,11 @@
     var D = ui.D, S = ui.S, H = S.heroes[hero];
     return '<div class="gr-slots">' + RPG.SLOTS.map(function (s) {
         var id = H.gear[s], g = id && D.gear[id];
-        return '<div class="rp-card rp-line" data-slot="' + s + '"><div><small class="gr-sl">' + s + '</small><b>' + (g ? ui.esc(g.name) : 'Empty') + '</b><small>' + (g ? ui.esc(ui.itemText(id)) : '') + '</small></div>' +
-          (g ? '<span class="gr-g g-' + g.grade + '">' + GRADE[g.grade] + '</span>' : '') + '</div>';
+        return '<div class="rp-card rp-line" data-slot="' + s + '">' + (g ? ui.icon(id) : '') + '<div><small class="gr-sl">' + s + '</small><b>' + (g ? ui.esc(g.name) : 'Empty') + '</b><small>' + (g ? ui.esc(ui.itemText(id)) : '') + '</small></div>' +
+          '</div>';
       }).join('') + '</div>' +
       '<h3 class="rp-h">Bag (' + S.bag.length + '/' + RPG.BAG + ')</h3><div class="gr-bag">' +
-      (S.bag.map(function (id, i) { var g = D.gear[id], ok = RPG.canWear(D, hero, id) && !H.guest; return '<button class="rp-card gr-it' + (pick === i ? ' sel' : '') + (ok ? '' : ' no') + '" data-bag="' + i + '" type="button"><b>' + ui.esc(g.name) + '</b><small>' + ui.esc(g.slot) + '</small></button>'; }).join('') || '<p class="rp-note">The bag is empty.</p>') + '</div>' +
+      (S.bag.map(function (id, i) { var g = D.gear[id], ok = RPG.canWear(D, hero, id) && !H.guest; return '<button class="rp-card gr-it' + (pick === i ? ' sel' : '') + (ok ? '' : ' no') + '" data-bag="' + i + '" type="button">' + ui.icon(id) + '<b>' + ui.esc(g.name) + '</b><small>' + ui.esc(g.slot) + '</small></button>'; }).join('') || '<p class="rp-note">The bag is empty.</p>') + '</div>' +
       (pick != null ? '<div class="rp-card gr-cmp">' + ui.esc(D.gear[S.bag[pick]].name + ': ' + ui.itemText(S.bag[pick])) + '</div>' : '');
   }
   function render() {
@@ -64,13 +63,13 @@
   ui.screens.book = { show: function (arg) {
     var D = ui.D, S = ui.S, el = doc.querySelector('[data-scr="book"]');
     back = arg || 'route';
-    var combos = RPG.keys(D.combos).map(function (c) {
+    var combos = !RPG.combosOn(D) ? '' : RPG.keys(D.combos).map(function (c) {
       var C = D.combos[c], on = S.book[c];
       return '<div class="rp-card rp-line"><div><b>' + (on ? ui.esc(C.name) : '???') + '</b><small>' + (on ? ui.esc(C.text) : 'Not found yet.') + '</small></div></div>';
     }).join('');
     var items = RPG.keys(S.items).filter(function (i) { return S.items[i] > 0; }).map(function (i) { return '<div class="rp-card rp-line"><div><b>' + ui.esc(D.items[i].name) + ' x' + S.items[i] + '</b><small>' + ui.esc(D.items[i].text || '') + '</small></div></div>'; }).join('');
     var techs = S.party.map(function (h) { return '<div class="rp-card rp-line"><div><b>' + ui.esc(ui.name(h)) + '</b><small>' + RPG.known(D, S, h).map(function (t) { var T = D.techs[t]; return ui.esc(T.name + (T.cost ? ' (' + T.cost + ' EN)' : ' (' + (S.heroes[h].uses[t] || 0) + '/' + T.uses + ')')); }).join(', ') + '</small></div></div>'; }).join('');
-    el.innerHTML = ui.top('Book', 'Combos, items and techs', ui.gold()) + '<div class="rp-pad"><h3 class="rp-h">Combo Book</h3>' + combos + '<h3 class="rp-h">Techs and skills</h3>' + techs + '<h3 class="rp-h">Items</h3>' + (items || '<p class="rp-note">No items.</p>') + '</div>' +
+    el.innerHTML = ui.top('Book', (combos ? 'Combos, items' : 'Items') + ' and techs', ui.gold()) + '<div class="rp-pad">' + (combos ? '<h3 class="rp-h">Combo Book</h3>' + combos : '') + '<h3 class="rp-h">Techs and skills</h3>' + techs + '<h3 class="rp-h">Items</h3>' + (items || '<p class="rp-note">No items.</p>') + '</div>' +
       '<div class="rp-row rp-foot"><button class="rp-btn go" id="bk-back" type="button">Back</button></div>';
     ui.$('bk-back').onclick = goBack;
   } };

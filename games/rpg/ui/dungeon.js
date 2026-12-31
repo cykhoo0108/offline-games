@@ -55,7 +55,7 @@
     if (t.kind === 'npc') {
       var j = t.def.job, st = j && RPG.jobState(ui.D, ui.S, j), mark = st === 'open' ? '!' : st === 'ready' ? '?' : '';
       return '<g class="dg-npc" data-npc="' + t.key + '">' + (A.npc && A.npc[t.def.who] ? sprite(A.npc[t.def.who](), x, y, T * 0.9) : '') +
-        (mark ? '<g transform="translate(' + (X + 25) + ' ' + (Y - 6) + ')"><rect class="dg-mark" width="14" height="16" rx="4"/><text x="7" y="13" text-anchor="middle" style="font:900 13px system-ui">' + mark + '</text></g>' : '') + '</g>';
+        (mark ? '<g transform="translate(' + (X + 25) + ' ' + (Y - 6) + ')"><rect class="dg-jobmark" width="14" height="16" rx="4"/><text x="7" y="13" text-anchor="middle" style="font:900 13px system-ui">' + mark + '</text></g>' : '') + '</g>';
     }
     return '';
   }
@@ -100,7 +100,8 @@
       '<span></span><button class="rp-btn" data-dir="down" type="button" aria-label="Down">&#9660;</button><span></span></div>' +
       '<div class="dg-info"><div class="rp-card dg-hint" id="dg-hint">' + ui.esc(hint()) + '</div>' +
       '<div class="dg-party">' + S.party.map(function (h) { var st = RPG.heroStats(D, S, h), H = S.heroes[h]; return '<span><b>' + ui.esc(ui.name(h)) + '</b>' + ui.bar(H.hp, st.hp, 'hp') + '<small>' + H.hp + '/' + st.hp + ' HP · ' + H.en + ' EN</small></span>'; }).join('') + '</div>' +
-      '<div class="rp-row"><button class="rp-btn sm" id="dg-gear" type="button">Gear</button>' + (town ? '<button class="rp-btn sm" id="dg-jobs" type="button">Jobs</button>' : '') + (S.dg.room === 0 ? '<button class="rp-btn sm" id="dg-leave" type="button">Leave</button>' : '') + '</div></div></div>';
+      '<div class="rp-row"><button class="rp-btn sm" id="dg-gear" type="button">Gear</button>' + (town ? '<button class="rp-btn sm" id="dg-jobs" type="button">Jobs</button>' : '') + (S.dg.room === 0 ? '<button class="rp-btn sm" id="dg-leave" type="button">Leave</button>' : '') +
+      RPG.fieldTechs(D, S).map(function (x, i) { return '<button class="rp-btn sm" data-field="' + i + '" type="button">' + ui.esc(ui.name(x.tech)) + ' <small>' + ui.esc(ui.name(x.hero)) + '</small></button>'; }).join('') + '</div></div></div>';
     var box = ui.$('dg-svg');
     box.onclick = function (e) {
       var r = box.getBoundingClientRect(), W = R.tiles[0].length, H = R.tiles.length;
@@ -112,10 +113,30 @@
     ui.$('dg-gear').onclick = function () { ui.show('gear', 'dungeon'); };
     if (ui.$('dg-jobs')) ui.$('dg-jobs').onclick = function () { ui.show('place', { kind: 'jobs', back: 'dungeon' }); };
     if (ui.$('dg-leave')) ui.$('dg-leave').onclick = leave;
+    // field techs (Way Back: to the dungeon door)
+    Array.prototype.forEach.call(el().querySelectorAll('[data-field]'), function (b) {
+      b.onclick = function () {
+        var x = RPG.fieldTechs(D, S)[+b.getAttribute('data-field')];
+        if (x && RPG.fieldUse(D, S, x.hero, x.tech)) { trail = []; faces = []; ui.save(); ui.toast(ui.name(x.tech) + ': back at the door.'); render(); }
+      };
+    });
   }
   function leave() { if (ui.talking()) ui.talkEnd(); RPG.dgLeave(ui.D, ui.S); trail = []; faces = []; ui.save(); ui.show('route'); }
+  // A foe is met: a quick classic encounter flash (three flashes, about 0.5 s), then the fight. Reduced motion: the
+  // fight starts at once under one soft fade.
+  var meeting = false;
+  function meet(go) {
+    var f = doc.createElement('div');
+    f.className = 'dg-meet' + (ui.calm() ? ' soft' : '');
+    f.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(f);
+    if (ui.calm()) { go(); setTimeout(function () { f.remove(); }, 400); return; }
+    meeting = true;
+    setTimeout(function () { meeting = false; go(); setTimeout(function () { f.remove(); }, 150); }, 500);
+  }
   // One step; returns true when walking may go on.
   function step(dir) {
+    if (meeting) return false;
     if (ui.talking()) { ui.talkEnd(); }
     var D = ui.D, S = ui.S, from = [S.dg.x, S.dg.y], r = RPG.dgStep(D, S, dir);
     if (!r.moved) { render(); return false; }
@@ -123,7 +144,7 @@
     faces.push(dir); if (faces.length > 3) faces.shift();
     if (r.exit) { leave(); return false; }
     if (r.door) { trail = []; faces = []; S.safe = { dg: RPG.copy(S.dg) }; ui.save(); ui.toast(RPG.dgRoom(D, S).name + ' · saved'); render(); return false; }
-    if (r.fight) { ui.save(); ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, RPG.dgDef(ui.D, ui.S).bg); return false; }
+    if (r.fight) { ui.save(); meet(function () { ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, RPG.dgDef(ui.D, ui.S).bg); }); return false; }
     ui.save(); render();
     return true;
   }

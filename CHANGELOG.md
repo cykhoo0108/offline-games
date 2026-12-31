@@ -9,6 +9,20 @@ in the menu footer):
 
 
 
+## v1.307.0
+
+- Pip Star Crew chapter 3, Salt Sea (it_532c3723; report: offline-apps-design/new-ideas/star-rpg/integrate-ch3/REPORT.md).
+  Game-only (`games/rpg/`, `games/pipstarcrew/index.html`) plus tests and release files.
+  - Chapter 2's end leads on to chapter 3 (old saves too). Lumo joins; Saltmarket (5 rooms, 3 jobs), the Wreck of the
+    Gull and the Salt Wyrm (crust, tail counter, dive, Brine Wave). "More chapters are coming" moves to the end of ch3.
+  - Engine: `engine/effects.js` (Chill, cures, debuffs, Ward II cut, Haste, Raise, Lull, Way Back) and
+    `engine/parts.js` (one boss-parts system: shells, counters, ground, dive, phases, big move, spawn); every-foe /
+    every-hero techs; area, pierce, status and debuff combos; scrolls; jobs that need items and play a scene;
+    learnAdd techs from their chapter on. Combos are a scenario switch (`rules.combos`, Star on).
+  - Ui: shop gear preview on each hero with Buy + equip; fight intro (tap skips); encounter flash; the win screen
+    plays in with level-up gains; gear icons, no rarity tags; boss rows keep the core centred with helpers;
+    Steam Puff log line and tip; boss hint people at the Pump Works and Wreck doors.
+
 ## v1.306.0
 
 - Pip Star Crew polish 3 (it_5ab0f89b; report: offline-apps-design/new-ideas/star-rpg/polish3/REPORT.md). Game-only

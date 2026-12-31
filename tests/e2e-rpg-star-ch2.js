@@ -5,7 +5,7 @@
 // scene (Bex joins, guest Mara joins: 4 hero cards); Wellspring (walkable, people, a job taken, its own Job Board);
 // Mara's fixed gear; the Moth Cave (cave fight background); the Dust Queen (countdown, "Combo ready: Arc Rush" after a
 // swap across a fast-foe pin, breaking a Wing stops Sand Spiral), the horn scene (Mara leaves), "Chapter 2 cleared"
-// and "More chapters are coming"; a reload keeps chapter 2. At 320 x 568 with 4 heroes: fight, boss, town and map
+// and "The Salt Sea is next" with a Chapter 3 button; a reload keeps chapter 2. At 320 x 568 with 4 heroes: fight, boss, town and map
 // have no sideways scroll and no text under 12 px. 0 outside requests, no page errors.
 const path = require('path');
 const fs = require('fs');
@@ -64,8 +64,9 @@ function ch1Save() {
       const i = dom.findIndex((h, j) => h !== want[j]);
       if (i < 0) return true;
       const j = dom.indexOf(want[i]);
-      if (!(await p.$(`[data-swap="${j - 1}"]`))) return false;
-      await p.click(`[data-swap="${j - 1}"]`);
+      const sw = `[data-swap="${dom[j - 1]},${dom[j]}"]`;
+      if (!(await p.$(sw))) return false;
+      await p.click(sw);
     }
     return false;
   }
@@ -214,9 +215,9 @@ function ch1Save() {
       await page.click('#st-skip');
       st = await S(page);
       const endTxt = await page.textContent('[data-scr="end"]');
-      check(await scr(page) === 'end' && endTxt.includes('Chapter 2 cleared') && endTxt.includes('More chapters are coming'), 'end screen: Chapter 2 cleared, more chapters coming');
+      check(await scr(page) === 'end' && endTxt.includes('Chapter 2 cleared') && endTxt.includes('The Salt Sea is next') && !endTxt.includes('More chapters'), 'end screen: Chapter 2 cleared, the Salt Sea is next');
       check(st.party.join() === 'kip,oda,bex' && !st.heroes.mara && st.flags.ch2done, 'Mara drives home; Bex stays');
-      check(!(await page.$('#end-next')) && !!(await page.$('#end-new')), 'no next chapter yet: Start again');
+      check(/Chapter 3/.test(await page.textContent('#end-next')) && !(await page.$('#end-new')), 'a Chapter 3 button');
       await shot(page, 'ch2-end-390');
       await page.reload();
       await page.click('#t-cont');

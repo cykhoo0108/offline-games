@@ -104,7 +104,7 @@ function run(seed, opts, st) {
         const r = Bot.fight(D, st, 'g2_queen', opts, rnd);
         if (r.over === 'win') {
           RPG.finishFight(D, st, r.b); sceneEnd(st, 'horn');
-          return { clear: true, lvStart, lvBoss, bossTries, losses, rounds: r.rounds, lvEnd: st.heroes.kip.lv, party: st.party.join() };
+          return { clear: true, lvStart, lvBoss, bossTries, losses, rounds: r.rounds, lvEnd: st.heroes.kip.lv, party: st.party.join(), st };
         }
         losses++; RPG.rest(D, st);
       }

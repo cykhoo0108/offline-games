@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.307.0', date: '2026-12-31', items: [
+      { g: ['pipstarcrew'], h: 'Chapter 3: Salt Sea', t: 'Pip Star Crew chapter 3: Lumo the Sage joins. Walk Saltmarket, explore the Wreck of the Gull and beat the Salt Wyrm with Ice Gale. Shops show what gear does on each hero, and fights play in.' }
+    ] },
     { version: 'v1.306.0', date: '2026-12-31', items: [
       { g: ['pipstarcrew'], h: 'Towns with rooms, heroes that turn', t: 'Pip Star Crew: walk into shops and inns and out the town gate. Heroes face the way they walk. Gear has Skills and Techs tabs, and maps get dunes and ruins.' }
     ] },
@@ -33,9 +36,6 @@
     ] },
     { version: 'v1.298.0', date: '2026-12-31', items: [
       { g: ['dice'], np: 1, h: 'Tower Shield and Oak Well tuned', t: 'Pip Climb: Bulwark blocks 2 more, Fortress keeps up to 14. Tower Shield ++ now just takes a 3 too. At level 3, Oak Well- gives 2 less mana a die.' }
-    ] },
-    { version: 'v1.297.0', date: '2026-12-30', items: [
-      { g: ['dice'], np: 1, h: 'Acid Bow: Dissolve changed', t: 'Pip Climb: the Acid Bow box Dissolve now lets Corrode go up to 8 (was: the first shot each turn gave Corrode +1 more). The Acid Bow won too often with a full tree.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

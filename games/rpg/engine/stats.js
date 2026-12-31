@@ -27,10 +27,11 @@
     s.lv = h.lv;
     return s;
   };
-  // Techs and skills known at the hero's level (plus any a worn item gives).
+  // Techs and skills known at the hero's level (plus any a worn item gives). A learn entry [lv, tech, ch] counts from
+  // chapter ch on.
   RPG.known = function (D, st, id) {
     var h = st.heroes[id], out = [];
-    D.heroes[id].learn.forEach(function (l) { if (l[0] <= h.lv && out.indexOf(l[1]) < 0) out.push(l[1]); });
+    D.heroes[id].learn.forEach(function (l) { if (l[0] <= h.lv && !(l[2] > (st.ch || 1)) && out.indexOf(l[1]) < 0) out.push(l[1]); });
     RPG.keys(h.gear).forEach(function (s) { var g = h.gear[s] && D.gear[h.gear[s]]; if (g && g.tech && out.indexOf(g.tech) < 0) out.push(g.tech); });
     (h.extra || []).forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); });
     return out;
@@ -53,6 +54,18 @@
       }
     });
     return notes;
+  };
+  // For the win screen: a level-up's stat gains { hp: +5, atk: +2, ... } (zeros left out).
+  RPG.levelGains = function (D, id, from, to) {
+    var a = RPG.baseStats(D, id, from), c = RPG.baseStats(D, id, to), out = {};
+    STATS.forEach(function (k) { if (c[k] !== a[k]) out[k] = c[k] - a[k]; });
+    return out;
+  };
+  // Where a hero's EXP bar stood before gaining n EXP: { lv, exp } (walks back over level-ups).
+  RPG.expBefore = function (D, st, id, n) {
+    var h = st.heroes[id], lv = h.lv, exp = h.exp - n;
+    while (exp < 0 && lv > 1) { lv--; exp += RPG.need(D, lv); }
+    return { lv: lv, exp: Math.max(0, exp) };
   };
   // Full HP, EN and skill uses (town, camp, refill pad). Status is cleared too.
   RPG.rest = function (D, st) {

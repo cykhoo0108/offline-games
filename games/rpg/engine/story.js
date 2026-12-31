@@ -43,10 +43,13 @@
   };
 
   // ---- Job Board ----
-  // A job: { name, client, text, need: { flag } | { won: place } | { asks: [questions] }, reward: { gold, exp, items } }.
+  // A job: { name, client, text, need: { flag } | { flags: [..] } | { won: place } | { asks: [questions] } | { items: [ids] or { id: n } },
+  // reward: { gold, exp, items, book }, scene (played after the turn-in) }.
   // State: 'open' (not taken), 'taken', 'ready' (taken and done, turn in at the board), 'done'.
   RPG.jobMet = function (D, st, jid) {
     var n = D.jobs[jid].need;
+    if (n.items) return Array.isArray(n.items) ? n.items.every(function (i) { return st.items[i] > 0; }) : RPG.keys(n.items).every(function (i) { return (st.items[i] || 0) >= n.items[i]; });   // hold these items (or N of each)
+    if (n.flags) return n.flags.every(function (f) { return !!st.flags[f]; });
     return n.flag ? !!st.flags[n.flag] : n.won ? !!(st.map.won[n.won] || RPG.keys(st.past).some(function (m) { return st.past[m].won[n.won]; })) : n.asks ? !!st.flags['asks:' + jid] : false;
   };
   RPG.jobState = function (D, st, jid) {
@@ -62,6 +65,8 @@
     var R = D.jobs[jid].reward, got = RPG.takeLoot(D, st, R);
     got.ups = R.exp ? RPG.addExp(D, st, R.exp) : [];
     got.exp = R.exp || 0;
+    (R.book || []).forEach(function (c) { st.book[c] = true; });
+    got.scene = D.jobs[jid].scene || null;   // a scene the ui plays after the turn-in
     return got;
   };
 

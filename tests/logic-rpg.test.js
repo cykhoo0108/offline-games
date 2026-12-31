@@ -44,7 +44,7 @@ function fake() {
       { name: 'R1', start: [1, 1], tiles: ['#####', '#..X#', '#GG##', '#...#', '#####'], sw: { at: [3, 3] }, chests: {} }] } },
     scenes: { sc: { bg: 'x', main: true, actors: { a: { at: 0.3 }, b: { at: 0.7, from: 1 } }, lines: [{ who: 'a', pose: 'sad', text: 'Hello there.' }, { who: 'b', text: 'Hi.' }], gives: { book: ['lock'] } } },
     jobs: {}, shops: {},
-    exp: { a: 12, b: 2.4, fa: 6, fb: 1.7, boss: 10 },
+    exp: { a: 12, b: 2.4, fa: 6, fb: 1.7, boss: 10 }, rules: { combos: true },
     start: { chapter: 1, map: 'm', party: ['a', 'b'], gold: 10, items: { gel: 1 } }
   };
 }
@@ -114,6 +114,18 @@ test('combos: adjacency in either order, any tier, ordered combos, split by a pi
   assert.strictEqual(RPG.findCombos(D, s(ice, { type: 'guard' })).length, 0);
   assert.strictEqual(RPG.findCombos(D, s({ type: 'tech', tech: 'zap' }, { type: 'tech', tech: 'heal' }))[0].state, 'yes');
   assert.strictEqual(RPG.findCombos(D, s({ type: 'tech', tech: 'heal' }, { type: 'tech', tech: 'zap' }))[0].state, 'order');
+});
+
+test('combos are a scenario switch: off by default, no combo joins and no combo card rows', () => {
+  const D = fake(); delete D.rules;
+  assert.ok(!RPG.combosOn(D));
+  const st = RPG.newGame(D, 's'), b = RPG.startFight(D, st, 'g1');
+  assert.deepStrictEqual(RPG.findCombos(D, [{ hero: 'a', act: { type: 'tech', tech: 'ice' } }, { hero: 'b', act: { type: 'tech', tech: 'shield' } }]), []);
+  const ev = RPG.playRound(D, st, b, [{ hero: 'a', act: { type: 'tech', tech: 'ice', target: 1 } }, { hero: 'b', act: { type: 'tech', tech: 'shield', target: 'a' } }]);
+  assert.ok(!ev.some((e) => e.t === 'combo') && ev.some((e) => e.t === 'tech') && !st.book.lock, 'two plain techs, no combo');
+  assert.ok(!RPG.techInfo(D, st, 'a', 'ice').rows.some((r) => r[0] === 'Combo'));
+  D.rules = { combos: true };
+  assert.strictEqual(RPG.findCombos(D, [{ hero: 'a', act: { type: 'tech', tech: 'ice' } }, { hero: 'b', act: { type: 'tech', tech: 'shield' } }])[0].id, 'lock');
 });
 
 test('a combo always lands, freezes, frozen foes skip and take double Hits; Daze breaks it; a pin splits it', () => {
