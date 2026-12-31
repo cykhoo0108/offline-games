@@ -23,7 +23,7 @@ or unknown id, a bad reference, a broken map rule, or a chest or door that canno
 | People | `people.js` (names and tag colours of town and scene people) | towns |
 | Story text | `scenes/<chapter>.js`, one file a chapter; `text.js` | art |
 | Jobs and shops | `jobs.js` | maps |
-| Story art | `art/heroes.js` (back views + faces), `art/places.js` (icons, backgrounds, tile colours, element colours), `art/people.js` (town sprites + faces, town tiles) | data |
+| Story art | `art/heroes.js` (back views, walking views + faces), `art/places.js` (icons, backgrounds, tile colours, element colours), `art/people.js` (town sprites + faces, town tiles) | data |
 | Foe art | `art/foes.js` | data |
 | Boss art | `art/bosses/<boss>.js`, one file a boss | data |
 | Join (the lead) | `star.js`, `index.js` (the node file list), the page `games/<id>/index.html`, `sw.js` precache lines | data |
@@ -58,7 +58,10 @@ Every data file is one IIFE that pushes `{ file, <table>: { id: {...} } }`:
 ```
 
 Art files add to `root.RPGStarArt = { hero, face, foe, place, placeFill, bg, tiles, tileSets, npc, elColors }` and build with
-`root.RPGArt` (`art/kit.js`: `sh`, `circ`, `rect`, `tube`, `line`, `wrap`, `backBody`, `backHead`, `face`, `badge`).
+`root.RPGArt` (`art/kit.js`: `sh`, `circ`, `rect`, `tube`, `line`, `wrap`, `backBody`, `backHead`, `frontBody`, `frontHead`,
+`sideBody`, `sideHead`, `faceLeft`, `face`, `badge`). Walking: `walk[heroId](dir)` (dir `up` = the back view, `down` front, `left` / `right`
+side views, same viewBox as the back view); a hero with no walk art walks with the back view. Route maps: `mapBg[look](W, H, y)` and
+`mapDeco[kind]()` (a prop drawn round 0,0, about 30 px).
 Every art function returns an SVG string. Light mode only. No outside images.
 
 ### Shapes, by table
@@ -67,28 +70,31 @@ Every art function returns an SVG string. Light mode only. No outside images.
 |---|---|
 | heroes | `{ name, role, color, base: {hp, atk, def, aim, dodge, will, en}, grow: {...per level}, learn: [[lv, techId]], gear: {weapon, armor, charm}, join (level a later hero joins at), guest (true: fixed gear, no EXP, no combo) }` |
 | start | `{ chapter, map, party: [heroId], level, gold, items: {itemId: n}, scene }` |
-| techs | `{ name, kind: 'tech'|'skill', el, cost (EN) or uses (per rest), power | heal | buff ('half' or 'cover': the user takes the hits meant for that hero) + rounds | cure, hits, mult, status + base (land %), sure, target: 'foe'|'foes' (every foe, skills)|'hero', base (tier: the tech it counts as), text, info (Gear card line, else text), look }` |
+| techs | `{ name, kind: 'tech'|'skill', el, cost (EN) or uses (per rest), power | heal | buff ('half' or 'cover': the user takes the hits meant for that hero) + rounds | cure, hits, mult, status + base (land %), sure, target: 'foe'|'foes' (every foe, skills)|'hero', base (tier: the tech it counts as), text, info (Gear card line, else text), look, hit (a set hit % for a skill's hits, e.g. 70) }` |
 | combos | `{ name, parts: [techId], first (optional: the part that must lead), mult, effect: 'freeze', rounds, text }` |
 | status | `{ name, rounds, pct, text }` |
 | foes | `{ name, lv, hp, atk, def, aim, dodge, will, el: {frost: 1.5}, fast (pin after N heroes), gold, exp (else from lv), drop: [ids], moves: [{ name, power, target: front|lowest|last|all, status, base, wait, look }] }`; boss parts add `part, core, boss, hard (Hit x while not frozen), helper` |
 | groups | `{ foes: [foeId], boss: bossId }` |
-| bosses | `{ name, lv, big: { name, at, every, warn, pct, pierce, needs: partFoeId or [ids] (any one broken stops it), hint }, spawn: { part, below (%), foe, max }, teach: comboId }` |
+| bosses | `{ name, lv, big: { name, at, every, warn, pct, pierce, needs: partFoeId or [ids] (any one broken stops it), hint }, spawn: { part, below (%), foe, max }, ground: { part, below (%), parts: [ids], text } (at or under below% the parts fall off), teach: comboId }` |
 | items | `{ name, heal, en, cure, revive, price, use (usable in fights), key, text }` |
 | gear | `{ name, slot: weapon|armor|charm, grade: c|r|e|l, who: [heroId], hp, atk, def, aim, dodge, will, en, tech, price }` |
-| maps | `{ name, leg, start, boss, main: [sceneId], chapter, from (the map before: the next chapter), open (scene on arrival), bg (fight stage: 'fight' + Bg art), end: { title, text }, places: { id: { row, x (0..1), kind, name, group, scene, shop, town, chest: {items, gold}, flag, item, job, text, none, dungeon } }, links: [[a, b]] }`; kind `town` with `town` = a walkable town; kind `event` with `scene` |
+| maps | `{ name, leg, start, boss, main: [sceneId], chapter, from (the map before: the next chapter), open (scene on arrival), bg (fight stage: 'fight' + Bg art), end: { title, text }, scenery: { look (mapBg key), deco: [[kind, x, row]] } (placed by hand clear of places and paths), places: { id: { row, x (0..1), kind, name, group, scene, shop, town, chest: {items, gold}, flag, item, job, text, none, dungeon } }, links: [[a, b]] }`; kind `town` with `town` = a walkable town; kind `event` with `scene` |
 | dungeons | `{ name, bg (fight stage), rooms: [{ name, start, exit, tiles: [strings], doors: [{at, to, toAt}], foes: [{id, group, route: [[x, y]], sight}], chests: {id: {at, items, gold}}, sw: {at, text}, pad, camp, boss: {at, group, scene, after} }] }` |
 | scenes | `{ bg, main, title, actors: { heroId or personId: { at, enter, from, to } }, lines: [{ who (heroId, personId or 'say'), pose, text }], gives: { book, flags, items, gold, join: [hero], guest: [hero], leave: [hero] }, choice: [{ label, note, cost: { hp: pct }, gives: { items, gold, flags, exp, book }, say }] }` |
 | jobs | `{ name, client, text, need: { flag } | { won: placeId } | { asks: [{ q, opts: [3], right }] }, reward: { gold, exp, items }, thanks, wait, after, wrong }` |
 | shops | `{ name, stock: [ids] }` |
-| towns | `{ name, look (tile set key), rooms: [{ name, start, exit, tiles, doors, npcs: { id: { at, who (personId), lines: [text], does: shop|rest|jobs, shop, job } } }] }` |
+| towns | `{ name, look (tile set key), rooms: [{ name, look (the room's own tile set, e.g. 'inside'), start, exit, tiles, doors, npcs: { id: { at, who (personId), lines: [text], does: shop|rest|jobs, shop, job } } }] }` |
 | people | `{ name, color }` |
 
 Tiles: `#` wall, `.` floor, `D` door, `E` exit, `G` gate (opens with the room's switch), `X` cracked wall.
-Any other letter is solid; towns draw `H` (house, a roof on its top row) and `w` (well).
+Any other letter is solid; towns draw `H` (house, a roof on its top row), `w` (well), `s` (shelf), `b` (bed), `c` (table), `p` (pipes),
+`f` (fence). A `D` under an `H` is a house door; a `D` on the room's edge is a gate with an arrow out.
 
 ## 3b. Towns, people, events, the fight log (ch1 v2)
 
-**Walkable towns.** A map place `{ kind: 'town', town: 'ember' }` opens the town as a walkable room (the dungeon view,
+**Walkable towns.** A map place `{ kind: 'town', town: 'ember' }` opens the town's first room (the only one with the `E` exit);
+more rooms join it by doors, both ways, arriving next to the door back (a house you walk into, a gate to another side of town).
+Each room is a walkable room (the dungeon view,
 with `ui.art.tileSets[town.look]`). People stand on solid tiles; walk up and press A (or tap them) to talk. The
 talk panel shows the person's face (`art.face[id]`), name tag (`people[id].color`) and one line at a time.
 After the last line: `does: 'shop'` opens the shop, `'rest'` rests the party, `'jobs'` opens the Job Board list;
@@ -114,7 +120,8 @@ bonk, techs cast + orb + burst, heals spark, Ward-like buffs ring, combos burst,
 A tech or foe move may set `look` (`slash bite shot bonk beam burst heal shield combo`). Element colours come
 from `art.elColors` (`{ frost: '#4fe3ec' }`). Anything hit shakes; a crit shakes more; a miss shows "Miss".
 
-**The Gear page** lists Hit, Guard and every move a hero knows; tapping one shows `RPG.techInfo`: cost or uses,
+**The Gear page** has three tabs a hero: Gear (stats, slots, bag), Skills (Hit, Guard and the `kind: 'skill'` moves) and Techs
+(the EN techs); tapping a move shows `RPG.techInfo`: cost or uses,
 target, power / heal / effect, element, status chance, can it miss, and the combo it is part of (hidden until found).
 
 ## 3c. Chapters and the party (ch2)
