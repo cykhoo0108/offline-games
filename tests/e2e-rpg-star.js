@@ -116,6 +116,12 @@ function check(ok, msg) {
   try {
     // ---- 390, reduced motion: the whole chapter ----
     const { context, page } = await newPage(390, 844, { reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const hurtSeen = { calm: 0, still: 0 };
+    await page.exposeFunction('e2eHurt', (k) => { hurtSeen[k]++; });
+    await page.addInitScript(() => {
+      new MutationObserver((ms) => ms.forEach((m) => { const c = m.target.classList; if (!m.oldValue || !c) return; if (c.contains('hurt') && !/\bhurt\b/.test(m.oldValue)) window.e2eHurt('calm'); if (c.contains('hit-still') && !/hit-still/.test(m.oldValue)) window.e2eHurt('still'); }))
+        .observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    });
     await page.goto(GAME);
     await page.waitForSelector('#t-new');
     check(await page.textContent('#t-new') === 'Start' && !(await page.$('#t-cont')), 'title: Start, no Continue without a save');
@@ -135,13 +141,57 @@ function check(ok, msg) {
     check(looks.p0 === 'town' && looks.p14 === 'dungeon' && looks.p2 === 'unknown' && looks.p1 === 'unknown', 'map: town and dungeon shown, the rest white circles');
     check(await noSide(page), '390: no sideways scroll on the map');
     await shot(page, 'route-390');
+    // ---- the walkable town: people teach, give jobs, a riddle job, shop, rest ----
+    await page.click('#mp-open');
+    check(await scr(page) === 'dungeon' && (await S(page)).dg.town && (await page.$$('[data-npc]')).length === 9, 'town: Ember Dome is walkable, 9 people');
+    const talkTo = async (x, y) => { await go(page, x, y); return !!(await page.$('.tk')); };
+    check(await talkTo(1, 6) && (await page.textContent('#tk-text')) === D.towns.ember.rooms[0].npcs.bo.lines[0], 'walk up to Coach Bo: the talk panel, his first line');
+    await page.click('#tk-next');
+    check((await page.textContent('#tk-text')) === D.towns.ember.rooms[0].npcs.bo.lines[1], 'Next: his next line (fight basics)');
+    await shot(page, 'town-390');
+    check(await noSide(page), '390: town, no sideways scroll');
+    await page.click('#tk-bye');
+    check(!(await page.$('.tk')), 'Bye closes the talk');
+    await talkTo(2, 8);
+    while (await page.$('#tk-next')) await page.click('#tk-next');
+    await page.click('#tk-take');
+    check((await S(page)).jobs.riddle === 'taken' && !!(await page.$('.tk-q')), 'Old Fenn: take the riddle job, question 1');
+    await page.click('[data-ans="0"]');
+    check((await page.textContent('#tk-text')) === D.jobs.riddle.wrong && !(await S(page)).jobs.riddle.done, 'a wrong answer: "ask around town", nothing lost');
+    await page.click('#tk-bye');
+    await talkTo(2, 8);
+    await page.click('#tk-ask');
+    for (const k of [1, 1, 2]) await page.click(`[data-ans="${k}"]`);
+    check(await scr(page) === 'loot' && (await page.textContent('[data-scr="loot"]')).includes('Wind Charm'), 'three right answers: the job pays (Wind Charm)');
+    await page.click('#lt-ok');
+    check(await scr(page) === 'dungeon' && (await S(page)).jobs.riddle === 'done', 'back in town, the riddle job done');
+    for (const [x, y] of [[8, 8], [4, 5]]) { await talkTo(x, y); while (await page.$('#tk-next')) await page.click('#tk-next'); await page.click('#tk-take'); await page.click('#tk-bye'); }
+    check((await S(page)).jobs.tamcrate === 'taken' && (await S(page)).jobs.lostgoggles === 'taken', "Tam's Crate and Lost Goggles taken by talking");
+    await talkTo(2, 3); while (await page.$('#tk-next')) await page.click('#tk-next');
+    await page.click('#tk-shop');
+    check(await scr(page) === 'place' && !!(await page.$('[data-buy]')), 'Tess: her shop');
+    await page.click('#pl-map');
+    check(await scr(page) === 'dungeon', 'shop Back: the town again');
+    check(await go(page, 5, 9) === 'route', 'the green exit: back to the route map');
+    check((await page.$$('.mp-jobpin')).length === 2, 'map: job pins on Loose sand and Windmill shade');
     await walk(page, 'p1');
     check(await scr(page) === 'story' && (await page.textContent('.st-title')).includes('goggles'), 'the dry well: the goggles scene');
     await page.click('#st-skip');
     await walk(page, 'p2');
     check(await scr(page) === 'fight', 'a white circle turns into a fight');
     await shot(page, 'fight-390');
+    await tapRound(page);
+    if (await scr(page) === 'fight') {
+      const lines = await page.$$eval('#fg-log li', (xs) => xs.map((x) => x.textContent));
+      check(lines.length === 3 && lines.some((l) => / uses .+ on (Kip|Oda): (\d+ damage|.+dodges)/.test(l)), 'battle log stays: 3 lines, says what the foe did (' + lines.join(' | ') + ')');
+      await page.click('#fg-log');
+      const all = await page.$$eval('#fg-log li', (xs) => xs.length);
+      check(await page.$('#fg-log.open') && all >= 3, 'tap the log: the whole fight (' + all + ' lines)');
+      check((await page.$$('.fg-pc .rp-bar.hp[class*="b-"]')).length === 2 && (await page.$$('.fg-hp .rp-bar[class*="b-"]')).length >= 1, 'HP bars carry a colour band');
+      check(hurtSeen.calm === 0, 'reduced motion: nothing shakes');
+    }
     check(await fight(page) === 'win', 'first fight won by taps');
+    check(hurtSeen.still > 0 && hurtSeen.calm === 0, 'reduced motion: a still flash on hits, no shake (' + hurtSeen.still + ' flashes)');
     check(await page.getAttribute('[data-place="p2"]', 'data-look') === 'replay' && await page.getAttribute('[data-place="p1"]', 'data-look') === 'scene', 'visited places keep their icon; a won fight shows replay');
     // save + reload + Continue
     const before = await S(page);
@@ -170,6 +220,11 @@ function check(ok, msg) {
       const i = (await S(page)).bag.indexOf('dunecoat');
       await page.click(`[data-bag="${i}"]`);
       check(!!(await page.$('.gr-st em.up')), 'gear: the stat change shows in green');
+      await page.click('[data-info="mend"]');
+      const card = await page.textContent('#gr-card');
+      check(/Mend/.test(card) && /3 EN/.test(card) && /one hero/.test(card) && /never misses/.test(card), 'gear: tap a move for its card (cost, target, never misses)');
+      await page.click('[data-info="hit"]');
+      check(/can crit/.test(await page.textContent('#gr-card')), 'gear: the Hit card');
       await shot(page, 'gear-390');
       await page.click('#gr-eq');
       check((await S(page)).heroes.oda.gear.armor === 'dunecoat', 'equip: Oda wears the Dune Coat');
@@ -177,14 +232,29 @@ function check(ok, msg) {
     } else check(true, 'trader (no gold to buy)');
     await settle(page, 'place'); await page.click('#pl-map');
     await walk(page, 'p7'); await settle(page, 'route');
+    // ---- an event with a fixed choice: Loose sand ----
+    await walk(page, 'p9');
+    check(await scr(page) === 'story' && (await page.textContent('.st-title')) === 'Loose sand', 'Loose sand: an event scene');
+    await page.click('#st-skip');
+    check((await page.$$('#st-choice [data-choice]')).length === 2, 'the event ends with a fixed choice');
+    await shot(page, 'event-390');
+    const hp0 = (await S(page)).heroes.kip.hp;
+    await page.click('[data-choice="0"]');
+    const sv = await S(page);
+    check(await scr(page) === 'loot' && sv.items.tamcrate === 1 && sv.heroes.kip.hp < hp0, 'Dig it out: -10% HP, Tam\'s Crate + gold');
+    await page.click('#lt-ok');
+    await page.click('[data-place="p9"]');
+    check(await scr(page) === 'route' && (await S(page)).seen.dunes, 'the event plays once');
+    await walk(page, 'p7'); await settle(page, 'route');
     await walk(page, 'p8'); await settle(page, 'route');
     await walk(page, 'p10'); await settle(page, 'route');
     await walk(page, 'p8');
     check((await S(page)).map.at === 'p8', 'walk back along a path to a place you have seen');
     await settle(page, 'route');
     await walk(page, 'p12');
-    check(await scr(page) === 'place' && (await S(page)).items.goggles === 1, 'the quiet spot gives the Lost Goggles');
-    await page.click('#pl-map');
+    check(await scr(page) === 'story', 'Windmill shade: an event scene');
+    await page.click('#st-skip');
+    check(await scr(page) === 'route' && (await S(page)).items.goggles === 1, 'the shade event gives the Lost Goggles (a job step)');
     await walk(page, 'p13'); await settle(page, 'route');
     await walk(page, 'p14');
     check(await scr(page) === 'dungeon', 'the Old Pump Works: explore view');
@@ -249,6 +319,7 @@ function check(ok, msg) {
         check(/Combo ready/.test(ban) && /Freeze Lock/.test(ban), 'strip: Combo ready, Freeze Lock');
         await shot(page, 'boss-390');
         await page.click('#fg-go');
+        await page.waitForFunction(() => document.querySelector('[data-scr="fight"]').getAttribute('data-busy') === '0');
         check(!!(await page.$('.fg-foe .fg-st.ice')), 'Freeze Lock: the Valve Arm is frozen');
         for (let r = 0; r < 1 && await scr(page) === 'fight'; r++) await tapRound(page);
         const armUp = await page.evaluate(() => RPGUI.S.fight && RPGUI.S.fight.b.foes.some((f) => f.id === 'valvearm' && !f.down));
@@ -292,6 +363,26 @@ function check(ok, msg) {
       await shot(page, 'story-390');
       await page.click('#st-skip');
       check(await scr(page) === 'route', 'Skip with motion on');
+      // fight motion: anything hit shakes, the HP bar drains (not a jump), tap skips the round
+      await page.evaluate(() => { RPGUI.S.seed = 'e2e-motion'; RPGUI.fight('g_crab2', { kind: 'place', place: 'p2' }, 'sand'); });
+      const crab = (await S(page)).fight.b.foes[0].uid;
+      for (const h of ['kip', 'oda']) { await page.click(`[data-slot="${h}"]`); await page.click('[data-act="hit"]'); if (await page.$('.fg-foe.tgt')) await page.click(`[data-foe="${crab}"]`); }
+      await page.click('#fg-go');
+      const t0 = Date.now();
+      await page.waitForSelector('.hurt', { timeout: 4000 }).catch(() => null);
+      const shook = !!(await page.$('.hurt'));
+      const w1 = await page.evaluate(() => [...document.querySelectorAll('.fg-hp .rp-bar i, .fg-pc .rp-bar.hp i')].map((i) => i.getBoundingClientRect().width));
+      await page.waitForTimeout(220);
+      const w2 = await page.evaluate(() => [...document.querySelectorAll('.fg-hp .rp-bar i, .fg-pc .rp-bar.hp i')].map((i) => i.getBoundingClientRect().width));
+      await page.waitForTimeout(600);
+      const w3 = await page.evaluate(() => [...document.querySelectorAll('.fg-hp .rp-bar i, .fg-pc .rp-bar.hp i')].map((i) => i.getBoundingClientRect().width));
+      check(shook, 'motion: the hit part shakes (.hurt)');
+      check(w1.some((w, i) => Math.abs(w - w2[i]) > 0.5 && Math.abs(w2[i] - w3[i]) > 0.3), 'motion: the HP bar drains over time, not a jump (' + w1.map(Math.round) + ' > ' + w2.map(Math.round) + ' > ' + w3.map(Math.round) + ')');
+      check(!!(await page.$('canvas.fg-cv')), 'motion: the fx canvas is on the stage');
+      await shot(page, 'fight-motion-390');
+      if (await page.getAttribute('[data-scr="fight"]', 'data-busy') === '1') await page.click('#fg-stage', { position: { x: 30, y: 30 } });
+      await page.waitForFunction(() => document.body.getAttribute('data-rp') !== 'fight' || document.querySelector('[data-scr="fight"]').getAttribute('data-busy') === '0', null, { timeout: 5000 });
+      check(Date.now() - t0 < 6000, 'tap the stage: the round ends at once (' + (Date.now() - t0) + ' ms in all)');
       await context.close();
     }
 

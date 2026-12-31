@@ -33,10 +33,10 @@
 /* the battle log: last 3 lines, tap for the whole fight */
 .fg-log { display: block; width: calc(100% - 16px); margin: 6px 8px 14px; padding: 5px 9px; text-align: left; font: 700 12.5px/1.35 system-ui, sans-serif; color: var(--n);
   background: var(--paper); border: 2.5px solid var(--n); border-radius: 10px; box-shadow: 2px 2px 0 var(--n); cursor: pointer; min-height: 0; }
-.fg-log .k { display: flex; justify-content: space-between; font: 900 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.fg-log .k { display: flex; justify-content: space-between; font: 900 12px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
 .fg-log ol { list-style: none; margin: 2px 0 0; padding: 0; }
 .fg-log li { padding: 1px 0; opacity: .7; }
 .fg-log li.new { opacity: 1; }
-.fg-log li.r { font-weight: 900; opacity: .55; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.fg-log li.r { font-weight: 900; opacity: .55; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .fg-log.open ol { max-height: 190px; overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) { .fg-party .rp-bar i, .fg-hp .rp-bar i { transition: none; } }

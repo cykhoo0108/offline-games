@@ -41,7 +41,7 @@
   };
   // Event backgrounds: the loose sand dunes and the windmill shade.
   A.bg.dunes = function () {
-    return K.wrap('0 0 390 300', '<rect width="390" height="300" fill="' + P.lemon + '"/>' + suns(318, 96) + dunes(150, P.sand2, P.sand) + dunes(210, P.sand, P.sand2) +
+    return K.wrap('0 0 390 300', '<rect width="390" height="300" fill="' + P.lemon + '"/>' + suns(250, 92) + dunes(150, P.sand2, P.sand) + dunes(210, P.sand, P.sand2) +
       sh('M200 232 l40 -8 l6 20 l-40 8z', P.orange, { ex: 3 }) + line('M210 236 l28 -6', 2) + line('M40 120 q30 -10 60 0 M300 110 q24 -8 48 0', 2.2, P.white), 'aria-hidden="true" preserveAspectRatio="xMidYMid slice"');
   };
   A.bg.shade = function () {

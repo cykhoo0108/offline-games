@@ -16,7 +16,7 @@
   // Moves: Hit, Guard and each tech or skill; tap one for its card (what it does, cost, target, never-miss...).
   function moves() {
     var D = ui.D, S = ui.S, ids = ['hit', 'guard'].concat(RPG.known(D, S, hero));
-    var h = '<h3 class="rp-h" style="margin-left:12px">Moves <small style="font-weight:700;text-transform:none;letter-spacing:0">· tap one to read it</small></h3><div class="gr-sk">' +
+    var h = '<h3 class="rp-h" style="margin-left:12px">Moves <small style="font-size:12px;font-weight:700;text-transform:none;letter-spacing:0">· tap one to read it</small></h3><div class="gr-sk">' +
       ids.map(function (id) { var n = RPG.BASIC[id] ? RPG.BASIC[id].name : D.techs[id].name; return '<button class="rp-btn sm' + (info === id ? ' sel' : '') + '" data-info="' + id + '" type="button" aria-expanded="' + (info === id) + '">' + ui.esc(n) + '</button>'; }).join('') + '</div>';
     var c = info && (RPG.BASIC[info] || RPG.techInfo(D, S, hero, info));
     if (c) h += '<div class="rp-card gr-card" id="gr-card" role="region" aria-label="' + ui.esc(c.name) + '"><h4>' + ui.esc(c.name) + ' <span class="rp-tag">' + c.kind + '</span></h4><p>' + ui.esc(c.text) + '</p><dl>' +

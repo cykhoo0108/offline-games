@@ -63,6 +63,7 @@
   function choose() {
     var st = ui.$('st-stage'), D = ui.D, S = ui.S;
     if (ui.$('st-choice')) return;
+    sp.i = sc.lines.length - 1; sp.typed = sc.lines[sp.i].text.length; render(false);   // the last line, every actor on stage
     sp.done = true;
     var box = doc.createElement('div'); box.className = 'st-choice'; box.id = 'st-choice';
     box.innerHTML = sc.choice.map(function (C, i) { return '<button class="rp-btn' + (C.cost ? ' go' : '') + '" data-choice="' + i + '" type="button">' + ui.esc(C.label) + (C.note ? '<small>' + ui.esc(C.note) + '</small>' : '') + '</button>'; }).join('');

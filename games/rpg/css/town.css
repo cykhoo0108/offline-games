@@ -10,7 +10,7 @@
 .tk-q { margin: 6px 0 0; padding: 5px 8px; background: var(--lemon); border: 2px solid var(--n); border-radius: 8px; font: 800 13px system-ui, sans-serif; }
 .tk-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .tk-acts .rp-btn { flex: 1 1 40%; min-height: 38px; }
-.tk-count { position: absolute; right: 10px; top: 8px; font: 800 11px system-ui, sans-serif; opacity: .6; }
+.tk-count { position: absolute; right: 10px; top: 8px; font: 800 12px system-ui, sans-serif; opacity: .6; }
 /* event choices under a scene */
 .st-choice { position: absolute; left: 10px; right: 10px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
 .st-choice .rp-btn { flex: none; min-height: 46px; font-size: 14px; animation: stPop .3s ease-out backwards; }
