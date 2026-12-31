@@ -6,7 +6,7 @@
   var T = {
     file: 'ch2/jobs.js',
     jobs: {
-      water: { name: 'Water for Wellspring', client: 'Nan, the caravan cook', text: 'Our barrels are dry. Bring jugs from the old well?',
+      water: { name: 'Water for Wellspring', client: 'Nell, the caravan cook', text: 'Our barrels are dry. Bring jugs from the old well?',
         need: { flag: 'jugs' }, reward: { gold: 120, exp: 150, items: ['cookgel', 'cookgel', 'cookgel'] },
         wait: 'The old well is up the left track.', thanks: 'Water! Soup for everyone tonight.', after: 'The soup is good. Thank you!' },
       ranch: { name: 'Sand Ranch', client: 'Dov, a ranch keeper', text: 'A Dune Burrower digs up my pen. Chase it off?',
@@ -17,8 +17,8 @@
         wait: 'It went to the dune on the right.', thanks: 'My kite! Here, a ribbon for you.', after: 'Look how high it flies!' }
     },
     shops: {
-      wellspring: { name: "Tam's caravan shop", stock: ['mendgel', 'cookgel', 'grease', 'ironfists', 'pipewrench', 'ridervest', 'dunemail'] },
-      tinker2: { name: 'Oll the tinker', stock: ['cookgel', 'grease', 'arcblaster', 'dunemail'] }
+      wellspring: { name: "Tavi's caravan shop", stock: ['mendgel', 'cookgel', 'grease', 'ironfists', 'pipewrench', 'ridervest', 'dunemail'] },
+      tinker2: { name: 'Rudd the tinker', stock: ['cookgel', 'grease', 'arcblaster', 'dunemail'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;

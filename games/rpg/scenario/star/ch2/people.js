@@ -5,10 +5,10 @@
   var T = {
     file: 'ch2/people.js',
     people: {
-      nan: { name: 'Nan', color: '#ffb547' },
+      nell: { name: 'Nell', color: '#ffb547' },
       dov: { name: 'Dov', color: '#b9f14d' },
       pia: { name: 'Pia', color: '#ff5fa8' },
-      tam: { name: 'Tam', color: '#5bb8f7' },
+      tavi: { name: 'Tavi', color: '#5bb8f7' },
       oll: { name: 'Innkeeper Oll', color: '#34e2c4' },
       board2: { name: 'Job Board', color: '#ffe36e' },
       kitecrew: { name: 'Red Kite crew', color: '#ff6b5a' }

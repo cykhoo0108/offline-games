@@ -7,19 +7,20 @@ const assert = require('node:assert');
 const RPG = require('../games/rpg/engine/rpg.js');
 const Check = require('../tools/rpg-check.js');
 const Sim = require('../tools/rpg-star-ch2-sim.js');
-const ids2 = require('../games/rpg/scenario/star/ch2/ids.js');
+
 const L = require('./rpg-star-ch2-load.js').load();
-const D = L.D, X = L.X;
+const D = L.D, X = L.X, ids2 = L.ids2;
 const M = D.maps.ch2;
 
-test('ch2 ids: every id is listed, known and defined once; refs resolve; tables from CONTRACT.md are filled', () => {
+test('ch2 ids: every id is listed in ids.js and defined once; refs resolve; rpg-check is clean', () => {
   assert.deepStrictEqual(L.bad, []);
   for (const t of Object.keys(ids2)) {
     const have = Object.keys((D[t] || X[t]) || {});
     for (const id of ids2[t]) assert.ok(have.includes(id), t + ' ' + id + ' is not defined');
     for (const id of ids2[t]) assert.match(id, /^[a-z0-9_]+$/);
   }
-  for (const t of Object.keys(X)) for (const id of Object.keys(X[t])) assert.ok((L.ids[t] || []).includes(id), t + ' ' + id + ' not in ids');
+  for (const t of Object.keys(ids2)) for (const id of ids2[t]) assert.ok((L.ids[t] || []).includes(id), t + ' ' + id + ' not in ids.js');
+  assert.deepStrictEqual(Check.check('star'), []);
   assert.deepStrictEqual(Check.reachable(D, 'mothcave'), []);
 });
 
@@ -50,7 +51,7 @@ test('ch2 map: rules hold on every path, main scenes in order, every place can b
 });
 
 test('ch2 event: the sand slide offers a fixed choice; every pick says something and its items are real', () => {
-  const sc = D.scenes.slide;
+  const sc = D.scenes.sandslide;
   assert.strictEqual(M.places.q14.kind, 'event');
   assert.strictEqual(sc.choice.length, 2);
   for (const c of sc.choice) {

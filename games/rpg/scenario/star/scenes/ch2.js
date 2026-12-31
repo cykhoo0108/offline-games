@@ -2,7 +2,7 @@
 // Words: under 12 words a bubble, kid-safe. who: a hero, a person (ch2/people.js) or 'say' (a caption).
 // gives also uses three party fields (ch2/ENGINE-NEEDS.md): join (a hero joins at max(join lv, party average - 1)),
 // guest (joins with fixed gear, no combos, no EXP), leave (gear goes back to the bag; guests just go).
-// 'slide' is a route-map event with a fixed choice (CONTRACT.md 4).
+// 'sandslide' is a route-map event with a fixed choice (CONTRACT.md 4).
 (function (root) {
   'use strict';
   var T = {
@@ -46,7 +46,7 @@
           { who: 'bex', pose: 'flat', text: '...Family waits. Family helps.' },
           { who: 'mara', pose: 'smile', text: 'Good. So let your new friends help too.' }
         ] },
-      slide: { bg: 'dunes', title: 'Sand slide',
+      sandslide: { bg: 'dunes', title: 'Sand slide',
         actors: { kip: { at: 0.3, enter: 'fade' }, bex: { at: 0.7, enter: 'slide-r' } },
         lines: [
           { who: 'say', text: 'The dune slips. A crate pokes out of the sand.' },
