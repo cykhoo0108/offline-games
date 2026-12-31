@@ -1,6 +1,7 @@
 // Pip Picnic progress (v3): Worlds, which levels are open, stars, and moving old saves over. Pure logic (no DOM).
-// Save og.pippicnic.v3 = { done: { id: true }, stars: { id: 1-3 }, cur: level id, moves: [cell taps], hints: n,
-// tray: 2, speed: 1|2 }. tray 2 = the small trays (v1.290.0): taps saved on an older tray mean other cells, so they drop.
+// Save og.pippicnic.v3 = { done: { id: true }, stars: { id: 1-3 }, cur: level id, moves: [column taps], hints: n,
+// tray: 3, speed: 1|2 }. tray 3 = the column queue (v1.302.0): a tap is a column whose front card was taken; taps
+// saved on an older tray mean other cells, so they drop and that level restarts (clears and stars stay).
 // speed is the ant animation's 1x/2x setting (v1.301.0); the rules never wait on it.
 // A level is open when it is cleared, or its World is open and it is the World's first level or the level before it
 // is cleared. World 1 is always open; World N+1 opens once 4 levels of World N are cleared; a World with a cleared
@@ -8,11 +9,11 @@
 (function (root) {
   'use strict';
   var R = {};
-  R.TRAY = 2; R.KEY = 'og.pippicnic.v3'; R.V2 = 'og.pippicnic.v2'; R.V1 = 'og.pippicnic.v1';
+  R.TRAY = 3; R.KEY = 'og.pippicnic.v3'; R.V2 = 'og.pippicnic.v2'; R.V1 = 'og.pippicnic.v1';
   R.WORLDS = [
-    { id: 1, name: 'Meadow', blurb: 'Learn the grid tray' },
-    { id: 2, name: 'Beach', blurb: 'Rocks, ? tiles and ice' },
-    { id: 3, name: 'Forest', blurb: 'Locks, keys and chains' },
+    { id: 1, name: 'Meadow', blurb: 'Learn the column queue' },
+    { id: 2, name: 'Beach', blurb: 'Ice' },
+    { id: 3, name: 'Forest', blurb: 'Locks, keys and linked pairs' },
     { id: 4, name: 'Night picnic', blurb: 'Spare slots and everything' }
   ];
   R.NEED = 4;   // levels of a World to clear to open the next

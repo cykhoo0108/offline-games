@@ -44,7 +44,7 @@
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="sec"><span>Active slots</span></div>
     <div class="slots" id="slots" role="group" aria-label="Active slots"></div>
-    <div class="sec tray-sec"><span>Tray: tap a ringed tile</span></div>
+    <div class="sec tray-sec"><span>Tray: tap a front tile</span></div>
     <div class="tray" id="tray" role="group" aria-label="Tile tray"></div>
     <div class="pad" role="group" aria-label="Game">
       <button id="retry" class="btn" type="button" title="Start the level again (R)">Retry</button>
@@ -54,12 +54,12 @@
     <details class="howto" id="howto">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> How to play</summary>
       <div class="howto-body">
-        <p>Tiles wait in the tray grid. A tile is <b>open</b> (dark ring) in the top row, or next to an empty cell that links to the top. Tap an open tile: it takes a free <b>active slot</b>, and its cell empties, which can open the tiles behind it. Dim tiles are closed.</p>
-        <p>Its ants come out of the ant hill and eat blocks of their colour, nearest first. The slot counts the ants left. They reach a block when it touches the cloth or an eaten space. Open blocks have a dark outline.</p>
+        <p>Tiles queue in <b>3-5 columns</b>. Only the front tile of each column is face-up and tappable (dark ring). The cards behind are face-down, with a count of how many are left. Tap a front tile: it takes a free <b>active slot</b>, and the next card in that column slides up. An empty column stays empty.</p>
+        <p>Its ants come out of the ant hill and eat blocks of their colour, nearest first. The slot counts the ants left and its bar shows the tile's progress. They reach a block when it touches the cloth or an eaten space. Open blocks have a dark outline.</p>
         <p>They carry each block home in their jaws. Use the <b>1&times; / 2&times;</b> button for a steady walk or a faster one. You can tap more tiles while they walk.</p>
         <p>Other colours are walls. A tile whose blocks are walled in <b>waits</b> in its slot. The moment another colour opens a way, it starts eating. A tile leaves its slot when its ants are done.</p>
-        <p>The tiles hold exactly the blocks in the picture. If every slot waits and no ant can move, you are stuck: tap Retry to start the level again.</p>
-        <p>Tray parts: <b>rocks</b> never move. A <b>?</b> tile shows its colour once open. <b>Ice</b> thaws once 2 tiles next to it are taken. A <b>lock</b> opens once the tile with the same key shape has left the tray. <b>Linked</b> tiles go together and need 2 free slots. The <b>blanket</b> is a spare slot: tap it when open for one more slot (it uses none).</p>
+        <p>The tiles hold exactly the blocks in the picture. If every slot waits and no ant can move, you are stuck: tap Retry to start the level again. There is no Undo.</p>
+        <p>Tray parts: <b>ice</b> melts once 2 tiles have been taken from the tray. A <b>lock</b> opens once the tile with the same key shape has left its column. A <b>linked pair</b> is one double card: one tap takes both tiles and needs 2 free slots. The <b>blanket</b> is a spare slot: tap it when it reaches the front for one more slot (it uses none).</p>
         <p>24 levels in 4 Worlds. Clear 4 levels of a World to open the next. Stars: 3 with no Hint, 2 with 1-2 Hints, 1 with more.</p>
         <p class="muted">No timer. Keys: Tab to a tile and Enter, R retry, H hint. Tap tiles any time, even while ants walk.</p>
       </div>

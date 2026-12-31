@@ -1,12 +1,13 @@
-// Pip Picnic rules (v3). Pure logic (no DOM), loaded by the page and by tests/logic-pippicnic.test.js.
-// A level is a picture of blocks ('.' empty, a letter a block of that colour), a grid tray of tiles (logic/grid.js:
-// tap an open tile) and a number of active slots. A tile is a colour and a number of ants. A tapped tile takes a free
-// slot. Then the ants run: every active tile, slot by slot, round after round, sends one ant to eat its colour's open
-// block nearest the ant hill (a block is open when it touches the cloth rim or an eaten cell). The board is checked
-// again after every single eat, so a tile whose blocks were walled in starts the moment one opens. A tile at 0 leaves
-// its slot. Per colour, the tile numbers add up to the block count exactly. Tray parts: rock, mystery, ice, lock + key,
-// linked pair (one tap, two slots), extra slot (no ants, one more active slot, costs none).
-// Win: no blocks left. Lost: blocks left and no tap can be made (slots full, or nothing open).
+// Pip Picnic rules (v4). Pure logic (no DOM), loaded by the page and by tests/logic-pippicnic.test.js.
+// A level is a picture of blocks ('.' empty, a letter a block of that colour), a queue tray of 3-5 columns
+// (logic/grid.js: only each column's front card can be tapped) and a number of active slots. A card is a colour and a
+// number of ants, a linked pair (one card, two tiles, two slots) or an extra slot. A tapped card takes free slot(s).
+// Then the ants run: every active tile, slot by slot, round after round, sends one ant to eat its colour's open block
+// nearest the ant hill (a block is open when it touches the cloth rim or an eaten cell). The board is checked again
+// after every single eat, so a tile whose blocks were walled in starts the moment one opens. A tile at 0 leaves its
+// slot. Per colour, the tile numbers add up to the block count exactly. Tray parts: ice (melts once 2 tiles have been
+// taken anywhere), lock + key (the key card must leave its column first), linked pair, extra slot. No Undo.
+// Win: no blocks left. Lost: blocks left and no tap can be made (slots full, or every front frozen/locked).
 (function (root) {
   'use strict';
   var P = {};
@@ -29,11 +30,13 @@
     try { gr = G.parse(level.tray); } catch (e) { return [e.message]; }
     b.cells.forEach(function (c) { if (c) { need[c] = (need[c] || 0) + 1; keys[c] = 1; } });
     var extra = 0;
-    gr.tiles.forEach(function (t) {
+    gr.cards.forEach(function (t) {
       if (!t) return;
       if (t.x) { extra++; return; }
-      have[t.c] = (have[t.c] || 0) + t.n; keys[t.c] = 1;
-      if (!(t.n > 0)) bad.push('tile ' + t.c + t.n);
+      t.tiles.forEach(function (u) {
+        have[u.c] = (have[u.c] || 0) + u.n; keys[u.c] = 1;
+        if (!(u.n > 0)) bad.push('tile ' + u.c + u.n);
+      });
       if (t.lock && gr.keyAt[t.lock] == null) bad.push('lock ' + t.lock + ' has no key');
     });
     Object.keys(keys).forEach(function (c) {
@@ -47,15 +50,16 @@
 
   P.newGame = function (level) {
     var b = P.parse(level), gr = G.parse(level.tray);
-    var s = { w: b.w, h: b.h, cells: b.cells, total: 0, left: 0, grid: gr, g: gr.cell.slice(), slots: [], cap: level.slots,
-      moves: [], next: 1 };
+    var s = { w: b.w, h: b.h, cells: b.cells, total: 0, left: 0, grid: gr, g: gr.heads.slice(), slots: [], cap: level.slots,
+      moves: [], next: 1, took: 0 };
     s.total = s.left = b.cells.filter(Boolean).length;
     return s;
   };
 
   P.clone = function (s) {
     return { w: s.w, h: s.h, cells: s.cells.slice(), total: s.total, left: s.left, grid: s.grid, g: s.g.slice(),
-      slots: s.slots.map(function (t) { return { c: t.c, n: t.n, id: t.id }; }), cap: s.cap, moves: s.moves.slice(), next: s.next };
+      slots: s.slots.map(function (t) { return { c: t.c, n: t.n, total: t.total == null ? t.n : t.total, id: t.id }; }),
+      cap: s.cap, moves: s.moves.slice(), next: s.next, took: s.took || 0 };
   };
 
   // Walk steps from the ant hill (the bottom middle of the cloth rim) over open cells: the rim and eaten cells.
@@ -157,32 +161,47 @@
 
 
   // ---- the tray ----
-  P.tileAt = function (s, i) { var v = s.g[i]; return v > 0 ? s.grid.tiles[v] : null; };
-  // 'none' | 'rock' | 'empty' | 'closed' | 'frozen' | 'locked' | 'open' for every cell (one reach search).
-  P.status = function (s) { var r = G.reach(s.grid, s.g); return s.g.map(function (v, i) { return G.status(s.grid, s.g, i, r); }); };
-  // Cells a tap can take now (an extra slot needs no free slot, a linked pair needs 2).
-  P.canPick = function (s) { return G.moves(s.grid, s.g, s.cap - s.slots.length); };
-  P.tilesLeft = function (s) { var n = 0; s.g.forEach(function (v) { if (v > 0 && !s.grid.tiles[v].x) n++; }); return n; };
-  P.extrasLeft = function (s) { var n = 0; s.g.forEach(function (v) { if (v > 0 && s.grid.tiles[v].x) n++; }); return n; };
+  // The front card of column c, or null.
+  P.tileAt = function (s, c) { return G.front(s.grid, s.g, c); };
+  // 'none' | 'empty' | 'frozen' | 'locked' | 'open' per column (the front card only).
+  P.status = function (s) { return s.g.map(function (h, c) { return G.status(s.grid, s.g, c, s.took); }); };
+  // Columns a tap can take now (an extra slot needs no free slot, a linked pair needs 2).
+  P.canPick = function (s) { return G.moves(s.grid, s.g, s.cap - s.slots.length, s.took); };
+  P.tilesLeft = function (s) {
+    var n = 0;
+    for (var c = 0; c < s.grid.w; c++) for (var d = s.g[c]; d < s.grid.cols[c].length; d++) if (!s.grid.cols[c][d].x) n++;
+    return n;
+  };
+  P.extrasLeft = function (s) {
+    var n = 0;
+    for (var c = 0; c < s.grid.w; c++) for (var d = s.g[c]; d < s.grid.cols[c].length; d++) if (s.grid.cols[c][d].x) n++;
+    return n;
+  };
+  // Cards left in column c, front included; face-down cards behind the front are one less.
+  P.leftIn = function (s, c) { return G.leftIn(s.grid, s.g, c); };
 
-  // Tap cell i. Returns { ok, why, tile, tiles, log, state }. why: 'ok' | 'empty' | 'closed' | 'frozen' | 'locked' |
-  // 'full' | 'pair' (a linked pair needs 2 free slots). tile: the tapped tile ({ x: true } for an extra slot); tiles:
-  // every tile that took a slot (a pair gives two). Never changes s.
-  P.pick = function (s, i) {
-    var t = P.tileAt(s, i), fail = function (why) { return { ok: false, why: why, log: [], state: s }; };
+  // Tap column c's front card. Returns { ok, why, tile, tiles, log, state }. why: 'ok' | 'empty' | 'frozen' |
+  // 'locked' | 'full' | 'pair'. tile: the tapped card's first tile ({ x: true } for an extra slot); tiles: every tile
+  // that took a slot (a pair gives two). Never changes s. An extra slot is always takeable when the slots are full.
+  P.pick = function (s, c) {
+    var t = P.tileAt(s, c), fail = function (why) { return { ok: false, why: why, log: [], state: s }; };
     if (!t) return fail('empty');
-    var st = G.status(s.grid, s.g, i);
+    var st = G.status(s.grid, s.g, c, s.took);
     if (st !== 'open') return fail(st);
     var free = s.cap - s.slots.length, n = P.clone(s);
-    n.moves.push(i);
+    n.moves.push(c);
+    n.g[c]++;
     if (t.x) {
-      n.g[i] = 0; n.cap = Math.min(P.MAX_SLOTS, n.cap + 1);
-      return { ok: true, why: 'ok', tile: { x: true, i: i }, tiles: [], log: P.settle(n), state: n };
+      n.cap = Math.min(P.MAX_SLOTS, n.cap + 1);
+      return { ok: true, why: 'ok', tile: { x: true, i: c }, tiles: [], log: P.settle(n), state: n };
     }
-    var list = [t];
-    if (t.pair) list.push(s.grid.tiles[t.pair]);
-    if (free < list.length) return fail(list.length > 1 && free > 0 ? 'pair' : 'full');
-    var placed = list.map(function (u) { n.g[u.i] = 0; var p = { c: u.c, n: u.n, id: n.next++ }; n.slots.push(p); return { c: p.c, n: p.n, id: p.id, i: u.i }; });
+    if (free < t.tiles.length) return fail(t.tiles.length > 1 && free > 0 ? 'pair' : 'full');
+    var placed = t.tiles.map(function (u) {
+      var p = { c: u.c, n: u.n, total: u.n, id: n.next++ };
+      n.slots.push(p);
+      return { c: p.c, n: p.n, total: p.total, id: p.id, i: c };
+    });
+    n.took += t.tiles.length;
     var log = P.settle(n);
     return { ok: true, why: 'ok', tile: placed[0], tiles: placed, log: log, state: n };
   };
@@ -200,7 +219,7 @@
 
   // A fresh game, with any ants that can eat before the first tap already run (none in a real level).
   P.start = function (level) { var s = P.newGame(level); P.settle(s); return s; };
-  // Replay cell taps; refused ones are skipped.
+  // Replay column taps; refused ones are skipped.
   P.replay = function (level, moves) {
     var s = P.start(level);
     (moves || []).forEach(function (k) { var r = P.pick(s, k); if (r.ok) s = r.state; });
@@ -208,12 +227,15 @@
   };
 
   function key(s) {
-    return s.cells.join(',') + '|' + s.g.join(',') + '|' + s.cap + '|' + s.slots.map(function (t) { return t.c + t.n; }).sort().join(',');
+    return s.cells.join(',') + '|' + s.g.join(',') + '|' + s.took + '|' + s.cap + '|' + s.slots.map(function (t) { return t.c + t.n; }).sort().join(',');
   }
   // Taps worth trying first: extra slots, then tiles whose colour can eat now, then the rest.
   function ordered(s) {
     var m = P.canPick(s), e = P.eatable(s), a = [], b = [], c = [];
-    m.forEach(function (i) { var t = P.tileAt(s, i); (t.x ? a : e[t.c] ? b : c).push(i); });
+    m.forEach(function (i) {
+      var t = P.tileAt(s, i), eats = !t.x && t.tiles.some(function (u) { return e[u.c]; });
+      (t.x ? a : eats ? b : c).push(i);
+    });
     return a.concat(b, c);
   }
 
@@ -235,9 +257,9 @@
     return { wins: ok ? 1 : 0, states: states, line: ok ? line : [], gaveUp: gave };
   };
 
-  // The next cell of a winning line from s, or null when nothing wins from here. line: the level's own win line (the
-  // answer while the player's taps follow it). budget: states to look at (default 6000) before it gives up and names
-  // a tap whose colour can eat now (so a tap never freezes the page).
+  // The next column of a winning line from s, or null when nothing wins from here. line: the level's own win line
+  // (the answer while the player's taps follow it). budget: states to look at (default 6000) before it gives up and
+  // names a tap whose colour can eat now (so a tap never freezes the page).
   P.hint = function (s, budget, line) {
     if (line && s.moves.length < line.length && s.moves.every(function (k, j) { return line[j] === k; })) return line[s.moves.length];
     var m = ordered(s);
@@ -257,15 +279,15 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   };
-  // random: any open tap. casual (human-like): looks only at open tiles; takes an open extra slot half the time;
-  // else 80% of the time taps a tile whose colour can eat now, else any. careful: casual plus a 1-tap look-ahead that
+  // random: any takeable front. casual (human-like): sees only the fronts; takes an open extra slot half the time;
+  // else 80% of the time taps a front whose colour can eat now, else any. careful: casual plus a 1-tap look-ahead that
   // skips a tap that jams at once, with 10% slips.
   P.bot = function (level, kind, r) {
     var s = P.start(level);
     while (!P.won(s) && !P.lost(s)) {
       var m = P.canPick(s), e = P.eatable(s), choice;
       var xs = m.filter(function (i) { return P.tileAt(s, i).x; });
-      var now = m.filter(function (i) { var t = P.tileAt(s, i); return !t.x && e[t.c]; });
+      var now = m.filter(function (i) { var t = P.tileAt(s, i); return !t.x && t.tiles.some(function (u) { return e[u.c]; }); });
       if (kind === 'random') choice = m;
       else if (xs.length && r() < 0.5) choice = xs;
       else if (kind === 'casual') choice = now.length && r() < 0.8 ? now : m;
