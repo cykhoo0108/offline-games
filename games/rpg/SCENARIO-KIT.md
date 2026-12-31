@@ -41,8 +41,8 @@ after a `/* chN */` mark. The lead adds each new file to `index.js` FILES, the p
   Two files defining the same id is an error ("foes 'x' is already in foes.js").
 - Ids are never shown to players; `name` is.
 - The tables: `heroes techs combos status foes groups bosses items gear maps dungeons scenes jobs shops towns people`.
-  Single values (one file sets each): `start` (heroes.js), `exp`, `rules` (skills.js), `text` (text.js).
-- Status ids the engine knows: `daze`, `burn`, `frozen` (their names and numbers come from `skills.js`).
+  Single values (one file sets each): `start` (heroes.js), `exp`, `rules` (skills.js: `enPerWin`, `combos: true` turns combos on), `text` (text.js).
+- Status ids the engine knows: `daze`, `burn`, `frozen` (their names and numbers come from `skills.js`). Any other status works from its data: `last: true` (Chill) makes a hero act last in the strip for `rounds` rounds.
 
 ## 3. File format
 
@@ -70,18 +70,18 @@ Every art function returns an SVG string. Light mode only. No outside images.
 |---|---|
 | heroes | `{ name, role, color, base: {hp, atk, def, aim, dodge, will, en}, grow: {...per level}, learn: [[lv, techId]], gear: {weapon, armor, charm}, join (level a later hero joins at), guest (true: fixed gear, no EXP, no combo) }` |
 | start | `{ chapter, map, party: [heroId], level, gold, items: {itemId: n}, scene }` |
-| techs | `{ name, kind: 'tech'|'skill', el, cost (EN) or uses (per rest), power | heal | buff ('half' or 'cover': the user takes the hits meant for that hero) + rounds | cure, hits, mult, status + base (land %), sure, target: 'foe'|'foes' (every foe, skills)|'hero', base (tier: the tech it counts as), text, info (Gear card line, else text), look, hit (a set hit % for a skill's hits, e.g. 70) }` |
-| combos | `{ name, parts: [techId], first (optional: the part that must lead), mult, effect: 'freeze', rounds, text }` |
-| status | `{ name, rounds, pct, text }` |
-| foes | `{ name, lv, hp, atk, def, aim, dodge, will, el: {frost: 1.5}, fast (pin after N heroes), gold, exp (else from lv), drop: [ids], moves: [{ name, power, target: front|lowest|last|all, status, base, wait, look }] }`; boss parts add `part, core, boss, hard (Hit x while not frozen), helper` |
+| techs | `{ name, kind: 'tech'|'skill', el, cost (EN) or uses (per rest), power | heal | en (EN back) | raise (% HP: a fallen hero gets up) | buff ('half', 'cover': the user takes the hits meant for that hero, 'cut' + cut: N% less damage, 'quick': one slot sooner next round, even past a pin) + rounds | cure (true: every status, or a list), debuff: { atk: -20 } + rounds (atk / def / hp in %, aim / dodge / will in points), leave (chance %: a plain foe falls asleep and leaves, never a boss or elite), unshell (rounds a part's shell is off), field ('door': out of fights, back to the dungeon door), hits, mult, status + base (land %), sure, target: 'foe'|'foes' (every foe)|'hero'|'heroes' (every hero), base (tier: the tech it counts as), text, info (Gear card line, else text), look, hit (a set hit % for a skill's hits, e.g. 70) }` |
+| combos | `{ name, parts: [techId], first (optional: the part that must lead), mult, effect: 'freeze', rounds, area: 'all' (every foe and part), pierce, status + base, debuff + rounds, text }` (only with `rules.combos`) |
+| status | `{ name, rounds, pct, last, text }` |
+| foes | `{ name, lv, hp, atk, def, aim, dodge, will, el: {frost: 1.5}, fast (pin after N heroes), gold, exp (else from lv), drop: [ids], elite, moves: [{ name, power, target: front|lowest|last|all, status, base, wait, look }] }`; boss parts add `part, core, boss, hard (Hit x while not frozen), breakBy: 'tech' (Hits do nothing; techs and combos hurt it), counter: { power, name } (hits back at a hero whose Hit struck it), helper` |
 | groups | `{ foes: [foeId], boss: bossId }` |
-| bosses | `{ name, lv, big: { name, at, every, warn, pct, pierce, needs: partFoeId or [ids] (any one broken stops it), hint }, spawn: { part, below (%), foe, max }, ground: { part, below (%), parts: [ids], text } (at or under below% the parts fall off), teach: comboId }` |
-| items | `{ name, heal, en, cure, revive, price, use (usable in fights), key, text }` |
-| gear | `{ name, slot: weapon|armor|charm, grade: c|r|e|l, who: [heroId], hp, atk, def, aim, dodge, will, en, tech, price }` |
+| bosses | `{ name, lv, big: { name, at, every, warn, pct, pierce, status, base, needs: partFoeId or [ids] (any one broken stops it), hint }, spawn: { part, below (%), foe, max, text (the log line), hint (a tip shown while helpers can come) }, ground: { part, below (%), parts: [ids], text } (at or under below% the parts fall off), dive: { part, below (%), rounds, text } (no part can be picked and none acts for that many rounds, from the next one), phases: [{ below (% of the core), big (rounds after the phase starts to the big move) or a new name, every, status (+ base: on every hero once; alone: the big move's status), text }], teach: comboId }` |
+| items | `{ name, heal, en, cure, raise (true: 1 HP, or a %), book (a combo id: getting it fills the Combo Book), price, use (usable in fights), key, text }` |
+| gear | `{ name, slot: weapon|armor|charm, grade: c|r|e|l (data only, never shown), who: [heroId], hp, atk, def, aim, dodge, will, en, tech, price }`; icon: `art.gearIcon(id, slot)` |
 | maps | `{ name, leg, start, boss, main: [sceneId], chapter, from (the map before: the next chapter), open (scene on arrival), bg (fight stage: 'fight' + Bg art), end: { title, text }, scenery: { look (mapBg key), deco: [[kind, x, row]] } (placed by hand clear of places and paths), places: { id: { row, x (0..1), kind, name, group, scene, shop, town, chest: {items, gold}, flag, item, job, text, none, dungeon } }, links: [[a, b]] }`; kind `town` with `town` = a walkable town; kind `event` with `scene` |
 | dungeons | `{ name, bg (fight stage), rooms: [{ name, start, exit, tiles: [strings], doors: [{at, to, toAt}], foes: [{id, group, route: [[x, y]], sight}], chests: {id: {at, items, gold}}, sw: {at, text}, pad, camp, boss: {at, group, scene, after} }] }` |
 | scenes | `{ bg, main, title, actors: { heroId or personId: { at, enter, from, to } }, lines: [{ who (heroId, personId or 'say'), pose, text }], gives: { book, flags, items, gold, join: [hero], guest: [hero], leave: [hero] }, choice: [{ label, note, cost: { hp: pct }, gives: { items, gold, flags, exp, book }, say }] }` |
-| jobs | `{ name, client, text, need: { flag } | { won: placeId } | { asks: [{ q, opts: [3], right }] }, reward: { gold, exp, items }, thanks, wait, after, wrong }` |
+| jobs | `{ name, client, text, need: { flag } | { flags: [..] } | { won: placeId } | { asks: [{ q, opts: [3], right }] } | { items: [ids] or { id: n } }, reward: { gold, exp, items, book }, scene (played after the turn-in), thanks, wait, after, wrong }` |
 | shops | `{ name, stock: [ids] }` |
 | towns | `{ name, look (tile set key), rooms: [{ name, look (the room's own tile set, e.g. 'inside'), start, exit, tiles, doors, npcs: { id: { at, who (personId), lines: [text], does: shop|rest|jobs, shop, job } } }] }` |
 | people | `{ name, color }` |
@@ -123,6 +123,20 @@ from `art.elColors` (`{ frost: '#4fe3ec' }`). Anything hit shakes; a crit shakes
 **The Gear page** has three tabs a hero: Gear (stats, slots, bag), Skills (Hit, Guard and the `kind: 'skill'` moves) and Techs
 (the EN techs); tapping a move shows `RPG.techInfo`: cost or uses,
 target, power / heal / effect, element, status chance, can it miss, and the combo it is part of (hidden until found).
+
+## 3d. Chapter 3 additions (integrate-ch3)
+
+- **Combos are a scenario switch**: `rules.combos: true` (Pip Star Crew). Off by default: no combo joins, no Combo Book,
+  no combo hints or cards.
+- **learnAdd**: a later chapter adds techs to an older hero with `learnAdd: { heroId: [[lv, techId]] }` in its `chN/` file;
+  star.js merges them, learned from chapter N on (`[lv, tech, N]`), so old chapters play the same.
+- **Boss parts** live in `engine/parts.js` (one system: shells, counters, ground, dive, phases, big move, spawn); shared
+  fight effects (statuses, debuffs, cut and quick buffs, field techs) in `engine/effects.js`.
+- **Boss hints**: put a person at the boss dungeon's way in (room 0 `npcs`, on a floor tile next to the start) who says
+  how the boss works, and one town person with a one-line tip (Old Gus at the Pump Works, Wade at the Wreck).
+- **Shops** preview gear on each hero (`RPG.gearPreview`, `RPG.gearNotes`; Buy + equip: `RPG.buyEquip`).
+- **Fights** open with a short intro (stage, foes, heroes rise, then menus; a tap skips it), a met foe in a room plays an
+  encounter flash first, and the win screen plays in (drops, gold, EXP bars, level-up gains). Reduced motion: all at once.
 
 ## 3c. Chapters and the party (ch2)
 
