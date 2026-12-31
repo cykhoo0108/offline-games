@@ -15,6 +15,12 @@
     D.towns[st.dg.id].rooms.forEach(function (R) { RPG.keys(R.npcs).forEach(function (n) { if (R.npcs[n].job) mine[R.npcs[n].job] = 1; }); });
     return RPG.keys(D.jobs).filter(function (j) { return mine[j]; });
   };
+  // Every person in a town, all rooms: { npcKey: npc } plus each one's room number in `room`.
+  RPG.townPeople = function (D, town) {
+    var out = {};
+    D.towns[town].rooms.forEach(function (R, ri) { RPG.keys(R.npcs).forEach(function (n) { out[n] = Object.assign({ room: ri }, R.npcs[n]); }); });
+    return out;
+  };
   RPG.personName = function (D, id) { var p = (D.people && D.people[id]) || D.heroes[id]; return p ? p.name : ''; };
 
   // What talking to an npc does now. Returns { who, lines: [text], offer, ask: { i, q, opts }, turnIn, then }.

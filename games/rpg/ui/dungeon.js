@@ -8,7 +8,7 @@
   var T = 40, trail = [], faces = [], walking = false, queue = null;
 
   function el() { return doc.querySelector('[data-scr="dungeon"]'); }
-  function tileSet() { var G = RPG.dgDef(ui.D, ui.S); return (G.look && ui.art.tileSets && ui.art.tileSets[G.look]) || ui.art.tiles; }
+  function tileSet() { var G = RPG.dgDef(ui.D, ui.S), L = RPG.dgRoom(ui.D, ui.S).look || G.look; return (L && ui.art.tileSets && ui.art.tileSets[L]) || ui.art.tiles; }
   function tileSvg(c, x, y, R) {
     var C = tileSet(), K = root.RPGArt, X = x * T, Y = y * T, s = '';
     var floor = '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + ((x + y) % 2 ? C.floor : C.floor2) + '"/>';
@@ -22,7 +22,19 @@
     if (c === 'w') s += K.circ(X + 20, Y + 22, 14, C.wall, { ex: 2 }) + K.circ(X + 20, Y + 22, 8, C.well, { ex: 0, w: 2 });
     if (c === 'G') s += '<rect x="' + (X + 2) + '" y="' + (Y + 6) + '" width="' + (T - 4) + '" height="' + (T - 12) + '" fill="' + C.gate + '" stroke="' + K.N + '" stroke-width="2.4"/>' + K.line('M' + (X + 10) + ' ' + (Y + 6) + 'v' + (T - 12) + 'M' + (X + 20) + ' ' + (Y + 6) + 'v' + (T - 12) + 'M' + (X + 30) + ' ' + (Y + 6) + 'v' + (T - 12), 2);
     if (c === 'X') s += '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + C.wall + '" stroke="' + K.N + '" stroke-width="1.6"/>' + K.line('M' + (X + 8) + ' ' + (Y + 6) + 'l10 12 l-4 8 l12 10', 2.2);
-    if (c === 'D') s += '<rect x="' + (X + 4) + '" y="' + (Y + 4) + '" width="' + (T - 8) + '" height="' + (T - 8) + '" rx="6" fill="' + C.door + '" stroke="' + K.N + '" stroke-width="2.4"/>';
+    if (c === 'D') {
+      // a door in a house front: the wall behind it; a door in the room's edge: an arrow pointing out
+      var W = R.tiles[0].length, Hh = R.tiles.length, out = x === 0 ? 'l' : x === W - 1 ? 'r' : y === 0 ? 'u' : y === Hh - 1 ? 'd' : '';
+      if (R.tiles[y - 1] && R.tiles[y - 1].charAt(x) === 'H') s = '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + C.house + '" stroke="' + K.N + '" stroke-width="1.6"/>';
+      s += '<rect x="' + (X + 8) + '" y="' + (Y + 4) + '" width="' + (T - 16) + '" height="' + (T - 4) + '" rx="5" fill="' + C.door + '" stroke="' + K.N + '" stroke-width="2.4"/><circle cx="' + (X + 26) + '" cy="' + (Y + 22) + '" r="2" fill="' + K.N + '"/>';
+      var AR = { l: 'M' + (X + 26) + ' ' + (Y + 20) + 'h-12 m5 -5 l-5 5 l5 5', r: 'M' + (X + 14) + ' ' + (Y + 20) + 'h12 m-5 -5 l5 5 l-5 5', u: 'M' + (X + 20) + ' ' + (Y + 26) + 'v-12 m-5 5 l5 -5 l5 5', d: 'M' + (X + 20) + ' ' + (Y + 14) + 'v12 m-5 -5 l5 5 l5 -5' };
+      if (out) s += K.line(AR[out], 2.4);
+    }
+    if (c === 's') s += K.rect(X + 2, Y + 4, T - 4, T - 10, C.shelf || C.wall, { ex: 2, w: 2 }) + K.line('M' + (X + 2) + ' ' + (Y + 17) + 'h' + (T - 4) + ' M' + (X + 8) + ' ' + (Y + 8) + 'v6 M' + (X + 16) + ' ' + (Y + 8) + 'v6 M' + (X + 26) + ' ' + (Y + 21) + 'v6', 1.6);
+    if (c === 'b') s += K.rect(X + 4, Y + 3, T - 8, T - 8, C.bed || C.wall, { ex: 2, w: 2 }) + K.rect(X + 8, Y + 6, T - 16, 9, C.sheet || '#fff', { ex: 0, w: 1.6 });
+    if (c === 'c') s += K.circ(X + 20, Y + 20, 13, C.table || C.wall, { ex: 2, w: 2 });
+    if (c === 'p') s += K.tube('M' + X + ' ' + (Y + 22) + 'h' + T, C.pipe || C.wall, 12) + K.rect(X + 16, Y + 12, 8, 20, C.pipe || C.wall, { ex: 0, w: 1.6 });
+    if (c === 'f') s += K.line('M' + X + ' ' + (Y + 16) + 'h' + T + ' M' + X + ' ' + (Y + 28) + 'h' + T, 4, K.N) + K.line('M' + X + ' ' + (Y + 16) + 'h' + T + ' M' + X + ' ' + (Y + 28) + 'h' + T, 2, C.fence || C.wall) + K.rect(X + 16, Y + 8, 7, 26, C.fence || C.wall, { ex: 1, w: 1.8 });
     if (c === 'E') s += '<rect x="' + (X + 4) + '" y="' + (Y + 4) + '" width="' + (T - 8) + '" height="' + (T - 8) + '" rx="6" fill="' + C.exit + '" stroke="' + K.N + '" stroke-width="2.4"/>' + K.line('M' + (X + 20) + ' ' + (Y + 10) + 'v18 m-7 -7 l7 7 l7 -7', 2.4);
     return s;
   }
@@ -75,7 +87,7 @@
       if (RPG.dgTile(D, S, g.x + v[0], g.y + v[1]) === 'X') return 'This wall has a crack. Press A.';
     }
     var R = RPG.dgRoom(D, S);
-    if (S.dg.town) return 'Walk up to a person and press A to talk. The green exit leads out.';
+    if (S.dg.town) return S.dg.room === 0 ? 'Walk up to a person and press A to talk. Doors lead to more of town. The green exit leads out.' : R.name + '. Walk up to a person to talk. The door leads back.';
     return S.dg.room === 0 ? 'Foes see the tiles in their ring. Touch one and it is a fight. The green door leads out.' : R.name + '.';
   }
   function render() {
