@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.303.2', date: '2026-12-31', items: [
+      { g: ['pippicnic'], h: 'Buttons you can reach', t: 'Pip Picnic: the win and stuck buttons stay on screen at every size, and the You got card waits until the panel closes.' }
+    ] },
     { version: 'v1.303.1', date: '2026-12-31', items: [
       { g: ['pippicnic'], h: 'Clear win buttons', t: 'Pip Picnic: the You got card stays clear of the win buttons, and screen-reader slot announcements match the row you see.' }
     ] },
@@ -39,10 +42,6 @@
       { g: ['app'], h: 'Search finds more', t: 'Home search: type a game you know by another name or a short form, and find ours. Small typos, spaces and dashes are fine.' },
       { g: ['calcudoku', 'futoshiki', 'skyscrapers'], h: 'Show mistakes if you like', t: 'CalcuDoku, Futoshiki and Skyscrapers: on 6 by 6 and up, wrong numbers are not marked unless you turn on Show mistakes in More. Rule breaks always show.' },
       { g: ['spotdiff', 'pipfarm'], np: 1, h: 'Looks in Stats, bolder fields', t: 'Spot the Difference: Stats keeps a best time for each look, and Continue names the look. Pip Farm: Orchard, Paddy, Seaside and Mandarin fields go Bold Pop.' }
-    ] },
-    { version: 'v1.295.0', date: '2026-12-30', items: [
-      { g: ['bugpath'], h: 'Free towers for new players', t: 'Bug Path: on a Desk or Garden stage, your first 2 towers are free loaners while your tree is new. A loaner sells back for its upgrades only.' },
-      { g: ['bugpath'], h: 'Pause while building', t: 'Bug Path: the wave waits while a build ring or tower card is open, so you can read and pick. Turn it off in the pause menu.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

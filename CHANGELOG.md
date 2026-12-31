@@ -9,6 +9,17 @@ in the menu footer):
 
 
 
+## v1.303.2
+
+- Pip Picnic PR3 second-recheck fixes.
+  - Win/stuck panel: zoom is suppressed and the board re-lays out while the panel is open, the panel can
+    overflow the board wrap, and its buttons stay side by side and compact on short screens. At 320x568
+    Play again is visible and tappable instead of hitting the zoom button.
+  - Reward card: an `oglink` reward that arrives while the win/stuck panel is open is queued and shown
+    after the panel closes, above Active slots and clear of the tray. The e2e covers Play again, Next level
+    and the queued card at 390x844, 375x667 and 320x568.
+  - `CACHE_VERSION` v1.303.2.
+
 ## v1.303.1
 
 - Pip Picnic PR3 recheck fixes.

@@ -9,7 +9,7 @@
   'use strict';
   var U = root.OGLinkUI, doc = root.document;
   if (!U || !doc || !root.addEventListener) return;
-  var el = null, timer = 0, BASE = '', MAX = 4;
+  var el = null, timer = 0, BASE = '', MAX = 4, pending = null;
   // The site root from this script's own src ('../../' on a game page). Set before card() builds any href: the
   // first card used to run before build() and sent 'passport/' relative to the game (a 404, v1.283.1).
   function base() {
@@ -110,7 +110,8 @@
   }
 
   function show(d) {
-    if (panelOpen()) { hide(); return; }
+    if (panelOpen()) { pending = d; hide(); return; }
+    pending = null;
     var c = card(d);
     if (!c.rows.length) return;
     if (!el) build();
@@ -134,6 +135,16 @@
     }
     setTimeout(later, 700);
   });
+  // The win/stuck panel is modal for the reward card: queue a card that arrives while it is open, and show it
+  // once the panel closes (Play again / Next level / Retry). Other games never set pending.
+  (function watchPanel() {
+    var p = doc.getElementById('panel');
+    if (!p || !root.MutationObserver) return;
+    new root.MutationObserver(function () {
+      if (!p.hidden && pending) { hide(); return; }
+      if (p.hidden && pending) { var d = pending; pending = null; setTimeout(function () { show(d); }, 0); }
+    }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
+  })();
   root.addEventListener('resize', function () { if (el && !el.hidden) place(); });
   root.OGLinkToast = { card: card, show: show };
 })(typeof window !== 'undefined' ? window : globalThis);

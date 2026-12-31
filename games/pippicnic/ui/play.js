@@ -371,6 +371,14 @@
   });
   var rs = 0;
   window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { finishAnim(); paintTray(); size(); }, 120); });
+  // The win/stuck panel must not be clipped by the board, and the zoom button must not sit under its buttons.
+  // Zoom is suppressed while the panel is open; the board then takes the space its row used.
+  new MutationObserver(function () {
+    var open = !panel.hidden;
+    wrap.classList.toggle('panel-open', open);
+    if (window.PicnicZoom && PicnicZoom.panel) PicnicZoom.panel(open);
+    size();
+  }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   // js/theme.js (Auto / Light / Dark) tells the canvas to repaint its cloth and open-block ink.
   window.addEventListener('themechange', function () { if (!view) return; view.pic = null; draw(); });
 

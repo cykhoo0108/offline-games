@@ -486,33 +486,52 @@ const lowContrast = (page, label) => page.evaluate((label) => {
       await context.close();
     }
 
-    // ---- the "You got" card never covers the win/stuck panel buttons ----
+    // ---- the win/stuck panel buttons are reachable, and the reward card waits for the panel to close ----
+    const buttonHit = (page, id) => page.evaluate((id) => {
+      const b = document.getElementById(id), r = b.getBoundingClientRect();
+      const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { hit: !!e && (e === b || b.contains(e)), top: r.top, bottom: r.bottom, ih: innerHeight,
+        tag: e ? e.tagName + (e.id ? '#' + e.id : '') + (e.className ? '.' + e.className : '') : null };
+    }, id);
     for (const [W, H] of [[390, 844], [375, 667], [320, 568]]) {
       const { context, page } = await newPage(W, H, { reducedMotion: 'reduce' });
-      // Win L1 with the card already up: the panel hides it, so Play again restarts the game.
       await go(page);
+      // Win L1. The panel must not be clipped, and its buttons must be the hit target at their centres.
       await setSave(page, { done: ALL, stars: {}, cur: 1, moves: [] }); await go(page);
-      await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
-      check(await page.evaluate(() => !document.querySelector('.ln-toast').hidden), `${W}x${H}: the reward card is up before the win`);
       await tapLine(page, LEVELS[0].line); await idle(page);
-      check(await page.evaluate(() => document.querySelector('.ln-toast').hidden), `${W}x${H}: the win panel hides the reward card`);
+      const again = await buttonHit(page, 'pn-again');
+      check(again.hit && again.top >= 0 && again.bottom <= again.ih, `${W}x${H}: Play again is visible and the hit target (${JSON.stringify(again)})`);
+      check(await page.evaluate(() => document.querySelector('.pc-zoom').hidden), `${W}x${H}: zoom is hidden while the win panel is open`);
+      // A reward that arrives with the panel open is queued, not dropped.
+      await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
+      check(await page.evaluate(() => { const t = document.querySelector('.ln-toast'); return !t || t.hidden; }), `${W}x${H}: the reward card waits while the panel is open`);
       await page.click('#pn-again');
       check((await st(page)).mode === 'play' && (await st(page)).lv === 1 && (await st(page)).moves.length === 0 &&
         page.url().includes('/games/pippicnic/'), `${W}x${H}: Play again restarts the level, not the Passport`);
-      // Next level works the same way with the card up.
+      await page.waitForSelector('.ln-toast:not([hidden])', { timeout: 5000 });
+      const queued = await page.evaluate(() => {
+        const t = document.querySelector('.ln-toast'), r = t.getBoundingClientRect();
+        const hit = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return !(r.bottom <= q.top || r.top >= q.bottom); };
+        return { tray: hit(document.querySelector('#tray')), slots: hit(document.querySelector('#slots')),
+          active: hit(document.querySelector('#slots').previousElementSibling), trayHead: hit(document.querySelector('.tray-sec')),
+          text: t.textContent.slice(0, 30) };
+      });
+      check(!queued.tray && !queued.slots && !queued.active && !queued.trayHead, `${W}x${H}: the queued card shows after the panel, clear of slots and tray (${JSON.stringify(queued)})`);
+      // Next level is also a hit target and advances.
       await setSave(page, { done: ALL, stars: {}, cur: 1, moves: [] }); await go(page);
-      await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
+      await page.evaluate(() => { const x = document.querySelector('.ln-toast .lt-x'); if (x) x.click(); });
       await tapLine(page, LEVELS[0].line); await idle(page);
+      const next = await buttonHit(page, 'pn-next');
+      check(next.hit && next.top >= 0 && next.bottom <= next.ih, `${W}x${H}: Next level is visible and the hit target (${JSON.stringify(next)})`);
       await page.click('#pn-next');
       check((await st(page)).lv === 2 && (await st(page)).mode === 'play', `${W}x${H}: Next level opens level 2`);
       if (W === 390) {
-        // The stuck panel hides the card too.
         const jam = jamCase(LEVELS[5]);
         await setSave(page, { done: ALL, stars: {}, cur: 6, moves: [] }); await go(page);
-        await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
         await tapLine(page, jam); await idle(page);
-        check(await page.isVisible('#panel') && /Slots are full/.test(await page.textContent('#pn-title')) &&
-          await page.evaluate(() => document.querySelector('.ln-toast').hidden), 'the stuck panel hides the reward card');
+        const stuck = await buttonHit(page, 'pn-again');
+        check(await page.isVisible('#panel') && /Slots are full/.test(await page.textContent('#pn-title')) && stuck.hit,
+          `the stuck panel Retry is visible and the hit target (${JSON.stringify(stuck)})`);
         await page.click('#pn-again');
         check((await st(page)).mode === 'play' && (await st(page)).moves.length === 0, 'the stuck panel Retry restarts the level');
       }

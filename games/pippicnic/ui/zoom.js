@@ -8,7 +8,7 @@
   var wrap = document.getElementById('wrap'), canvas = document.getElementById('board');
   if (!wrap || !canvas) return;
   var MIN_PX = 7, GOAL_PX = 12;
-  var z = 1, tx = 0, ty = 0, max = 1, pts = {}, pinch = null, drag = null, lastTap = 0;
+  var z = 1, tx = 0, ty = 0, max = 1, pts = {}, pinch = null, drag = null, lastTap = 0, suppressed = false;
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'pc-zoom'; btn.hidden = true;
   // In the page flow, below the board: never on top of the picture (the 320x568 finding).
@@ -40,7 +40,7 @@
   function reset() {
     var c = cell();
     max = c < MIN_PX ? Math.max(1.5, GOAL_PX / c) : 1;
-    btn.hidden = max <= 1; z = 1; tx = ty = 0; apply();
+    btn.hidden = suppressed || max <= 1; z = 1; tx = ty = 0; apply();
     wrap.style.touchAction = max > 1 ? 'none' : '';
   }
   function local(e) { var r = wrap.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
@@ -80,6 +80,8 @@
   canvas.addEventListener('pointercancel', up);
   // the canvas gets a new size on every level start and resize
   new MutationObserver(reset).observe(canvas, { attributes: true, attributeFilter: ['width', 'height'] });
-  window.PicnicZoom = { reset: reset, state: function () { return { z: z, max: max, on: !btn.hidden }; } };
+  window.PicnicZoom = { reset: reset, state: function () { return { z: z, max: max, on: !btn.hidden }; },
+    // The win/stuck panel uses the space the zoom button would take, and must not be covered by it.
+    panel: function (on) { suppressed = !!on; reset(); } };
   reset();
 })();
