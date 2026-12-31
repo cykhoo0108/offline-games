@@ -1,7 +1,6 @@
 // Pip Star Crew chapter 2 bot sim. Plays chapter 1's main path with the chapter 1 bot (the save carries over),
 // hands off to chapter 2 (Bex joins, guest Mara joins, Mara leaves at the end), then plays chapter 2's main path
 // (no side branches, no farming) with the chapter 2 bot. Prints clear %, levels and boss-only checks.
-// Party join / leave here copy what ch2/ENGINE-NEEDS.md asks the engine for (join, guest, leave, next chapter).
 // Run: node tools/rpg-star-ch2-sim.js [runs, default 200]
 'use strict';
 const RPG = require('../games/rpg/engine/rpg.js');
@@ -14,38 +13,19 @@ const D = L.D;
 const ROUTE = ['q1', 'q3', 'q4', 'q5', 'q9', 'q11', 'q13', 'q15', 'q17'];
 const DG = ['m1', 'm2', 'm7', 'k1', 'm3', 'm4', 'k2', 'pad', 'm5', 'm6', 'k4', 'camp', 'm8', 'm9', 'camp', 'boss'];
 
-// ---- what the engine will do (ENGINE-NEEDS 1-3) ----
-function join(st, id, guest) {
-  const H = D.heroes[id], avg = st.party.reduce((s, h) => s + st.heroes[h].lv, 0) / st.party.length;
-  const lv = guest ? H.join : Math.max(H.join || 1, Math.floor(avg) - 1);
-  st.heroes[id] = { lv, exp: 0, hp: 0, en: 0, down: false, uses: {}, gear: { weapon: null, armor: null, charm: null }, guest: !!guest };
-  Object.keys(H.gear).forEach((s) => { st.heroes[id].gear[s] = H.gear[s]; });
-  st.party.push(id);
-  RPG.rest(D, st);
-}
-function leave(st, id) {
-  st.party = st.party.filter((h) => h !== id);
-  if (D.heroes[id].guest) delete st.heroes[id];
-}
-function sceneEnd(st, id) {
-  const g = D.scenes[id].gives || {};
-  RPG.sceneEnd(D, st, id);
-  (g.join || []).forEach((h) => join(st, h, false));
-  (g.guest || []).forEach((h) => join(st, h, true));
-  (g.leave || []).forEach((h) => leave(st, h));
-}
+// Party and chapter steps go through the engine (engine/party.js): RPG.join, RPG.leave, scene gives, RPG.nextChapter.
+function join(st, id, guest) { return RPG.join(D, st, id, guest); }
+function leave(st, id) { return RPG.leave(D, st, id); }
+function sceneEnd(st, id) { return RPG.sceneEnd(D, st, id); }
 function nextChapter(st) {
-  const M = D.maps.ch2;
-  st.ch = M.chapter; st.dg = null; st.fight = null; st.safe = null;
-  st.map = { id: 'ch2', at: M.start, from: null, seen: {}, won: {} };
-  st.map.seen[M.start] = true;
-  sceneEnd(st, M.open);
-  RPG.rest(D, st);
+  const open = RPG.nextChapter(D, st);
+  if (open === false) throw new Error('chapter 1 is not cleared');
+  if (open) sceneEnd(st, open);
 }
 
 function equipBest(st) {
   for (const h of st.party) {
-    if (D.heroes[h].guest) continue;
+    if (RPG.isGuest(st, h)) continue;
     for (let i = st.bag.length - 1; i >= 0; i--) {
       const id = st.bag[i], d = RPG.canWear(D, h, id) && RPG.compare(D, st, h, id);
       if (d && (d.atk || 0) + (d.def || 0) + (d.hp || 0) / 3 > 0) RPG.equip(D, st, h, i);
@@ -71,7 +51,7 @@ function playCh1(seed) {
     if (s === 'pad' || s === 'camp') RPG.rest(D, st);
     if (s === 'boss') {
       RPG.sceneEnd(D, st, 'roots');
-      for (let t = 0; t < 3; t++) { const r = Bot1.fight(D, st, 'g_golem', {}, rnd); if (r.over === 'win') { RPG.finishFight(D, st, r.b); RPG.sceneEnd(D, st, 'hush'); equipBest(st); return st; } RPG.rest(D, st); }
+      for (let t = 0; t < 3; t++) { const r = Bot1.fight(D, st, 'g_golem', {}, rnd); if (r.over === 'win') { RPG.finishFight(D, st, r.b); st.dgs.pumpworks = { boss: true }; RPG.sceneEnd(D, st, 'hush'); equipBest(st); return st; } RPG.rest(D, st); }
       return null;
     }
   }

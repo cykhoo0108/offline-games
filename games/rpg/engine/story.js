@@ -38,6 +38,7 @@
     (g.flags || []).forEach(function (f) { st.flags[f] = true; });
     (g.items || []).forEach(function (it) { RPG.gain(D, st, it); });
     st.gold += g.gold || 0;
+    if (RPG.sceneParty) RPG.sceneParty(D, st, g);   // join, guest, leave (engine/party.js)
     return g;
   };
 
@@ -46,7 +47,7 @@
   // State: 'open' (not taken), 'taken', 'ready' (taken and done, turn in at the board), 'done'.
   RPG.jobMet = function (D, st, jid) {
     var n = D.jobs[jid].need;
-    return n.flag ? !!st.flags[n.flag] : n.won ? !!st.map.won[n.won] : n.asks ? !!st.flags['asks:' + jid] : false;
+    return n.flag ? !!st.flags[n.flag] : n.won ? !!(st.map.won[n.won] || RPG.keys(st.past).some(function (m) { return st.past[m].won[n.won]; })) : n.asks ? !!st.flags['asks:' + jid] : false;
   };
   RPG.jobState = function (D, st, jid) {
     var j = st.jobs[jid];

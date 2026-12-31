@@ -10,7 +10,7 @@
       bex: { name: 'Bex', role: 'Brawler', color: '#ff6b5a', join: 6,
         base: { hp: 40, atk: 10, def: 5, aim: 10, dodge: 6, will: 2, en: 6 },
         grow: { hp: 6.5, atk: 2.2, def: 1.3, aim: 0.8, dodge: 0.6, will: 0.3, en: 0.8 },
-        learn: [[1, 'charge'], [1, 'wildswing'], [1, 'roar'], [9, 'cover']],
+        learn: [[1, 'charge'], [1, 'wildswing'], [1, 'roar'], [9, 'stepin']],
         gear: { weapon: 'knuckles', armor: 'ridervest' } },
       mara: { name: 'Captain Mara', role: 'Caravan Captain', color: '#8f5cff', join: 9, guest: true,
         base: { hp: 92, atk: 23, def: 12, aim: 15, dodge: 9, will: 4, en: 10 },

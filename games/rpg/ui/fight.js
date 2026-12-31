@@ -36,7 +36,8 @@
   function stage() {
     var D = ui.D, S = ui.S, b = F().b, cd = RPG.bigCountdown(D, b), B = b.boss && D.bosses[b.boss];
     var foes = b.foes.filter(function (f) { return !f.down || D.foes[f.id].part; });
-    var h = '<div class="fg-bg">' + ui.art.bg[F().bg === 'pumps' ? 'fightPumps' : 'fightSand']() + '</div>';
+    var bg = F().bg || 'sand', art = ui.art.bg['fight' + bg.charAt(0).toUpperCase() + bg.slice(1)] || ui.art.bg.fightSand;
+    var h = '<div class="fg-bg">' + art() + '</div>';
     if (cd != null) h += '<div class="fg-cd" id="fg-cd"><b>' + (cd === 0 ? '!' : cd) + '</b><span>' + ui.esc(B.big.name) + (cd === 0 ? ' this round!' : ' in ' + cd) + ' · ' + ui.esc(B.big.hint || '') + '</span></div>';
     h += '<div class="fg-foes' + (b.boss ? ' boss' : '') + '">' + foes.map(function (f) { return foeHtml(f, b.boss && D.foes[f.id].part); }).join('') + '</div>';
     h += '<div class="fg-heroes">' + S.party.map(function (id) { return '<div class="fg-hero' + (id === active ? ' act' : '') + (S.heroes[id].down ? ' down' : '') + '" data-hero="' + id + '">' + ui.art.hero[id]() + '</div>'; }).join('') + '</div>';
@@ -61,7 +62,7 @@
   }
   function strip() {
     var D = ui.D, b = F().b, s = RPG.fightStrip(D, b, order.map(function (h) { return { hero: h, act: picks[h] }; }));
-    var combos = RPG.findCombos(D, s.map(function (x) { return x.pin ? x : { hero: x.hero, act: x.act || { type: 'none' } }; }), function (h) { return RPG.canAct(ui.S, b, h); });
+    var combos = RPG.findCombos(D, s.map(function (x) { return x.pin ? x : { hero: x.hero, act: x.act || { type: 'none' } }; }), function (h) { return RPG.canAct(ui.S, b, h) && !RPG.isGuest(ui.S, h); });
     var inC = {};
     combos.forEach(function (c) { if (c.state === 'yes') for (var j = 0; j < c.len; j++) inC[c.at + j] = 1; });
     var out = '', n = 0;
@@ -114,7 +115,7 @@
   }
   function choose(act) {
     var D = ui.D, b = F().b, T = act.tech && D.techs[act.tech];
-    var tgtKind = act.type === 'item' ? 'hero' : T ? (T.target === 'hero' ? 'hero' : 'foe') : act.type === 'hit' ? 'foe' : null;
+    var tgtKind = act.type === 'item' ? 'hero' : T ? (T.target === 'hero' ? 'hero' : T.target === 'foes' ? null : 'foe') : act.type === 'hit' ? 'foe' : null;
     menu = null;
     if (tgtKind === 'foe' && RPG.liveFoes(b).length === 1) { act.target = RPG.liveFoes(b)[0].uid; tgtKind = null; }
     if (tgtKind === 'hero' && live().length === 1) { act.target = live()[0]; tgtKind = null; }

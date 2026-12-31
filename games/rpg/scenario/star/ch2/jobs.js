@@ -7,7 +7,7 @@
     file: 'ch2/jobs.js',
     jobs: {
       water: { name: 'Water for Wellspring', client: 'Nell, the caravan cook', text: 'Our barrels are dry. Bring jugs from the old well?',
-        need: { flag: 'jugs' }, reward: { gold: 120, exp: 150, items: ['cookgel', 'cookgel', 'cookgel'] },
+        need: { flag: 'waterjug' }, reward: { gold: 120, exp: 150, items: ['cookgel', 'cookgel', 'cookgel'] },
         wait: 'The old well is up the left track.', thanks: 'Water! Soup for everyone tonight.', after: 'The soup is good. Thank you!' },
       ranch: { name: 'Sand Ranch', client: 'Dov, a ranch keeper', text: 'A Dune Burrower digs up my pen. Chase it off?',
         need: { won: 'q12' }, reward: { gold: 300, exp: 500, items: ['burrowboots'] },

@@ -40,6 +40,7 @@
   RPG.addExp = function (D, st, n) {
     var notes = [];
     st.party.forEach(function (id) {
+      if (st.heroes[id].guest) return;   // guests get no EXP
       var h = st.heroes[id], from = h.lv, before = RPG.known(D, st, id);
       h.exp += n;
       while (h.lv < RPG.MAX_LV && h.exp >= RPG.need(D, h.lv)) { h.exp -= RPG.need(D, h.lv); h.lv++; }

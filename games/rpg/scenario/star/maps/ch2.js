@@ -18,7 +18,7 @@
           q3: { row: 2, x: 0.5, kind: 'scene', name: 'The stuck wagon', scene: 'wagon' },
           q4: { row: 3, x: 0.5, kind: 'town', name: 'Wellspring', town: 'wellspring' },
           q5: { row: 4, x: 0.15, kind: 'fight', name: 'Caravan track', group: 'g2_scorp2' },
-          q6: { row: 4, x: 0.5, kind: 'spot', name: 'Old well', flag: 'jugs', item: 'waterjug', job: 'water',
+          q6: { row: 4, x: 0.5, kind: 'spot', name: 'Old well', flag: 'waterjug', item: 'waterjug', job: 'water',
             text: 'Cool water, deep down! You fill three jugs.', none: 'The old well drips. The jugs are full.' },
           q7: { row: 4, x: 0.85, kind: 'fight', name: 'Kite dune', group: 'g2_kitejob', job: 'kite' },
           q8: { row: 5, x: 0.12, kind: 'trader', name: 'Rudd the tinker', shop: 'tinker2' },

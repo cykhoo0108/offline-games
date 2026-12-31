@@ -55,7 +55,8 @@
       '<div class="rp-card mp-info" id="mp-here"><span class="mp-k">Here</span>' + info(S.map.at) + '<button class="rp-btn sm" id="mp-open" type="button">Open</button></div>' +
       '<div class="rp-card mp-info' + (sel ? ' on' : '') + '" id="mp-sel">' + (sel ? '<span class="mp-k">Next</span>' + info(sel) : '<small>Tap a place with a blue ring to pick it.</small>') + '</div>' +
       '<div class="rp-row"><button class="rp-btn" id="mp-gear" type="button">Gear</button><button class="rp-btn" id="mp-book" type="button">Book</button>' +
-      '<button class="rp-btn go" id="mp-go" type="button"' + (sel ? '' : ' disabled') + '>Go</button></div>';
+      '<button class="rp-btn go" id="mp-go" type="button"' + (sel ? '' : ' disabled') + '>Go</button></div>' +
+      (RPG.chapterDone(D, S) && RPG.nextMap(D, S) ? '<div class="rp-row"><button class="rp-btn go" id="mp-next" type="button">On to chapter ' + (D.maps[RPG.nextMap(D, S)].chapter || S.ch + 1) + '</button></div>' : '');
     var box = ui.$('mp-box');
     box.onclick = function (e) {
       var g = e.target.closest && e.target.closest('[data-place]');
@@ -70,6 +71,7 @@
     ui.$('mp-open').hidden = !(at.kind in { town: 1, trader: 1, fight: 1, dungeon: 1, camp: 1 }) && !(at.kind === 'event' && !RPG.placeDone(D, S, S.map.at));
     ui.$('mp-gear').onclick = function () { ui.show('gear', 'route'); };
     ui.$('mp-book').onclick = function () { ui.show('book', 'route'); };
+    if (ui.$('mp-next')) ui.$('mp-next').onclick = ui.nextChapter;
   }
   function go(pid) {
     var r = RPG.walk(ui.D, ui.S, pid);
@@ -99,7 +101,7 @@
         ui.toast(P.name + ': all quiet now.'); return render();
       case 'fight':
         if (S.map.won[pid] && !first) return ui.show('place', { kind: 'replay', pid: pid });
-        return ui.fight(P.group, { kind: 'place', place: pid }, 'sand');
+        return ui.fight(P.group, { kind: 'place', place: pid }, RPG.curMap(D, S).bg);
       case 'chest':
         if (S.opened['map:' + pid]) { ui.toast('The chest is empty.'); return render(); }
         S.opened['map:' + pid] = true;

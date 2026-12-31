@@ -8,6 +8,13 @@
 
   RPG.townEnter = function (D, st, id) { return RPG.dgEnter(D, st, id, true); };
   RPG.inTown = function (st) { return !!(st.dg && st.dg.town); };
+  // The jobs this town's Job Board lists: those whose client is a person in this town (all jobs outside a town).
+  RPG.townJobs = function (D, st) {
+    if (!RPG.inTown(st)) return RPG.keys(D.jobs);
+    var mine = {};
+    D.towns[st.dg.id].rooms.forEach(function (R) { RPG.keys(R.npcs).forEach(function (n) { if (R.npcs[n].job) mine[R.npcs[n].job] = 1; }); });
+    return RPG.keys(D.jobs).filter(function (j) { return mine[j]; });
+  };
   RPG.personName = function (D, id) { var p = (D.people && D.people[id]) || D.heroes[id]; return p ? p.name : ''; };
 
   // What talking to an npc does now. Returns { who, lines: [text], offer, ask: { i, q, opts }, turnIn, then }.

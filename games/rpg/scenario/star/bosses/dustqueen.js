@@ -1,8 +1,7 @@
 // Pip Star Crew data: the chapter 2 boss, Dust Queen (DESIGN 5.2 boss sheet: Queen + 2 Wings, Lv 9). One file a boss.
-// The Queen is the core part. The Storm Wing makes the big move, Sand Spiral (round 6, then every 5: all heroes,
-// may Daze); break it and the spiral stops. The Veil Wing throws Daze dust. She calls a Dust Moth each round (max 3).
-// Weak to Snap, so Arc Rush (Snap + Charge) breaks a Wing in one round. Sheet changes for today's engine are in
-// ch2/ENGINE-NEEDS.md (the sheet wants the spiral to need both Wings, and the Queen grounded at 30%).
+// The Queen is the core part. Her two Wings make the big move, Sand Spiral (round 6, then every 5: all heroes,
+// may Daze); break either Wing and the spiral stops. The Veil Wing also throws Daze dust. She calls a Dust Moth
+// each round (max 3). Weak to Snap, so Arc Rush (Snap + Charge) breaks a Wing in one round.
 (function (root) {
   'use strict';
   var T = {
@@ -22,7 +21,7 @@
     groups: { g2_queen: { foes: ['stormwing', 'queen', 'veilwing'], boss: 'dustqueen' } },
     bosses: {
       dustqueen: { name: 'Dust Queen', lv: 9,
-        big: { name: 'Sand Spiral', at: 6, every: 5, warn: 4, pct: 45, status: 'daze', base: 50, needs: 'stormwing', hint: 'break the Storm Wing' },
+        big: { name: 'Sand Spiral', at: 6, every: 5, warn: 4, pct: 45, status: 'daze', base: 50, needs: ['stormwing', 'veilwing'], hint: 'break a Wing' },
         spawn: { part: 'queen', below: 100, foe: 'moth', max: 3 },
         teach: 'arcrush' }
     }

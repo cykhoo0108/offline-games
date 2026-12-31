@@ -8,7 +8,8 @@
   var T = {
     file: 'maps/ch1.js',
     maps: {
-      ch1: { name: 'Dry Wells', leg: 'Ember Dome to the Old Pump Works', start: 'p0', boss: 'p14', main: ['goggles'],
+      ch1: { name: 'Dry Wells', leg: 'Ember Dome to the Old Pump Works', start: 'p0', boss: 'p14', main: ['goggles'], chapter: 1, bg: 'sand',
+        end: { title: 'Chapter 1 cleared!', text: 'The wells fill again. Thanks for trying! The Wind Road is open.' },
         places: {
           p0: { row: 0, x: 0.5, kind: 'town', name: 'Ember Dome', town: 'ember' },
           p1: { row: 1, x: 0.5, kind: 'scene', name: 'The dry well', scene: 'goggles' },

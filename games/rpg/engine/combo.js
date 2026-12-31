@@ -9,7 +9,7 @@
   RPG.actBase = function (D, act) {
     if (!act || (act.type !== 'tech' && act.type !== 'skill')) return null;
     var T = D.techs[act.tech];
-    return T ? (T.base || act.tech) : null;
+    return T ? (typeof T.base === 'string' ? T.base : act.tech) : null;   // a number `base` is a status land %, not a tier
   };
   // Does a run of actions (in strip order) match a combo? Returns 'yes', 'order' (right parts, wrong order) or ''.
   RPG.comboMatch = function (D, C, acts) {

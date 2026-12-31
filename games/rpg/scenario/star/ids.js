@@ -8,7 +8,7 @@
     heroes: ['kip', 'oda',
       /* ch2 */ 'bex', 'mara'],
     techs: ['frost', 'snap', 'qshot', 'mend', 'ward', 'clang', 'clear',
-      /* ch2 */ 'charge', 'wildswing', 'roar', 'cover', 'rally', 'towline', 'frost2'],
+      /* ch2 */ 'charge', 'wildswing', 'roar', 'stepin', 'rally', 'towline', 'frost2'],
     combos: ['freezelock',
       /* ch2 */ 'arcrush'],
     status: ['daze', 'burn', 'frozen'],

@@ -12,7 +12,7 @@ function pick(D, st, b, opts, rnd) {
   const maxHp = (h) => RPG.heroStats(D, st, h).hp;
   const low = heroes.filter((h) => st.heroes[h].hp < maxHp(h) * 0.4).sort((a, c) => st.heroes[a].hp / maxHp(a) - st.heroes[c].hp / maxHp(c));
   const B = b.boss && D.bosses[b.boss];
-  const maker = B && B.big && live.find((f) => f.id === B.big.needs);
+  const maker = B && B.big && live.find((f) => [].concat(B.big.needs || []).includes(f.id));
   const core = b.boss && live.find((f) => D.foes[f.id].core);
   const parts = live.filter((f) => D.foes[f.id].part);
   // Target: the big-move maker, then the other parts, then the core; in normal fights the toughest foe for the

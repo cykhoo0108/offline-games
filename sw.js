@@ -799,6 +799,7 @@ const PRECACHE = [
   './games/rpg/engine/core.js',
   './games/rpg/engine/dungeon.js',
   './games/rpg/engine/gear.js',
+  './games/rpg/engine/party.js',
   './games/rpg/engine/route.js',
   './games/rpg/engine/save.js',
   './games/rpg/engine/stats.js',

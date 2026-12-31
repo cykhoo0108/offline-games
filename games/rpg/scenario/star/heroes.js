@@ -8,7 +8,7 @@
       kip: { name: 'Kip', role: 'Scout', color: '#ffb547',
         base: { hp: 30, atk: 9, def: 3, aim: 12, dodge: 9, will: 2, en: 8 },
         grow: { hp: 5, atk: 2, def: 1, aim: 1, dodge: 1, will: 0.3, en: 1 },
-        learn: [[1, 'frost'], [1, 'qshot'], [3, 'snap']],
+        learn: [[1, 'frost'], [1, 'qshot'], [3, 'snap'], [9, 'frost2']],
         gear: { weapon: 'pea', armor: 'vest' } },
       oda: { name: 'Oda', role: 'Medic', color: '#34e2c4',
         base: { hp: 34, atk: 7, def: 4, aim: 10, dodge: 8, will: 3, en: 10 },

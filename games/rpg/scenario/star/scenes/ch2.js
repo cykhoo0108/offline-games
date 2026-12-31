@@ -62,7 +62,7 @@
           { who: 'say', text: 'Deep in the cave, wings as wide as a wagon.' },
           { who: 'say', text: 'The Dust Queen. A root hums inside her nest.' },
           { who: 'oda', pose: 'open', text: 'The roots again. They made her angry.' },
-          { who: 'bex', pose: 'flat', text: 'Her left wing makes the storm. I will smash it.' },
+          { who: 'bex', pose: 'flat', text: 'Her wings make the storm. I will smash one.' },
           { who: 'kip', pose: 'smile', text: 'My Snap can charge your fists. Go right after me!' },
           { who: 'bex', pose: 'smile', text: 'Shock and rush. Side by side. Got it.' },
           { who: 'say', text: 'New combo: Arc Rush. Put Snap and Charge next to each other.' }
