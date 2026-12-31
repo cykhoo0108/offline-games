@@ -19,7 +19,7 @@
       c3_parrot: { name: "Squawk's Riddle", client: 'Squawk the parrot', text: 'Squawk! Three questions! Answers in town!',
         need: { asks: [
           { q: 'Squawk! Which goes FIRST?', opts: ['Shock', 'Wind', 'Light'], right: 1 },
-          { q: 'Squawk! What does the Wyrm hate?', opts: ['Heat', 'Cold', 'Noise'], right: 1 },
+          { q: 'Squawk! What is the Wyrm weak to?', opts: ['Heat', 'Cold', 'Noise'], right: 1 },
           { q: 'Squawk! What shrugs off hits?', opts: ['The crust', 'The tail', 'The head'], right: 0 }
         ] }, reward: { gold: 150, exp: 400, items: ['c3_dropscroll'] },
         wait: 'Squawk! Ready? Ready?', wrong: 'Squawk! Wrong! Ask around!', thanks: 'Squawk! Clever! Take the scroll!',

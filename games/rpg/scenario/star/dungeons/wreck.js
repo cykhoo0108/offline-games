@@ -15,7 +15,8 @@
           tiles: ['####D####', '#.......#', '#.##.##.#', '#.......#', '#.......#', '##.....##', '#.......#', '#..#.#..#', '#.......#', '#.......#', '####E####'],
           doors: [{ at: [4, 0], to: 1, toAt: [4, 9] }],
           foes: [{ id: 'w1', group: 'c3_g_jellyeel', route: row(6, 1, 7), sight: 1 },
-            { id: 'w2', group: 'c3_g_rat3', route: row(3, 1, 7), sight: 1 }],
+            { id: 'w2', group: 'c3_g_rat3', route: row(3, 1, 7), sight: 1 },
+            { id: 'w9', group: 'c3_g_gull2', route: row(1, 1, 7), sight: 1 }],
           chests: { n1: { at: [7, 8], items: ['c3_note1', 'c3_seagel'], gold: 60 } } },
         { name: 'Cargo Hold', start: [4, 9],
           tiles: ['####D####', '#.......#', '#.......#', '###GGG###', '#.......#', '#.......#', '#.#...#.#', '#.......#', '#.......#', '#.......#', '####D####'],
@@ -31,7 +32,8 @@
           doors: [{ at: [4, 10], to: 1, toAt: [4, 1] }, { at: [4, 0], to: 3, toAt: [4, 9] }],
           sw: { at: [6, 3], text: "You turn the ship's wheel. A hatch creaks open below." },
           foes: [{ id: 'w5', group: 'c3_g_deck', route: row(5, 1, 7), sight: 1 },
-            { id: 'w6', group: 'c3_g_jellyeel', route: row(8, 4, 7), sight: 1 }],
+            { id: 'w6', group: 'c3_g_jellyeel', route: row(8, 4, 7), sight: 1 },
+            { id: 'w10', group: 'c3_g_rat3', route: row(1, 1, 6), sight: 1 }],
           chests: { n3: { at: [7, 1], items: ['c3_note3', 'c3_pearlcharm'], gold: 0 },
             cap: { at: [1, 9], items: ['c3_brineboots'], gold: 500, secret: true } } },
         { name: 'Brine Keel', start: [4, 9],
@@ -39,7 +41,8 @@
           doors: [{ at: [4, 10], to: 2, toAt: [4, 1] }],
           camp: [2, 8],
           foes: [{ id: 'w7', group: 'c3_g_barnacle', route: row(6, 3, 7), sight: 1 },
-            { id: 'w8', group: 'c3_g_snail2', route: row(3, 1, 7), sight: 1 }],
+            { id: 'w8', group: 'c3_g_snail2', route: row(3, 1, 7), sight: 1 },
+            { id: 'w11', group: 'c3_g_deck', route: row(8, 4, 7), sight: 1 }],
           boss: { at: [4, 1], group: 'c3_g_wyrm', scene: 'c3_wyrm', after: 'c3_iknew' } }
       ] }
     }

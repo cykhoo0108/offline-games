@@ -17,7 +17,7 @@
             board: { at: [5, 2], who: 'c3_board', does: 'jobs', lines: ['Jobs from Saltmarket folk. Talk to them to start.'] },
             tibb: { at: [7, 6], who: 'c3_tibb', job: 'c3_thieves', lines: ['I keep the market safe. Mostly.'] },
             dot: { at: [2, 7], who: 'c3_dot',
-              lines: ['The Salt Wyrm hates cold. Grandpa says so.', 'Ice AND wind? It would freeze solid!', 'Its crust shrugs off hits. Use techs on it.'] }
+              lines: ['The Salt Wyrm is weak to cold. Grandpa says so.', 'Ice AND wind? It would freeze solid!', 'Its crust shrugs off hits. Use techs on it.'] }
           } },
         { name: "Neri's Stall", look: 'inside',
           tiles: ['#########', '#sss.sss#', '#.......#', '#.c...c.#', '#.......#', '####D####'],
