@@ -108,7 +108,7 @@
     if (T.el) rows.push(['Element', T.el.charAt(0).toUpperCase() + T.el.slice(1)]);
     if (T.status) rows.push(['May cause', D.status[T.status].name + ' (' + T.base + '% base)']);
     rows.push(['Can miss', T.kind === 'tech' || T.sure || !(T.hits || T.mult) ? 'never misses' : T.hit ? 'yes: ' + T.hit + '% to hit, always' : 'yes, each hit']);
-    var parts = RPG.keys(D.combos).filter(function (c) { return D.combos[c].parts.indexOf(id) >= 0; });
+    var parts = !RPG.combosOn(D) ? [] : RPG.keys(D.combos).filter(function (c) { return D.combos[c].parts.indexOf(id) >= 0; });
     parts.forEach(function (c) {
       var known = st && st.book[c];
       rows.push(['Combo', known ? D.combos[c].name + ' (' + D.combos[c].parts.map(function (p) { return nm(D, p); }).join(' + ') + ')' : 'part of a combo you have not found']);

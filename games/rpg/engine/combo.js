@@ -24,9 +24,13 @@
     if (C.first && bases[0] !== C.first) return 'order';
     return 'yes';
   };
+  // Combos are a scenario switch: rules.combos true turns them on (Pip Star Crew). Off (the default): no combo joins,
+  // no Combo Book, no combo hints.
+  RPG.combosOn = function (D) { return !!(D.rules && D.rules.combos); };
   // Scan a strip: items are { hero, act } or { pin }. Returns the combos that would fire, left to right, with no
   // overlap: [{ id, at, len, state: 'yes' | 'order' }]. able(heroId) says if a hero can act (not down, not dazed).
   RPG.findCombos = function (D, strip, able) {
+    if (!RPG.combosOn(D)) return [];
     var out = [], used = {}, ids = RPG.keys(D.combos).sort(function (a, b) { return D.combos[b].parts.length - D.combos[a].parts.length; });
     for (var i = 0; i < strip.length; i++) {
       if (used[i]) continue;
