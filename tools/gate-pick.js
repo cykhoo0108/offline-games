@@ -50,13 +50,19 @@ function parseDiff(text) {
 
 // ---- "only adds": every removed line comes back as an added line, the same or with more after it ----
 const bare = (s) => s.replace(/[\s,]+$/, '');
-// A removed line X is fine when an added line is X, X + ',' or X + ', more' (an entry appended to the end of a line).
+// A removed line X is fine when an added line is X, X + ',' or X + ', more' (an entry appended to the end of a line),
+// or, when X ends in closing brackets, X with ', more' put just before them (an item appended to a list on one line).
+function appended(x, a) {
+  if (a === x || (a.startsWith(x) && /^\s*,/.test(a.slice(x.length)))) return true;
+  const m = x.match(/^(.*?)([\]})]+)$/);
+  return !!m && a.startsWith(m[1]) && a.endsWith(m[2]) && a.length > x.length && /^\s*,/.test(a.slice(m[1].length, a.length - m[2].length));
+}
 function unpairedDels(dels, adds) {
   const free = adds.map(bare), left = [];
   for (const d of dels) {
     const x = bare(d);
     if (x.trim() === '') continue;
-    const i = free.findIndex((a) => a !== null && (a === x || (a.startsWith(x) && /^\s*,/.test(a.slice(x.length)))));
+    const i = free.findIndex((a) => a !== null && appended(x, a));
     if (i < 0) left.push(d); else free[i] = null;
   }
   return left;
@@ -228,4 +234,4 @@ function main(argv) {
 if (require.main === module) {
   try { process.exit(main(process.argv.slice(2))); } catch (e) { console.error('gate-pick: ' + (e && e.message || e)); process.exit(2); }
 }
-module.exports = { parseDiff, pick, unpairedDels, changelogLeft, swCheck, loadCheck, ENTRY_GROUPS };
+module.exports = { parseDiff, pick, unpairedDels, appended, changelogLeft, swCheck, loadCheck, ENTRY_GROUPS };

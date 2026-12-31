@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { parseDiff, pick, loadCheck, ENTRY_GROUPS } = require('../tools/gate-pick.js');
+const { parseDiff, pick, loadCheck, appended, ENTRY_GROUPS } = require('../tools/gate-pick.js');
 
 const ROOT = path.join(__dirname, '..');
 const FIX = path.join(__dirname, 'fixtures', 'gate-pick');
@@ -46,6 +46,15 @@ test('gate-pick: a changed (not added) list entry is the FULL lane', () => {
   assert.strictEqual(p.lane, 'FULL');
   assert.match(p.why[0], /js\/menu\/games\.js: a removed or changed line/);
   assert.deepStrictEqual(p.commands, ['node tools/gate.js']);
+});
+
+test('gate-pick: an item put at the end of a one-line list is an add; one put in the middle or a changed item is not', () => {
+  const x = "    pipstarcrew: ['JRPG', 'party RPG']";
+  assert.ok(appended(x, "    pipstarcrew: ['JRPG', 'party RPG', 'crew RPG']"));
+  assert.ok(appended(x, x + ','));
+  assert.ok(!appended(x, "    pipstarcrew: ['JRPG', 'crew RPG', 'party RPG']"));
+  assert.ok(!appended(x, "    pipstarcrew: ['JRPG', 'party rpg']"));
+  assert.ok(!appended(x, "    pipstarcrew: ['JRPG']"));
 });
 
 test('gate-pick: linked games, Passport and game lines on their hooks are the FULL lane', () => {
