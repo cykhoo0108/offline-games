@@ -41,7 +41,7 @@
         text: 'Spark + Clang side by side: a hot bonk. That foe loses half its DEF for 3 rounds.' }
     },
     status: {
-      chill: { name: 'Chill', rounds: 2, text: 'Cold and slow. Acts last in the strip.' }
+      chill: { name: 'Chill', rounds: 2, last: true, text: 'Cold and slow. Acts last in the strip.' }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;
