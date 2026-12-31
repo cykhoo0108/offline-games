@@ -53,7 +53,7 @@
       case 'ground': return e.text || F(e.foe) + ' is grounded!';
       case 'down': return H(e.hero) + ' is down!';
       case 'big': return e.name + '!';
-      case 'spawn': return 'A ' + D.foes[e.id].name + ' puffs out!';
+      case 'spawn': return e.text || 'A ' + D.foes[e.id].name + ' joins the fight!';
       case 'run': return 'The crew runs off.';
       case 'win': return 'Victory!';
       case 'lose': return 'The crew is down...';

@@ -52,7 +52,14 @@
     if (RPG.diving(D, b)) h += '<div class="fg-cd dive" id="fg-dive"><b>~</b><span>' + ui.esc(B.name) + ' is out of reach this round · Guard or heal</span></div>';
     if (cd != null) h += '<div class="fg-cd" id="fg-cd"><b>' + (cd === 0 ? '!' : cd) + '</b><span>' + ui.esc(RPG.bigMove(D, b).name) + (cd === 0 ? ' this round!' : ' in ' + cd) + ' · ' + ui.esc(B.big.hint || '') + '</span></div>';
     var nParts = b.foes.filter(function (f) { return D.foes[f.id].part; }).length;
-    h += '<div class="fg-foes' + (b.boss ? ' boss' + (nParts > 2 ? ' parts3' : '') : '') + '">' + foes.map(function (f) { return foeHtml(f, b.boss && D.foes[f.id].part); }).join('') + '</div>';
+    var core = b.boss && foes.filter(function (f) { return D.foes[f.id].core; })[0];
+    if (core) {
+      // a boss: the core big in the middle, the other parts and any helpers in two side columns (left first)
+      var side = [[], []];
+      foes.forEach(function (f) { if (f !== core) side[side[0].length > side[1].length ? 1 : 0].push(f); });
+      var col = function (L, k) { return '<div class="fg-side ' + k + (L.length > 1 ? ' two' : '') + '">' + L.map(function (f) { return foeHtml(f, D.foes[f.id].part); }).join('') + '</div>'; };
+      h += '<div class="fg-foes boss' + (nParts > 2 ? ' parts3' : '') + '">' + col(side[0], 'l') + foeHtml(core, true) + col(side[1], 'r') + '</div>';
+    } else h += '<div class="fg-foes' + (b.boss ? ' boss' : '') + '">' + foes.map(function (f) { return foeHtml(f, b.boss && D.foes[f.id].part); }).join('') + '</div>';
     h += '<div class="fg-heroes">' + S.party.map(function (id, i) { return '<div class="fg-hero' + (id === active ? ' act' : '') + (S.heroes[id].down ? ' down' : '') + '" style="--i:' + i + '" data-hero="' + id + '">' + ui.art.hero[id]() + '</div>'; }).join('') + '</div>';
     return h;
   }
@@ -122,7 +129,7 @@
     var prompt = need === 'foe' ? 'Tap a foe.' : need === 'hero' ? 'Tap a hero card.' : need === 'down' ? 'Tap a fallen hero.' : active ? ui.name(active) + ': pick a move.' : 'Ready. Press GO.';
     el.innerHTML = ui.top(title, b.boss ? 'Boss · ' + b.foes.filter(function (x) { return D.foes[x.id].part; }).length + ' parts' : RPG.liveFoes(b).map(function (x) { return D.foes[x.id].name; }).join(', '), 'Round ' + b.round) +
       '<div class="fg-stage' + (b.boss ? ' boss' : '') + '" id="fg-stage">' + stage() + '<div class="fg-fx" id="fg-fx" aria-hidden="true"></div></div>' +
-      '<div class="fg-party">' + party() + '</div>' + strip() +
+      (RPG.spawnTip(D, b) ? '<p class="fg-tip" id="fg-tip">' + ui.esc(RPG.spawnTip(D, b)) + '</p>' : '') + '<div class="fg-party">' + party() + '</div>' + strip() +
       '<p class="fg-prompt" id="fg-prompt">' + ui.esc(prompt) + '</p>' + actions() +
       '<div class="rp-row fg-go"><button class="rp-btn" id="fg-repeat" type="button"' + (b.last ? '' : ' disabled') + '>Repeat</button><button class="rp-btn" id="fg-reset" type="button">Clear</button>' +
       '<button class="rp-btn go" id="fg-go" type="button"' + (ready() && !busy ? '' : ' disabled') + '>GO</button></div>' +

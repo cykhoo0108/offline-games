@@ -88,6 +88,13 @@
     var dealt = RPG._p.hurtHero(D, st, b, h, res.dmg, ev);
     ev.push({ t: 'fhit', foe: f.uid, hero: h, move: name, counter: true, dmg: dealt, crit: res.crit, hp: st.heroes[h].hp });
   };
+  // A spawn's tip, shown while helpers can come (its part at or under below %): the spawn's hint, or null.
+  RPG.spawnTip = function (D, b) {
+    var B = RPG.bossDef(D, b), S = B && B.spawn;
+    if (!S || !S.hint || b.over) return null;
+    var p = b.foes.filter(function (f) { return f.id === S.part; })[0];
+    return p && !p.down && p.hp * 100 <= p.max * S.below ? S.hint : null;
+  };
   // The boss's own step at the end of the foes' turn: the big move when it is due, then a spawn.
   RPG.bossTurn = function (D, st, b, r, ev) {
     var B = RPG.bossDef(D, b);
@@ -108,7 +115,7 @@
       if (core && !core.down && core.hp * 100 <= core.max * S.below && helpers < S.max) {
         var nf = RPG._p.foeOf(D, S.foe, ++b.uid);
         b.foes.push(nf);
-        ev.push({ t: 'spawn', foe: nf.uid, id: S.foe });
+        ev.push({ t: 'spawn', foe: nf.uid, id: S.foe, text: S.text || '' });
       }
     }
   };

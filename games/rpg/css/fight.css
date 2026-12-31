@@ -86,3 +86,10 @@
 .fg-st.low { background: #e9e4ff; }
 .fg-foe.gone { opacity: .3; filter: grayscale(.6); }
 .fg-cd.dive { background: #e7fbff; }
+/* a boss row: core in the middle (stays big), parts and helpers in a column each side, so a spawned helper never pushes the core off */
+.fg-foes.boss .fg-foe.big.core { flex: 0 0 46%; min-width: 0; }
+.fg-side { flex: 0 0 26%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 30px; }
+.fg-side .fg-foe, .fg-foes.parts3 .fg-side .fg-foe, .fg-foes.parts3 .fg-side .fg-foe.big.weak { flex: none; width: 100%; margin-top: 0; }
+.fg-side.two { margin-top: 0; }
+.fg-side.two .fg-foe { width: 74%; }
+.fg-tip { margin: 4px 0 0; padding: 3px 8px; font: 800 12px system-ui, sans-serif; background: #e7fbff; border: 2px solid var(--n); border-radius: 8px; }

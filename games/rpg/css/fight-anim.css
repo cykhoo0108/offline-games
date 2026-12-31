@@ -49,5 +49,5 @@
 .fg-arrive.fg-boss .fg-foes { animation: fgBoss .6s .3s ease-out both; }
 .fg-arrive .fg-hero { animation: fgRise .25s calc(1.3s + var(--i, 0) * .06s) ease-out both; }
 .fg-arrive.fg-boss .fg-hero { animation-delay: calc(1.35s + var(--i, 0) * .05s); }
-.fg-arrive .fg-cd, .fg-arrive .fg-party, .fg-arrive .fg-combo, .fg-arrive .fg-strip, .fg-arrive .fg-prompt, .fg-arrive .fg-acts, .fg-arrive .fg-menu, .fg-arrive .fg-go, .fg-arrive .fg-log { animation: fgFade .12s 1.58s both; }
+.fg-arrive .fg-tip, .fg-arrive .fg-cd, .fg-arrive .fg-party, .fg-arrive .fg-combo, .fg-arrive .fg-strip, .fg-arrive .fg-prompt, .fg-arrive .fg-acts, .fg-arrive .fg-menu, .fg-arrive .fg-go, .fg-arrive .fg-log { animation: fgFade .12s 1.58s both; }
 .fg-arrive.fg-boss .fg-cd, .fg-arrive.fg-boss .fg-party, .fg-arrive.fg-boss .fg-combo, .fg-arrive.fg-boss .fg-strip, .fg-arrive.fg-boss .fg-prompt, .fg-arrive.fg-boss .fg-acts, .fg-arrive.fg-boss .fg-menu, .fg-arrive.fg-boss .fg-go, .fg-arrive.fg-boss .fg-log { animation-delay: 1.68s; }
