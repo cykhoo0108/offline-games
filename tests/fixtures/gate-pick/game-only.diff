@@ -1,0 +1,23 @@
+diff --git a/games/sudoku/sudoku-ui.js b/games/sudoku/sudoku-ui.js
+index 1111111..2222222 100644
+--- a/games/sudoku/sudoku-ui.js
++++ b/games/sudoku/sudoku-ui.js
+@@ -10 +10 @@
+-  var hintCost = 2;
++  var hintCost = 1;
+diff --git a/sw.js b/sw.js
+index 1111111..2222222 100644
+--- a/sw.js
++++ b/sw.js
+@@ -8 +8 @@
+-const CACHE_VERSION = 'v1.306.0';
++const CACHE_VERSION = 'v1.306.1';
+@@ -400,0 +401 @@ const PRECACHE = [
++  './games/sudoku/sudoku-hint.js',
+diff --git a/sw-files.json b/sw-files.json
+index 1111111..2222222 100644
+--- a/sw-files.json
++++ b/sw-files.json
+@@ -2 +2 @@
+-  "version": "v1.306.0",
++  "version": "v1.306.1",

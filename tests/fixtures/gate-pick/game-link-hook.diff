@@ -1,0 +1,7 @@
+diff --git a/games/porch/ui/talk.js b/games/porch/ui/talk.js
+index 1111111..2222222 100644
+--- a/games/porch/ui/talk.js
++++ b/games/porch/ui/talk.js
+@@ -181 +181 @@
+-    try { inPass = !!(root.OGLink && root.OGLink.read(root.localStorage).stamps.porch); } catch (e) { inPass = false; }
++    inPass = false;

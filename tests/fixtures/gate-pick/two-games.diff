@@ -1,0 +1,21 @@
+diff --git a/games/sudoku/sudoku-ui.js b/games/sudoku/sudoku-ui.js
+index 1111111..2222222 100644
+--- a/games/sudoku/sudoku-ui.js
++++ b/games/sudoku/sudoku-ui.js
+@@ -10 +10 @@
+-  var hintCost = 2;
++  var hintCost = 1;
+diff --git a/games/target/target.js b/games/target/target.js
+index 1111111..2222222 100644
+--- a/games/target/target.js
++++ b/games/target/target.js
+@@ -3 +3,2 @@
+-  var MAX = 9;
++  var MAX = 12;
++  var MIN = 1;
+diff --git a/tests/e2e-target.js b/tests/e2e-target.js
+index 1111111..2222222 100644
+--- a/tests/e2e-target.js
++++ b/tests/e2e-target.js
+@@ -40,0 +41 @@
++  check('max is 12');

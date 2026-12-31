@@ -1,0 +1,7 @@
+diff --git a/sw.js b/sw.js
+index 1111111..2222222 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1100 +1100 @@
+-  const hit = await caches.match(req);
++  const hit = null;

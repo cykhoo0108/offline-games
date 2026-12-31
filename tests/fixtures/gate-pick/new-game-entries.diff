@@ -1,0 +1,91 @@
+diff --git a/games/hexa/index.html b/games/hexa/index.html
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/games/hexa/index.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<script defer src="../../js/stats.js"></script>
++<script defer src="hexa.js"></script>
+diff --git a/js/menu/games.js b/js/menu/games.js
+index 1111111..2222222 100644
+--- a/js/menu/games.js
++++ b/js/menu/games.js
+@@ -28 +28 @@
+-    dice: 'roguelite roguelike dungeon dice', tile: 'roguelike dungeon hex'
++    dice: 'roguelite roguelike dungeon dice', tile: 'roguelike dungeon hex', hexa: 'hex tiles'
+@@ -273,0 +274,3 @@
++      } },
++    // v1.307.0: Hexa.
++    { id: 'hexa', name: 'Hexa', sub: 'Slide the hex tiles.', group: 'quick'
+diff --git a/js/menu/aliases.js b/js/menu/aliases.js
+index 1111111..2222222 100644
+--- a/js/menu/aliases.js
++++ b/js/menu/aliases.js
+@@ -67 +67,2 @@
+-      'PAD', 'P&D', 'PuzzDra']
++      'PAD', 'P&D', 'PuzzDra'],
++    hexa: ['hex slide', 'hexagon puzzle']
+diff --git a/js/menu/icons.js b/js/menu/icons.js
+index 1111111..2222222 100644
+--- a/js/menu/icons.js
++++ b/js/menu/icons.js
+@@ -45,0 +46 @@
++    'hexa': '<svg viewBox="0 0 64 64" aria-hidden="true"></svg>',
+diff --git a/js/stats.js b/js/stats.js
+index 1111111..2222222 100644
+--- a/js/stats.js
++++ b/js/stats.js
+@@ -565,0 +566,4 @@
++  register({
++    id: 'hexa', name: 'Hexa', href: 'games/hexa/',
++    fields: [{ id: 'played', label: 'Played' }], best: 'time', levels: [{ id: 'all', label: 'All' }]
++  });
+diff --git a/js/changelog.js b/js/changelog.js
+index 1111111..2222222 100644
+--- a/js/changelog.js
++++ b/js/changelog.js
+@@ -8,0 +9,3 @@
++    { version: 'v1.307.0', date: '2027-01-01', items: [
++      { g: ['hexa'], h: 'New: Hexa', t: 'Hexa: slide the hex tiles.' }
++    ] },
+@@ -40,3 +42,0 @@
+-    { version: 'v1.290.0', date: '2026-12-30', items: [
+-      { g: ['tile'], h: 'Old item', t: 'Tile Crawler: old item.' }
+-    ] },
+diff --git a/js/changelog-old.js b/js/changelog-old.js
+index 1111111..2222222 100644
+--- a/js/changelog-old.js
++++ b/js/changelog-old.js
+@@ -7,0 +8,3 @@
++    { version: 'v1.290.0', date: '2026-12-30', items: [
++      { g: ['tile'], h: 'Old item', t: 'Tile Crawler: old item.' }
++    ] },
+diff --git a/js/menu/posters.js b/js/menu/posters.js
+index 1111111..2222222 100644
+--- a/js/menu/posters.js
++++ b/js/menu/posters.js
+@@ -5 +5 @@
+-  var Posters = {"files":{"tile":"tile.webp"},"none":[]};
++  var Posters = {"files":{"hexa":"hexa.webp"},"none":[]};
+diff --git a/img/posters/hexa.webp b/img/posters/hexa.webp
+new file mode 100644
+index 0000000..2222222
+Binary files /dev/null and b/img/posters/hexa.webp differ
+diff --git a/img/posters/tile.webp b/img/posters/tile.webp
+deleted file mode 100644
+index 1111111..0000000
+Binary files a/img/posters/tile.webp and /dev/null differ
+diff --git a/sw.js b/sw.js
+index 1111111..2222222 100644
+--- a/sw.js
++++ b/sw.js
+@@ -8 +8 @@
+-const CACHE_VERSION = 'v1.306.0';
++const CACHE_VERSION = 'v1.307.0';
+@@ -167 +166,0 @@ const PRECACHE = [
+-  './img/posters/tile.webp',
+@@ -784,0 +784,3 @@ const PRECACHE = [
++  './games/hexa/',
++  './games/hexa/index.html',
++  './img/posters/hexa.webp',

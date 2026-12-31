@@ -6,7 +6,7 @@
 //   --json prints the plan as JSON.
 // Lanes (owner rule 2026-12-31: a new entry does not need the full test; linked games or Passport do):
 //   GAME    only games/<id>/ files (+ sw.js version and precache paths, sw-files.json, tests/, tools/, docs):
-//           those games' e2e groups, then tools/release-check.js (logic + smoke)
+//           a load check of sw-files.json, those games' e2e groups, then tools/release-check.js (logic + smoke)
 //   ENTRIES the shared list files below change by ADDED entries only: a load check of each, the Home/menu/search/
 //           stats/What's new groups, the touched games' groups, then tools/release-check.js
 //   FULL    anything else: shared code, js/link*, js/passport*, passport/, a game line that calls the link or
@@ -105,6 +105,7 @@ function pick(files, opt) {
     if (neutral(p)) continue;
     if (p === 'sw.js') { const w = swCheck(f, opt.exists); if (w) full.push(w); continue; }
     if (/^img\/posters\//.test(p)) { entries.push(p + ' (poster)'); continue; }
+    if (p === 'sw-files.json') { loads.push(p); continue; }   // the release manifest: every lane has it
     if (GENERATED.includes(p)) { entries.push(p + ' (generated)'); loads.push(p); continue; }
     if (LISTS.includes(p)) {
       if (f.status === 'D') { full.push(p + ' deleted'); continue; }
@@ -147,7 +148,7 @@ function loadCheck(files, root) {
         'M.GAMES.forEach((g) => { if (!g.name || !g.group || !g.icon) throw new Error("menu: " + g.id + " has no " + (!g.name ? "name" : !g.group ? "group" : "icon")); });';
     } else code = 'require(' + JSON.stringify(abs) + ')';
     const r = spawnSync(process.execPath, ['-e', code], { cwd: root, encoding: 'utf8' });
-    if (r.status !== 0) errs.push(p + ': ' + ((r.stderr || '').split('\n').find((l) => /Error/.test(l)) || 'exit ' + r.status).trim());
+    if (r.status !== 0) errs.push(p + ': ' + ((r.stderr || '').split('\n').find((l) => /^\w*Error\b/.test(l)) || 'exit ' + r.status).trim());
   }
   return errs;
 }
