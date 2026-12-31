@@ -1,0 +1,25 @@
+/* RPG gear, loot and the Book. */
+.gr-top { display: flex; gap: 10px; margin: 12px 10px 0; }
+.gr-art { width: 34%; padding: 4px; flex: none; }
+.gr-art svg { width: 100%; display: block; }
+.gr-stats { flex: 1; min-width: 0; padding: 7px 9px; }
+.gr-stats h3 { margin: 0 0 4px; font-size: 15px; }
+.gr-st { display: flex; justify-content: space-between; font: 700 12px system-ui, sans-serif; padding: 2px 0; border-bottom: 1.5px dashed #d8cfb4; }
+.gr-st em { font-style: normal; font-weight: 900; color: #13866f; }
+.gr-st em.dn { color: #c7382a; }
+.gr-slots { margin: 10px 10px 0; }
+.gr-sl { text-transform: uppercase; font-weight: 900; }
+.gr-g { flex: none; font: 900 12px system-ui, sans-serif; border: 2px solid var(--n); border-radius: 6px; padding: 0 6px; text-transform: uppercase; background: var(--paper); }
+.gr-g.g-r { background: var(--sky); } .gr-g.g-e { background: var(--violet); color: #fff; } .gr-g.g-l { background: var(--orange); }
+.gr-bag { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 10px; }
+.gr-it { padding: 6px 4px; font: inherit; color: var(--n); cursor: pointer; text-align: center; box-shadow: 2px 2px 0 var(--n); }
+.gr-it b { display: block; font-size: 12px; } .gr-it small { font-size: 12px; opacity: .8; }
+.gr-it.sel { box-shadow: 0 0 0 3px var(--pink); }
+.gr-it.no { opacity: .55; }
+.gr-cmp { margin: 10px 10px 0; padding: 7px 10px; font-size: 13px; background: #dffbf6; }
+.lt-art { height: 120px; background: var(--sky); border-bottom: 2.5px solid var(--n); display: flex; align-items: center; justify-content: center; }
+.lt-chest { width: 110px; height: 110px; }
+.lt-it { margin-top: 8px; }
+.lt-xp { padding: 7px 10px; margin-top: 10px; }
+.lt-xp .rp-bar { height: 11px; }
+.lt-xp small { display: block; font-size: 12px; margin-top: 3px; }

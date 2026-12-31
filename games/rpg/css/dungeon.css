@@ -1,0 +1,13 @@
+/* RPG dungeon explore: tile view, pad, info. */
+.dg-box { border-bottom: 2.5px solid var(--n); background: var(--n); }
+.dg-svg { display: block; width: 100%; max-height: 58vh; margin: 0 auto; cursor: pointer; }
+.dg-ring { fill: rgba(255, 95, 168, .14); stroke: var(--pink); stroke-width: 2; stroke-dasharray: 5 4; }
+.dg-ctl { display: flex; gap: 10px; margin: 10px 10px 14px; align-items: flex-start; }
+.dg-pad { display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 3px; flex: none; }
+.dg-pad .rp-btn { min-height: 0; height: 42px; padding: 0; font-size: 16px; }
+.dg-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.dg-hint { padding: 6px 8px; font-size: 13px; background: var(--lemon); }
+.dg-party { display: flex; gap: 6px; }
+.dg-party span { flex: 1; min-width: 0; }
+.dg-party b, .dg-party small { display: block; font-size: 12px; }
+.dg-info .rp-row { margin: 0; }

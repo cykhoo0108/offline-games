@@ -1,0 +1,14 @@
+/* RPG route map: rows of places, white circles, rings for where you can go. */
+.mp-box { background: #fff0cf; border-bottom: 2.5px solid var(--n); padding: 4px 0; }
+.mp-svg { display: block; width: 100%; max-height: 60vh; }
+.mp { cursor: default; }
+.mp.can, .mp.here { cursor: pointer; }
+.mp-lbl { font: 800 12px system-ui, sans-serif; fill: var(--n); }
+.mp-won { font: 900 12px system-ui, sans-serif; fill: var(--n); }
+.mp-info { display: flex; align-items: center; gap: 8px; margin: 10px 10px 0; padding: 7px 10px; }
+.mp-info b { display: block; font-size: 14px; }
+.mp-info small { display: block; font-size: 12px; opacity: .85; }
+.mp-info.on { background: #dffbf6; }
+.mp-info > b, .mp-info > small { flex: 1; }
+.mp-k { flex: none; font: 900 12px system-ui, sans-serif; text-transform: uppercase; background: var(--lemon); border: 2px solid var(--n); border-radius: 6px; padding: 0 5px; }
+.mp-info .rp-btn { margin-left: auto; }

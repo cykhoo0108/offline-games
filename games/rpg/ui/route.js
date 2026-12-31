@@ -1,0 +1,118 @@
+// RPG UI: the route map. Rows of places, start at the bottom, the dungeon at the top, linked by paths.
+// Unvisited places are white circles (town, dungeon and boss always show). Tap a place you can reach, then Go.
+// Arriving runs what the place holds (fight, chest, scene, trader, camp, trap, spot, town, dungeon).
+(function (root) {
+  'use strict';
+  var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
+  var sel = null;
+  var KIND = { town: 'Town', scene: 'Story', fight: 'Fight', chest: 'Chest', trader: 'Trader', camp: 'Camp', trap: 'Trap', spot: 'Quiet spot', dungeon: 'Dungeon', boss: 'Boss', unknown: 'Not visited yet' };
+  ui.KIND = KIND;
+
+  function geo(M) {
+    var rows = 0;
+    RPG.keys(M.places).forEach(function (p) { rows = Math.max(rows, M.places[p].row); });
+    var H = 100 + rows * 64;
+    return { W: 360, H: H, xy: function (P) { return [30 + P.x * 300, H - 52 - P.row * 64]; } };
+  }
+  function look(pid) {
+    var D = ui.D, S = ui.S, k = RPG.placeLook(D, S, pid);
+    return k === 'fight' && S.map.won[pid] ? 'replay' : k;
+  }
+  function svg() {
+    var D = ui.D, S = ui.S, M = RPG.curMap(D, S), G = geo(M), A = ui.art, K = root.RPGArt, next = RPG.nextPlaces(D, S), s = '';
+    M.links.forEach(function (l) {
+      var a = G.xy(M.places[l[0]]), b = G.xy(M.places[l[1]]), walked = S.map.seen[l[0]] && S.map.seen[l[1]];
+      s += '<path d="M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1] + '" stroke="' + K.N + '" stroke-width="' + (walked ? 4 : 2.4) + '"' + (walked ? '' : ' stroke-dasharray="4 7"') + ' stroke-linecap="round"/>';
+    });
+    RPG.keys(M.places).forEach(function (pid) {
+      var P = M.places[pid], c = G.xy(P), k = look(pid), can = next.indexOf(pid) >= 0, here = S.map.at === pid;
+      s += '<g class="mp' + (can ? ' can' : '') + (here ? ' here' : '') + (sel === pid ? ' sel' : '') + '" data-place="' + pid + '" data-look="' + k + '"' + (can || here ? ' role="button" tabindex="0"' : '') +
+        ' aria-label="' + ui.esc((RPG.SHOWN[P.kind] || S.map.seen[pid] ? P.name + ', ' : '') + KIND[k === 'replay' ? 'fight' : k] + (here ? ', you are here' : can ? ', you can go here' : '')) + '">';
+      if (can || sel === pid) s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="27" fill="none" stroke="' + (sel === pid ? K.P.pink : K.P.aqua) + '" stroke-width="6"/>';
+      s += '<g transform="translate(' + (c[0] - 22) + ' ' + (c[1] - 22) + ') scale(.733)">' + K.badge(A.placeFill[k] || K.P.white, (A.place[k] || A.place.unknown)()) + '</g>';
+      if (k === 'replay') s += '<text x="' + (c[0] + 18) + '" y="' + (c[1] + 26) + '" class="mp-won">x' + S.map.won[pid] + '</text>';
+      if (RPG.SHOWN[P.kind]) s += '<text x="' + c[0] + '" y="' + (P.row ? c[1] - 30 : c[1] + 40) + '" class="mp-lbl" text-anchor="middle">' + ui.esc(P.name) + '</text>';
+      s += '</g>';
+    });
+    var h = G.xy(M.places[S.map.at]);
+    s += '<g class="mp-me" transform="translate(' + (h[0] + 14) + ' ' + (h[1] - 40) + ') scale(.3)">' + ui.art.hero[S.party[0]]().replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g>';
+    return '<svg viewBox="0 0 ' + G.W + ' ' + G.H + '" class="mp-svg">' + K.defs() + s + '</svg>';
+  }
+  function info(pid) {
+    var D = ui.D, S = ui.S, P = RPG.curMap(D, S).places[pid], k = look(pid), known = RPG.SHOWN[P.kind] || S.map.seen[pid];
+    var t = known ? P.name : 'Unknown place', sub = known ? (k === 'replay' ? 'Won x' + S.map.won[pid] + '. Fight again for full EXP.' : KIND[k]) : 'Same thing every time. Walk there to see.';
+    if (P.kind === 'dungeon') { var c = RPG.dgChests(D, S, P.dungeon); sub = 'Dungeon. Chest ' + c[0] + '/' + c[1] + (S.dgs[P.dungeon] && S.dgs[P.dungeon].boss ? ' · boss beaten' : ''); }
+    return '<b>' + ui.esc(t) + '</b><small>' + ui.esc(sub) + '</small>';
+  }
+  function render() {
+    var D = ui.D, S = ui.S, M = RPG.curMap(D, S), el = doc.querySelector('[data-scr="route"]');
+    if (sel && !RPG.canGo(D, S, sel)) sel = null;
+    var at = M.places[S.map.at];
+    el.innerHTML = ui.top('Chapter ' + S.ch + ' · ' + M.name, M.leg + ' · autosaved', ui.gold()) +
+      '<div class="mp-box" id="mp-box">' + svg() + '</div>' +
+      '<div class="rp-card mp-info" id="mp-here"><span class="mp-k">Here</span>' + info(S.map.at) + '<button class="rp-btn sm" id="mp-open" type="button">Open</button></div>' +
+      '<div class="rp-card mp-info' + (sel ? ' on' : '') + '" id="mp-sel">' + (sel ? '<span class="mp-k">Next</span>' + info(sel) : '<small>Tap a place with a blue ring to pick it.</small>') + '</div>' +
+      '<div class="rp-row"><button class="rp-btn" id="mp-gear" type="button">Gear</button><button class="rp-btn" id="mp-book" type="button">Book</button>' +
+      '<button class="rp-btn go" id="mp-go" type="button"' + (sel ? '' : ' disabled') + '>Go</button></div>';
+    var box = ui.$('mp-box');
+    box.onclick = function (e) {
+      var g = e.target.closest && e.target.closest('[data-place]');
+      if (!g) return;
+      var pid = g.getAttribute('data-place');
+      if (pid === S.map.at) { ui.arrive(pid, false); return; }
+      if (RPG.canGo(D, S, pid)) { sel = pid; render(); }
+    };
+    box.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.onclick(e); } };
+    ui.$('mp-go').onclick = function () { if (sel) go(sel); };
+    ui.$('mp-open').onclick = function () { ui.arrive(S.map.at, false); };
+    ui.$('mp-open').hidden = !(at.kind in { town: 1, trader: 1, fight: 1, dungeon: 1, camp: 1 });
+    ui.$('mp-gear').onclick = function () { ui.show('gear', 'route'); };
+    ui.$('mp-book').onclick = function () { ui.show('book', 'route'); };
+  }
+  function go(pid) {
+    var r = RPG.walk(ui.D, ui.S, pid);
+    sel = null;
+    if (!r) return;
+    ui.save();
+    ui.arrive(pid, r.first);
+  }
+  // Run what a place holds. first: the first visit.
+  ui.arrive = function (pid, first) {
+    var D = ui.D, S = ui.S, P = RPG.curMap(D, S).places[pid];
+    if (first && !RPG.SHOWN[P.kind]) ui.toast('Found: ' + KIND[P.kind]);
+    switch (P.kind) {
+      case 'town': S.safe = { place: pid }; return ui.show('place', { kind: 'town', pid: pid });
+      case 'trader': return ui.show('place', { kind: 'trader', pid: pid });
+      case 'camp':
+        RPG.rest(D, S); S.safe = { place: pid }; ui.save();
+        return ui.show('place', { kind: 'camp', pid: pid });
+      case 'scene':
+        if (!S.seen[P.scene]) return ui.play(P.scene, 'route');
+        ui.toast(P.name + ': all quiet now.'); return render();
+      case 'fight':
+        if (S.map.won[pid] && !first) return ui.show('place', { kind: 'replay', pid: pid });
+        return ui.fight(P.group, { kind: 'place', place: pid }, 'sand');
+      case 'chest':
+        if (S.opened['map:' + pid]) { ui.toast('The chest is empty.'); return render(); }
+        S.opened['map:' + pid] = true;
+        return ui.loot({ title: P.name, loot: RPG.takeLoot(D, S, P.chest), then: 'route' });
+      case 'trap':
+        if (first) {
+          S.party.forEach(function (h) { var x = S.heroes[h]; x.hp = Math.max(1, x.hp - Math.round(RPG.heroStats(D, S, h).hp * P.trap.hp / 100)); });
+          ui.save(); ui.toast(P.name + '! Everyone loses ' + P.trap.hp + '% HP.');
+        } else ui.toast(P.name + ': you step around it now.');
+        return render();
+      case 'spot':
+        if (!S.flags[P.flag]) {
+          S.flags[P.flag] = true; if (P.item) RPG.gain(D, S, P.item); ui.save();
+          return ui.show('place', { kind: 'spot', pid: pid, text: P.text });
+        }
+        ui.toast(P.none); return render();
+      case 'dungeon':
+        RPG.dgEnter(D, S, P.dungeon); S.safe = { dg: RPG.copy(S.dg) }; ui.save();
+        return ui.show('dungeon');
+    }
+    render();
+  };
+  ui.screens.route = { show: render };
+})(typeof window !== 'undefined' ? window : globalThis);

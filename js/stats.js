@@ -563,6 +563,12 @@
     best: null,
     sums: [{ key: 'tin', label: 'Wins as Tin Knight' }, { key: 'ninja', label: 'Wins as Fold Ninja' }, { key: 'witch', label: 'Wins as Kitchen Witch' }, { key: 'expert', label: 'Expert wins' }]
   });
+  // Pip Star Crew (try-out): one record per chapter cleared; best = the lead hero's level at the end.
+  register({
+    id: 'pipstarcrew', name: 'Pip Star Crew', href: 'games/pipstarcrew/',
+    fields: [{ id: 'played', label: 'Chapters cleared' }],
+    best: 'score', levels: [{ id: 'all', label: 'Level at the end' }]
+  });
   // Pip Swirl: a fight is a win or a loss (level = the place id); a quest is an 'end' (level quest).
   register({
     id: 'pipswirl', name: 'Pip Swirl', href: 'games/pipswirl/',

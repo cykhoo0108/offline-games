@@ -1,0 +1,30 @@
+/* RPG story scenes: background, actors, typed bubbles. */
+.st-stage { position: relative; height: 440px; overflow: hidden; border-bottom: 2.5px solid var(--n); cursor: pointer; }
+.st-bg, .st-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-stage.in .st-bg { animation: stFade .6s ease-out; }
+.st-actors { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; }
+.st-actor { position: absolute; bottom: -6px; width: 42%; transform: translateX(-50%); transition: filter .2s; }
+.st-actor svg { width: 100%; display: block; }
+.st-actor:not(.talk) { filter: saturate(.75) brightness(.95); }
+.st-actor.in-slide-l { animation: stL .5s ease-out; }
+.st-actor.in-slide-r { animation: stR .5s ease-out; }
+.st-actor.in-fade { animation: stFade .5s ease-out; }
+.st-actor.in-bounce { animation: stB .55s ease-out; }
+.st-bubbles { position: absolute; left: 8px; right: 8px; top: 34px; display: flex; flex-direction: column; gap: 8px; }
+.st-bub { position: relative; align-self: flex-start; margin-left: clamp(0px, calc(var(--at) - 30%), 40%); max-width: 78%; background: #fff; border: 2.5px solid var(--n); border-radius: 12px; padding: 6px 10px 7px; box-shadow: 3px 3px 0 var(--n); font: 800 14px/1.3 system-ui, sans-serif; }
+.st-bub::after { content: ""; position: absolute; left: 24px; bottom: -11px; width: 14px; height: 14px; background: #fff; border-right: 2.5px solid var(--n); border-bottom: 2.5px solid var(--n); transform: rotate(45deg); }
+.st-bub.cap { align-self: center; margin-left: 0; background: var(--lemon); }
+.st-bub.cap::after { display: none; }
+.st-bub.old { opacity: .55; transform: scale(.94); transform-origin: left top; }
+.st-bub.pop { animation: stPop .25s ease-out; }
+.st-name { display: inline-block; font: 900 12px system-ui, sans-serif; border: 2px solid var(--n); border-radius: 6px; padding: 0 5px; margin-right: 6px; }
+.st-title { position: absolute; left: 8px; top: 6px; background: var(--lemon); border: 2.5px solid var(--n); padding: 1px 7px; font: 900 12px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.st-ctl { margin-bottom: 14px; align-items: center; }
+.st-ctl .rp-btn:not(.go) { flex: 0 0 22%; }
+.st-count { font: 800 12px system-ui, sans-serif; flex: 0 0 auto; }
+@keyframes stFade { from { opacity: 0; } }
+@keyframes stL { from { opacity: 0; margin-left: -40%; } }
+@keyframes stR { from { opacity: 0; margin-left: 40%; } }
+@keyframes stB { 0% { opacity: 0; bottom: -60px; } 70% { bottom: 6px; } }
+@keyframes stPop { from { transform: scale(.7); opacity: 0; } }
+@media (max-width: 340px) { .st-stage { height: 400px; } .st-bub { font-size: 13px; } }

@@ -26,7 +26,7 @@
     stacktac: 'tic tac toe noughts crosses ' + TWO, fivemoves: 'cards strategy ' + TWO, seabattle: 'ships guess ' + TWO,
     kingdoms: 'strategy map ' + TWO, mancala: 'oware sowing ' + TWO, gomoku: 'five in a row gobang renju ' + TWO,
     porch: 'talk questions party journal ' + TWO,
-    dice: 'roguelite roguelike dungeon dice', pipburrow: 'maze labyrinth dungeon crawler first person map dice', tile: 'roguelike dungeon hex', bugpath: 'tower defence defense bugs', pipparade: 'rpg party heroes blocks chain match action adventure boss', pipswirl: 'orbs match puzzle rpg heroes drag combo'
+    dice: 'roguelite roguelike dungeon dice', pipburrow: 'maze labyrinth dungeon crawler first person map dice', tile: 'roguelike dungeon hex', bugpath: 'tower defence defense bugs', pipparade: 'rpg party heroes blocks chain match action adventure boss', pipswirl: 'orbs match puzzle rpg heroes drag combo', pipstarcrew: 'rpg party scifi space story combo dungeon boss levels tryout'
   };
   var GAMES = [
     { id: 'sudoku', name: 'Sudoku', sub: 'Six levels, Easy to Extreme.', group: 'grids', daily: true, open: timed('og.sudoku.v1') },
@@ -271,6 +271,12 @@
         var s = get('og.pipswirl.v1'), r = s && s.run, names = { s1: 'Meadow', s2: 'Brook', s3: 'Mill', s4: 'Bramble', s5: 'Lantern Path', s6: 'Cloud Steps', s7: 'Moon Pool', s8: 'Sun Peak',
           trialL: 'Leaf Trial', trialW: 'Wave Trial', trialE: 'Ember Trial', trialG: 'Glow Trial', maze: 'Straight Maze', gate: 'Moon Gate', rush: 'Boss Rush' };
         return r && !r.over && names[r.place] ? { code: names[r.place], time: 'Wave ' + ((r.wave | 0) + 1) } : null;
+      } },
+    // v1.301.0: Pip Star Crew, a try-out of a party RPG (chapter 1 only). Its page is games/pipstarcrew/, its code games/rpg/.
+    { id: 'pipstarcrew', name: 'Pip Star Crew', sub: 'Try-out: chapter 1 of a sci-fi party RPG.', group: 'adventure',
+      open: function (get) {
+        var s = get('og.pipstarcrew.v1'), h = s && s.heroes && s.party && s.heroes[s.party[0]];
+        return h && !s.done ? { code: 'Chapter ' + (s.ch || 1), time: 'Lv ' + h.lv } : null;
       } }
   ];
   GAMES.forEach(function (g) {
