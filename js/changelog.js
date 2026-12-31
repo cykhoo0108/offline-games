@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.302.0', date: '2026-12-31', items: [
+      { g: ['dice'], np: 1, h: 'Shields and Acid Bow on threat runs', t: 'Pip Climb threat runs: more max health from Double Spike (Spiked Shield, +3 per 2 threat points), Held Wall (Shove Shield, +1 a point) and Twin Vials (Acid Bow, +1 per 3).' }
+    ] },
     { version: 'v1.301.0', date: '2026-12-31', items: [
       { g: ['pipstarcrew'], h: 'Try-out: Pip Star Crew', t: 'Pip Star Crew: a small sci-fi party RPG, chapter 1 only. Kip and Oda walk a fixed map, explore the Old Pump Works and face the Pump Golem. Put Frost and Ward side by side for a combo.' }
     ] },
@@ -39,11 +42,6 @@
     ] },
     { version: 'v1.292.0', date: '2026-12-30', items: [
       { g: ['spotdiff'], np: 1, h: 'Puzzles at the top', t: 'Spot the Difference: tap the puzzle name at the top to pick a look and a puzzle. Before a picture starts, Pick a puzzle opens the same list.' }
-    ] },
-    { version: 'v1.290.0', date: '2026-12-30', items: [
-      { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
-      { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },
-      { g: ['pippicnic'], np: 1, h: 'Your stars are kept', t: 'Pip Picnic: cleared levels and stars stay. The level you were on starts again on its new tray.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

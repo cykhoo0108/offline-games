@@ -1526,6 +1526,14 @@ The user unlocked Sidestep (was the user's 30%). Short Bow, full L3, forced pick
 
 The bot's free pick is Barbs, so the free pick and the Archer max-threat mean (7.25) do not move. Barbs 50% unchanged.
 
+## Spiked Shield, Shove Shield, Acid Bow: threat-run health (v1.302.0)
+
+it_9e497d05 (`offline-apps-design/reviews/pipclimb-tune5-2026-12-31/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.
+- **Double Spike** (`spiked-b3`) `hpThr: 1.5`, **Held Wall** (`bash-b3`) `hpThr: 1`, **Twin Vials** (`acid-b3`)
+  `hpThr: 0.34`. `M.apply` adds `floor(hpThr x threat points)` max health and health: +34 / +23 / +7 at every threat.
+- Full L3 + all threats (500 codes): Spiked Shield 0.6 -> 13.2, Shove Shield 1 -> 14.4, Acid Bow 5.4 -> 15.8.
+  Twin Vials at `hpThr: 1` gave Acid Bow 42 (200 codes), so it gets a part. Plain runs unchanged.
+
 ## Long Bow, Crossbow: threat-run health (v1.300.0)
 
 it_89cdea3f (`offline-apps-design/reviews/pipclimb-tune4-2026-12-31/REPORT.md`). Bot `tools/dice-sim.js`, `--jobs 2`.

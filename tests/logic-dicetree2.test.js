@@ -241,3 +241,18 @@ test('v1.300.0 Quiver of Four (Long Bow) and Last Bolt (Crossbow): +1 max health
     assert.equal(run([id], all, 3, 'AS').maxHp, run([], all, 3, 'AS').maxHp, name + ': on the Short Bow, none');
   });
 });
+
+test('v1.302.0 Double Spike, Held Wall, Twin Vials: max health for threat points (rounded down), threat runs only', () => {
+  const all = {}; M.THREATS.forEach((x) => { all[x.id] = x.ranks; });
+  const run = (own, thr, lv, w) => M.apply(D.newRun('R' + lv + w + '-00001'), own, thr).maxHp;
+  [['GS', 'spiked-b3', 'Double Spike', 34, 1, 4], ['GB', 'bash-b3', 'Held Wall', 23, 1, 3], ['AAN', 'acid-b3', 'Twin Vials', 7, 0, 1]].forEach(([w, id, name, every, one, three]) => {
+    assert.equal(M.node(id).name, name);
+    const add = (thr, lv) => run([id], thr, lv, w) - run([], thr, lv, w);
+    assert.equal(add(null, 3), 0, name + ': no threats, none');
+    assert.equal(add(all, 3), every, name + ': every threat (23 points)');
+    assert.equal(add({ hp: 1 }, 3), one, name + ': 1 point');
+    assert.equal(add({ hp: 3 }, 3), three, name + ': 3 points');
+    assert.equal(add(all, 0), 0, name + ': level 0, none');
+    assert.equal(run([id], all, 3, 'GT'), run([], all, 3, 'GT'), name + ': on the Tower Shield, none');
+  });
+});
