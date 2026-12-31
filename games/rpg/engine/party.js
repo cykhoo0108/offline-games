@@ -1,0 +1,78 @@
+// RPG engine part 13: the party roster and chapters. Heroes join and leave by story scenes (gives: join, guest,
+// leave). A guest joins with fixed gear, gets no EXP and is in no combo. A chapter ends with its boss; the next
+// chapter's map names the one before it (maps.X.from) and the save moves there with everything kept.
+(function (root) {
+  'use strict';
+  var RPG = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.RPG;
+
+  RPG.isGuest = function (st, h) { return !!(st.heroes[h] && st.heroes[h].guest); };
+  // A hero joins (or comes back). Level: max(heroes.X.join (else 1), party average - 1), or a returning hero's own
+  // level when that is higher. A guest joins at heroes.X.join. Full HP, EN and skill uses. Returns the hero state.
+  RPG.join = function (D, st, id, guest) {
+    if (st.party.indexOf(id) >= 0) return st.heroes[id];
+    var H = D.heroes[id], avg = st.party.length ? st.party.reduce(function (s, h) { return s + st.heroes[h].lv; }, 0) / st.party.length : 1;
+    var lv = guest ? (H.join || 1) : Math.max(H.join || 1, Math.floor(avg) - 1), h = st.heroes[id];
+    if (h && !guest) h.lv = Math.max(h.lv, lv);
+    else {
+      h = st.heroes[id] = { lv: lv, exp: 0, hp: 0, en: 0, down: false, uses: {}, gear: { weapon: null, armor: null, charm: null } };
+      RPG.keys(H.gear).forEach(function (s) { h.gear[s] = H.gear[s]; });
+    }
+    if (guest) h.guest = true;
+    st.party.push(id);
+    var s = RPG.heroStats(D, st, id);
+    h.hp = s.hp; h.en = s.en; h.down = false;
+    RPG.known(D, st, id).forEach(function (t) { if (D.techs[t].uses) h.uses[t] = D.techs[t].uses; });
+    return h;
+  };
+  // A hero leaves the party. A hero's gear goes back to the bag (nothing is lost); a guest's fixed gear goes with them.
+  RPG.leave = function (D, st, id) {
+    var i = st.party.indexOf(id), h = st.heroes[id];
+    if (i < 0) return false;
+    st.party.splice(i, 1);
+    if (h.guest) { delete st.heroes[id]; return true; }
+    RPG.keys(h.gear).forEach(function (s) { if (h.gear[s]) { st.bag.push(h.gear[s]); h.gear[s] = null; } });
+    return true;
+  };
+  // The party changes a scene gives: { join: [ids], guest: [ids], leave: [ids] }.
+  RPG.sceneParty = function (D, st, g) {
+    (g.join || []).forEach(function (h) { RPG.join(D, st, h, false); });
+    (g.guest || []).forEach(function (h) { RPG.join(D, st, h, true); });
+    (g.leave || []).forEach(function (h) { RPG.leave(D, st, h); });
+  };
+
+  // ---- chapters ----
+  // The map that follows the current one (maps.X.from === current map id), or null.
+  RPG.nextMap = function (D, st) {
+    var cur = st.map.id, ids = RPG.keys(D.maps).filter(function (m) { return D.maps[m].from === cur; });
+    return ids[0] || null;
+  };
+  // The current chapter is cleared when the boss of its boss place (a dungeon) has been beaten.
+  RPG.chapterDone = function (D, st) {
+    var M = RPG.curMap(D, st), P = M.places[M.boss];
+    return !!(P && P.dungeon && st.dgs[P.dungeon] && st.dgs[P.dungeon].boss);
+  };
+  // The end words of the current chapter: { title, text } from maps.X.end, else the scenario's text.
+  RPG.chapterEnd = function (D, st) {
+    var E = RPG.curMap(D, st).end || {}, T = D.text || {};
+    return { title: E.title || T.endTitle || '', text: E.text || T.endText || '' };
+  };
+  // Move the save to the next chapter: new map at its start (the safe spot), out of any dungeon or town, full rest.
+  // Gold, items, bag, book, flags, jobs, levels and the party stay. Returns the opening scene id (or null), or
+  // false when there is no next chapter or this one is not cleared.
+  RPG.nextChapter = function (D, st) {
+    var id = RPG.nextMap(D, st);
+    if (!id || !RPG.chapterDone(D, st)) return false;
+    var M = D.maps[id];
+    st.past = st.past || {};
+    st.past[st.map.id] = st.map;   // the old map's seen and won places (jobs that need a won place still count)
+    st.ch = M.chapter || (st.ch || 1) + 1;
+    st.map = { id: id, at: M.start, from: null, seen: {}, won: {} };
+    st.map.seen[M.start] = true;
+    st.dg = null; st.fight = null; st.pending = null; st.done = false; st.screen = 'route';
+    st.safe = { place: M.start };
+    RPG.rest(D, st);
+    return M.open || null;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = RPG;
+})(typeof window !== 'undefined' ? window : globalThis);

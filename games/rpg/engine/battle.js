@@ -40,8 +40,8 @@
   RPG.bigCountdown = function (D, b) {
     var B = b.boss && D.bosses[b.boss];
     if (!B || !B.big || b.over) return null;
-    var maker = B.big.needs && b.foes.filter(function (f) { return f.id === B.big.needs; })[0];
-    if (maker && maker.down) return null;
+    // needs: a part id or a list; the move stops once any listed part is broken
+    if ([].concat(B.big.needs || []).some(function (n) { return b.foes.some(function (f) { return f.id === n && f.down; }); })) return null;
     var at = B.big.at, r = b.round;
     while (r > at) at += B.big.every || 1e9;
     var left = at - r;
@@ -109,7 +109,11 @@
         if (T.cure) ['daze', 'burn'].forEach(function (k) { if (b.hs[th][k]) { b.hs[th][k] = 0; ev.push({ t: 'cure', hero: th, status: k }); } });
         return;
       }
-      if (T.buff) { var tb = heroTarget(st, act.target || h); b.hs[tb][T.buff] = T.rounds || 1; ev.push({ t: 'buff', hero: h, target: tb, buff: T.buff, tech: act.tech }); return; }
+      if (T.buff) {
+        var tb = heroTarget(st, act.target || h);
+        if (T.buff === 'cover') { if (tb === h) { ev.push({ t: 'skip', hero: h, why: 'self' }); return; } b.hs[tb].coverBy = h; }   // h takes the hits meant for tb
+        b.hs[tb][T.buff] = T.rounds || 1; ev.push({ t: 'buff', hero: h, target: tb, buff: T.buff, tech: act.tech }); return;
+      }
       f = alive(b, act.target);
       if (!f) return;
       if (act.type === 'tech') {
@@ -120,10 +124,12 @@
         te.hp = f.hp;
         return;
       }
-      // a skill that hits: `hits` plain hits at `mult`, each can miss unless T.sure
-      for (var k = 0; k < (T.hits || 1); k++) {
-        f = alive(b, act.target);
+      // a skill that hits: `hits` plain hits at `mult`, each can miss unless T.sure; target 'foes' hits every foe up
+      var all = T.target === 'foes' ? RPG.liveFoes(b).slice() : null;
+      for (var k = 0; k < (all ? all.length : T.hits || 1); k++) {
+        f = all ? all[k] : alive(b, act.target);
         if (!f) return;
+        if (f.down) continue;
         plainHit(D, st, b, r, h, me, f, T.mult || 1, ev, act.tech, T.sure);
         if (T.status && !f.down && r() * 100 < RPG.landPct(T.base, fs(D, f).will)) {
           f.st[T.status] = D.status[T.status].rounds; ev.push({ t: 'status', foe: f.uid, status: T.status, from: h });
@@ -181,6 +187,12 @@
     else if (M.target === 'lowest') tg = [live.slice().sort(function (a, c) { return st.heroes[a].hp - st.heroes[c].hp; })[0]];
     else if (M.target === 'last') tg = [live[live.length - 1]];
     else tg = [live[0]];
+    // Cover: a hit meant for a covered hero goes to the one covering them (when that hero is still up).
+    if (M.target !== 'all') tg = tg.map(function (h) {
+      var c = b.hs[h].cover > 0 && b.hs[h].coverBy;
+      if (c && c !== h && !st.heroes[c].down && st.party.indexOf(c) >= 0) { ev.push({ t: 'cover', hero: c, ally: h }); return c; }
+      return h;
+    });
     var ft = fs(D, f);
     tg.forEach(function (h) {
       var hs = RPG.heroStats(D, st, h), res = RPG.rollHit(r, ft, hs, M.power || 1);
@@ -217,6 +229,7 @@
       var s = b.hs[h], H = st.heroes[h];
       if (s.burn > 0 && !H.down) { var n = Math.max(1, Math.round(RPG.heroStats(D, st, h).hp * D.status.burn.pct / 100)); hurtHero(D, st, b, h, n, ev); ev.push({ t: 'burn', hero: h, dmg: n, hp: H.hp }); s.burn--; }
       if (s.half > 0) s.half--;
+      if (s.cover > 0) s.cover--;
       s.guard = false;
     });
     b.foes.forEach(function (f) { if (f.st.frozen > 0) { f.st.frozen--; if (!f.st.frozen && !f.down) ev.push({ t: 'thaw', foe: f.uid }); } });
@@ -237,7 +250,7 @@
     b.last = RPG.copy(orders);
     orders.forEach(function (o) { if (o.act.type === 'guard') b.hs[o.hero].guard = true; });
     var strip = RPG.fightStrip(D, b, orders);
-    var combos = RPG.findCombos(D, strip, function (h) { return RPG.canAct(st, b, h); }).filter(function (c) { return c.state === 'yes'; });
+    var combos = RPG.findCombos(D, strip, function (h) { return RPG.canAct(st, b, h) && !RPG.isGuest(st, h); }).filter(function (c) { return c.state === 'yes'; });
     var acted = {};
     for (var i = 0; i < strip.length && !b.over; i++) {
       var s = strip[i];

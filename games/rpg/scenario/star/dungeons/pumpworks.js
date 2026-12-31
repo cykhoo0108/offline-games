@@ -8,7 +8,7 @@
   var T = {
     file: 'dungeons/pumpworks.js',
     dungeons: {
-      pumpworks: { name: 'Old Pump Works', rooms: [
+      pumpworks: { name: 'Old Pump Works', bg: 'pumps', rooms: [
         { name: 'Intake Hall', start: [4, 9], exit: [4, 10],
           tiles: ['####D####', '#.......#', '#.......#', '#..#.#..#', '#.......#', '#.......#', '#.##.##.#', '#.......#', '#.......#', '#.......#', '####E####'],
           doors: [{ at: [4, 0], to: 1, toAt: [4, 9] }],

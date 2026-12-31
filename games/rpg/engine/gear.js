@@ -32,7 +32,7 @@
   // Wear the bag item at index i; the old one goes back to the bag. Returns true when done.
   RPG.equip = function (D, st, hero, i) {
     var id = st.bag[i];
-    if (!RPG.canWear(D, hero, id)) return false;
+    if (!RPG.canWear(D, hero, id) || RPG.isGuest(st, hero)) return false;   // a guest's gear is fixed
     var h = st.heroes[hero], slot = D.gear[id].slot, old = h.gear[slot];
     st.bag.splice(i, 1);
     if (old) st.bag.push(old);
@@ -42,7 +42,7 @@
   };
   RPG.unequip = function (D, st, hero, slot) {
     var h = st.heroes[hero];
-    if (!h.gear[slot] || st.bag.length >= RPG.BAG) return false;
+    if (!h.gear[slot] || st.bag.length >= RPG.BAG || RPG.isGuest(st, hero)) return false;
     st.bag.push(h.gear[slot]); h.gear[slot] = null;
     RPG.fitHero(D, st, hero);
     return true;

@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.304.0';
+const CACHE_VERSION = 'v1.305.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -799,18 +799,32 @@ const PRECACHE = [
   './games/rpg/engine/core.js',
   './games/rpg/engine/dungeon.js',
   './games/rpg/engine/gear.js',
+  './games/rpg/engine/party.js',
   './games/rpg/engine/route.js',
   './games/rpg/engine/save.js',
   './games/rpg/engine/stats.js',
   './games/rpg/engine/story.js',
   './games/rpg/engine/town.js',
   './games/rpg/engine/words.js',
+  './games/rpg/scenario/star/art/bosses/dustqueen.js',
   './games/rpg/scenario/star/art/bosses/pumpgolem.js',
+  './games/rpg/scenario/star/art/ch2/foes.js',
+  './games/rpg/scenario/star/art/ch2/heroes.js',
+  './games/rpg/scenario/star/art/ch2/people.js',
+  './games/rpg/scenario/star/art/ch2/places.js',
   './games/rpg/scenario/star/art/foes.js',
   './games/rpg/scenario/star/art/heroes.js',
   './games/rpg/scenario/star/art/people.js',
   './games/rpg/scenario/star/art/places.js',
+  './games/rpg/scenario/star/bosses/dustqueen.js',
   './games/rpg/scenario/star/bosses/pumpgolem.js',
+  './games/rpg/scenario/star/ch2/foes.js',
+  './games/rpg/scenario/star/ch2/heroes.js',
+  './games/rpg/scenario/star/ch2/items.js',
+  './games/rpg/scenario/star/ch2/jobs.js',
+  './games/rpg/scenario/star/ch2/people.js',
+  './games/rpg/scenario/star/ch2/skills.js',
+  './games/rpg/scenario/star/dungeons/mothcave.js',
   './games/rpg/scenario/star/dungeons/pumpworks.js',
   './games/rpg/scenario/star/foes.js',
   './games/rpg/scenario/star/heroes.js',
@@ -818,12 +832,15 @@ const PRECACHE = [
   './games/rpg/scenario/star/items.js',
   './games/rpg/scenario/star/jobs.js',
   './games/rpg/scenario/star/maps/ch1.js',
+  './games/rpg/scenario/star/maps/ch2.js',
   './games/rpg/scenario/star/people.js',
   './games/rpg/scenario/star/scenes/ch1.js',
+  './games/rpg/scenario/star/scenes/ch2.js',
   './games/rpg/scenario/star/skills.js',
   './games/rpg/scenario/star/star.js',
   './games/rpg/scenario/star/text.js',
   './games/rpg/scenario/star/towns/ember.js',
+  './games/rpg/scenario/star/towns/wellspring.js',
   './games/rpg/ui/boot.js',
   './games/rpg/ui/dungeon.js',
   './games/rpg/ui/fight-anim.js',

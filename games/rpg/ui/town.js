@@ -25,7 +25,7 @@
   }
   function jobs() {
     var D = ui.D, S = ui.S;
-    return '<h3 class="rp-h">Job Board</h3>' + RPG.keys(D.jobs).map(function (j) {
+    return '<h3 class="rp-h">Job Board</h3>' + RPG.townJobs(D, S).map(function (j) {
       var J = D.jobs[j], s = RPG.jobState(D, S, j), btn = s === 'open' ? '<button class="rp-btn sm" data-job="' + j + '" type="button">Take</button>' :
         s === 'ready' ? '<button class="rp-btn sm go" data-turn="' + j + '" type="button">Turn in</button>' : '<span class="rp-tag">' + (s === 'done' ? 'Done' : 'Taken') + '</span>';
       return '<div class="rp-card rp-line" data-jobrow="' + j + '"><div><b>' + ui.esc(J.name) + '</b><small>' + ui.esc(J.client + ': "' + J.text + '"') + '</small></div>' + btn + '</div>';
@@ -55,7 +55,7 @@
     ui.$('pl-map').onclick = function () { ui.show(c.back || 'route'); };
     ui.$('pl-gear').onclick = function () { ui.show('gear', { back: 'place', arg: cur }); };
     if (ui.$('pl-rest')) ui.$('pl-rest').onclick = function () { RPG.rest(D, S); ui.save(); ui.toast('Rested. Full HP and EN.'); };
-    if (ui.$('pl-again')) ui.$('pl-again').onclick = function () { ui.fight(P.group, { kind: 'place', place: c.pid }, 'sand'); };
+    if (ui.$('pl-again')) ui.$('pl-again').onclick = function () { ui.fight(P.group, { kind: 'place', place: c.pid }, RPG.curMap(D, S).bg); };
     Array.prototype.forEach.call(q('[data-tab]'), function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); render(); }; });
     Array.prototype.forEach.call(q('[data-buy]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-buy'); if (RPG.buy(D, S, id)) { ui.save(); ui.toast('Bought ' + ui.name(id) + '.'); } render(); }; });
     Array.prototype.forEach.call(q('[data-sellbag]'), function (b) { b.onclick = function () { RPG.sell(D, S, +b.getAttribute('data-sellbag')); ui.save(); render(); }; });
@@ -71,12 +71,14 @@
   ui.screens.place = { show: function (arg) { cur = arg || cur; tab = 'buy'; render(); } };
 
   ui.screens.end = { show: function () {
-    var T = ui.D.text, S = ui.S, el2 = doc.querySelector('[data-scr="end"]');
+    var D = ui.D, S = ui.S, T = RPG.chapterEnd(D, S), next = RPG.nextMap(D, S), el2 = doc.querySelector('[data-scr="end"]');
     el2.innerHTML = '<div class="rp-hero">' + S.party.map(function (h) { return ui.art.hero[h](); }).join('') + '</div>' +
-      '<div class="rp-card rp-titlebox"><h2>' + ui.esc(T.endTitle) + '</h2><p>' + ui.esc(T.endText) + '</p>' +
+      '<div class="rp-card rp-titlebox"><h2>' + ui.esc(T.title) + '</h2><p>' + ui.esc(T.text) + '</p>' +
       '<p class="rp-sub">' + S.party.map(function (h) { return ui.name(h) + ' Lv ' + S.heroes[h].lv; }).join(' · ') + ' · ' + S.gold + ' gold</p></div>' +
-      '<div class="rp-row"><button class="rp-btn" id="end-map" type="button">Keep playing</button><button class="rp-btn go" id="end-new" type="button">Start again</button></div>';
+      '<div class="rp-row"><button class="rp-btn" id="end-map" type="button">Keep playing</button>' +
+      (next ? '<button class="rp-btn go" id="end-next" type="button">Chapter ' + (D.maps[next].chapter || S.ch + 1) + '</button>' : '<button class="rp-btn go" id="end-new" type="button">Start again</button>') + '</div>';
     ui.$('end-map').onclick = function () { S.screen = 'route'; ui.S.dg = null; ui.save(); ui.show('route'); };
-    ui.$('end-new').onclick = function () { if (root.confirm('Start chapter 1 again from the beginning?')) ui.newGame(); };
+    if (ui.$('end-next')) ui.$('end-next').onclick = ui.nextChapter;
+    if (ui.$('end-new')) ui.$('end-new').onclick = function () { if (root.confirm('Start chapter 1 again from the beginning?')) ui.newGame(); };
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

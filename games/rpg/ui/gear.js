@@ -30,16 +30,16 @@
       '<div class="rp-tabs">' + S.party.map(function (id) { return '<button class="rp-btn sm' + (id === hero ? ' sel' : '') + '" data-ghero="' + id + '" type="button">' + ui.esc(ui.name(id)) + '</button>'; }).join('') + '</div>' +
       '<div class="gr-top"><div class="rp-card gr-art" style="background:' + D.heroes[hero].color + '">' + ui.art.face[hero]('smile') + '</div><div class="rp-card gr-stats"><h3>' + ui.esc(ui.name(hero) + ' · ' + D.heroes[hero].role) + '</h3>' +
       RPG.STATS.map(function (k) { var d = diff[k]; return '<div class="gr-st"><span>' + LBL[k] + '</span><b>' + st[k] + (d ? ' <em class="' + (d < 0 ? 'dn' : 'up') + '">' + (d > 0 ? '+' : '') + d + '</em>' : '') + '</b></div>'; }).join('') +
-      '<div class="gr-st"><span>EXP</span><b>' + H.exp + ' / ' + RPG.need(D, H.lv) + '</b></div></div></div>' +
+      (H.guest ? '<div class="gr-st"><span>Guest</span><b>fixed gear, no EXP</b></div>' : '<div class="gr-st"><span>EXP</span><b>' + H.exp + ' / ' + RPG.need(D, H.lv) + '</b></div>') + '</div></div>' +
       moves() + '<div class="gr-slots">' + RPG.SLOTS.map(function (s) {
         var id = H.gear[s], g = id && D.gear[id];
         return '<div class="rp-card rp-line" data-slot="' + s + '"><div><small class="gr-sl">' + s + '</small><b>' + (g ? ui.esc(g.name) : 'Empty') + '</b><small>' + (g ? ui.esc(ui.itemText(id)) : '') + '</small></div>' +
           (g ? '<span class="gr-g g-' + g.grade + '">' + GRADE[g.grade] + '</span>' : '') + '</div>';
       }).join('') + '</div>' +
       '<h3 class="rp-h">Bag (' + S.bag.length + '/' + RPG.BAG + ')</h3><div class="gr-bag">' +
-      (S.bag.map(function (id, i) { var g = D.gear[id], ok = RPG.canWear(D, hero, id); return '<button class="rp-card gr-it' + (pick === i ? ' sel' : '') + (ok ? '' : ' no') + '" data-bag="' + i + '" type="button"><b>' + ui.esc(g.name) + '</b><small>' + ui.esc(g.slot) + '</small></button>'; }).join('') || '<p class="rp-note">The bag is empty.</p>') + '</div>' +
+      (S.bag.map(function (id, i) { var g = D.gear[id], ok = RPG.canWear(D, hero, id) && !H.guest; return '<button class="rp-card gr-it' + (pick === i ? ' sel' : '') + (ok ? '' : ' no') + '" data-bag="' + i + '" type="button"><b>' + ui.esc(g.name) + '</b><small>' + ui.esc(g.slot) + '</small></button>'; }).join('') || '<p class="rp-note">The bag is empty.</p>') + '</div>' +
       (pick != null ? '<div class="rp-card gr-cmp">' + ui.esc(D.gear[S.bag[pick]].name + ': ' + ui.itemText(S.bag[pick])) + '</div>' : '') +
-      '<div class="rp-row rp-foot"><button class="rp-btn" id="gr-back" type="button">Back</button><button class="rp-btn go" id="gr-eq" type="button"' + (pick != null && RPG.canWear(D, hero, S.bag[pick]) ? '' : ' disabled') + '>Equip</button></div>';
+      '<div class="rp-row rp-foot"><button class="rp-btn" id="gr-back" type="button">Back</button><button class="rp-btn go" id="gr-eq" type="button"' + (pick != null && RPG.canWear(D, hero, S.bag[pick]) && !H.guest ? '' : ' disabled') + '>Equip</button></div>';
     el.innerHTML = h;
     Array.prototype.forEach.call(el.querySelectorAll('[data-ghero]'), function (b) { b.onclick = function () { hero = b.getAttribute('data-ghero'); pick = null; info = null; render(); }; });
     Array.prototype.forEach.call(el.querySelectorAll('[data-info]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-info'); info = info === id ? null : id; render(); var k = el.querySelector('[data-info="' + id + '"]'); if (k) k.focus(); }; });

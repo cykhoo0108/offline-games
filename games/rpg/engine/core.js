@@ -86,7 +86,7 @@
     RPG.keys(D.groups).forEach(function (g) { if (D.groups[g].boss) need('bosses', D.groups[g].boss, 'groups.' + g + '.boss'); });
     RPG.keys(D.bosses).forEach(function (b) {
       var B = D.bosses[b];
-      if (B.big && B.big.needs) need('foes', B.big.needs, 'bosses.' + b + '.big.needs');
+      if (B.big && B.big.needs) [].concat(B.big.needs).forEach(function (n, i) { need('foes', n, 'bosses.' + b + '.big.needs.' + i); });
       if (B.spawn) { need('foes', B.spawn.part, 'bosses.' + b + '.spawn.part'); need('foes', B.spawn.foe, 'bosses.' + b + '.spawn.foe'); }
       if (B.teach) need('combos', B.teach, 'bosses.' + b + '.teach');
     });

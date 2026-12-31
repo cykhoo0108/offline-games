@@ -340,7 +340,7 @@ function check(ok, msg) {
     }
     check(won, 'Pump Golem beaten');
     await settle(page, 'end');
-    check(await scr(page) === 'end' && (await page.textContent('[data-scr="end"]')).includes('Thanks for trying'), 'end screen: Thanks for trying, more chapters coming');
+    check(await scr(page) === 'end' && (await page.textContent('[data-scr="end"]')).includes('Chapter 1 cleared') && !!(await page.$('#end-next')), 'end screen: Chapter 1 cleared, a Chapter 2 button');
     const fin = await S(page);
     check(fin.done && fin.dgs.pumpworks.boss && fin.items.goggles === 1, 'chapter 1 done, saved');
     await shot(page, 'end-390');

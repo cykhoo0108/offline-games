@@ -106,7 +106,7 @@
     trail.push(from); if (trail.length > 3) trail.shift();
     if (r.exit) { leave(); return false; }
     if (r.door) { trail = []; S.safe = { dg: RPG.copy(S.dg) }; ui.save(); ui.toast(RPG.dgRoom(D, S).name + ' · saved'); render(); return false; }
-    if (r.fight) { ui.save(); ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, 'pumps'); return false; }
+    if (r.fight) { ui.save(); ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, RPG.dgDef(ui.D, ui.S).bg); return false; }
     ui.save(); render();
     return true;
   }
@@ -150,7 +150,7 @@
     busy: function () { return walking; },
     bossFight: function () {
       var D = ui.D, S = ui.S, R = RPG.dgRoom(D, S);
-      ui.fight(R.boss.group, { kind: 'boss', after: R.boss.after }, 'pumps');
+      ui.fight(R.boss.group, { kind: 'boss', after: R.boss.after }, RPG.dgDef(ui.D, ui.S).bg);
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -30,15 +30,17 @@
     return '<button class="fg-foe' + (big ? ' big' + (Fd.core ? ' core' : '') : '') + (f.down ? ' down' : '') + (tg && !f.down ? ' tgt' : '') + (Fd.part && !Fd.core ? ' weak' : '') + '" data-foe="' + f.uid + '" type="button"' + (f.down ? ' disabled' : '') +
       ' aria-label="' + ui.esc(Fd.name + ', ' + f.hp + ' of ' + f.max + ' HP' + (f.st.frozen > 0 ? ', frozen' : '')) + '">' +
       ui.art.foe[f.id]({ frozen: f.st.frozen > 0 }) +
-      '<span class="fg-hp"><span class="fg-nm">' + ui.esc(RPG.foeLabel(D, F().b, f.uid)) + (Fd.part ? ' ' + f.hp + '/' + f.max : '') + '</span>' + ui.bar(f.hp, f.max, 'hp') + '</span>' +
+      '<span class="fg-hp"><span class="fg-nm">' + ui.esc(RPG.foeLabel(D, F().b, f.uid)) + '</span>' + (Fd.part ? '<span class="fg-php">' + f.hp + '/' + f.max + '</span>' : '') + ui.bar(f.hp, f.max, 'hp') + '</span>' +
       (f.st.frozen > 0 ? '<span class="fg-st ice">Frozen</span>' : f.st.daze > 0 ? '<span class="fg-st">Daze</span>' : '') + '</button>';
   }
   function stage() {
     var D = ui.D, S = ui.S, b = F().b, cd = RPG.bigCountdown(D, b), B = b.boss && D.bosses[b.boss];
     var foes = b.foes.filter(function (f) { return !f.down || D.foes[f.id].part; });
-    var h = '<div class="fg-bg">' + ui.art.bg[F().bg === 'pumps' ? 'fightPumps' : 'fightSand']() + '</div>';
+    var bg = F().bg || 'sand', art = ui.art.bg['fight' + bg.charAt(0).toUpperCase() + bg.slice(1)] || ui.art.bg.fightSand;
+    var h = '<div class="fg-bg">' + art() + '</div>';
     if (cd != null) h += '<div class="fg-cd" id="fg-cd"><b>' + (cd === 0 ? '!' : cd) + '</b><span>' + ui.esc(B.big.name) + (cd === 0 ? ' this round!' : ' in ' + cd) + ' · ' + ui.esc(B.big.hint || '') + '</span></div>';
-    h += '<div class="fg-foes' + (b.boss ? ' boss' : '') + '">' + foes.map(function (f) { return foeHtml(f, b.boss && D.foes[f.id].part); }).join('') + '</div>';
+    var nParts = b.foes.filter(function (f) { return D.foes[f.id].part; }).length;
+    h += '<div class="fg-foes' + (b.boss ? ' boss' + (nParts > 2 ? ' parts3' : '') : '') + '">' + foes.map(function (f) { return foeHtml(f, b.boss && D.foes[f.id].part); }).join('') + '</div>';
     h += '<div class="fg-heroes">' + S.party.map(function (id) { return '<div class="fg-hero' + (id === active ? ' act' : '') + (S.heroes[id].down ? ' down' : '') + '" data-hero="' + id + '">' + ui.art.hero[id]() + '</div>'; }).join('') + '</div>';
     return h;
   }
@@ -59,17 +61,19 @@
     if (a.type === 'item') return ui.name(a.item);
     return { hit: 'Hit', guard: 'Guard', run: 'Run' }[a.type];
   }
+  function swapBtn(i) { return '<button class="fg-swap" data-swap="' + i + '" type="button" aria-label="Swap ' + ui.esc(ui.name(order[i])) + ' and ' + ui.esc(ui.name(order[i + 1])) + '">&#8646;</button>'; }
   function strip() {
     var D = ui.D, b = F().b, s = RPG.fightStrip(D, b, order.map(function (h) { return { hero: h, act: picks[h] }; }));
-    var combos = RPG.findCombos(D, s.map(function (x) { return x.pin ? x : { hero: x.hero, act: x.act || { type: 'none' } }; }), function (h) { return RPG.canAct(ui.S, b, h); });
+    var combos = RPG.findCombos(D, s.map(function (x) { return x.pin ? x : { hero: x.hero, act: x.act || { type: 'none' } }; }), function (h) { return RPG.canAct(ui.S, b, h) && !RPG.isGuest(ui.S, h); });
     var inC = {};
     combos.forEach(function (c) { if (c.state === 'yes') for (var j = 0; j < c.len; j++) inC[c.at + j] = 1; });
     var out = '', n = 0;
     s.forEach(function (x, i) {
-      if (x.pin) { var pf = RPG.foeByUid(b, x.pin); out += '<div class="fg-pin" title="A fast foe acts here"><i></i>' + ui.esc(D.foes[pf.id].name.split(' ').pop()) + '</div>'; return; }
+      // a pin sits between two heroes: the swap button goes after it, so every two heroes next in order can swap
+      if (x.pin) { var pf = RPG.foeByUid(b, x.pin); out += '<div class="fg-pin" title="A fast foe acts here"><i></i>' + ui.esc(D.foes[pf.id].name.split(' ').pop()) + '</div>' + (n > 0 && n < order.length && i < s.length - 1 && !s[i + 1].pin ? swapBtn(n - 1) : ''); return; }
       n++;
       out += '<button class="fg-slot' + (inC[i] ? ' c' : '') + (x.hero === active ? ' on' : '') + '" data-slot="' + x.hero + '" type="button"><span class="n">' + n + '</span><span class="who">' + ui.esc(ui.name(x.hero)) + '</span><span class="a">' + ui.esc(actLabel(picks[x.hero])) + '</span></button>';
-      if (i < s.length - 1 && !s[i + 1].pin && n < order.length) out += '<button class="fg-swap" id="fg-swap" data-swap="' + (n - 1) + '" type="button" aria-label="Swap the order">&#8646;</button>';
+      if (i < s.length - 1 && !s[i + 1].pin && n < order.length) out += swapBtn(n - 1);
     });
     var banner = '';
     combos.forEach(function (c) {
@@ -78,7 +82,7 @@
         '<div class="fg-combo q" id="fg-combo"><span class="k">?</span><b>Something may happen...</b></div>';
       else if (!banner) banner = '<div class="fg-combo off" id="fg-combo"><span class="k">Wrong order</span><b>' + ui.esc(C.name) + '</b></div>';
     });
-    return banner + '<div class="fg-strip" id="fg-strip">' + out + '<span class="fg-then">then foes</span></div>';
+    return banner + '<div class="fg-strip' + (order.length > 3 ? ' many' : '') + '" id="fg-strip">' + out + '<span class="fg-then">then foes</span></div>';
   }
   function actions() {
     var D = ui.D, S = ui.S, b = F().b;
@@ -114,7 +118,7 @@
   }
   function choose(act) {
     var D = ui.D, b = F().b, T = act.tech && D.techs[act.tech];
-    var tgtKind = act.type === 'item' ? 'hero' : T ? (T.target === 'hero' ? 'hero' : 'foe') : act.type === 'hit' ? 'foe' : null;
+    var tgtKind = act.type === 'item' ? 'hero' : T ? (T.target === 'hero' ? 'hero' : T.target === 'foes' ? null : 'foe') : act.type === 'hit' ? 'foe' : null;
     menu = null;
     if (tgtKind === 'foe' && RPG.liveFoes(b).length === 1) { act.target = RPG.liveFoes(b)[0].uid; tgtKind = null; }
     if (tgtKind === 'hero' && live().length === 1) { act.target = live()[0]; tgtKind = null; }

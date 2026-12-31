@@ -26,10 +26,11 @@
       case 'heal': return H(e.hero) + ' uses ' + H(e.tech || e.item) + ' on ' + H(e.target) + ': +' + e.n + ' HP.';
       case 'en': return H(e.target) + ' gets +' + e.n + ' EN.';
       case 'cure': return H(e.hero) + ' is free of ' + D.status[e.status].name + '.';
-      case 'buff': return H(e.hero) + ' uses ' + H(e.tech) + ' on ' + H(e.target) + ': half damage this round.';
+      case 'buff': return H(e.hero) + ' uses ' + H(e.tech) + ' on ' + H(e.target) + (e.buff === 'cover' ? ': ' + H(e.hero) + ' takes the hits.' : ': half damage this round.');
+      case 'cover': return H(e.hero) + ' steps in front of ' + H(e.ally) + '!';
       case 'guard': return H(e.hero) + ' guards.';
       case 'skip':
-        if (e.hero) return H(e.hero) + (e.why === 'daze' ? ' is Dazed and skips.' : e.why === 'en' ? ' is out of EN.' : ' cannot do that.');
+        if (e.hero) return H(e.hero) + (e.why === 'daze' ? ' is Dazed and skips.' : e.why === 'en' ? ' is out of EN.' : e.why === 'self' ? ' can only cover a friend.' : ' cannot do that.');
         return F(e.foe) + (e.why === 'frozen' ? ' is frozen solid.' : e.why === 'wait' ? ' uses ' + e.move + '.' : ' is Dazed and skips.');
       case 'fhit':
         if (e.boss) return e.move + ' hits ' + H(e.hero) + ': ' + dmg(e.dmg);
@@ -72,10 +73,11 @@
     var T = D.techs[id], rows = [], H = st && st.heroes[hero];
     if (!T) return null;
     rows.push(['Cost', T.cost ? T.cost + ' EN' : T.uses ? T.uses + ' uses a rest' + (H ? ' (' + (H.uses[id] || 0) + ' left)' : '') : 'free']);
-    rows.push(['Target', T.target === 'hero' ? 'one hero' : 'one foe']);
+    rows.push(['Target', T.target === 'hero' ? 'one hero' : T.target === 'foes' ? 'every foe' : 'one foe']);
     if (T.power) rows.push(['Power', String(T.power)]);
     if (T.hits) rows.push(['Hits', T.hits + (T.mult && T.mult !== 1 ? ' x ' + Math.round(T.mult * 100) + '% of a Hit' : ' Hit')]);
     if (T.heal) rows.push(['Heals', RPG.healAmount(T.heal, H ? H.lv : 1) + ' HP']);
+    if (T.buff === 'cover') rows.push(['Effect', 'takes the hits meant for one ally, ' + (T.rounds || 1) + ' round' + ((T.rounds || 1) > 1 ? 's' : '')]);
     if (T.buff === 'half') rows.push(['Effect', 'half damage for ' + (T.rounds || 1) + ' round' + ((T.rounds || 1) > 1 ? 's' : '')]);
     if (T.cure) rows.push(['Cures', 'Daze and Burn']);
     if (T.el) rows.push(['Element', T.el.charAt(0).toUpperCase() + T.el.slice(1)]);

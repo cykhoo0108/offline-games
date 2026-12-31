@@ -13,6 +13,12 @@
 .fg-hp { display: block; margin: 0 6%; background: var(--paper); border: 2px solid var(--n); border-radius: 6px; padding: 0 4px 2px; }
 .fg-nm { display: block; font: 800 12px system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fg-hp .rp-bar i { background: var(--red); }
+.fg-php { display: block; font: 700 12px system-ui, sans-serif; line-height: 1.1; }
+/* a boss with three or more parts (a core between two side parts) and its helpers share the row */
+.fg-foes.parts3 .fg-foe { flex: 0 1 18%; min-width: 0; }
+.fg-foes.parts3 .fg-foe.big.core { flex: 0 1 40%; }
+.fg-foes.parts3 .fg-foe.big.weak { flex: 0 1 27%; margin-top: 34px; }
+.fg-foes.parts3 .fg-foe.weak:not(.down)::after { top: 24%; }
 .fg-st { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font: 900 12px system-ui, sans-serif; background: var(--lemon); border: 2px solid var(--n); border-radius: 6px; padding: 0 5px; }
 .fg-st.ice { background: #e7fbff; }
 .fg-heroes { position: absolute; left: 0; right: 0; bottom: -14px; display: flex; justify-content: space-around; pointer-events: none; }
@@ -47,6 +53,7 @@
 .fg-pin { flex: 0 0 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 900 12px system-ui, sans-serif; }
 .fg-pin i { width: 16px; height: 16px; border-radius: 50%; background: var(--red); border: 2.5px solid var(--n); }
 .fg-then { flex: 0 0 auto; align-self: center; font: 800 12px system-ui, sans-serif; opacity: .7; }
+@media (max-width: 400px) { .fg-strip .fg-swap { flex-basis: 24px; font-size: 14px; } .fg-strip.many .fg-then { display: none; } }
 .fg-prompt { margin: 8px 12px 0; font-size: 13px; font-weight: 800; }
 .fg-acts { flex-wrap: wrap; }
 .fg-acts .rp-btn { flex: 1 1 15%; padding: 4px 2px; }

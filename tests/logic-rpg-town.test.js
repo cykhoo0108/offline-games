@@ -196,7 +196,8 @@ test('Pip Star Crew ch1 v2: the town teaches fights, combos, gear and EN; words 
     assert.ok(sc.choice || (sc.gives && Object.keys(sc.gives).length), p + ' gives something or offers a choice');
   });
   assert.ok(Object.values(M.places).filter((P) => P.kind === 'event').length >= 2);
-  // the side jobs on the way: 4 in all, each pays gold and EXP
-  assert.deepStrictEqual(Object.keys(D.jobs).sort(), ['lostgoggles', 'nightlights', 'riddle', 'tamcrate']);
+  // chapter 1's side jobs (clients in Ember Dome): 4 in all, each pays gold and EXP
+  const ch1Jobs = Object.values(N).map((n) => n.job).filter(Boolean).concat(Object.values(M.places).map((P) => P.job).filter(Boolean));
+  assert.deepStrictEqual([...new Set(ch1Jobs)].sort(), ['lostgoggles', 'nightlights', 'riddle', 'tamcrate']);
   Object.values(D.jobs).forEach((j) => assert.ok(j.reward.gold > 0 && j.reward.exp > 0));
 });

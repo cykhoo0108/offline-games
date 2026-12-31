@@ -4,8 +4,8 @@
   var T = {
     file: 'text.js',
     text: {
-      title: 'Pip Star Crew', tag: 'Try-out', sub: 'Chapter 1: Dry Wells',
-      blurb: 'A small sci-fi party RPG. Kip and Oda go down the Old Pump Works to save the wells.',
+      title: 'Pip Star Crew', tag: 'Try-out', sub: 'Chapters 1-2: Dry Wells, Wind Road',
+      blurb: 'A small sci-fi party RPG. Kip and Oda save the wells, then cross the Wind Road with Bex.',
       help: [
         'Tap a place on the map to walk there. White circles show what they hold when you arrive.',
         'In Ember Dome, walk up to people and press A. They teach the basics and give jobs.',
@@ -15,7 +15,7 @@
         'Put two combo techs side by side for a combo. Frost + Ward = Freeze Lock.',
         'Won fights can be fought again for full EXP and the same drops.'
       ],
-      endTitle: 'Thanks for trying!', endText: 'That is the end of chapter 1. More chapters are coming.'
+      endTitle: 'Thanks for trying!', endText: 'More chapters are coming.'
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;

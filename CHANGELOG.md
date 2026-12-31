@@ -9,6 +9,21 @@ in the menu footer):
 
 
 
+## v1.305.0
+
+- Pip Star Crew chapter 2, Wind Road (it_c9803c74; report: offline-apps-design/new-ideas/star-rpg/ch2/REPORT.md). Game-only
+  (`games/rpg/`, `games/pipstarcrew/`).
+  - Data in `scenario/star/ch2/`, `maps/ch2.js`, `dungeons/mothcave.js`, `scenes/ch2.js`, `towns/wellspring.js`,
+    `bosses/dustqueen.js`, art in `art/ch2/` + `art/bosses/dustqueen.js`; ids in `ids.js` after `/* ch2 */`.
+  - Bex joins (Charge, Wild Swing, Roar on every foe, Cover takes the hits); guest Captain Mara (fixed gear, no EXP,
+    no combo) leaves at the end. Arc Rush (Snap + Charge). Kip learns Frost II at Lv 9.
+  - Wellspring (walkable, 7 people, its own Job Board), 3 side jobs (Water, Sand Ranch job boss, The Kite), the
+    Sand slide event, the Moth Cave (4 rooms, a secret pocket), the Dust Queen (Queen + 2 Wings, Sand Spiral countdown
+    that either Wing stops, a Dust Moth a round).
+  - Engine: `engine/party.js` (join, guest, leave, next chapter, end words per chapter), big move `needs` list,
+    target `foes`, buff `cover`, fight background from the map / dungeon `bg`, a town's own Job Board, a number
+    `base` is no longer read as a tech tier. Fight ui: a 3-part boss row, swap across a fast-foe pin, 4-hero strip.
+
 ## v1.304.0
 
 - Pip Star Crew chapter 1 v2 (it_7e03750d; report: offline-apps-design/new-ideas/star-rpg/ch1-v2/REPORT.md). Game-only

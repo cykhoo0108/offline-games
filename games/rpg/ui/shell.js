@@ -75,6 +75,14 @@
     ui.save();
     ui.show(then);
   };
+  // The chapter is cleared: move the save to the next chapter's map and play its opening scene.
+  ui.nextChapter = function () {
+    var open = RPG.nextChapter(ui.D, ui.S);
+    if (open === false) return;
+    ui.save();
+    if (open) return ui.play(open, 'route');
+    ui.show('route');
+  };
   ui.newGame = function () {
     ui.S = RPG.newGame(ui.D, 'g' + Date.now().toString(36));
     ui.save();
