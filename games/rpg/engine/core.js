@@ -88,6 +88,7 @@
       var B = D.bosses[b];
       if (B.big && B.big.needs) [].concat(B.big.needs).forEach(function (n, i) { need('foes', n, 'bosses.' + b + '.big.needs.' + i); });
       if (B.spawn) { need('foes', B.spawn.part, 'bosses.' + b + '.spawn.part'); need('foes', B.spawn.foe, 'bosses.' + b + '.spawn.foe'); }
+      if (B.ground) [B.ground.part].concat(B.ground.parts || []).forEach(function (n, i) { need('foes', n, 'bosses.' + b + '.ground.' + i); });
       if (B.teach) need('combos', B.teach, 'bosses.' + b + '.teach');
     });
     RPG.keys(D.jobs).forEach(function (j) { loot(D.jobs[j].reward, 'jobs.' + j + '.reward'); if (D.jobs[j].need.won && !RPG.keys(D.maps).some(function (m) { return D.maps[m].places[D.jobs[j].need.won]; })) bad.push('jobs.' + j + '.need.won: no place'); });

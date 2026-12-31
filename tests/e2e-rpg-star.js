@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
 const { freePortSync, startServer } = require('./e2e-port');
 const RPG = require('../games/rpg/engine/rpg.js');
 const D = require('../games/rpg/scenario/star/index.js').data;
+const D_TECH_KIND = Object.fromEntries(Object.entries(D.techs).map(([k, v]) => [k, v.kind]));
 const Bot = require('../tools/rpg-star-bot.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -143,7 +144,8 @@ function check(ok, msg) {
     await shot(page, 'route-390');
     // ---- the walkable town: people teach, give jobs, a riddle job, shop, rest ----
     await page.click('#mp-open');
-    check(await scr(page) === 'dungeon' && (await S(page)).dg.town && (await page.$$('[data-npc]')).length === 9, 'town: Ember Dome is walkable, 9 people');
+    check(await scr(page) === 'dungeon' && (await S(page)).dg.town && (await page.$$('[data-npc]')).length === 4, 'town: Ember Dome is walkable, 4 people in the Market Ring');
+    check(await page.$eval('#dg-me', (g) => g.getAttribute('data-face')) === 'down', 'the lead hero faces you (front view) on the way in');
     const talkTo = async (x, y) => { await go(page, x, y); return !!(await page.$('.tk')); };
     check(await talkTo(1, 6) && (await page.textContent('#tk-text')) === D.towns.ember.rooms[0].npcs.bo.lines[0], 'walk up to Coach Bo: the talk panel, his first line');
     await page.click('#tk-next');
@@ -165,13 +167,26 @@ function check(ok, msg) {
     check(await scr(page) === 'loot' && (await page.textContent('[data-scr="loot"]')).includes('Wind Charm'), 'three right answers: the job pays (Wind Charm)');
     await page.click('#lt-ok');
     check(await scr(page) === 'dungeon' && (await S(page)).jobs.riddle === 'done', 'back in town, the riddle job done');
-    for (const [x, y] of [[8, 8], [4, 5]]) { await talkTo(x, y); while (await page.$('#tk-next')) await page.click('#tk-next'); await page.click('#tk-take'); await page.click('#tk-bye'); }
+    const take = async (x, y) => { await talkTo(x, y); while (await page.$('#tk-next')) await page.click('#tk-next'); await page.click('#tk-take'); await page.click('#tk-bye'); };
+    await take(4, 5);
+    // the east gate: the Pipe Yard (Tam, Moll, Ivy)
+    check(await go(page, 10, 4, 0) === 'door' && (await S(page)).dg.room === 3 && (await page.textContent('[data-scr="dungeon"] .rp-top')).includes('Pipe Yard'), 'the east gate: the Pipe Yard');
+    check(await page.$eval('#dg-me', (g) => g.getAttribute('data-face')) === 'right', 'walking right: the side view, facing right');
+    await take(8, 8);
     check((await S(page)).jobs.tamcrate === 'taken' && (await S(page)).jobs.lostgoggles === 'taken', "Tam's Crate and Lost Goggles taken by talking");
-    await talkTo(2, 3); while (await page.$('#tk-next')) await page.click('#tk-next');
+    await shot(page, 'town-pipeyard-390');
+    check(await go(page, 0, 4, 3) === 'door' && (await S(page)).dg.room === 0, 'the gate back: the Market Ring');
+    check(await page.$eval('#dg-me', (g) => g.getAttribute('data-face')) === 'left', 'walking left: the side view, facing left');
+    // a house door: Tess's Gear Shop
+    check(await go(page, 3, 2, 0) === 'door' && (await S(page)).dg.room === 1, "the shop door: inside Tess's Gear Shop");
+    check(await page.$eval('#dg-me', (g) => g.getAttribute('data-face')) === 'up', 'walking up: the back view');
+    await shot(page, 'town-shop-390');
+    await talkTo(4, 2); while (await page.$('#tk-next')) await page.click('#tk-next');
     await page.click('#tk-shop');
     check(await scr(page) === 'place' && !!(await page.$('[data-buy]')), 'Tess: her shop');
     await page.click('#pl-map');
-    check(await scr(page) === 'dungeon', 'shop Back: the town again');
+    check(await scr(page) === 'dungeon' && (await S(page)).dg.room === 1, 'shop Back: the shop room again');
+    check(await go(page, 4, 5, 1) === 'door' && (await S(page)).dg.room === 0, 'out of the shop door: the Market Ring');
     check(await go(page, 5, 9) === 'route', 'the green exit: back to the route map');
     check((await page.$$('.mp-jobpin')).length === 2, 'map: job pins on Loose sand and Windmill shade');
     await walk(page, 'p1');
@@ -220,11 +235,21 @@ function check(ok, msg) {
       const i = (await S(page)).bag.indexOf('dunecoat');
       await page.click(`[data-bag="${i}"]`);
       check(!!(await page.$('.gr-st em.up')), 'gear: the stat change shows in green');
+      check(!(await page.$('[data-info]')), 'gear: the Gear tab shows gear only, no moves');
+      await page.click('[data-gtab="techs"]');
+      const techs = await page.$$eval('[data-info]', (xs) => xs.map((x) => x.getAttribute('data-info')));
+      check(techs.includes('mend') && !techs.includes('hit') && techs.every((t) => D_TECH_KIND[t] === 'tech'), 'gear: the Techs tab lists only techs');
       await page.click('[data-info="mend"]');
       const card = await page.textContent('#gr-card');
       check(/Mend/.test(card) && /3 EN/.test(card) && /one hero/.test(card) && /never misses/.test(card), 'gear: tap a move for its card (cost, target, never misses)');
+      await shot(page, 'gear-techs-390');
+      await page.click('[data-gtab="skills"]');
+      const skills = await page.$$eval('[data-info]', (xs) => xs.map((x) => x.getAttribute('data-info')));
+      check(skills[0] === 'hit' && skills[1] === 'guard' && !skills.includes('mend'), 'gear: the Skills tab lists Hit, Guard and the skills, no techs');
       await page.click('[data-info="hit"]');
       check(/can crit/.test(await page.textContent('#gr-card')), 'gear: the Hit card');
+      await page.click('[data-gtab="gear"]');
+      check(!!(await page.$('.gr-it.sel')), 'gear: the picked bag item stays picked across tabs');
       await shot(page, 'gear-390');
       await page.click('#gr-eq');
       check((await S(page)).heroes.oda.gear.armor === 'dunecoat', 'equip: Oda wears the Dune Coat');

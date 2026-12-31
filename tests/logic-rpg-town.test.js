@@ -103,8 +103,9 @@ test('walkable town: enter, people are solid, A talks; shop, rest and the Job Bo
   assert.strictEqual(a.kind, 'npc'); assert.ok(a.def.who === 'bo' || RPG.dgThing(D, st, ...a.def.at).kind === 'npc');
   const bt = RPG.npcTalk(D, st, bo);
   assert.deepStrictEqual(bt.lines, bo.lines); assert.strictEqual(bt.then, null);
-  assert.strictEqual(RPG.npcTalk(D, st, R.npcs.tess).then, 'shop');
-  assert.strictEqual(RPG.npcTalk(D, st, R.npcs.nan).then, 'rest');
+  const P = RPG.townPeople(D, 'ember');
+  assert.strictEqual(RPG.npcTalk(D, st, P.tess).then, 'shop');
+  assert.strictEqual(RPG.npcTalk(D, st, P.nan).then, 'rest');
   assert.strictEqual(RPG.npcTalk(D, st, R.npcs.board).then, 'jobs');
   // the exit goes back to the route map
   const ex = RPG.dgPath(D, st, R.exit[0], R.exit[1]);
@@ -113,8 +114,42 @@ test('walkable town: enter, people are solid, A talks; shop, rest and the Job Bo
   assert.ok(out.exit);
 });
 
+test('town rooms: Ember Dome and Wellspring have 4 rooms joined by doors both ways; walk in a house and back out', () => {
+  for (const t of ['ember', 'wellspring']) {
+    const T = D.towns[t];
+    assert.ok(T.rooms.length >= 4, t + ' rooms');
+    assert.ok(T.rooms[0].exit && T.rooms.slice(1).every((R) => !R.exit), t + ': only the first room leads to the map');
+    T.rooms.forEach((R, ri) => (R.doors || []).forEach((dr) => {
+      assert.strictEqual(R.tiles[dr.at[1]][dr.at[0]], 'D', t + ' room ' + ri + ' door tile');
+      const back = (T.rooms[dr.to].doors || []).find((b) => b.to === ri);
+      assert.ok(back, t + ' room ' + ri + ' -> ' + dr.to + ' has a door back');
+      assert.ok(Math.abs(back.at[0] - dr.toAt[0]) + Math.abs(back.at[1] - dr.toAt[1]) === 1, t + ': you arrive next to the door back');
+    }));
+    // every room can be reached from the first one
+    const seen = new Set([0]), todo = [0];
+    while (todo.length) for (const dr of T.rooms[todo.pop()].doors || []) if (!seen.has(dr.to)) { seen.add(dr.to); todo.push(dr.to); }
+    assert.strictEqual(seen.size, T.rooms.length, t + ': every room joins up');
+    // shop, rest and the Job Board are each somewhere in town
+    const does = Object.values(RPG.townPeople(D, t)).map((n) => n.does).filter(Boolean).sort();
+    assert.deepStrictEqual(does, ['jobs', 'rest', 'shop']);
+  }
+  // walk into Tess's shop, talk to her, walk back out to the Market Ring
+  const st = RPG.newGame(D, 'r');
+  RPG.townEnter(D, st, 'ember');
+  const door = D.towns.ember.rooms[0].doors.find((d) => d.to === 1);
+  let r = null;
+  for (const d of RPG.dgPath(D, st, door.at[0], door.at[1])) r = RPG.dgStep(D, st, d);
+  assert.ok(r.door && st.dg.room === 1, 'in the shop');
+  const tess = RPG.dgRoom(D, st).npcs.tess;
+  RPG.dgPath(D, st, tess.at[0], tess.at[1]).forEach((d) => RPG.dgStep(D, st, d));
+  assert.strictEqual(RPG.dgAct(D, st).def.who, 'tess');
+  const out = D.towns.ember.rooms[1].doors[0];
+  for (const d of RPG.dgPath(D, st, out.at[0], out.at[1])) r = RPG.dgStep(D, st, d);
+  assert.ok(r.door && st.dg.room === 0 && st.dg.x === 3 && st.dg.y === 3, 'back out in front of the shop');
+});
+
 test('job clients: talk offers the job, then waits, then turns in; a riddle job asks in order, a wrong pick starts over', () => {
-  const st = RPG.newGame(D, 'j'), N = D.towns.ember.rooms[0].npcs;
+  const st = RPG.newGame(D, 'j'), N = RPG.townPeople(D, 'ember');
   let t = RPG.npcTalk(D, st, N.tam);
   assert.strictEqual(t.offer, 'tamcrate'); assert.ok(t.lines.includes(D.jobs.tamcrate.text));
   RPG.jobTake(D, st, 'tamcrate');
@@ -141,7 +176,7 @@ test('job clients: talk offers the job, then waits, then turns in; a riddle job 
   RPG.jobTurnIn(D, st, 'riddle');
   assert.ok(st.bag.includes('windcharm'));
   // every riddle answer is said somewhere in town talk
-  const talk = JSON.stringify(D.towns.ember.rooms[0].npcs);
+  const talk = JSON.stringify(RPG.townPeople(D, 'ember'));
   A.forEach((q) => assert.ok(new RegExp('\\b' + q.opts[q.right] + '\\b', 'i').test(talk), 'answer in town talk: ' + q.opts[q.right]));
 });
 
@@ -163,7 +198,7 @@ test('data checks: npc people, shops and jobs resolve; a costly choice must give
   const T = JSON.parse(JSON.stringify(D));
   assert.deepStrictEqual(RPG.checkTowns(T), []);
   T.towns.ember.rooms[0].npcs.bo.who = 'nobody';
-  T.towns.ember.rooms[0].npcs.tess.does = 'dance';
+  T.towns.ember.rooms[1].npcs.tess.does = 'dance';
   T.scenes.dunes.choice[0].gives = {};
   T.scenes.dunes.choice[1].cost = { hp: 5 };
   T.maps.ch1.places.p0.town = 'nowhere';
@@ -179,7 +214,7 @@ test('data checks: npc people, shops and jobs resolve; a costly choice must give
 });
 
 test('Pip Star Crew ch1 v2: the town teaches fights, combos, gear and EN; words short and kid-safe; no dead-end events', () => {
-  const N = D.towns.ember.rooms[0].npcs, all = JSON.stringify(N);
+  const N = RPG.townPeople(D, 'ember'), all = JSON.stringify(N);
   assert.ok(/Hit/.test(all) && /combo/i.test(all) && /Gear/.test(all) && /EN/.test(all), 'the basics are taught');
   const UNSAFE = /\b(kill|killed|dead|die|dies|blood|gun|hate|stupid)\b/i;
   const lines = [].concat(...Object.values(N).map((n) => n.lines || []), ...Object.values(D.jobs).map((j) => [j.text, j.thanks, j.wait, j.after, j.wrong].filter(Boolean)),

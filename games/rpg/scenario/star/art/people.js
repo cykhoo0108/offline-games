@@ -56,4 +56,8 @@
   // Town tiles (the ui draws them): sand floor, house walls with roofs, a well.
   A.tileSets = A.tileSets || {};
   A.tileSets.town = { floor: P.sand, floor2: '#f9df9f', wall: P.stone2, wallTop: P.orange, house: '#ffffff', roof: P.pink, well: P.sky, exit: P.lime, door: P.lemon };
+  // Inside a house (a town room with look 'inside'): wood floor, cream walls, shelves, beds, tables.
+  A.tileSets.inside = { floor: '#f2c98f', floor2: '#ebbd7e', wall: P.stone2, wallTop: P.cream, house: '#ffffff', roof: P.pink, well: P.sky, exit: P.lime, door: P.lemon,
+    shelf: P.orange, bed: P.sky, sheet: P.white, table: P.sand2, pipe: P.stone2, fence: P.sand2 };
+  A.tileSets.town.pipe = P.stone2; A.tileSets.town.fence = P.sand2; A.tileSets.town.table = P.sand2;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -64,6 +64,36 @@
     s += K.tube('M0 70 H390', P.sky, 12) + K.tube('M0 160 H120 V0', P.lemon, 9) + '<rect y="230" width="390" height="100" fill="' + P.cream + '"/>' + line('M0 230 H390', 2.6);
     return K.wrap('0 0 390 330', s, 'aria-hidden="true" preserveAspectRatio="none"');
   };
+  // Route-map ground and props (ui/route.js). A.mapBg[look](W, H, y) -> ground shapes for a W x H map, y(row) = the
+  // map's y for a row. A.mapDeco[kind]() -> one small prop drawn round (0, 0), about 30 px. Soft colours, so the
+  // places stay the loudest thing on the map. Chapter 1: Ember Dome's sand, dunes, then the stony Pump Works ruins.
+  A.mapBg = A.mapBg || {};
+  A.mapDeco = A.mapDeco || {};
+  // A ground band from y0 up to a wavy edge at y1 (amplitude a), filled flat.
+  // dots: a row of navy dots just inside the wavy edge (the Outline Pop texture).
+  A.mapBand = function (W, y0, y1, a, fill, dots) {
+    // drawn from -W to 2W: a map shorter than its box shows side strips, and they get the same ground
+    var edge = 'M' + -W + ' ' + y1 + ' Q' + (-W + W / 6) + ' ' + (y1 - a) + ' ' + (-W + W / 3) + ' ' + y1;
+    for (var k = 2; k <= 9; k++) edge += ' T' + Math.round(-W + k * W / 3) + ' ' + y1;
+    return '<path d="' + edge + ' V' + y0 + ' H' + -W + 'z" fill="' + fill + '"/>' + line(edge, 1.6, '#e2c58c') +
+      (dots ? '<path d="' + edge + '" fill="none" stroke="url(#d2)" stroke-width="8" transform="translate(0 ' + (y0 > y1 ? 6 : -6) + ')" opacity=".35"/>' : '');
+  };
+  A.mapBg.desert = function (W, H, y) {
+    // bands from the bottom up to each wavy edge, the highest first: ruins (top), sand, dunes, the dome's sand
+    return '<rect x="' + -W + '" width="' + 3 * W + '" height="' + H + '" fill="#e9dcc0"/>' +
+      A.mapBand(W, H, y(6.7), 14, '#fde7b6', 1) + A.mapBand(W, H, y(5.5), 18, '#fbdc9c', 1) + A.mapBand(W, H, y(1.7), 16, '#fff0cf') +
+      line('M0 ' + y(2.9) + ' q40 -8 80 0 M260 ' + y(3.9) + ' q40 -8 80 0 M40 ' + y(5.4) + ' q30 -6 60 0', 2, '#e8b96a');
+  };
+  var ST = '#cdbf9f';
+  A.mapDeco.rock = function () { return sh('M-13 8 L-9 -4 L-1 -9 L9 -6 L13 8z', ST, { ex: 2, w: 2, tex: 'h', band: [4, -10, 10, 20] }) + line('M-3 -6 l2 6', 1.4); };
+  A.mapDeco.dune = function () { return sh('M-16 8 Q-4 -8 16 8z', '#f6cf86', { ex: 2, w: 2 }) + line('M-6 2 q4 -4 9 -2', 1.4); };
+  A.mapDeco.tuft = function () { return line('M-6 8 q-2 -10 -6 -14 M0 8 q0 -12 2 -16 M6 8 q2 -10 7 -12', 2.4, '#7cbf59') + line('M-10 8 h20', 2); };
+  A.mapDeco.plant = function () { return sh('M-3 10 V-4 Q-3 -12 3 -12 Q9 -12 9 -4 V10z', '#9ad56b', { ex: 2, w: 2 }) + sh('M-3 2 H-9 V-6', 'none', { ex: 0, w: 2 }) + line('M3 -9 v12', 1.2); };
+  A.mapDeco.dome = function () { return sh('M-16 8 Q-16 -12 0 -12 Q16 -12 16 8z', '#dff6ff', { ex: 2, w: 2, tex: 'h', band: [6, -14, 12, 24] }) + line('M0 -12 V8 M-9 8 Q-8 -6 0 -11', 1.4); };
+  A.mapDeco.mill = function () { return line('M0 12 V-6', 2.6) + line('M0 -6 l-10 -6 M0 -6 l10 -5 M0 -6 l1 12', 2.4) + circ(0, -6, 2.5, P.white, { ex: 0, w: 1.6 }); };
+  A.mapDeco.glass = function () { return sh('M-10 6 l4 -12 l4 12z', '#c9f3f7', { ex: 1, w: 1.8 }) + sh('M2 6 l5 -9 l4 9z', '#c9f3f7', { ex: 1, w: 1.8 }); };
+  A.mapDeco.pipe = function () { return K.tube('M-14 8 H0 Q6 8 6 2 V-10', '#b9a98a', 6) + rect(2, -13, 8, 4, ST, { ex: 0, w: 1.6 }); };
+  A.mapDeco.ruin = function () { return rect(-12, -8, 8, 18, ST, { ex: 2, w: 2 }) + sh('M2 10 V-2 L6 -6 L10 -1 V10z', ST, { ex: 2, w: 2 }) + line('M-12 -2 h8 M-12 4 h8', 1.2); };
   // Fight effect colours by element (ui/fight-anim.js).
   A.elColors = { frost: P.aqua, snap: P.lemon, fire: P.orange };
   // Dungeon tile colours (the ui draws the tiles).

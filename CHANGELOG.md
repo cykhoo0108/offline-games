@@ -9,6 +9,24 @@ in the menu footer):
 
 
 
+## v1.306.0
+
+- Pip Star Crew polish 3 (it_5ab0f89b; report: offline-apps-design/new-ideas/star-rpg/polish3/REPORT.md). Game-only
+  (`games/rpg/`, `games/pipstarcrew/` unchanged) plus tests and release files.
+  - Gear page: each hero has Gear | Skills | Techs tabs (Skills: Hit, Guard and the skills; Techs: the EN techs);
+    tap a move for its card as before. A picked bag item stays picked across tabs.
+  - Walking heroes face the way they move: back going up, front going down, side views left and right
+    (`art.walk[id](dir)`; kit `frontBody/frontHead/sideBody/sideHead/faceLeft`), for Kip, Oda, Bex and Mara.
+  - Story bubbles sit over their speaker and the tail is placed right above them, centred on the bubble's edge; the
+    untyped rest of a line sits in a hidden span so a bubble does not grow while it types. New
+    `tests/e2e-rpg-star-bubbles.js` checks every line of every ch1 + ch2 scene at 390 and 320.
+  - Route maps get ground bands and hand-placed props (`maps.X.scenery`; art `mapBg` / `mapDeco`): Dry Wells sand,
+    dunes and Pump Works ruins; Wind Road dunes, the Wellspring oasis, the Kite cliffs and the cave stone.
+  - Ember Dome and Wellspring are each 4 rooms joined by doors: Market Ring / Caravan Square (the way in and out),
+    a shop and an inn you walk into, and the Pipe Yard / Ranch Road through the side gate. `RPG.townPeople`.
+  - Dust Queen is grounded at 30% HP (boss `ground`: both Wings fall, Sand Spiral stops); Wild Swing hits a set 70%
+    (tech `hit`, shown on its card).
+
 ## v1.305.0
 
 - Pip Star Crew chapter 2, Wind Road (it_c9803c74; report: offline-apps-design/new-ideas/star-rpg/ch2/REPORT.md). Game-only

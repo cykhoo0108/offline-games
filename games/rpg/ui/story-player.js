@@ -26,12 +26,33 @@
       var who = ui.D.heroes[line.who] || (ui.D.people && ui.D.people[line.who]), at = sc.actors[line.who] ? sc.actors[line.who].at : 0.5;
       return '<div class="st-bub ' + cls + (line.who === 'say' ? ' cap' : '') + '" style="--at:' + Math.round(at * 100) + '%">' +
         (who ? '<span class="st-name" style="background:' + who.color + '">' + ui.esc(who.name) + '</span>' : '') +
-        '<span class="st-text">' + ui.esc(text) + '</span></div>';
+        '<span class="st-text">' + ui.esc(text) + '</span><span class="st-ghost" aria-hidden="true">' + ui.esc(line.text.slice(text.length)) + '</span>' +
+        (line.who === 'say' ? '' : '<i class="st-tail" aria-hidden="true"></i>') + '</div>';
     };
     bub.innerHTML = (prev ? mk(prev, 'old', prev.text) : '') + mk(L, 'now' + (enter && !ui.calm() ? ' pop' : ''), L.text.slice(0, sp.typed));
+    place();
     box.setAttribute('data-line', sp.i);
     ui.$('st-count').textContent = (sp.i + 1) + ' / ' + sc.lines.length;
   }
+  // Put each bubble over its speaker, with its tail right above them. The untyped rest of a line sits in an
+  // invisible ghost span, so the bubble has its final size while it types and nothing moves.
+  function place() {
+    var bub = ui.$('st-bubbles'), stage = ui.$('st-stage');
+    if (!bub || !stage) return;
+    var W = bub.clientWidth, bl = bub.getBoundingClientRect().left;
+    Array.prototype.forEach.call(bub.querySelectorAll('.st-bub'), function (b) {
+      var line = sc.lines[sp.i - (b.classList.contains('old') ? 1 : 0)];
+      if (!line || line.who === 'say') return;
+      var a = doc.querySelector('#st-actors [data-actor="' + line.who + '"]'), sx;
+      if (a) { var r = a.getBoundingClientRect(); sx = r.left + r.width / 2 - bl; }
+      else sx = (sc.actors[line.who] ? sc.actors[line.who].at : 0.5) * stage.clientWidth - (bl - stage.getBoundingClientRect().left);
+      b.style.marginLeft = '0px';
+      var w = b.offsetWidth, left = Math.max(0, Math.min(W - w, sx - w * 0.35)), tx = Math.max(18, Math.min(w - 18, sx - left));
+      b.style.marginLeft = Math.round(left) + 'px';
+      b.style.setProperty('--tx', Math.round(tx) + 'px');
+    });
+  }
+  if (root.addEventListener) root.addEventListener('resize', function () { if (ui.cur === 'story' && sc && sp) place(); });
   function typeOn() {
     stop();
     if (ui.calm()) { sp.typed = sc.lines[sp.i].text.length; render(true); done(); return; }
@@ -39,7 +60,7 @@
     timer = setInterval(function () {
       RPG.sceneType(sc, sp, 1);
       var t = doc.querySelector('#st-bubbles .now .st-text');
-      if (t) t.textContent = sc.lines[sp.i].text.slice(0, sp.typed);
+      if (t) { t.textContent = sc.lines[sp.i].text.slice(0, sp.typed); t.nextSibling.textContent = sc.lines[sp.i].text.slice(sp.typed); }
       if (!RPG.sceneTyping(sc, sp)) { clearInterval(timer); timer = 0; done(); }
     }, 1000 / CPS);
   }

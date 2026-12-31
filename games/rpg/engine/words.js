@@ -40,6 +40,7 @@
       case 'thaw': return F(e.foe) + ' thaws out.';
       case 'ko': return F(e.foe) + ' is beaten.';
       case 'break': return F(e.foe) + ' breaks off!';
+      case 'ground': return e.text || F(e.foe) + ' is grounded!';
       case 'down': return H(e.hero) + ' is down!';
       case 'big': return e.name + '!';
       case 'spawn': return 'A ' + D.foes[e.id].name + ' puffs out!';
@@ -82,7 +83,7 @@
     if (T.cure) rows.push(['Cures', 'Daze and Burn']);
     if (T.el) rows.push(['Element', T.el.charAt(0).toUpperCase() + T.el.slice(1)]);
     if (T.status) rows.push(['May cause', D.status[T.status].name + ' (' + T.base + '% base)']);
-    rows.push(['Can miss', T.kind === 'tech' || T.sure ? 'never misses' : 'yes, each hit']);
+    rows.push(['Can miss', T.kind === 'tech' || T.sure ? 'never misses' : T.hit ? 'yes: ' + T.hit + '% to hit, always' : 'yes, each hit']);
     var parts = RPG.keys(D.combos).filter(function (c) { return D.combos[c].parts.indexOf(id) >= 0; });
     parts.forEach(function (c) {
       var known = st && st.book[c];

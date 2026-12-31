@@ -13,9 +13,10 @@
     if (crit) return Math.max(1, Math.round((atk - Math.floor(def / 4)) * 1.6));
     return Math.max(1, atk - Math.floor(def / 2));
   };
-  // One plain hit roll. r: a 0-1 dice function. Returns { hit, crit, dmg }.
-  RPG.rollHit = function (r, a, d, mult) {
-    var hit = r() * 100 < RPG.hitPct(a.aim, d.dodge);
+  // One plain hit roll. r: a 0-1 dice function. pct: a set hit % (a skill's `hit`), else from AIM and DODGE.
+  // Returns { hit, crit, dmg }.
+  RPG.rollHit = function (r, a, d, mult, pct) {
+    var hit = r() * 100 < (pct || RPG.hitPct(a.aim, d.dodge));
     if (!hit) return { hit: false, crit: false, dmg: 0 };
     var crit = r() * 100 < RPG.critPct(a.aim);
     return { hit: true, crit: crit, dmg: Math.max(1, Math.round(RPG.hitDamage(a.atk, d.def, crit) * (mult || 1))) };

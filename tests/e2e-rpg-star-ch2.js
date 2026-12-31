@@ -145,16 +145,16 @@ function ch1Save() {
     await walk(page, 'q4');
     if (await scr(page) !== 'dungeon' && await page.$('#mp-open')) await page.click('#mp-open');
     st = await S(page);
-    check(await scr(page) === 'dungeon' && st.dg && st.dg.town && st.dg.id === 'wellspring' && (await page.$$('[data-npc]')).length === 7, 'Wellspring is walkable, 7 people');
-    check(await go(page, 4, 3) === 'talk' && (await page.textContent('#tk-text')).length > 0, 'walk up to Nell the cook: she talks');
+    check(await scr(page) === 'dungeon' && st.dg && st.dg.town && st.dg.id === 'wellspring' && (await page.$$('[data-npc]')).length === 3, 'Wellspring is walkable, 3 people in Caravan Square');
+    check(await go(page, 4, 4) === 'talk' && (await page.textContent('#tk-text')).length > 0, 'walk up to Nell the cook: she talks');
     while (await page.$('#tk-next')) await page.click('#tk-next');
     await page.click('#tk-take');
     check((await S(page)).jobs.water === 'taken', 'job taken: Water for Wellspring');
     await page.click('#tk-bye');
     check(await noSide(page), '390: town, no sideways scroll');
     await shot(page, 'ch2-town-390');
-    await go(page, 5, 6);   // stand below the board, then tap it
-    const gb = await go(page, 5, 4);
+    await go(page, 5, 3);   // stand below the board, then tap it
+    const gb = await go(page, 5, 2);
     if (process.env.E2E_VERBOSE) console.log('board go', gb, await page.$eval('#dg-talk', (e) => e.innerText));
     while (await page.$('#tk-next')) await page.click('#tk-next');
     if (await page.$('#tk-jobs')) await page.click('#tk-jobs');
@@ -162,6 +162,12 @@ function ch1Save() {
     const rows = await page.$$eval('[data-jobrow]', (xs) => xs.map((x) => x.getAttribute('data-jobrow')).sort());
     check(rows.join() === 'kite,ranch,water', 'the Wellspring Job Board lists only its own 3 jobs (' + rows.join() + ')');
     await page.click('#pl-map');
+    // ---- the west gate: Ranch Road (Dov and Pia), and back ----
+    const door = async (x, y) => { await tile(page, x, y); await page.waitForFunction(() => !RPGUI.screens.dungeon.busy()); return (await S(page)).dg.room; };
+    check(await door(0, 5) === 3 && (await page.textContent('[data-scr="dungeon"] .rp-top')).includes('Ranch Road') && (await page.$$('[data-npc]')).length === 2, 'the west gate: Ranch Road, 2 people');
+    check(await page.$eval('#dg-me', (g) => g.getAttribute('data-face')) === 'left', 'walking left: Kip faces left');
+    await shot(page, 'ch2-ranch-390');
+    check(await door(10, 5) === 0, 'the gate back: Caravan Square');
     // ---- Mara's gear is fixed ----
     await page.click('#dg-gear'); await page.click('[data-ghero="mara"]');
     check((await page.textContent('[data-scr="gear"]')).includes('fixed gear') && await page.$eval('#gr-eq', (b) => b.disabled), 'Gear: Mara is a guest, fixed gear, Equip off');

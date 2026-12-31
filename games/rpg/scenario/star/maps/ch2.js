@@ -10,6 +10,11 @@
     maps: {
       ch2: { name: 'Wind Road', leg: 'Ember Dome gate to the Moth Cave', start: 'q0', boss: 'q18', main: ['wagon', 'sayit'],
         chapter: 2, from: 'ch1', open: 'ch2intro', bg: 'sand',
+        scenery: { look: 'windroad', deco: [['tuft', 0.2, -0.4], ['streak', 0.8, -0.4], ['rock', 0.1, 0.1], ['kite', 0.85, 0.1], ['tuft', 0.0, 1.1],
+          ['dune', 0.5, 1.1], ['dune', 0.95, 1.6], ['rock', 0.1, 2.6], ['streak', 0.9, 2.6], ['palm', 0.3, 3.1], ['palm', 0.7, 3.1],
+          ['streak', 0.0, 4.1], ['rock', 1.0, 4.1], ['tuft', 0.0, 5.6], ['tuft', 1.0, 5.6], ['wheel', 0.2, 6.1], ['rock', 0.8, 6.1],
+          ['streak', 0.55, 6.6], ['cliff', -0.05, 7.3], ['cliff', 1.0, 7.6], ['cliff', 0.15, 8.1], ['rock', 0.6, 8.1], ['cliff', 0.15, 9.1],
+          ['cliff', 0.85, 9.4], ['crystal', 0.3, 10.1], ['crystal', 0.75, 10.1]] },
         end: { title: 'Chapter 2 cleared!', text: 'The Red Kite rolls home. More chapters are coming.' },
         places: {
           q0: { row: 0, x: 0.5, kind: 'camp', name: 'Ember Dome gate' },

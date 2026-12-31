@@ -12,3 +12,4 @@
 .mp-info > b, .mp-info > small { flex: 1; }
 .mp-k { flex: none; font: 900 12px system-ui, sans-serif; text-transform: uppercase; background: var(--lemon); border: 2px solid var(--n); border-radius: 6px; padding: 0 5px; }
 .mp-info .rp-btn { margin-left: auto; }
+.mp-deco { pointer-events: none; }

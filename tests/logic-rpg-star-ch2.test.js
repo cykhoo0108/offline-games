@@ -62,35 +62,39 @@ test('ch2 event: the sand slide offers a fixed choice; every pick says something
 });
 
 test('ch2 town: Wellspring people, shop, rest, Job Board and job clients; npcs stand on floor and can be reached', () => {
-  const T = X.towns.wellspring, R = T.rooms[0];
+  const T = X.towns.wellspring;
   assert.strictEqual(M.places.q4.town, 'wellspring');
-  const does = Object.values(R.npcs).map((n) => n.does).filter(Boolean).sort();
+  const does = Object.values(RPG.townPeople(D, 'wellspring')).map((n) => n.does).filter(Boolean).sort();
   assert.deepStrictEqual(does, ['jobs', 'rest', 'shop']);
-  const W = R.tiles[0].length;
-  for (const row of R.tiles) assert.strictEqual(row.length, W);
-  const solid = new Set();
-  for (const [id, n] of Object.entries(R.npcs)) {
-    assert.ok(X.people[n.who] || D.heroes[n.who], id + ': who ' + n.who);
-    assert.strictEqual(R.tiles[n.at[1]][n.at[0]], '.', id + ' stands on floor');
-    if (n.shop) assert.ok(D.shops[n.shop]);
-    if (n.job) assert.ok(D.jobs[n.job]);
-    for (const l of n.lines || []) assert.ok(l.split(/\s+/).length <= 12, l);
-    solid.add(n.at.join(','));
-  }
-  const seen = new Set(), q = [R.start];
-  while (q.length) {
-    const [x, y] = q.shift(), k = x + ',' + y, c = (R.tiles[y] || '').charAt(x);
-    if (seen.has(k) || !c || '#Hw'.includes(c) || solid.has(k)) continue;
-    seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-  }
-  for (const [id, n] of Object.entries(R.npcs)) assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has((n.at[0] + dx) + ',' + (n.at[1] + dy))), id + ' can be reached');
-  assert.strictEqual(R.tiles[R.exit[1]][R.exit[0]], 'E');
+  T.rooms.forEach((R, ri) => {
+    const W = R.tiles[0].length;
+    for (const row of R.tiles) assert.strictEqual(row.length, W);
+    const solid = new Set();
+    for (const [id, n] of Object.entries(R.npcs)) {
+      assert.ok(X.people[n.who] || D.heroes[n.who], id + ': who ' + n.who);
+      assert.strictEqual(R.tiles[n.at[1]][n.at[0]], '.', id + ' stands on floor');
+      if (n.shop) assert.ok(D.shops[n.shop]);
+      if (n.job) assert.ok(D.jobs[n.job]);
+      for (const l of n.lines || []) assert.ok(l.split(/\s+/).length <= 12, l);
+      solid.add(n.at.join(','));
+    }
+    const start = R.start || T.rooms.flatMap((x) => x.doors || []).find((d) => d.to === ri).toAt;
+    const seen = new Set(), q = [start];
+    while (q.length) {
+      const [x, y] = q.shift(), k = x + ',' + y, c = (R.tiles[y] || '').charAt(x);
+      if (seen.has(k) || !c || !'.DE'.includes(c) || solid.has(k)) continue;
+      seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    for (const [id, n] of Object.entries(R.npcs)) assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has((n.at[0] + dx) + ',' + (n.at[1] + dy))), id + ' can be reached');
+    for (const d of R.doors || []) assert.ok(seen.has(d.at.join(',')), 'room ' + ri + ' door can be reached');
+  });
+  assert.strictEqual(T.rooms[0].tiles[T.rooms[0].exit[1]][T.rooms[0].exit[0]], 'E');
 });
 
 test('ch2 side jobs: three, each with a client in town, a place on the map, and a reward; all can be finished', () => {
   const jobs = ids2.jobs;
   assert.ok(jobs.length >= 2 && jobs.length <= 3);
-  const clients = Object.values(X.towns.wellspring.rooms[0].npcs).map((n) => n.job).filter(Boolean);
+  const clients = Object.values(RPG.townPeople(D, 'wellspring')).map((n) => n.job).filter(Boolean);
   for (const j of jobs) {
     const J = D.jobs[j];
     assert.ok(clients.includes(j), j + ' has a client');
@@ -177,4 +181,33 @@ test('balance (lean, 200 runs): Lv 10 at the Dust Queen with no farming, clearab
   assert.ok(r.bossFirstTry >= 55 && r.bossFirstTry <= 92, 'first try ' + r.bossFirstTry);
   assert.ok(r.boss.lv9Combo.win > r.boss.lv9NoCombo.win + 20, 'combos help');
   assert.ok(r.boss.lv13NoCombo.win >= r.boss.lv9NoCombo.win + 30, 'farming helps');
+});
+
+test('Dust Queen is grounded at 30% HP: both Wings fall, Sand Spiral stops; the log says so', () => {
+  const st = Sim.playCh1(3);
+  Sim.nextChapter(st); Sim.sceneEnd(st, 'wagon');
+  const b = RPG.startFight(D, st, 'g2_queen', { boss: 'dustqueen' });
+  const q = b.foes.find((f) => f.id === 'queen');
+  q.hp = Math.round(q.max * 0.31);
+  b.round = 6;   // Sand Spiral is due this round
+  assert.strictEqual(RPG.bigCountdown(D, b), 0);
+  const orders = st.party.map((h) => ({ hero: h, act: { type: 'hit', target: q.uid } }));
+  let ev = [];
+  for (let k = 0; k < 6 && !b.grounded; k++) { ev = RPG.playRound(D, st, b, orders); b.round = 6; }
+  assert.ok(b.grounded, 'grounded');
+  assert.ok(b.foes.filter((f) => f.id === 'stormwing' || f.id === 'veilwing').every((f) => f.down), 'both Wings are down');
+  assert.ok(ev.some((e) => e.t === 'ground') && !ev.some((e) => e.t === 'big'), 'no Spiral once grounded');
+  assert.strictEqual(RPG.bigCountdown(D, b), null);
+  assert.match(RPG.logLine(D, b, ev.find((e) => e.t === 'ground')), /grounded/);
+});
+
+test('Wild Swing has a set 70% hit chance, whatever AIM and DODGE are; its card says so', () => {
+  assert.strictEqual(D.techs.wildswing.hit, 70);
+  let hits = 0, n = 4000;
+  const r = RPG.rng(11);
+  for (let k = 0; k < n; k++) if (RPG.rollHit(r, { aim: 99, atk: 10 }, { dodge: 0, def: 0 }, 2, 70).hit) hits++;
+  assert.ok(Math.abs(hits / n - 0.7) < 0.03, 'hit rate ' + hits / n);
+  const st = Sim.playCh1(3); Sim.nextChapter(st); Sim.sceneEnd(st, 'wagon');
+  const card = RPG.techInfo(D, st, 'bex', 'wildswing');
+  assert.ok(card.rows.some((r2) => /70% to hit/.test(r2[1])));
 });
