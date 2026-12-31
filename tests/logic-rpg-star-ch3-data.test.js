@@ -205,9 +205,9 @@ test('ch3 boss: the Salt Wyrm sheet is complete (parts, HP, big move, dive, coun
   const parts = G.foes.map((f) => D.foes[f]);
   assert.ok(parts.every((p) => p.part));
   assert.deepStrictEqual(parts.filter((p) => p.core).map((p) => p.name), ['Salt Wyrm']);
-  assert.strictEqual(parts.reduce((s, p) => s + p.hp, 0), 3000);
+  assert.strictEqual(parts.reduce((s, p) => s + p.hp, 0), 3400);   // Head 2,400 after the integrate-ch3 sim tune
   const head = D.foes.c3_wyrmhead, tail = D.foes.c3_wyrmtail, crust = D.foes.c3_wyrmcrust;
-  assert.deepStrictEqual([head.hp, tail.hp, crust.hp], [2000, 600, 400]);
+  assert.deepStrictEqual([head.hp, tail.hp, crust.hp], [2400, 600, 400]);
   assert.ok(tail.counter && tail.counter.power > 0);
   assert.ok(crust.hard === 0 && crust.breakBy === 'tech');
   for (const p of parts) { assert.strictEqual(p.el.frost, 2); assert.strictEqual(p.el.gust, 1.5); }
