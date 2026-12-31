@@ -54,9 +54,10 @@
     var nParts = b.foes.filter(function (f) { return D.foes[f.id].part; }).length;
     var core = b.boss && foes.filter(function (f) { return D.foes[f.id].core; })[0];
     if (core) {
-      // a boss: the core big in the middle, the other parts and any helpers in two side columns (left first)
+      // a boss: the core big in the middle, the other parts and any helpers in two side columns
       var side = [[], []];
-      foes.forEach(function (f) { if (f !== core) side[side[0].length > side[1].length ? 1 : 0].push(f); });
+      var np = 0, nh = 0;   // parts alternate left / right; helpers (spawned foes) gather on the side the next part would take
+      foes.forEach(function (f) { if (f === core) return; if (D.foes[f.id].part) side[np++ % 2].push(f); else side[np ? np % 2 : nh++ % 2].push(f); });
       var col = function (L, k) { return '<div class="fg-side ' + k + (L.length > 1 ? ' two' : '') + '">' + L.map(function (f) { return foeHtml(f, D.foes[f.id].part); }).join('') + '</div>'; };
       h += '<div class="fg-foes boss' + (nParts > 2 ? ' parts3' : '') + '">' + col(side[0], 'l') + foeHtml(core, true) + col(side[1], 'r') + '</div>';
     } else h += '<div class="fg-foes' + (b.boss ? ' boss' : '') + '">' + foes.map(function (f) { return foeHtml(f, b.boss && D.foes[f.id].part); }).join('') + '</div>';
