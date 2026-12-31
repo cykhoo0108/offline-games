@@ -10,10 +10,11 @@
   var ui = root.RPGUI = root.RPGUI || {}, doc = root.document;
   var A = ui.anim = { fast: false };
   var fx = [], raf = 0, cv = null, g = null, W = 0, H = 0;
-  var N = '#1f1c4d', EL = { frost: '#4fe3ec', snap: '#ffe36e', fire: '#ffb547' };
+  var N = '#1f1c4d';
   function calm() { return ui.calm ? ui.calm() : false; }
   function now() { return root.performance ? root.performance.now() : Date.now(); }
-  A.col = function (el) { return EL[el] || '#ff5fa8'; };
+  // An element's effect colour comes from the scenario's art (art.elColors), else pink.
+  A.col = function (el) { var C = ui.art && ui.art.elColors; return (C && C[el]) || '#ff5fa8'; };
   // ease-out cubic and a rise-then-fade envelope
   function eo(p) { return 1 - Math.pow(1 - p, 3); }
   function env(p) { return p < 0.15 ? eo(p / 0.15) : 1 - (p - 0.15) / 0.85; }

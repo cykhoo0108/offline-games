@@ -16,7 +16,7 @@
       (pill != null ? '<span class="rp-pill">' + ui.esc(pill) + '</span>' : '') + '</div>';
   };
   ui.gold = function () { return ui.S.gold + ' gold'; };
-  ui.bar = function (v, max, cls) { var p = max ? Math.max(0, Math.min(100, Math.round(v * 100 / max))) : 0; return '<span class="rp-bar ' + (cls || '') + '"><i style="width:' + p + '%"></i></span>'; };
+  ui.bar = function (v, max, cls) { var p = max ? Math.max(0, Math.min(100, Math.round(v * 100 / max))) : 0; if (cls === 'hp') cls += ' b-' + RPG.hpBand(v, max); return '<span class="rp-bar ' + (cls || '') + '"><i style="width:' + p + '%"></i></span>'; };
   ui.name = function (id) { var D = ui.D; var x = D.items[id] || D.gear[id] || D.techs[id] || D.foes[id] || D.heroes[id] || D.combos[id]; return x ? x.name : id; };
 
   var toastT = 0;

@@ -8,7 +8,8 @@
 
   ui.fight = function (group, ctx, bg) {
     var S = ui.S;
-    S.fight = { b: RPG.startFight(ui.D, S, group), ctx: ctx, bg: bg || 'sand' };
+    S.fight = { b: RPG.startFight(ui.D, S, group), ctx: ctx, bg: bg || 'sand', log: [] };
+    ui.fx.logReset();
     picks = {}; order = S.party.slice(); active = null; menu = null; need = null;
     ui.save();
     ui.show('fight');
@@ -29,7 +30,7 @@
     return '<button class="fg-foe' + (big ? ' big' + (Fd.core ? ' core' : '') : '') + (f.down ? ' down' : '') + (tg && !f.down ? ' tgt' : '') + (Fd.part && !Fd.core ? ' weak' : '') + '" data-foe="' + f.uid + '" type="button"' + (f.down ? ' disabled' : '') +
       ' aria-label="' + ui.esc(Fd.name + ', ' + f.hp + ' of ' + f.max + ' HP' + (f.st.frozen > 0 ? ', frozen' : '')) + '">' +
       ui.art.foe[f.id]({ frozen: f.st.frozen > 0 }) +
-      '<span class="fg-hp"><span class="fg-nm">' + ui.esc(Fd.name) + (Fd.part ? ' ' + f.hp + '/' + f.max : '') + '</span>' + ui.bar(f.hp, f.max, 'hp') + '</span>' +
+      '<span class="fg-hp"><span class="fg-nm">' + ui.esc(RPG.foeLabel(D, F().b, f.uid)) + (Fd.part ? ' ' + f.hp + '/' + f.max : '') + '</span>' + ui.bar(f.hp, f.max, 'hp') + '</span>' +
       (f.st.frozen > 0 ? '<span class="fg-st ice">Frozen</span>' : f.st.daze > 0 ? '<span class="fg-st">Daze</span>' : '') + '</button>';
   }
   function stage() {
@@ -105,9 +106,11 @@
       '<p class="fg-prompt" id="fg-prompt">' + ui.esc(prompt) + '</p>' + actions() +
       '<div class="rp-row fg-go"><button class="rp-btn" id="fg-repeat" type="button"' + (b.last ? '' : ' disabled') + '>Repeat</button><button class="rp-btn" id="fg-reset" type="button">Clear</button>' +
       '<button class="rp-btn go" id="fg-go" type="button"' + (ready() && !busy ? '' : ' disabled') + '>GO</button></div>' +
-      '<p class="fg-log" id="fg-log" aria-live="polite"></p>';
+      ui.fx.logHtml();
     el.setAttribute('data-busy', busy ? '1' : '0');
     wire(el);
+    ui.fx.logWire();
+    ui.$('fg-stage').onclick = function () { if (busy) ui.anim.skip(); };
   }
   function choose(act) {
     var D = ui.D, b = F().b, T = act.tech && D.techs[act.tech];
@@ -147,7 +150,8 @@
   }
   function go() {
     if (!ready() || busy) return;
-    var D = ui.D, S = ui.S, f = F(), b = f.b, ev = RPG.playRound(D, S, b, orders());
+    var D = ui.D, S = ui.S, f = F(), b = f.b, round = b.round, ev = RPG.playRound(D, S, b, orders());
+    ev.round = round;
     ui.save();
     busy = true;
     doc.querySelector('[data-scr="fight"]').setAttribute('data-busy', '1');

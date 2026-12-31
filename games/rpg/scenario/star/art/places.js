@@ -64,6 +64,8 @@
     s += K.tube('M0 70 H390', P.sky, 12) + K.tube('M0 160 H120 V0', P.lemon, 9) + '<rect y="230" width="390" height="100" fill="' + P.cream + '"/>' + line('M0 230 H390', 2.6);
     return K.wrap('0 0 390 330', s, 'aria-hidden="true" preserveAspectRatio="none"');
   };
+  // Fight effect colours by element (ui/fight-anim.js).
+  A.elColors = { frost: P.aqua, snap: P.lemon, fire: P.orange };
   // Dungeon tile colours (the ui draws the tiles).
   A.tiles = { floor: P.stone, floor2: '#e6dcc4', wall: P.peri, wallTop: P.violet, gate: P.orange, crack: P.stone2, exit: P.lime, door: P.lemon };
 })(typeof window !== 'undefined' ? window : globalThis);

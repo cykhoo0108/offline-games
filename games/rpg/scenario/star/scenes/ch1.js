@@ -61,8 +61,8 @@
           { who: 'kip', pose: 'smile', text: 'Or we walk round. Your call!' }
         ],
         choice: [
-          { label: 'Dig it out (-10% HP)', cost: { hp: 10 }, gives: { items: ['tamcrate'], gold: 25 }, say: 'You dig out a crate and 25 gold!' },
-          { label: 'Walk round', say: 'You walk round the soft sand. The crate can wait.' }
+          { label: 'Dig it out (-10% HP)', note: 'See what is under the sand', cost: { hp: 10 }, gives: { items: ['tamcrate'], flags: ['tamcrate'], gold: 25 }, say: 'You dig out a crate and 25 gold!' },
+          { label: 'Walk round', note: 'No cost. You can come back.', say: 'You walk round the soft sand. The crate can wait.' }
         ] },
       shade: { bg: 'shade', title: 'Windmill shade',
         actors: { kip: { at: 0.3, enter: 'slide-l' }, oda: { at: 0.72, enter: 'bounce', from: 2 } },

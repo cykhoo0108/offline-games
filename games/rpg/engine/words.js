@@ -59,7 +59,8 @@
   RPG.actLook = function (D, e) {
     var T = e.tech && D.techs[e.tech];
     if (e.t === 'combo') return 'combo';
-    if (e.t === 'fhit') return e.look || (e.boss ? 'beam' : 'slash');
+    if (e.t === 'big') return 'beam';
+    if (e.t === 'fhit') return e.boss ? '' : e.look || 'slash';
     if (e.t === 'heal') return 'heal';
     if (e.t === 'buff') return 'shield';
     if (e.t === 'tech') return (T && T.look) || 'burst';
