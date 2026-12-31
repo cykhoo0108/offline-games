@@ -9,6 +9,22 @@ in the menu footer):
 
 
 
+## v1.302.0
+
+- Pip Picnic column queue (it_cc84f9e6). Game-only.
+  - The grid tray is now a deterministic queue of 3-5 columns (`slots + 1`, clamped). Only the front card of each
+    column is face-up and tappable; the cards behind are face-down with a "N left" count. No random draw, so saved
+    taps, Hint and the solver replay exactly.
+  - Mystery tiles and rocks are retired. Ice freezes a front until 2 tiles have been taken anywhere; a lock on a
+    front opens once its key card leaves its column; a linked pair is one double card (one tap, two slots); an
+    extra-slot blanket is one card. Obstacles are dealt where the player can see them.
+  - All 24 levels rebuilt and retuned for a descending casual-bot curve (100% on 1-3, 39% on 24, 300 seeded games a
+    level). Every level is proved winnable by the solver and replayed by its stored line and Hint.
+  - Active slots show a progress bar for big tiles. The shorter queue gives the board more room: at 375x667 the
+    whole tray fits on screen and food blocks are larger than the old grid tray (L1 6 px vs 4, L24 5 px vs 3).
+  - Save `tray: 3`: clears and stars survive, the level in play restarts. `tools/pippicnic-perf.js` follows the
+    new front-card selectors. No Undo (owner ruling).
+
 ## v1.301.0
 
 - Pip Picnic ant animation (it_e813531a). Game-only.

@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.302.0', date: '2026-12-31', items: [
+      { g: ['pippicnic'], h: 'A queue, not a map', t: 'Pip Picnic: the tray is now 3 to 5 columns. Only the front tile shows its colour; the rest wait face-down. Ice, locks and linked pairs work with the queue, and all 24 levels are retuned.' },
+      { g: ['pippicnic'], h: 'Progress you can see', t: 'Big tiles show a progress bar in their slot, and the board uses the space the shorter tray frees on a phone.' }
+    ] },
     { version: 'v1.301.0', date: '2026-12-31', items: [
       { g: ['pippicnic'], h: 'Ants you can follow home', t: 'Pip Picnic: ants walk at a watchable pace and carry each block home in their jaws, with a quiet chomp. The new 1x / 2x button sets their speed. The puzzle still settles the moment you tap.' }
     ] },
@@ -40,11 +44,6 @@
     { version: 'v1.292.0', date: '2026-12-30', items: [
       { g: ['spotdiff'], np: 1, h: 'Puzzles at the top', t: 'Spot the Difference: tap the puzzle name at the top to pick a look and a puzzle. Before a picture starts, Pick a puzzle opens the same list.' }
     ] },
-    { version: 'v1.290.0', date: '2026-12-30', items: [
-      { g: ['pippicnic'], h: 'Smaller trays, bigger tiles', t: 'Pip Picnic: most trays are now 5 by 5, with big tiles. Only levels full of rocks get a taller tray.' },
-      { g: ['pippicnic'], h: 'Fewer numbers', t: 'Pip Picnic: tray tiles show just their colour. The tile in a slot still counts its ants down.' },
-      { g: ['pippicnic'], np: 1, h: 'Your stars are kept', t: 'Pip Picnic: cleared levels and stars stay. The level you were on starts again on its new tray.' }
-    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {
