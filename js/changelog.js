@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.304.0', date: '2026-12-31', items: [
+      { g: ['pipstarcrew'], h: 'Walk the town, read the fight', t: 'Pip Star Crew: walk Ember Dome and talk to people who teach and give jobs. Two new side jobs and route events. Fights get a battle log, smooth HP bars and hit effects.' }
+    ] },
     { version: 'v1.303.0', date: '2026-12-31', items: [
       { g: ['piprails', 'piphatchery', 'pipatlas', 'gomoku', 'fence', 'codewords'], h: 'Pinch to zoom', t: 'Pip Rails, Pip Hatchery, Pip Atlas, Gomoku, Hem In and Codewords: pinch the board to zoom in, so small cells are easier to tap.' },
       { g: ['bugpath', 'dice', 'kingdoms', 'pipatlas', 'pipburrow', 'pipdefenders', 'piphatchery', 'pipparade', 'piprails', 'piprows', 'pipswirl', 'porch', 'seabattle', 'tile'], np: 1, h: 'Back goes one step up', t: 'Back at the top now goes one step up, like from a game to its map, setup or cover. Your game is kept.' }
@@ -38,11 +41,6 @@
     { version: 'v1.295.0', date: '2026-12-30', items: [
       { g: ['bugpath'], h: 'Free towers for new players', t: 'Bug Path: on a Desk or Garden stage, your first 2 towers are free loaners while your tree is new. A loaner sells back for its upgrades only.' },
       { g: ['bugpath'], h: 'Pause while building', t: 'Bug Path: the wave waits while a build ring or tower card is open, so you can read and pick. Turn it off in the pause menu.' }
-    ] },
-    { version: 'v1.294.0', date: '2026-12-30', items: [
-      { g: ['kingdoms'], h: 'Map Rivals: play alone', t: 'Map Rivals: pick vs Computer, Easy or Normal, in the new game box. The computer plays its turn on your screen, one step at a time. No phone to pass.' },
-      { g: ['stacktac', 'fivemoves'], h: 'Cup Cover and Five Moves solo', t: 'Cup Cover and Five Moves: More > vs Computer: Easy or Normal. You go at the bottom. The computer moves after a short pause. Undo takes back your move and its reply.' },
-      { g: ['pipdefenders'], h: 'Pip Defenders: Quick Duel', t: 'Pip Defenders: Quick Duel is one villain stage, about 6 rounds, about 5 minutes. Each mode now shows how long it takes.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
