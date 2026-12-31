@@ -336,7 +336,7 @@
     var w = M.wperks(own, s.weapon);
     if (w) s.wt = w; else delete s.wt;
     // v1.299.0 Calm Shot (Short Bow tree): + hpThr max health for each threat point (every threat: 23) on a threat run.
-    var ht = w && w.hpThr ? w.hpThr * M.threatPts(t) : 0;   // t is {} below level 3
+    var ht = w && w.hpThr ? Math.floor(w.hpThr * M.threatPts(t)) : 0;   // t is {} below level 3; v1.302.0 hpThr may be a part (0.5), round down to whole health
     if (ht) { s.maxHp += ht; s.hp += ht; }
     if (w && s.arts) s.arts = s.arts.filter(function (a) { return !((a === 'crank' && w.nocrank) || (a === 'plate' && w.noplate) || (a === 'blood' && w.noBlood)); });
     s.thr = M.threats(t);

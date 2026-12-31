@@ -9,6 +9,15 @@ in the menu footer):
 
 
 
+## v1.302.0
+
+- Pip Climb balance 5 (it_9e497d05; report: offline-apps-design/reviews/pipclimb-tune5-2026-12-31/REPORT.md). Game-only.
+  - Threat-run max health (`fx.hpThr`, as Calm Shot / Quiver of Four / Last Bolt) on three more capstones: Double Spike
+    (`spiked-b3`) 1.5 a point (+34 at every threat), Held Wall (`bash-b3`) 1 (+23), Twin Vials (`acid-b3`) 0.34 (+7).
+    `M.apply` now rounds `hpThr` x points down. No threats: no change. Bot, full L3 + all threats (500 codes):
+    Spiked Shield 0.6 -> 13.2, Shove Shield 1 -> 14.4, Acid Bow 5.4 -> 15.8. Text: tree boxes, icon text, What's new;
+    test in `logic-dicetree2`.
+
 ## v1.301.0
 
 - New game, a try-out: Pip Star Crew, chapter 1 (it_008180bf; design offline-apps-design/new-ideas/star-rpg/; report

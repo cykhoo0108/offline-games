@@ -79,7 +79,7 @@
         ['Dissolve', { corMax: 1 }, 'Corrode goes up to 8 (Etch Drip++: 10).'], ['Strong Acid II', { corMax: 1 }, 'Corrode goes up to 7 (Etch Drip++: 9).', '1']],
       ['Venom', ['Sharp Tip', { at: 5, atAdd: 1 }, 'An Acid Bow shot of 5 or 6 deals 1 more.'],
         ['Weakening Acid', { weakC: 1, weakCAt: 5 }, 'A shot on a foe with Corrode 5+ leaves it Dazed 1.'], ['Fumes', { blk1: 1 }, 'The 1st shot each turn also blocks 1.'],
-        ['Twin Vials', { per: 1, perOff: 1, less: 3 }, 'Every other turn (turns 1, 3, 5...) the Acid Bow takes 2 dice; the 2nd deals 3 less.']]
+        ['Twin Vials', { per: 1, perOff: 1, less: 3, hpThr: 0.34 }, 'Every other turn (turns 1, 3, 5...) the Acid Bow takes 2 dice; the 2nd deals 3 less. With threats on, +1 max health for each 3 threat points.']]   // v1.302.0 hpThr 0.34 (M.apply rounds down: every threat 23 -> +7): full L3 + all threats 5.4 (500) -> 12 (200, 0.3)
     ],
     oak: [
       ['Growth', ['Deep Roots I', { manaMax: 2 }, 'Mana goes up to 2 more.'],
@@ -127,7 +127,7 @@
         ['Iron Briar', { noFadeT: 1 }, 'Thorns do not drop.'], ['Long Spikes II', { thornsMax: 1 }, 'Thorns go up to 1 more again (2 in all).', '1']],
       ['Guard', ['Wide Shield', { hi: 1 }, 'The Spiked Shield takes 1\u20134 (++: 1\u20135).'],
         ['Firm Stand', { blk: 1 }, 'The Spiked Shield blocks 1 more.'], ['Barbed Rim', { hit: 1, thorns: 1 }, 'The Spiked Shield also hits for 1 and gives Thorns +1 more.'],
-        ['Double Spike', { per: 1 }, 'The Spiked Shield takes 2 dice a turn.']]
+        ['Double Spike', { per: 1, hpThr: 1.5 }, 'The Spiked Shield takes 2 dice a turn. With threats on, +3 max health for each 2 threat points.']]   // v1.302.0 hpThr 1.5 (every threat 23 -> +34): full L3 + all threats 0.6 (500) -> 15 (200)
     ],
     mace: [
       ['Wrath', ['Long Grudge I', { grudgeMax: 2 }, 'Grudge goes up to 2 more.'],
@@ -143,7 +143,7 @@
         ['Shield Rush', { shove6: 1 }, 'A shove of 6 or more deals 1 more again.']],
       ['Pile Up', ['Wide Shove', { hi: 1 }, 'The Shove Shield takes 1\u20134 (+: 1\u20135).'],
         ['Stack Up', { blk: 1 }, 'The Shove Shield blocks 1 more.'], ['Grudge Shove', { ghalf: 1 }, 'It also hits for a quarter of your Grudge (you keep it).'],
-        ['Held Wall', { keep: 1 }, 'A turn you use it: block left after the foe\u2019s move stays (6 at most).']]
+        ['Held Wall', { keep: 1, hpThr: 1 }, 'A turn you use it: block left after the foe\u2019s move stays (6 at most). With threats on, +1 max health for each threat point.']]   // v1.302.0 hpThr 1 (as Calm Shot): full L3 + all threats 1 (500) -> 16 (200)
     ],
     // v1.58.0 Druid beasts. Keys: bAtk / bBlk (the boost deals / blocks more), restDie (the Grove takes that many dice while it
     // rests: the pips wait), rest1, owlRR, owlDice (the Owl's turn: more dice), firstX2 (the first Grove die each fight
