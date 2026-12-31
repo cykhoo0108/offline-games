@@ -19,6 +19,11 @@
   ui.bar = function (v, max, cls) { var p = max ? Math.max(0, Math.min(100, Math.round(v * 100 / max))) : 0; if (cls === 'hp') cls += ' b-' + RPG.hpBand(v, max); return '<span class="rp-bar ' + (cls || '') + '"><i style="width:' + p + '%"></i></span>'; };
   ui.name = function (id) { var D = ui.D; var x = D.items[id] || D.gear[id] || D.techs[id] || D.foes[id] || D.heroes[id] || D.combos[id]; return x ? x.name : id; };
 
+  // A gear item's small icon (the scenario's art.gearIcon), or '' for items and scenarios with none.
+  ui.icon = function (id) {
+    var g = ui.D.gear[id], A = ui.art;
+    return g && A && A.gearIcon ? '<span class="gi-w">' + A.gearIcon(id, g.slot) + '</span>' : '';
+  };
   var toastT = 0;
   ui.toast = function (msg) {
     var t = ui.$('rp-toast');

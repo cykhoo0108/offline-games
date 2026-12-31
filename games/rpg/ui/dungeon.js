@@ -122,8 +122,21 @@
     });
   }
   function leave() { if (ui.talking()) ui.talkEnd(); RPG.dgLeave(ui.D, ui.S); trail = []; faces = []; ui.save(); ui.show('route'); }
+  // A foe is met: a quick classic encounter flash (three flashes, about 0.5 s), then the fight. Reduced motion: the
+  // fight starts at once under one soft fade.
+  var meeting = false;
+  function meet(go) {
+    var f = doc.createElement('div');
+    f.className = 'dg-meet' + (ui.calm() ? ' soft' : '');
+    f.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(f);
+    if (ui.calm()) { go(); setTimeout(function () { f.remove(); }, 400); return; }
+    meeting = true;
+    setTimeout(function () { meeting = false; go(); setTimeout(function () { f.remove(); }, 150); }, 500);
+  }
   // One step; returns true when walking may go on.
   function step(dir) {
+    if (meeting) return false;
     if (ui.talking()) { ui.talkEnd(); }
     var D = ui.D, S = ui.S, from = [S.dg.x, S.dg.y], r = RPG.dgStep(D, S, dir);
     if (!r.moved) { render(); return false; }
@@ -131,7 +144,7 @@
     faces.push(dir); if (faces.length > 3) faces.shift();
     if (r.exit) { leave(); return false; }
     if (r.door) { trail = []; faces = []; S.safe = { dg: RPG.copy(S.dg) }; ui.save(); ui.toast(RPG.dgRoom(D, S).name + ' · saved'); render(); return false; }
-    if (r.fight) { ui.save(); ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, RPG.dgDef(ui.D, ui.S).bg); return false; }
+    if (r.fight) { ui.save(); meet(function () { ui.fight(r.fight.group, { kind: 'dg', fid: r.fight.id }, RPG.dgDef(ui.D, ui.S).bg); }); return false; }
     ui.save(); render();
     return true;
   }

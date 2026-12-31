@@ -55,6 +55,18 @@
     });
     return notes;
   };
+  // For the win screen: a level-up's stat gains { hp: +5, atk: +2, ... } (zeros left out).
+  RPG.levelGains = function (D, id, from, to) {
+    var a = RPG.baseStats(D, id, from), c = RPG.baseStats(D, id, to), out = {};
+    STATS.forEach(function (k) { if (c[k] !== a[k]) out[k] = c[k] - a[k]; });
+    return out;
+  };
+  // Where a hero's EXP bar stood before gaining n EXP: { lv, exp } (walks back over level-ups).
+  RPG.expBefore = function (D, st, id, n) {
+    var h = st.heroes[id], lv = h.lv, exp = h.exp - n;
+    while (exp < 0 && lv > 1) { lv--; exp += RPG.need(D, lv); }
+    return { lv: lv, exp: Math.max(0, exp) };
+  };
   // Full HP, EN and skill uses (town, camp, refill pad). Status is cleared too.
   RPG.rest = function (D, st) {
     st.party.forEach(function (id) {

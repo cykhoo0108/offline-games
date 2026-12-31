@@ -11,3 +11,8 @@
 .dg-party span { flex: 1; min-width: 0; }
 .dg-party b, .dg-party small { display: block; font-size: 12px; }
 .dg-info .rp-row { margin: 0; }
+/* the encounter flash when a foe is met: three quick flashes, then the fight; reduced motion: one soft fade */
+@keyframes dgMeet { 0%, 34%, 68% { opacity: 0; } 17%, 51%, 85% { opacity: .9; } 100% { opacity: 1; } }
+@keyframes dgSoft { from { opacity: .6; } to { opacity: 0; } }
+.dg-meet { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: #fff; animation: dgMeet .5s steps(1, end) both; }
+.dg-meet.soft { background: var(--paper, #fff); animation: dgSoft .4s ease-out both; }

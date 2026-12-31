@@ -25,12 +25,12 @@
     if (tab === 'buy') {
       h += Sh.stock.map(function (id) {
         var x = D.items[id] || D.gear[id], p = RPG.price(D, id);
-        var name = D.gear[id] ? '<button class="sh-peekbtn" data-peek="' + id + '" type="button" aria-expanded="' + (peek === id) + '"><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + ' · tap to compare</small></button>' : '<div><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div>';
+        var name = D.gear[id] ? ui.icon(id) + '<button class="sh-peekbtn" data-peek="' + id + '" type="button" aria-expanded="' + (peek === id) + '"><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + ' · tap to compare</small></button>' : '<div><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div>';
         return '<div class="rp-card rp-line">' + name +
           '<button class="rp-btn sm" data-buy="' + id + '" type="button"' + (S.gold < p ? ' disabled' : '') + '>' + p + ' g</button></div>' + (peek === id ? preview(id) : '');
       }).join('');
     } else {
-      var rows = S.bag.map(function (id, i) { return '<div class="rp-card rp-line"><div><b>' + ui.esc(D.gear[id].name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div><button class="rp-btn sm" data-sellbag="' + i + '" type="button">+' + RPG.sellPrice(D, id) + ' g</button></div>'; });
+      var rows = S.bag.map(function (id, i) { return '<div class="rp-card rp-line">' + ui.icon(id) + '<div><b>' + ui.esc(D.gear[id].name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div><button class="rp-btn sm" data-sellbag="' + i + '" type="button">+' + RPG.sellPrice(D, id) + ' g</button></div>'; });
       RPG.keys(S.items).forEach(function (id) { if (S.items[id] > 0 && !D.items[id].key) rows.push('<div class="rp-card rp-line"><div><b>' + ui.esc(D.items[id].name) + ' x' + S.items[id] + '</b><small>' + ui.esc(D.items[id].text || '') + '</small></div><button class="rp-btn sm" data-sellitem="' + id + '" type="button">+' + RPG.sellPrice(D, id) + ' g</button></div>'); });
       h += rows.join('') || '<p class="rp-note">Nothing to sell.</p>';
     }

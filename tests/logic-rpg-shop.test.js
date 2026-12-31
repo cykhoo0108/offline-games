@@ -26,7 +26,7 @@ test('gearPreview: stat changes against the worn gear for each hero; Can\'t use 
   st.heroes.oda.gear.armor = 'c3_saltmail';
   assert.ok(RPG.gearPreview(D, st, 'c3_saltmail').find((r) => r.hero === 'oda').same);
   assert.deepStrictEqual(RPG.gearPreview(D, st, 'c3_seagel'), [], 'items have no preview');
-  assert.deepStrictEqual(RPG.gearNotes(D, 'c3_harpoon'), ['Common weapon', 'Only Kip']);
+  assert.deepStrictEqual(RPG.gearNotes(D, 'c3_harpoon'), ['Weapon', 'Only Kip']);
   assert.ok(RPG.gearNotes(D, 'frostlens').some((n) => /Gives the/.test(n)) || !D.gear.frostlens.tech);
 });
 

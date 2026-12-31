@@ -65,7 +65,7 @@
   RPG.gearNotes = function (D, id) {
     var g = D.gear[id], out = [], nm = function (t, x) { return (D[t][x] && D[t][x].name) || x; };
     if (!g) return out;
-    out.push({ c: 'Common', r: 'Rare', e: 'Epic', l: 'Legend' }[g.grade] + ' ' + g.slot);
+    out.push(g.slot.charAt(0).toUpperCase() + g.slot.slice(1));
     if (g.who) out.push('Only ' + g.who.map(function (h) { return nm('heroes', h); }).join(', '));
     if (g.tech) out.push('Gives the ' + D.techs[g.tech].kind + ' ' + nm('techs', g.tech) + ' while worn');
     if (g.combo) out.push('Combos +' + g.combo + '%');

@@ -10,7 +10,9 @@
 .gr-slots { margin: 10px 10px 0; }
 .gr-sl { text-transform: uppercase; font-weight: 900; }
 .gr-g { flex: none; font: 900 12px system-ui, sans-serif; border: 2px solid var(--n); border-radius: 6px; padding: 0 6px; text-transform: uppercase; background: var(--paper); }
-.gr-g.g-r { background: var(--sky); } .gr-g.g-e { background: var(--violet); color: #fff; } .gr-g.g-l { background: var(--orange); }
+.gi-w { flex: none; display: inline-flex; width: 32px; height: 32px; margin-right: 6px; }
+.gi-w .gi { width: 100%; height: 100%; display: block; }
+.gr-it .gi-w { width: 26px; height: 26px; margin: 0 0 2px; }
 .gr-bag { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 10px; }
 .gr-it { padding: 6px 4px; font: inherit; color: var(--n); cursor: pointer; text-align: center; box-shadow: 2px 2px 0 var(--n); }
 .gr-it b { display: block; font-size: 12px; } .gr-it small { font-size: 12px; opacity: .8; }
@@ -38,3 +40,11 @@
 .gr-tabs .rp-btn.sel { background: var(--lemon); min-height: 40.5px; margin-bottom: -2.5px; }
 .gr-pane { padding-top: 2px; min-height: 120px; }
 .gr-tip { margin: 8px 12px 6px; font-size: 12.5px; }
+/* the win screen plays in: drops one by one, a LEVEL UP pop (ui/loot.js adds .in); reduced motion shows all at once */
+.lt-it { opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+.lt-it.in { opacity: 1; transform: none; }
+.lt-up { display: none; margin-top: 4px; }
+.lt-up.in { display: block; animation: ltPop .3s ease-out; }
+.lt-up small { margin-top: 2px; }
+@keyframes ltPop { from { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
+.lt-xp .rp-bar i { transition: none; }
