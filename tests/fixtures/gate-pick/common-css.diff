@@ -1,0 +1,7 @@
+diff --git a/css/common.css b/css/common.css
+index 1111111..2222222 100644
+--- a/css/common.css
++++ b/css/common.css
+@@ -12 +12 @@
+-  --gap: 8px;
++  --gap: 10px;

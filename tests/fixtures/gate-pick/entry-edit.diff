@@ -1,0 +1,7 @@
+diff --git a/js/menu/games.js b/js/menu/games.js
+index 1111111..2222222 100644
+--- a/js/menu/games.js
++++ b/js/menu/games.js
+@@ -40 +40 @@
+-    { id: 'sudoku', name: 'Sudoku', sub: 'Fill the grid.', group: 'grids',
++    { id: 'sudoku', name: 'Sudoku!', sub: 'Fill the grid.', group: 'grids',

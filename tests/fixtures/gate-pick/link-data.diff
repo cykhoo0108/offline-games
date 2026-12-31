@@ -1,0 +1,8 @@
+diff --git a/js/link-data.js b/js/link-data.js
+index 1111111..2222222 100644
+--- a/js/link-data.js
++++ b/js/link-data.js
+@@ -33 +33,2 @@
+-      ['bugpath', 'adventure', 'Bug Path', '\u2731']
++      ['bugpath', 'adventure', 'Bug Path', '\u2731'],
++      ['hexa', 'quick', 'Hexa', '\u2b21']
