@@ -12,7 +12,35 @@ export E2E_CHROME=<chromium or chrome-headless-shell>   # optional: suites that 
 
 Every e2e server binds 127.0.0.1 on a free port (`tests/e2e-port.js`: `E2E_PORT` if free, never 8765 or 8000).
 
-## Before a release: the gate
+## Before a release: pick the lane from the diff
+
+```sh
+node tools/gate-pick.js                  # diff from main (merge base) to the working tree: prints the lane and commands
+node tools/gate-pick.js --run            # ... and runs them, one suite at a time; exit 0 only if all pass
+node tools/gate-pick.js --base M^1 --head M   # what a past merge M would have picked (plan only)
+```
+
+Owner rule (2026-12-31): adding a new entry does not need the full test. Linked games or Passport still do.
+
+| Lane | When | Runs |
+|---|---|---|
+| GAME | only `games/<id>/` files, plus the `sw.js` version line and precache paths, `sw-files.json`, `tests/`, `tools/`, docs | load check of `sw-files.json`, those games' e2e groups, `release-check` |
+| ENTRIES | also a shared list file whose diff only ADDS lines: `js/menu/games.js`, `aliases.js`, `icons.js`, `js/stats.js`, `js/changelog.js`, `js/changelog-old.js`; or the generated `js/menu/posters.js`, `img/posters/` | load check of each list file, `e2e` (Home), `e2e-menu` (menu, search, posters), `e2e-games` (Stats), `e2e-whatsnew`, the touched games' groups, `release-check` |
+| FULL | anything else: `css/`, other `js/`, `sw.js` code, Home or menu code, pages; any `js/link*.js`, `js/passport*.js`, `passport/`; a game line that names `OGLink*`, Passport or a `js/link-*.js` tag; a removed or changed line in a list file | `node tools/gate.js` |
+
+- "Only adds": each removed line must come back as an added line that is the same, has a comma after it, or has
+  more after a comma (an entry put at the end of a line). A changelog entry that moves from `changelog.js` to
+  `changelog-old.js` counts as moved, not removed. `sw.js` may drop a precache path only for a file that is gone.
+- The load check (`node tools/gate-pick.js --check <files>`) loads each file in node: the menu parts through
+  `js/menu.js` (each game id once, with a name, group and icon), JSON files with `JSON.parse`.
+- Touched games: changed `games/<id>/` folders and new `id: '...'` lines in `js/menu/games.js`. Their groups are the
+  `tests/e2e*.js` files that name `games/<id>/` (as `tools/gate.js` finds them). Changed `tests/` or `tools/` files add
+  the groups whose code names them.
+- A new game that joins linked games adds a line to `js/link-data.js` (`tests/logic-link.test.js` checks the lists
+  match), so it is FULL. GAME and ENTRIES skip `e2e-smallscreen` and `e2e-ipad`: run them after a layout change.
+- Unit tests: `tests/logic-gate-pick.test.js` with diffs in `tests/fixtures/gate-pick/`.
+
+## The quick check
 
 ```sh
 node tools/release-check.js            # logic suite, then the smoke e2e; exit 0 only if both pass

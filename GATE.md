@@ -80,3 +80,5 @@ and where to diff from, and merges its own results into it.
 - `--results <file>` reads and writes another results file.
 
 `node tools/release-check.js` (logic + smoke) still works on its own as the quick check.
+
+`node tools/gate-pick.js` picks GAME, ENTRIES or FULL from the diff against main (tests/TESTING.md).
