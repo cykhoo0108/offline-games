@@ -1,9 +1,9 @@
-// Pip Picnic tray and active slots (v3): DOM only. The slot row shows each active tile with its ants left and whether
-// it eats or waits, plus any extra slots still locked in the tray (greyed, with a lock). The tray is one grid: every
-// cell is a button (a tile, an extra slot) or a plain cell (rock, empty, no cell). Open tiles are full colour; closed
-// ones are dimmed and still show colour, except mystery tiles ('?'). Tray tiles carry no number (v3.1): only the tile
-// in a slot counts its ants down. Ice, locks, keys and chains are marks.
-// Reads no rules: play.js hands in each cell's status from Picnic.status().
+// Pip Picnic tray and active slots (v4): DOM only. The slot row shows each active tile with its ants left, a progress
+// bar (how much of a big tile has been eaten) and whether it eats or waits, plus any extra slots still locked in the
+// tray (greyed, with a lock). The tray is a queue of 3-5 columns: only each column's front card is a button and shows
+// its colour; the cards behind are face-down with a "N left" count, and hold no colour in the DOM. A linked pair is
+// one double-width card. Tray tiles carry no number (v3.1): only the tile in a slot counts its ants down.
+// Reads no rules: play.js hands in each column's front status from Picnic.status().
 (function (root) {
   'use strict';
   var Art = root.PicnicArt, T = {};
@@ -22,12 +22,14 @@
   };
   T.ICON = ICON;
 
-  function tileHTML(c, n, word) {
-    return '<span class="face">' + Art.antSVG + '<b>' + n + '</b></span><span class="st">' + word + '</span>';
+  function tileHTML(c, n, word, total) {
+    var pct = total > 0 ? Math.max(0, Math.min(100, Math.round(100 * (total - n) / total))) : 0;
+    return '<span class="face">' + Art.antSVG + '<b>' + n + '</b></span><span class="st">' + word + '</span>' +
+      '<span class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></span>';
   }
   function paint(el, col) { el.style.setProperty('--c', col); }
 
-  // slots: [{ c, n, id, state: 'eat' | 'wait' }], cap: slot count, extra: extra slots still in the tray.
+  // slots: [{ c, n, total, id, state: 'eat' | 'wait' }], cap: slot count, extra: extra slots still in the tray.
   // opts: { shake, fly: id, from: DOMRect, opened: true (an extra slot just unlocked) }.
   T.slots = function (box, slots, cap, pal, opts, extra) {
     opts = opts || {}; extra = extra || 0;
@@ -38,54 +40,79 @@
       if (!t) {
         d.className = 'slot' + (opts.opened && k === cap - 1 ? ' opened' : ''); d.textContent = 'free'; d.setAttribute('aria-label', 'Free slot'); box.appendChild(d); continue;
       }
-      var p = pal[t.c], wait = t.state === 'wait';
+      var p = pal[t.c], wait = t.state === 'wait', total = t.total == null ? t.n : t.total, eaten = Math.max(0, total - t.n);
       d.className = 'tile in-slot ' + (wait ? 'wait' : 'eat') + (wait && opts.shake ? ' shake' : '');
-      d.dataset.id = t.id; d.dataset.c = t.c; paint(d, p[0]);
-      d.innerHTML = tileHTML(t.c, t.n, wait ? '<i class="zz" aria-hidden="true"></i>waits' : 'eats');
+      d.dataset.id = t.id; d.dataset.c = t.c; d.dataset.total = total; d.dataset.left = t.n; paint(d, p[0]);
+      d.innerHTML = tileHTML(t.c, t.n, wait ? '<i class="zz" aria-hidden="true"></i>waits' : 'eats', total);
       d.setAttribute('role', 'img');
-      d.setAttribute('aria-label', p[1] + ' tile, ' + t.n + ' ants, ' + (wait ? 'waiting: its blocks are walled in' : 'eating'));
+      d.setAttribute('aria-label', p[1] + ' tile, ' + t.n + ' of ' + total + ' ants left, ' + eaten + ' blocks eaten, ' +
+        (wait ? 'waiting: its blocks are walled in' : 'eating'));
       box.appendChild(d);
     }
     if (opts.fly != null && opts.from) T.fly(box.querySelector('[data-id="' + opts.fly + '"]'), opts.from);
   };
 
-  // The grid. g: cell values (Picnic state .g), grid: the parsed tray (tiles), st: status per cell, pal.
-  // opts: { hint: cell, onPick(i), pitch: px }.
+  function cardLabel(t, pal) {
+    if (t.x) return 'Spare slot blanket';
+    if (t.tiles.length > 1) return pal[t.tiles[0].c][1] + ' ' + t.tiles[0].n + ' + ' + pal[t.tiles[1].c][1] + ' ' + t.tiles[1].n + ', linked: one tap, two slots';
+    var u = t.tiles[0];
+    return pal[u.c][1] + ' tile' + (t.key ? ', key ' + SHAPE[t.key] : '') + (t.lock ? ', locked ' + SHAPE[t.lock] : '');
+  }
+  function cardFace(t, pal) {
+    if (t.x) return ICON.blanket;
+    var h = '';
+    if (t.tiles.length > 1) h += '<i class="chain" aria-hidden="true"></i>';
+    if (t.key) h += ICON.key(t.key);
+    if (t.lock) h += ICON.lock(t.lock);
+    return h;
+  }
+
+  // The queue. g: head depth per column (Picnic state .g), grid: the parsed tray, st: status per column, pal.
+  // opts: { hint: column, onPick(column) }. Only the front of each column is a button; backs carry no colour.
   T.tray = function (box, grid, g, st, pal, opts) {
     opts = opts || {};
     box.innerHTML = ''; box.style.setProperty('--w', grid.w);
-    if (opts.pitch) box.style.setProperty('--pitch', opts.pitch + 'px');
-    for (var i = 0; i < g.length; i++) {
-      var s = st[i], v = g[i], el;
-      if (s === 'none' || s === 'rock' || s === 'empty') {
-        el = document.createElement('div'); el.className = 'gc ' + s;
-        if (s === 'rock') { el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Rock'); }
-        box.appendChild(el); continue;
+    for (var c = 0; c < grid.w; c++) {
+      var col = document.createElement('div'); col.className = 'qcol'; col.dataset.qcol = c;
+      var t = g[c] < grid.cols[c].length ? grid.cols[c][g[c]] : null, s = st[c];
+      if (!t) {
+        var empty = document.createElement('div'); empty.className = 'gc empty qempty';
+        empty.setAttribute('role', 'img'); empty.setAttribute('aria-label', 'Column ' + (c + 1) + ' is empty');
+        col.appendChild(empty); box.appendChild(col); continue;
       }
-      var t = grid.tiles[v], open = s === 'open', shown = !t.mys || s !== 'closed';
-      el = document.createElement('button'); el.type = 'button'; el.dataset.cell = i;
-      el.className = 'gc gt ' + s + (opts.hint === i ? ' hinted' : '') + (t.x ? ' extra' : '') + (!shown ? ' mys' : '') +
-        (t.ice && s === 'frozen' && opts.cracks && opts.cracks[i] ? ' cracked' : '') + (t.ice ? ' ice' : '') + (t.link ? ' link' : '');
-      var label;
-      if (t.x) { el.innerHTML = ICON.blanket; label = 'Spare slot blanket'; }
-      else if (!shown) { el.innerHTML = '<b>?</b>'; label = 'Mystery tile'; }
-      else {
-        paint(el, pal[t.c][0]); el.dataset.c = t.c;
-        el.innerHTML = (t.key ? ICON.key(t.key) : '') + (t.lock ? ICON.lock(t.lock) : '');
-        if (t.link) el.innerHTML += '<i class="chain" aria-hidden="true"></i>';
-        label = pal[t.c][1] + ' tile' + (t.key ? ', key ' + SHAPE[t.key] : '') + (t.lock ? ', locked ' + SHAPE[t.lock] : '') + (t.link ? ', linked to the right' : '');
+      var open = s === 'open', el = document.createElement('button'); el.type = 'button'; el.dataset.col = c;
+      el.className = 'gc gt ' + s + (opts.hint === c ? ' hinted' : '') + (t.x ? ' extra' : '') +
+        (t.ice ? ' ice' : '') + (t.tiles.length > 1 ? ' pair' : '');
+      if (t.x) el.innerHTML = ICON.blanket;
+      else if (t.tiles.length > 1) {
+        paint(el, pal[t.tiles[0].c][0]); el.style.setProperty('--c2', pal[t.tiles[1].c][0]);
+        el.dataset.c = t.tiles[0].c;
+        el.innerHTML = cardFace(t, pal);
+      } else {
+        paint(el, pal[t.tiles[0].c][0]); el.dataset.c = t.tiles[0].c;
+        el.innerHTML = cardFace(t, pal);
       }
-      label += s === 'open' ? '' : s === 'closed' ? ', closed' : s === 'frozen' ? ', frozen' : ', locked';
-      el.setAttribute('aria-label', label + ' (row ' + (Math.floor(i / grid.w) + 1) + ')');
+      var label = cardLabel(t, pal) + (s === 'frozen' ? ', frozen' : s === 'locked' ? ', locked' : '') + ', column ' + (c + 1);
+      el.setAttribute('aria-label', label);
       if (!open) el.setAttribute('aria-disabled', 'true');
-      (function (k) { el.addEventListener('click', function () { if (opts.onPick) opts.onPick(k); }); })(i);
-      box.appendChild(el);
+      (function (k) { el.addEventListener('click', function () { if (opts.onPick) opts.onPick(k); }); })(c);
+      col.appendChild(el);
+      var behind = grid.cols[c].length - g[c] - 1;
+      if (behind > 0) {
+        var backs = document.createElement('div'); backs.className = 'qbacks'; backs.setAttribute('aria-hidden', 'true');
+        for (var k2 = 0; k2 < Math.min(3, behind); k2++) { var b = document.createElement('div'); b.className = 'qback'; backs.appendChild(b); }
+        col.appendChild(backs);
+        var left = document.createElement('span'); left.className = 'qleft'; left.textContent = behind + ' left';
+        left.setAttribute('aria-label', behind + ' more ' + (behind === 1 ? 'tile' : 'tiles') + ' in column ' + (c + 1));
+        col.appendChild(left);
+      }
+      box.appendChild(col);
     }
   };
 
-  T.cellRect = function (box, i) { var b = box.querySelector('[data-cell="' + i + '"]'); return b ? b.getBoundingClientRect() : null; };
-  T.shakeCell = function (box, i) {
-    var b = box.querySelector('[data-cell="' + i + '"]');
+  T.cellRect = function (box, c) { var b = box.querySelector('.gt[data-col="' + c + '"]'); return b ? b.getBoundingClientRect() : null; };
+  T.shakeCell = function (box, c) {
+    var b = box.querySelector('.gt[data-col="' + c + '"]');
     if (!b || T.calm()) return;
     b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
     setTimeout(function () { b.classList.remove('shake'); }, 600);

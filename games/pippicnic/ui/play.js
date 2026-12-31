@@ -1,4 +1,4 @@
-// Picnic screen (v3): the board canvas, the active slots, the grid tray, Retry / Hint, the level row, the win
+// Picnic screen (v4): the board canvas, the active slots, the column queue tray, Retry / Hint, the level row, the win
 // and stuck cards, and the save (logic/progress.js: og.pippicnic.v3, old v2/v1 saves moved over once). A tap made
 // while ants walk acts at once: the rules run, the tile takes its slot and its ants join the live run (PicnicFx
 // Ants.add). No Undo: Retry starts the level again. Effects off or reduced motion: a tap eats at once, no ants walk.
@@ -6,7 +6,7 @@
 // The Worlds screen is ui/worlds.js; it calls PicnicUI.start(id).
 (function () {
   'use strict';
-  var P = window.Picnic, G = window.PicnicGrid, R = window.PicnicProgress, Art = window.PicnicArt, PF = window.PicnicFx,
+  var P = window.Picnic, R = window.PicnicProgress, Art = window.PicnicArt, PF = window.PicnicFx,
     T = window.PicnicTray, LEVELS = window.PicnicLevels;
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('board'), g = canvas.getContext('2d'), wrap = $('wrap');
@@ -74,20 +74,13 @@
     el.setAttribute('aria-label', n ? 'Best: ' + n + ' of 3 stars' : 'Not cleared yet');
   }
 
-  // Cell pitch: the tray fills the width, 47-60 px a cell (a tile is the pitch less 3 px: 44 px or more at 320 wide
-  // with the 6-wide walled trays); 52 at most on short screens, so the board keeps its room.
-  function pitch() {
-    var W = Math.min(wrap.parentNode.clientWidth || 360, 560) - 10;
-    return Math.max(47, Math.min(window.innerHeight < 700 ? 52 : 60, Math.floor(W / st.grid.w)));
-  }
-  // The board takes the height left after everything else, counting only the tray's top 4 rows (the open ones):
-  // on short phones the deeper rows sit under the fold.
+  // The board takes the height left after everything else. The queue tray is short and fully on screen, so its
+  // whole height (not just a few rows) is measured: the board uses the space the old deep grid left free.
   function size() {
     var W = Math.min(wrap.parentNode.clientWidth || 360, 560), cw = lv.rows[0].length + 2, ch = lv.rows.length + 2 + Art.HILL;
     wrap.style.height = '0px';
     var pad = document.querySelector('.pad').getBoundingClientRect().bottom + window.scrollY;
-    var hidden = Math.max(0, st.grid.h - 4) * pitch();
-    var hMax = Math.max(window.innerHeight < 620 ? 110 : 150, window.innerHeight - pad + hidden - 6);
+    var hMax = Math.max(window.innerHeight < 620 ? 110 : 150, window.innerHeight - pad - 6);
     W = Math.min(W, Math.floor(hMax * cw / ch));
     var H = Math.round(W * ch / cw), dpr = Math.min(2, window.devicePixelRatio || 1);
     wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
@@ -146,20 +139,18 @@
     if (over > 0) list = list.filter(function (x) { if (over > 0 && !alive[x.id]) { over--; return false; } return true; });
     T.slots(slotsEl, list, st.cap, lv.pal, o, P.extrasLeft(st));
   }
-  function slotList(s) { return s.slots.map(function (t) { return { c: t.c, n: t.n, id: t.id, state: 'wait' }; }); }
+  function slotList(s) { return s.slots.map(function (t) { return { c: t.c, n: t.n, total: t.total == null ? t.n : t.total, id: t.id, state: 'wait' }; }); }
   function paintSlots(o) { T.slots(slotsEl, slotList(st), st.cap, lv.pal, o || { shake: mode === 'stuck' }, P.extrasLeft(st)); }
   function paintTray() {
-    var stat = P.status(st), cracks = {};
-    stat.forEach(function (s, i) { if (s === 'frozen' && G.taken(st.grid, st.g, i) > 0) cracks[i] = 1; });
-    T.tray(trayEl, st.grid, st.g, stat, lv.pal, { hint: hintCell, onPick: pick, pitch: pitch(), cracks: cracks });
+    var stat = P.status(st);
+    T.tray(trayEl, st.grid, st.g, stat, lv.pal, { hint: hintCell, onPick: pick });
   }
 
   // ---- play ----
   function say(t) { msgEl.textContent = t; live.textContent = t; }
   function name(c) { return lv.pal[c][1]; }
   var WHY = {
-    closed: 'That tile is closed. Take a tile next to it first.',
-    frozen: 'Frozen. Ice thaws once 2 tiles next to it are taken.',
+    frozen: 'Frozen. Ice melts once 2 tiles have been taken from the tray.',
     locked: 'Locked. Take the tile with the matching key first.',
     full: 'No free slot. Wait for a tile to finish, or Retry.',
     pair: 'Linked tiles need 2 free slots.',
@@ -185,7 +176,7 @@
       say('A spare slot opens: ' + st.cap + ' slots now.' + (r.log.length ? ' Waiting tiles eat ' + r.log.length + '.' : ''));
       if (!anim) after(r); save(); return;
     }
-    var tiles = r.tiles.map(function (t) { return { c: t.c, n: t.n, id: t.id, state: 'wait' }; });
+    var tiles = r.tiles.map(function (t) { return { c: t.c, n: t.n, total: t.total, id: t.id, state: 'wait' }; });
     if (anim) {                          // ants already walk: this pick joins the run
       anim.slots = anim.slots.concat(tiles); anim.ants.add(r.log);
       animSlots(); flyAll(r, rects); kick();
@@ -277,7 +268,7 @@
     if (h == null) { say('No way to clear it from here. Tap Retry.'); return; }
     hints++; save();
     hintCell = h; paintTray(); var t = P.tileAt(st, h);
-    say(t.x ? 'Try the spare-slot blanket.' : 'Try ' + name(t.c) + ' ' + t.n + ' (row ' + (Math.floor(h / st.grid.w) + 1) + ').');
+    say(t.x ? 'Try the spare-slot blanket.' : 'Try ' + name(t.tiles[0].c) + ' ' + t.tiles[0].n + ' (column ' + (h + 1) + ').');
   }
 
   $('retry').addEventListener('click', retry);

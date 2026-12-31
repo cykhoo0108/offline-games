@@ -1,111 +1,90 @@
-// Pip Picnic grid tray (v3). Pure logic (no DOM), used by logic/picnic.js, the page and the tests.
-// The tray is one grid, row 0 at the top (next to the active slots). level.tray = { w, cells } where cells is a
-// space separated list, row by row:
-//   '-' no cell (the grid's shape)   '#' rock (never opens)   '.' empty from the start   '+' extra slot (no ants)
-//   a tile: colour letter + ants, then marks: '?' mystery (hidden until open), '*' ice (thaws once 2 tiles next to it
-//   are taken), 'K1'/'K2' key, 'L1'/'L2' lock (pickable once its key has left the tray), '=' linked with the tile to
-//   its right (one tap takes both, needs 2 free slots).
-// A tile is open when it sits in row 0, or touches (up, down, left, right) an empty cell that links to row 0 through
-// empty cells. Cut cells and rocks are walls.
+// Pip Picnic tray (v4): a queue of 3-5 columns, front tile first. Pure logic (no DOM), used by logic/picnic.js,
+// the page and the tests. level.tray = { cols: [[token, ...], ...] }: cols[c][0] is the front of column c and the
+// only tile of that column that can be taken; the cards behind it are face-down. Taking the front promotes the next
+// card of the same column at once. An empty column stays empty.
+//   token: a tile colour letter + ants, then marks: '*' ice (frozen until 2 tiles have been taken anywhere),
+//   'K1'/'K2' key, 'L1'/'L2' lock (takeable once its key card has left its column); 'a1=b2' a linked pair (one
+//   double card: one tap takes both tiles and needs 2 free slots); '+' extra slot (no ants, one more active slot,
+//   costs none). Mystery tiles are gone: the face-down queue is the hidden information now.
 (function (root) {
   'use strict';
   var G = {};
-  var CUT = -1, ROCK = -2;
-  G.CUT = CUT; G.ROCK = ROCK;
+  var ICE_AFTER = 2;   // tiles taken anywhere before ice melts
+  G.ICE_AFTER = ICE_AFTER;
 
-  // { w, h, cell: [-1 cut | -2 rock | 0 empty | k tile number], tiles: [null, { c, n, i, mys, ice, key, lock, pair, x }],
-  //   keyAt: { 1: cell of key 1 } }
-  G.parse = function (tray) {
-    var tok = String(tray.cells).trim().split(/\s+/), w = tray.w | 0, h = tok.length / w, cell = [], tiles = [null], keyAt = {};
-    if (!(w > 0) || h !== Math.floor(h)) throw new Error('tray: ' + tok.length + ' cells is not rows of ' + w);
-    tok.forEach(function (t, i) {
-      if (t === '-') { cell.push(CUT); return; }
-      if (t === '#') { cell.push(ROCK); return; }
-      if (t === '.') { cell.push(0); return; }
-      if (t === '+') { tiles.push({ c: '', n: 0, i: i, x: true }); cell.push(tiles.length - 1); return; }
-      var m = /^([a-zA-Z])(\d+)(.*)$/.exec(t);
-      if (!m) throw new Error('tray cell ' + i + ': ' + t);
-      var f = m[3], k = /K(\d)/.exec(f), l = /L(\d)/.exec(f);
-      var o = { c: m[1], n: +m[2], i: i, mys: f.indexOf('?') >= 0, ice: f.indexOf('*') >= 0, key: k ? +k[1] : 0, lock: l ? +l[1] : 0, link: f.indexOf('=') >= 0, pair: 0 };
-      tiles.push(o); cell.push(tiles.length - 1);
-      if (o.key) keyAt[o.key] = i;
-    });
-    tiles.forEach(function (t, k) {
-      if (!t || !t.link) return;
-      var j = t.i + 1, p = (t.i % w) < w - 1 ? cell[j] : 0;
-      if (!(p > 0) || tiles[p].x) throw new Error('tray cell ' + t.i + ': linked with no tile to its right');
-      t.pair = p; tiles[p].pair = k;
-    });
-    return { w: w, h: h, cell: cell, tiles: tiles, keyAt: keyAt };
-  };
-
-  // Empty cells that link to row 0 through empty cells: an array of 0/1.
-  G.reach = function (gr, g) {
-    var w = gr.w, n = g.length, r = new Array(n), q = [];
-    for (var i = 0; i < n; i++) r[i] = 0;
-    for (i = 0; i < w; i++) if (g[i] === 0) { r[i] = 1; q.push(i); }
-    for (var k = 0; k < q.length; k++) {
-      var p = q[k], x = p % w;
-      if (x < w - 1 && !r[p + 1] && g[p + 1] === 0) { r[p + 1] = 1; q.push(p + 1); }
-      if (x > 0 && !r[p - 1] && g[p - 1] === 0) { r[p - 1] = 1; q.push(p - 1); }
-      if (p + w < n && !r[p + w] && g[p + w] === 0) { r[p + w] = 1; q.push(p + w); }
-      if (p - w >= 0 && !r[p - w] && g[p - w] === 0) { r[p - w] = 1; q.push(p - w); }
-    }
-    return r;
-  };
-  function nbrs(w, n, i) {
-    var x = i % w, o = [];
-    if (x < w - 1) o.push(i + 1); if (x > 0) o.push(i - 1); if (i + w < n) o.push(i + w); if (i - w >= 0) o.push(i - w);
-    return o;
+  function tile(spec, where) {
+    var m = /^([a-zA-Z])(\d+)$/.exec(spec);
+    if (!m) throw new Error('tray ' + where + ': ' + spec);
+    return { c: m[1], n: +m[2] };
   }
-  G.nbrs = nbrs;
-
-  // Is the thing in cell i open (row 0, or next to a reached empty cell)?
-  G.isOpen = function (gr, g, i, r) {
-    if (!(g[i] > 0)) return false;
-    if (i < gr.w) return true;
-    r = r || G.reach(gr, g);
-    var m = nbrs(gr.w, g.length, i);
-    for (var k = 0; k < m.length; k++) if (r[m[k]]) return true;
-    return false;
+  // { w, cols: [[card, ...]], cards: [null, card...], keyAt: { 1: { col, depth } }, heads: initial heads }.
+  // A card is { tiles: [{ c, n }, ...], x, ice, key, lock, i, col, depth }; a normal tile has one entry in tiles,
+  // a linked pair two, an extra slot none.
+  G.parse = function (tray) {
+    var raw = tray && tray.cols;
+    if (!Array.isArray(raw) || !raw.length || raw.length > 8) throw new Error('tray needs 1-8 columns');
+    var cols = [], cards = [null], keyAt = {};
+    raw.forEach(function (col, c) {
+      if (typeof col === 'string') col = col.trim() ? col.trim().split(/\s+/) : [];
+      if (!Array.isArray(col)) throw new Error('column ' + c + ' is not a list');
+      var list = [];
+      col.forEach(function (tok, depth) {
+        tok = String(tok);
+        var o = { tiles: [], x: false, ice: false, key: 0, lock: 0, i: cards.length, col: c, depth: depth };
+        if (tok === '+') o.x = true;
+        else if (tok.indexOf('=') >= 0) {
+          var both = tok.split('=');
+          if (both.length !== 2) throw new Error('tray ' + c + '/' + depth + ': ' + tok);
+          o.tiles = [tile(both[0], c + '/' + depth), tile(both[1], c + '/' + depth)];
+        } else {
+          var m = /^([a-zA-Z]\d+)(.*)$/.exec(tok);
+          if (!m) throw new Error('tray ' + c + '/' + depth + ': ' + tok);
+          o.tiles = [tile(m[1], c + '/' + depth)];
+          var f = m[2], k = /K(\d)/.exec(f), l = /L(\d)/.exec(f);
+          o.ice = f.indexOf('*') >= 0;
+          o.key = k ? +k[1] : 0;
+          o.lock = l ? +l[1] : 0;
+        }
+        if (o.key) keyAt[o.key] = { col: c, depth: depth };
+        cards.push(o); list.push(o);
+      });
+      cols.push(list);
+    });
+    return { w: cols.length, cols: cols, cards: cards, keyAt: keyAt, heads: cols.map(function () { return 0; }) };
   };
-  // Tiles taken from the cells next to cell i (cells that held a tile and are empty now).
-  G.taken = function (gr, g, i) {
-    var m = nbrs(gr.w, g.length, i), n = 0;
-    for (var k = 0; k < m.length; k++) if (gr.cell[m[k]] > 0 && g[m[k]] === 0) n++;
-    return n;
+  // The front card of column c, or null when the column is empty (head === cols[c].length).
+  G.front = function (gr, g, c) {
+    var col = gr.cols[c];
+    if (!col) return null;
+    var h = g[c];
+    return h < col.length ? col[h] : null;
   };
-  // An ice tile thaws once 2 tiles next to it have been taken (one cracks it).
-  G.ICE = 2;
-  G.thawed = function (gr, g, i) { return G.taken(gr, g, i) >= G.ICE; };
-  G.locked = function (gr, g, t) { return !!t.lock && gr.keyAt[t.lock] != null && g[gr.keyAt[t.lock]] !== 0; };
+  // Cards still in column c, the front included.
+  G.leftIn = function (gr, g, c) { return Math.max(0, gr.cols[c].length - g[c]); };
+  // The key is gone once its column has advanced past its depth.
+  G.keyGone = function (gr, g, k) {
+    var at = gr.keyAt[k];
+    return !at || g[at.col] > at.depth;
+  };
+  G.locked = function (gr, g, card) { return !!card.lock && !G.keyGone(gr, g, card.lock); };
 
-  // What cell i is now: 'none' | 'rock' | 'empty' | 'closed' | 'frozen' | 'locked' | 'open'. ('open' ignores slots.)
-  // A linked tile is open when either tile of the pair is open, and frozen/locked when either is.
-  G.status = function (gr, g, i, r) {
-    var v = g[i];
-    if (v === CUT) return 'none';
-    if (v === ROCK) return 'rock';
-    if (v === 0) return 'empty';
-    r = r || G.reach(gr, g);
-    var t = gr.tiles[v], cells = t.pair ? [i, gr.tiles[t.pair].i] : [i];
-    if (!cells.some(function (j) { return G.isOpen(gr, g, j, r); })) return 'closed';
-    for (var k = 0; k < cells.length; k++) {
-      var u = gr.tiles[g[cells[k]]];
-      if (u.lock && G.locked(gr, g, u)) return 'locked';
-      if (u.ice && !G.thawed(gr, g, cells[k])) return 'frozen';
-    }
+  // 'none' (no such column) | 'empty' | 'frozen' | 'locked' | 'open'. ('open' ignores slots.)
+  G.status = function (gr, g, c, took) {
+    var t = G.front(gr, g, c);
+    if (!t) return gr.cols[c] ? 'empty' : 'none';
+    if (t.lock && G.locked(gr, g, t)) return 'locked';
+    if (t.ice && !(took >= ICE_AFTER)) return 'frozen';
     return 'open';
   };
-
-  // The cells a tap can take now. free: free active slots. An extra slot needs none, a pair needs 2, a tile 1.
-  G.moves = function (gr, g, free) {
-    var r = G.reach(gr, g), out = [];
-    for (var i = 0; i < g.length; i++) {
-      if (!(g[i] > 0)) continue;
-      var t = gr.tiles[g[i]];
-      if (!t.x && free < (t.pair ? 2 : 1)) continue;
-      if (G.status(gr, g, i, r) === 'open') out.push(i);
+  // The columns a tap can take now. free: free active slots. An extra slot needs none, a pair needs 2, a tile 1.
+  G.moves = function (gr, g, free, took) {
+    var out = [];
+    for (var c = 0; c < gr.w; c++) {
+      var t = G.front(gr, g, c);
+      if (!t) continue;
+      var need = t.x ? 0 : t.tiles.length;
+      if (free < need) continue;
+      if (G.status(gr, g, c, took) === 'open') out.push(c);
     }
     return out;
   };

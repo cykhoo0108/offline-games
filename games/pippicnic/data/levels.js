@@ -1,13 +1,14 @@
-// Pip Picnic levels (v3: grid tray, tray parts, 4 Worlds): data only, made by tools/pippicnic-levels.js from
+// Pip Picnic levels (v4: column queue, tray parts, 4 Worlds): data only, made by tools/pippicnic-levels.js from
 // the pictures in tools/pippicnic-art.js and tools/pippicnic-art2.js (our own art). rows: '.' empty, a letter a
-// block; pal: letter -> [colour, name]; slots: active slots at the start; tray: the grid (logic/grid.js has the cell
-// marks); line: a winning list of cell taps (Hint follows it while your taps do). tests/logic-pippicnic.test.js
-// checks every level: exact counts, the line wins, and the casual-bot win % in its band.
+// block; pal: letter -> [colour, name]; slots: active slots at the start; tray: 3-5 columns, front token first
+// (logic/grid.js has the token marks); line: a winning list of column taps (Hint follows it while your taps do).
+// tests/logic-pippicnic.test.js checks every level: exact counts, the solver and the line win, Hint wins, and
+// the casual-bot win % in its band.
 (function (root) {
   'use strict';
   var LEVELS = [
     { id: 1, world: 1, name: 'Ice cream', slots: 3,
-      tip: 'Tap a tile in the top row. It takes a free slot and its ants eat its colour.',
+      tip: 'Tap a front tile: it takes a free slot and its ants eat its colour. The next tile slides up.',
       pal: { m: ['#7a1f3a', 'Plum'], p: ['#f28cb4', 'Pink'], r: ['#d8413a', 'Red'], w: ['#f8ecd0', 'Cream'], n: ['#7b4a26', 'Brown'], o: ['#ef8a26', 'Orange'] },
       rows: [
         '..............mmm.............',
@@ -44,15 +45,15 @@
         '..............on..............',
         '..............................'
       ],
-      tray: { w: 5, cells:
-        'p20 p17 p23 o21 p17 ' +
-        'w17 p12 p17 o14 r20 ' +
-        'p12 p19 p15 m14 p17 ' +
-        'p14 p19 p22 p19 p17 ' +
-        'o17 n32 p23 p18 p21' },
-      line: [2,3,0,7,1,6,11,10,8,15,9,12,17,5,4,16,20,18,14,21,23,19,22,24,13] },
+      tray: { cols: [
+        'p14 p14 p26 p19 w17',
+        'p20 p20 n32 r20 p20 p18',
+        'p27 p23 o21 p16 p18 p22 p22 p21',
+        'o31 p22 m14'
+      ] },
+      line: [2,2,1,3,1,0,3,1,0,2,2,2,1,0,0,2,3,2,0,1,2,1] },
     { id: 2, world: 1, name: 'Toadstool', slots: 3,
-      tip: 'Taking a tile opens the one under it. Dim tiles are closed for now.',
+      tip: 'Each column shows only its front tile. The rest wait face-down.',
       pal: { r: ['#d8413a', 'Red'], s: ['#9fd6ee', 'Sky'], m: ['#7a1f3a', 'Plum'], w: ['#f8ecd0', 'Cream'], o: ['#ef8a26', 'Orange'] },
       rows: [
         '...............................',
@@ -87,13 +88,13 @@
         '............wwwwwww............',
         '...............................'
       ],
-      tray: { w: 5, cells:
-        'r24 r21 m31 w17 r24 ' +
-        'r17 r13 w26 r30 r29 ' +
-        'r18 s31 r28 r31 r32 ' +
-        '- w21 s41 o11 - ' +
-        '- - w32 - -' },
-      line: [4,3,0,1,9,14,8,13,12,17,2,16,7,5,6,10,22,11,18] },
+      tray: { cols: [
+        'o11 r27 r26 m31 s13 r11 w21',
+        'r20 r24 w13 r25 w24 s16',
+        'w18 r24 r25 s22 r20',
+        'w20 r20 r17 r14 r14 s21'
+      ] },
+      line: [3,1,3,2,3,2,0,0,2,0,1,2,0,1,0,3,0,0,3,1,1,2,1,3] },
     { id: 3, world: 1, name: 'Cherries', slots: 3,
       tip: 'A tile whose blocks are walled in waits in its slot, then eats once a way opens.',
       pal: { g: ['#6bbf45', 'Green'], n: ['#7b4a26', 'Brown'], d: ['#2f6a36', 'Leaf'], r: ['#d8413a', 'Red'], m: ['#7a1f3a', 'Plum'], w: ['#f8ecd0', 'Cream'] },
@@ -132,13 +133,13 @@
         '......mmmmmmm..........mmm.......',
         '.................................'
       ],
-      tray: { w: 5, cells:
-        'm25 - - - r22 ' +
-        'r34 r33 n39 m24 r16 ' +
-        'r14 g16 r39 m25 r18 ' +
-        'm13 m22 d20 w17 g30 ' +
-        '- r20 m25 n19 -' },
-      line: [0,5,4,10,11,12,15,16,9,21,6,22,13,14,7,18,23,19,8,17] },
+      tray: { cols: [
+        'g16 m23 r12 m22 m19 r13 n18 d20',
+        'm23 w17 n13 m22 g30',
+        'r11 r31 r16',
+        'r16 r29 r15 r25 m15 n27 m10 r28'
+      ] },
+      line: [3,2,0,3,0,1,0,3,3,0,0,3,0,1,3,1,1,0,0,2,1,3,2,3] },
     { id: 4, world: 1, name: 'Melon', slots: 3,
       tip: 'Layers: rind, pith, flesh, seeds. Dig down for the colour you need next.',
       pal: { d: ['#2f6a36', 'Leaf'], g: ['#6bbf45', 'Green'], w: ['#f8ecd0', 'Cream'], r: ['#d8413a', 'Red'], p: ['#f28cb4', 'Pink'], n: ['#7b4a26', 'Brown'] },
@@ -169,15 +170,15 @@
         '...............dddddddddd...............',
         '........................................'
       ],
-      tray: { w: 5, cells:
-        'p32 n22 r51 d45 w51 ' +
-        'r31 n40 g35 w23 r43 ' +
-        'r47 r27 r21 r53 r36 ' +
-        'r59 - - - r58 ' +
-        'g49 - - - d49' },
-      line: [0,5,2,4,1,6,3,10,7,15,9,14,8,13,20,19,11,12,24] },
+      tray: { cols: [
+        'r26 r28 r40 p32 r21 r23',
+        'n35 r34 n27 w36 g29 w22 r18 r29',
+        'r37 g19 d31 w16 g36 d36 r33',
+        'r29 r22 r40 r46 d27'
+      ] },
+      line: [2,1,0,3,0,3,2,1,0,2,1,0,3,1,1,1,1,2,3,0,3,2,0,1,2,2] },
     { id: 5, world: 1, name: 'Big toadstool', slots: 3,
-      tip: 'Top-row tiles tempt you. A tile that waits holds its slot.',
+      tip: 'A tempting front tile that waits holds its slot. Think before you tap.',
       pal: { r: ['#d8413a', 'Red'], k: ['#2e2a33', 'Ink'], w: ['#f8ecd0', 'Cream'], m: ['#7a1f3a', 'Plum'], n: ['#7b4a26', 'Brown'], y: ['#f7cc2a', 'Yellow'], s: ['#9fd6ee', 'Sky'], g: ['#6bbf45', 'Green'], d: ['#2f6a36', 'Leaf'] },
       rows: [
         '.......................................',
@@ -220,14 +221,14 @@
         'ggggggggggggggggggggggggggggggggggggggg',
         'ggggggggggggggggggggggggggggggggggggggg'
       ],
-      tray: { w: 5, cells:
-        'd38 w61 m65 s26 r66 ' +
-        'y44 r35 k17 g64 g51 ' +
-        'n47 w49 y66 r45 m27 ' +
-        '- r64 r55 r57 - ' +
-        '- - g48 - -' },
-      line: [4,9,2,8,3,7,6,1,14,13,18,0,17,16,5,22,10,11,12] },
-    { id: 6, world: 1, name: 'Basket', slots: 4,
+      tray: { cols: [
+        'm19 g40 r38 r37 r39 w37 y26',
+        'r22 r32 w24 g24',
+        'g37 d38 g26 w49 s26 m35 r40 r39 r40 n47',
+        'r18 k17 g36 m38 y52 r17 y32'
+      ] },
+      line: [2,3,2,1,2,2,3,1,3,0,3,3,2,0,2,0,3,0,0,2,2,0,1,2,1,3,0,2] },
+    { id: 6, world: 1, name: 'Basket', slots: 3,
       tip: 'Ink walls everything in. Ink goes first.',
       pal: { k: ['#2e2a33', 'Ink'], n: ['#7b4a26', 'Brown'], w: ['#f8ecd0', 'Cream'], r: ['#d8413a', 'Red'], m: ['#7a1f3a', 'Plum'], y: ['#f7cc2a', 'Yellow'], v: ['#9157c2', 'Purple'], o: ['#ef8a26', 'Orange'], b: ['#3f74c9', 'Blue'] },
       rows: [
@@ -272,15 +273,15 @@
         '.....kmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.....',
         '.....kmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.....'
       ],
-      tray: { w: 5, cells:
-        'n33 o73 o78 b58 n83 ' +
-        'n49 k80 o74 r70 m45 ' +
-        '- - k104 - - ' +
-        '- y75 n82 m70 - ' +
-        'n89 w82 - k55 v52' },
-      line: [2,7,12,17,18,23,24,16,21,20,8,6,9,5,4,0,1,3] },
+      tray: { cols: [
+        'k27 n45 n34 v52 k40 k31',
+        'm44 o54 m26 n24 o52',
+        'o41 n40 k45 o22 k46 o56 y33 k50 n53 y42 n54 m45',
+        'n53 n33 r42 b58 r28 w38 w44'
+      ] },
+      line: [0,1,2,2,2,2,2,0,1,1,3,2,3,1,3,3,2,2,0,2,3,3,0,2,3,2,0,0,1,2] },
     { id: 7, world: 2, name: 'Cupcake', slots: 3,
-      tip: 'Look down the grid before you tap.',
+      tip: 'Look at every front before you tap.',
       pal: { d: ['#2f6a36', 'Leaf'], m: ['#7a1f3a', 'Plum'], p: ['#f28cb4', 'Pink'], r: ['#d8413a', 'Red'], w: ['#f8ecd0', 'Cream'], b: ['#3f74c9', 'Blue'], o: ['#ef8a26', 'Orange'], y: ['#f7cc2a', 'Yellow'] },
       rows: [
         '......................dd...............',
@@ -325,15 +326,15 @@
         '........oyooyooyooyooyooyooyooy........',
         '.........yooyooyooyooyooyooyooy........'
       ],
-      tray: { w: 5, cells:
-        'p72 p49 o65 w17 y68 ' +
-        'p59 o94 r39 b16 p51 ' +
-        'o32 m24 p41 p50 d6 ' +
-        '- p50 p76 y55 - ' +
-        '- - o50 - -' },
-      line: [4,0,5,2,1,6,11,3,7,12,9,13,16,10,18,14,17,22,8] },
+      tray: { cols: [
+        'o33 y34 o60 p36 p45 d6 p52 y28',
+        'o39 r39 b16 o56 m24 p55',
+        'y61 w17 o53',
+        'p49 p21 p26 p30 p45 p34 p55'
+      ] },
+      line: [0,1,2,2,2,3,3,0,1,3,0,1,0,1,0,0,3,1,3,0,1,3,0,3] },
     { id: 8, world: 2, name: 'Lemonade', slots: 3,
-      tip: 'Rocks never move. Dig around them.',
+      tip: 'Ice melts once 2 tiles have been taken from the tray.',
       pal: { w: ['#f8ecd0', 'Cream'], b: ['#3f74c9', 'Blue'], y: ['#f7cc2a', 'Yellow'], g: ['#6bbf45', 'Green'], s: ['#9fd6ee', 'Sky'], v: ['#9157c2', 'Purple'], p: ['#f28cb4', 'Pink'], r: ['#d8413a', 'Red'], o: ['#ef8a26', 'Orange'] },
       rows: [
         '................ww..........',
@@ -371,15 +372,15 @@
         '......ssssssssssssssss......',
         '............................'
       ],
-      tray: { w: 5, cells:
-        'w19 y17 p20 b18 p20 ' +
-        'w23 v14 s28 # y23 ' +
-        '# p24 o28 s16 g30 ' +
-        'w24 p20 p31 # p16 ' +
-        'r38 p18 p32 s31 p14' },
-      line: [0,3,5,6,11,4,2,7,12,16,1,21,22,17,9,14,15,20,19,23,24,13] },
+      tray: { cols: [
+        's21 w18 v14 g10 o28 b18 s13',
+        's17* y13 p21 p24 p26 g20',
+        'y27 p15 w26 s24 p28 p15 p12 r26',
+        'r12* w22 p24 p15 p15'
+      ] },
+      line: [2,0,0,0,3,2,1,2,1,0,2,3,1,2,2,3,0,3,0,0,2,3,1,1,1,2] },
     { id: 9, world: 2, name: 'Strawberry', slots: 2,
-      tip: 'Rocks wall paths in the tray. Plan which tile opens next.',
+      tip: 'Three columns: every front counts. Ice melts after two picks.',
       pal: { d: ['#2f6a36', 'Leaf'], g: ['#6bbf45', 'Green'], r: ['#d8413a', 'Red'], m: ['#7a1f3a', 'Plum'], p: ['#f28cb4', 'Pink'], y: ['#f7cc2a', 'Yellow'] },
       rows: [
         '...............dd...........',
@@ -415,18 +416,14 @@
         '.............mm.............',
         '............................'
       ],
-      tray: { w: 6, cells:
-        'r21 r13 m11 g11 r13 r16 ' +
-        'g19 m18 r21 d18 # r8 ' +
-        '# y8 r16 r21 # # ' +
-        '# r17 # y22 p12 m8 ' +
-        '# # m15 r13 r8 g11 ' +
-        'g10 # # r14 # # ' +
-        'r20 # # r9 r19 # ' +
-        'r10 r10 g14 g19 r22 r9' },
-      line: [1,3,7,8,5,13,0,11,19,14,2,9,4,6,15,21,27,26,33,28,22,39,29,45,46,44,23,40,43,42,47,36,30] },
+      tray: { cols: [
+        'r12* d18 r22 y16 m19 r21',
+        'r18* r11 g9 r9 r20 r25 g18 r9 r17',
+        'm12 r18 g14 p12 g21 r15 r9 r9 g22 r21 m21 r11 r17 r16 y14'
+      ] },
+      line: [2,2,1,2,1,0,1,2,1,2,2,0,0,2,2,2,1,0,2,2,1,0,2,2,1,1,2,2,0,1] },
     { id: 10, world: 2, name: 'Sandwich', slots: 3,
-      tip: 'A ? tile shows its colour once it opens.',
+      tip: 'Frozen fronts melt after two tiles have been taken. Keep a slot free.',
       pal: { o: ['#ef8a26', 'Orange'], y: ['#f7cc2a', 'Yellow'], w: ['#f8ecd0', 'Cream'], g: ['#6bbf45', 'Green'], d: ['#2f6a36', 'Leaf'], r: ['#d8413a', 'Red'] },
       rows: [
         '..............oooo..............',
@@ -452,15 +449,15 @@
         '..oooooooooooooooooooooooooooo..',
         '................................'
       ],
-      tray: { w: 5, cells:
-        'o35 w22 w31 d30 y21 ' +
-        'y17 y27 y19? y35 w16 ' +
-        'y13 o20 # # w17? ' +
-        'y14 g17? y30 y31 g27? ' +
-        'y26 r40 y15 o17? y32' },
-      line: [1,6,11,16,10,21,20,22,23,3,5,24,19,17,14,18,8,15,9,4,7,0,2] },
+      tray: { cols: [
+        'o24* w19 w22 y18 y15 d20',
+        'y10* y24 y28 o14',
+        'y17* y24 g25 y24 d10 y21 w14 o23 r23 g19 y21',
+        'w31 y24 r17 y25 o11 y11 y18'
+      ] },
+      line: [3,3,2,2,1,3,1,0,0,2,1,2,3,2,0,3,0,2,2,3,0,2,2,1,0,3,2,2] },
     { id: 11, world: 2, name: 'Hot dog', slots: 2,
-      tip: 'Mystery and rocks. Keep a slot free for a surprise.',
+      tip: 'Three columns and ice. A waiting tile holds one of only two slots.',
       pal: { w: ['#f8ecd0', 'Cream'], m: ['#7a1f3a', 'Plum'], r: ['#d8413a', 'Red'], y: ['#f7cc2a', 'Yellow'], p: ['#f28cb4', 'Pink'], n: ['#7b4a26', 'Brown'], o: ['#ef8a26', 'Orange'] },
       rows: [
         '........................................',
@@ -490,18 +487,14 @@
         '........................................',
         '........................................'
       ],
-      tray: { w: 6, cells:
-        'o26 w23 w23 w24 y13 n20 ' +
-        '# # # y29 o19 # ' +
-        'r20? w17 o32? # w23 # ' +
-        '- p18 o19 m16 r13? - ' +
-        '- - w21 # - - ' +
-        'n22 r26 r21 w14? y20? # ' +
-        '- # w15 # n20 - ' +
-        '- - m24? - - -' },
-      line: [3,9,10,16,22,21,20,26,32,38,44,31,30,33,34,40,19,13,12,14,5,4,2,0,1] },
+      tray: { cols: [
+        'w9* n18 r10 p18 o16 o15 o10 y21 o21 n9 m17',
+        'n18 m23 w16 y9 r23 w24 w21 w9 w21 y15 o18',
+        'n17* w14 y17 r11 w17 w19 o16 r21 w10 r15'
+      ] },
+      line: [1,1,2,1,2,0,1,0,2,2,1,0,0,2,2,2,1,2,1,0,0,2,1,0,1,0,1,0,2,0,1,0] },
     { id: 12, world: 2, name: 'Kite', slots: 3,
-      tip: 'Ice thaws once 2 tiles next to it are taken.',
+      tip: 'Frozen fronts melt after two tiles have been taken.',
       pal: { k: ['#2e2a33', 'Ink'], n: ['#7b4a26', 'Brown'], r: ['#d8413a', 'Red'], y: ['#f7cc2a', 'Yellow'], w: ['#f8ecd0', 'Cream'], b: ['#3f74c9', 'Blue'], g: ['#6bbf45', 'Green'], v: ['#9157c2', 'Purple'] },
       rows: [
         '..................................',
@@ -545,15 +538,15 @@
         '..........vvvnvv..................',
         '..........vn......................'
       ],
-      tray: { w: 5, cells:
-        'v36* b23* g23 n31* r27 ' +
-        'b36 g14 k24 g30 r15 ' +
-        'n29 k20 n17 b18 g26 ' +
-        'r24 # n18 # y23 ' +
-        'y29 w16 b16 y14 k22' },
-      line: [2,7,8,6,5,3,1,0,13,14,10,19,24,12,17,23,11,22,15,20,9,21,4] },
+      tray: { cols: [
+        'n11* y20 w16 n24 k22 k13',
+        'v18 n19 g26 g24 n14 g20 b20 g12 r21 k16',
+        'b13* v18 r16 y18 r18 b18',
+        'k15* r11 b28 n27 y20 g11 b14 y8'
+      ] },
+      line: [1,1,2,2,3,1,1,1,3,3,0,3,1,2,1,0,3,1,1,3,3,2,1,3,0,2,0,2,0,0] },
     { id: 13, world: 3, name: 'Donut', slots: 4,
-      tip: 'The jam sits in the hole. Open the dough first.',
+      tip: 'Five columns and four slots. The jam sits in the hole.',
       pal: { o: ['#ef8a26', 'Orange'], p: ['#f28cb4', 'Pink'], w: ['#f8ecd0', 'Cream'], b: ['#3f74c9', 'Blue'], n: ['#7b4a26', 'Brown'], y: ['#f7cc2a', 'Yellow'], r: ['#d8413a', 'Red'], m: ['#7a1f3a', 'Plum'] },
       rows: [
         '..................oooo..................',
@@ -597,15 +590,16 @@
         '..............nnnnnnnnnnnn..............',
         '..................nnnn..................'
       ],
-      tray: { w: 5, cells:
-        'm8 o92 - p75 n91 ' +
-        'b24 o73 o89 p55 p77 ' +
-        'y27 p85 p90 r88 w22 ' +
-        '- p87 p75 o95 - ' +
-        '- - p55 - -' },
-      line: [1,6,11,10,12,16,4,3,17,18,8,9,7,13,5,14,22,0] },
+      tray: { cols: [
+        'o57 o55 w22 o60 n91',
+        'p31 o57 p53 p29 r88 o29',
+        'p38 y27 p29 p36 p57 p69',
+        'p75 b24 o42 p45 p36 p60',
+        'o49 p41 m8'
+      ] },
+      line: [1,0,2,2,0,3,1,2,1,4,0,2,3,0,1,2,0,4,3,3,3,2,1,1,4,3] },
     { id: 14, world: 3, name: 'Pear', slots: 2,
-      tip: 'A lock opens once the tile with its key has left the tray.',
+      tip: 'A lock opens once the tile with its key shape has left its column.',
       pal: { m: ['#7a1f3a', 'Plum'], g: ['#6bbf45', 'Green'], d: ['#2f6a36', 'Leaf'], y: ['#f7cc2a', 'Yellow'], n: ['#7b4a26', 'Brown'], w: ['#f8ecd0', 'Cream'], o: ['#ef8a26', 'Orange'] },
       rows: [
         '..............................',
@@ -645,13 +639,12 @@
         '..........gggggggggg..........',
         '.............gggg.............'
       ],
-      tray: { w: 5, cells:
-        'y12 y12L1 y21 g21 g20 ' +
-        'g22 y26 g18 y25 y11 ' +
-        'y18 y22 y13 o24 y26 ' +
-        'd15 n24 y21 # m16 ' +
-        'o29 y15 y26 y16K1 w12' },
-      line: [4,3,2,7,12,17,16,11,22,23,9,21,15,10,0,24,20,6,5,19,1,14,8,13] },
+      tray: { cols: [
+        'y17 y13 g21 y19 w12 g17 n24',
+        'y12 y19 y24 o15 y12 y13 g24K1 y15 y10 g9 m16 y22 y18 o18',
+        'g10L1 o20 y16 d15 y25 y14 y15'
+      ] },
+      line: [1,1,1,1,0,1,1,0,1,2,0,1,1,2,0,1,0,0,1,1,2,2,2,2,1,1,0,2] },
     { id: 15, world: 3, name: 'Apple', slots: 3,
       tip: 'Two locks, two keys. Match the shapes.',
       pal: { k: ['#2e2a33', 'Ink'], g: ['#6bbf45', 'Green'], n: ['#7b4a26', 'Brown'], d: ['#2f6a36', 'Leaf'], p: ['#f28cb4', 'Pink'], r: ['#d8413a', 'Red'], m: ['#7a1f3a', 'Plum'], w: ['#f8ecd0', 'Cream'] },
@@ -691,15 +684,15 @@
         '........kkkkkmkkkkmkkkkk........',
         '............kkk..kkk............'
       ],
-      tray: { w: 5, cells:
-        'm48 k31 p55 g25 r37 ' +
-        'k38 k37 r28 r42L1 r43L2 ' +
-        'r36* m31 r23 d11 r47 ' +
-        'w14* r19 k32 r28 n20 ' +
-        'r20 k15 r33K1 r38 r20K2' },
-      line: [1,6,11,16,2,12,5,10,17,0,3,22,15,21,23,24,4,8,19,14,7,20,13,9,18] },
+      tray: { cols: [
+        'r25* r18 r21 r33 p29 r42 r20',
+        'k24L2 r21 r20 p26 r17 k41 r44 r37 k24 d11 k36 r16',
+        'r24L1 m27 r29 g25 w14',
+        'k28K2 m26K1 m26 r31 r16 n20'
+      ] },
+      line: [3,3,0,1,0,0,2,1,2,1,3,2,1,1,1,0,3,1,1,1,2,1,2,1,1,0,0,3,0,3] },
     { id: 16, world: 3, name: 'Ladybug', slots: 2,
-      tip: 'Linked tiles go together: one tap, two slots.',
+      tip: 'A linked pair is one card: one tap, two slots.',
       pal: { k: ['#2e2a33', 'Ink'], g: ['#6bbf45', 'Green'], d: ['#2f6a36', 'Leaf'], w: ['#f8ecd0', 'Cream'], r: ['#d8413a', 'Red'], p: ['#f28cb4', 'Pink'], m: ['#7a1f3a', 'Plum'] },
       rows: [
         '......................................',
@@ -741,14 +734,13 @@
         '.gd...................................',
         '......................................'
       ],
-      tray: { w: 5, cells:
-        'k37 r22 k36 g45 r42 ' +
-        'k40 d49 r22 r50 d25 ' +
-        'd48 # g31= d43 r36 ' +
-        'r42 r37 g44 g52 w8 ' +
-        'r49 r36 m63= p9 k43' },
-      line: [3,2,1,6,8,9,7,5,12,18,4,17,23,21,14,0,20,24,16,15,10,19] },
-    { id: 17, world: 3, name: 'Pretzel', slots: 3,
+      tray: { cols: [
+        'k19 k21 r36 d31 r19 r14 w8 m26 g28 r41 g39 r39 k54 d35 r39',
+        'd28 k36=r28 d34 d37 g29 g24 r16 g37 k26',
+        'r34 r17=p9 r28 m37 g15 r25'
+      ] },
+      line: [2,0,0,1,1,1,0,1,2,0,1,0,2,0,1,1,2,0,2,0,1,0,0,0,0,0,0,0,2,1] },
+    { id: 17, world: 3, name: 'Pretzel', slots: 2,
       tip: 'Keep 2 slots free when you want a linked pair.',
       pal: { o: ['#ef8a26', 'Orange'], w: ['#f8ecd0', 'Cream'], y: ['#f7cc2a', 'Yellow'], n: ['#7b4a26', 'Brown'], r: ['#d8413a', 'Red'] },
       rows: [
@@ -788,15 +780,14 @@
         '.............nnooooooooonnnn............',
         '................nnnnnnnnn...............'
       ],
-      tray: { w: 5, cells:
-        'y27 y47 n35 n32 y40 ' +
-        'o17 o29= o29 w52? o22? ' +
-        'n19 o41? o19 o40 o29 ' +
-        'y28= o21 o39 o38? o41 ' +
-        'o27 r12? o34 o38 o31' },
-      line: [3,8,2,13,18,23,1,24,17,22,16,21,7,20,0,10,19,12,4,11,14,9,5] },
+      tray: { cols: [
+        'o21* y24 o24 w30 r12 o30 n14 o22 o14 o22 o25 o25',
+        'o30* o16=o19 o27 w22 o16 n25 o17',
+        'o17 o19 n23 o25 y18 o17 y29=o28 o16 y30 o17 y20 o29 n24 y21 o19'
+      ] },
+      line: [2,2,0,1,2,1,2,1,2,2,0,0,2,0,1,2,0,2,1,2,2,0,1,2,0,0,0,0,2,1,2,0,0,2] },
     { id: 18, world: 3, name: 'Bumble bee', slots: 2,
-      tip: 'Locks, chains and rocks. Find the key first.',
+      tip: 'Locks, chains and ice. Find the key first.',
       pal: { b: ['#3f74c9', 'Blue'], s: ['#9fd6ee', 'Sky'], k: ['#2e2a33', 'Ink'], y: ['#f7cc2a', 'Yellow'], w: ['#f8ecd0', 'Cream'], p: ['#f28cb4', 'Pink'], r: ['#d8413a', 'Red'], o: ['#ef8a26', 'Orange'] },
       rows: [
         '...............bbb......................',
@@ -834,19 +825,14 @@
         '..............kk......k......kk.........',
         '..............k......kk.................'
       ],
-      tray: { w: 6, cells:
-        'k34 - k20 - - k26 ' +
-        'k19 k28 # # # k16 ' +
-        'k25 y20 s25 w16 p9 b20 ' +
-        'k20 # s29 k14L1 r8 s17 ' +
-        'y19 y30 # k20 k31= s31 ' +
-        'y22 o24 # # s23 # ' +
-        '# k30 s19 # k33K1 s27 ' +
-        '# # y19= y30 y19 # ' +
-        '- b32 k27 k15 k14 -' },
-      line: [5,0,6,12,18,7,24,30,11,17,31,37,2,38,44,13,51,52,50,23,29,22,27,34,49,16,14,15,46,40,41,25,21,20] },
+      tray: { cols: [
+        'k31L1 k16 y28 s30 r8 o24 k18 p9 s28 k22',
+        'k17 b21K1 y25 k22 k22 s24 b31 s30 k34 k18 s21=y16 k31 y28',
+        'k23* s12 y26=y17 k19 y19 s26 w16 k37 k15 k14 k33'
+      ] },
+      line: [1,1,2,0,1,2,2,1,0,1,1,1,1,2,1,0,1,0,2,1,0,2,0,2,1,2,2,0,0,0,2,0,2,1] },
     { id: 19, world: 4, name: 'Teapot', slots: 2,
-      tip: 'The blanket tile is a spare slot. Tap it when it opens.',
+      tip: 'Night picnic. Ice, two slots and a long queue: pick the fronts with care.',
       pal: { w: ['#f8ecd0', 'Cream'], y: ['#f7cc2a', 'Yellow'], b: ['#3f74c9', 'Blue'], v: ['#9157c2', 'Purple'], s: ['#9fd6ee', 'Sky'], p: ['#f28cb4', 'Pink'] },
       rows: [
         '.......................................w',
@@ -884,14 +870,13 @@
         '.............vvvvvvvvvvvvvv.............',
         '........................................'
       ],
-      tray: { w: 5, cells:
-        'b27 v27 p46 y34 w16 ' +
-        'y16 b24 v22 b23 b35 ' +
-        'y25 b28 # b38 b32 ' +
-        'v37 b31 b34 b22 s24 ' +
-        'b28 + b25 v19 v28' },
-      line: [4,9,14,19,24,1,23,22,21,20,18,15,3,16,8,2,17,10,11,0,13,5,7,6] },
-    { id: 20, world: 4, name: 'Pie slice', slots: 3,
+      tray: { cols: [
+        'b17 y20 b16 b15 b17 v9 p16 w16 b26 b16 b24 b20 b11 b17',
+        'v19* p15 b21 v19 b20 y15 b15 v14 b21 b16 y20',
+        'b20 p15 v24 v23 b11 s24 v25 y20 b23 b21'
+      ] },
+      line: [0,2,0,0,1,0,2,0,2,2,1,0,2,1,1,0,0,1,1,1,1,2,0,2,0,2,2,1,1,0,1,0,2,0,0] },
+    { id: 20, world: 4, name: 'Pie slice', slots: 2,
       tip: 'Reach the blanket early. A fourth slot makes room.',
       pal: { w: ['#f8ecd0', 'Cream'], n: ['#7b4a26', 'Brown'], r: ['#d8413a', 'Red'], o: ['#ef8a26', 'Orange'], m: ['#7a1f3a', 'Plum'], y: ['#f7cc2a', 'Yellow'], s: ['#9fd6ee', 'Sky'], b: ['#3f74c9', 'Blue'] },
       rows: [
@@ -926,15 +911,14 @@
         '......bbbbbbssssssssssssssbbbbbb......',
         '............bbbbbbbbbbbbbb............'
       ],
-      tray: { w: 5, cells:
-        'n29 n15 s35* w19 r32 ' +
-        'r18 s16* n29 o23 m20 ' +
-        'o16 o20 n40 b41* w37 ' +
-        's35 w43 + n25 y36 ' +
-        's28 s44 y23 o45 o27' },
-      line: [1,3,8,7,2,0,12,13,17,4,22,9,21,20,23,15,6,14,10,19,16,5,24,18,11] },
+      tray: { cols: [
+        'y27* s13 n10 s15 + n26 o19',
+        'n28 s16 o9 n15 s18 o19 y16 o21 r29 n18 b25 w21 s27 m20 n15',
+        's26* w26 n26 r21 w25 w17 w10 o20 o23 s18 s25 o20 b16 y16'
+      ] },
+      line: [1,1,1,0,0,2,2,1,0,1,2,1,0,0,2,0,1,1,2,2,2,1,1,1,2,2,1,2,1,2,2,0,2,2,1,1] },
     { id: 21, world: 4, name: 'Cheese', slots: 3,
-      tip: 'Chains and rocks. Count your free slots.',
+      tip: 'Chains and ice. Count your free slots.',
       pal: { w: ['#f8ecd0', 'Cream'], r: ['#d8413a', 'Red'], g: ['#6bbf45', 'Green'], m: ['#7a1f3a', 'Plum'], y: ['#f7cc2a', 'Yellow'], d: ['#2f6a36', 'Leaf'], o: ['#ef8a26', 'Orange'], n: ['#7b4a26', 'Brown'] },
       rows: [
         '......................................',
@@ -968,18 +952,15 @@
         '.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.',
         '......................................'
       ],
-      tray: { w: 6, cells:
-        'g32 w16 y25= n22 r22 y15 ' +
-        '# r16 o18 # # w31 ' +
-        'y24 y23 o20= y17 # m14 ' +
-        'y25 # n26 y24 n24 # ' +
-        'y22 w24 y25 # w23 # ' +
-        'y26 o19 # y9 y18 # ' +
-        '# o15 - - r21 o26 ' +
-        'o32 o15 - - d18 y25' },
-      line: [5,11,17,1,7,2,13,14,21,0,20,26,4,25,31,37,8,24,43,42,30,18,22,28,12,34,33,40,46,47,41] },
+      tray: { cols: [
+        'y24* w26 d18 o15 r22 w20 o12',
+        'y12 y25 o30 o30 w27 o28 g15 y17 y26 y16=m14 y27',
+        'y16* g17 y21 y26 n19 n21 y25',
+        'o14 r25 r12=o16 y24 y19 n32 w21'
+      ] },
+      line: [1,1,1,0,1,2,1,2,1,3,2,2,2,3,1,3,1,0,0,1,1,3,3,0,2,0,0,3,2,0,3,1] },
     { id: 22, world: 4, name: 'Lollipop', slots: 3,
-      tip: 'A lock, a key and hidden tiles. The blanket helps.',
+      tip: 'A lock, a key and ice. The blanket helps.',
       pal: { m: ['#7a1f3a', 'Plum'], g: ['#6bbf45', 'Green'], p: ['#f28cb4', 'Pink'], w: ['#f8ecd0', 'Cream'], y: ['#f7cc2a', 'Yellow'], v: ['#9157c2', 'Purple'], s: ['#9fd6ee', 'Sky'], k: ['#2e2a33', 'Ink'] },
       rows: [
         '...............mmmmmm...............',
@@ -1023,13 +1004,13 @@
         '................sss.................',
         '................sss.................'
       ],
-      tray: { w: 5, cells:
-        'p25 g33K1 p37 g41L1 g36 ' +
-        'y44 p38 m62 p25 v29? ' +
-        'g34 g27 w26? + y32 ' +
-        'y20 m31? p34 y24? y46 ' +
-        'y21 p28 g21? s24 k14' },
-      line: [2,7,6,12,13,18,23,24,22,1,21,20,19,4,17,9,15,16,3,11,10,14,8,0,5] },
+      tray: { cols: [
+        'm19 p13 p22 y25 y20 g21 + y21 m21 p18 y13 p16 g21 g24',
+        'g9* v15 p14 g8 m16 g14K1 y13 y14 g15 g21 y22 w11 v14 p13 y19 m12 y13',
+        'g22* s24 k14 p21 p10 m14 p20 w15',
+        'y15L1 g21 p21 m11 p19 g16 y12'
+      ] },
+      line: [0,0,0,0,0,1,1,2,1,0,1,2,2,2,0,1,1,1,1,1,1,2,1,3,1,0,1,0,2,0,1,2,3,0,3,3,1,2,3,3,1,0,3,0,1,0] },
     { id: 23, world: 4, name: 'Cookie', slots: 3,
       tip: 'Ice, a lock and chains. Think two taps ahead.',
       pal: { n: ['#7b4a26', 'Brown'], o: ['#ef8a26', 'Orange'], w: ['#f8ecd0', 'Cream'], r: ['#d8413a', 'Red'], k: ['#2e2a33', 'Ink'], y: ['#f7cc2a', 'Yellow'] },
@@ -1073,14 +1054,14 @@
         '...............nnnnnnnnn..............',
         '.................nnnnn................'
       ],
-      tray: { w: 5, cells:
-        'o47 k57 n33 w22 y23 ' +
-        'o41 n50* r22= o20 o57 ' +
-        'o27K1 o56 o23* o55L1 o57 ' +
-        'o27 k40 o20 o35= o55 ' +
-        'o33 o58 o25 n38 n34' },
-      line: [3,0,2,5,1,6,10,15,20,21,8,22,23,17,12,24,9,13,19,14,16,4,11] },
-    { id: 24, world: 4, name: 'Honey jar', slots: 3,
+      tray: { cols: [
+        'n25 o15 n33K1 o33 o31 r22 o25 k39 o21=o19 o14 n29 o22 o25',
+        'k31L1 o35 n22 o19 o26',
+        'w22* o27 o16 o32 k27',
+        'o30* o29 o28 o36 o32 n20 o34 n26 o37 o18 o32=y23'
+      ] },
+      line: [0,0,3,3,3,3,3,0,2,2,1,0,1,0,3,3,3,0,0,3,0,2,1,2,3,0,1,0,0,3,0,1,2,0] },
+    { id: 24, world: 4, name: 'Honey jar', slots: 2,
       tip: 'The last picnic. Every part at once.',
       pal: { k: ['#2e2a33', 'Ink'], n: ['#7b4a26', 'Brown'], r: ['#d8413a', 'Red'], p: ['#f28cb4', 'Pink'], s: ['#9fd6ee', 'Sky'], o: ['#ef8a26', 'Orange'], w: ['#f8ecd0', 'Cream'], g: ['#6bbf45', 'Green'], y: ['#f7cc2a', 'Yellow'] },
       rows: [
@@ -1125,18 +1106,12 @@
         '.....kkkknnnnnnnnnnnnnnnnnnkkkk.....',
         '........kkkkkkkkkkkkkkkkkkkk........'
       ],
-      tray: { w: 6, cells:
-        'k40 - s23 - - k33 ' +
-        '# # p31 r23K1 # n24 ' +
-        's33 w27= w29 r25= n32 k29 ' +
-        '# g12 # g32 y31L1 k19 ' +
-        '# o25 o42 o30 o22 o33 ' +
-        '# # # # o19 n50 ' +
-        '# k36 y31 r39 o31 k31 ' +
-        'p35 o31 w40 # o41 + ' +
-        '# + # # o39 # ' +
-        '- o19 o46 p21 w30 -' },
-      line: [5,11,17,23,29,35,0,41,2,47,16,46,52,58,8,40,34,21,27,57,39,56,26,28,25,14,55,12,49,43,44,42,37,9,19,38,22] }
+      tray: { cols: [
+        'o26* o32 k42 o18=o37 s28 p31 n24 + g22 o38 p36 y16 w20 o17=o31 s28 y18 k35',
+        'k17 n15 k28K1 k23 k24 o15 o24 w33 y28 w17 o18 o26 o16 p20',
+        'n28L1 n39 o30 w23 o20 r16 g22 k19 r14 r36 o30 r21 w33'
+      ] },
+      line: [1,1,1,2,2,1,0,0,1,0,0,0,2,0,2,0,0,1,0,2,1,0,2,2,2,1,2,2,2,0,1,0,0,2,1,1,0,0,0,2,0,1,1,1] }
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = LEVELS;
   else root.PicnicLevels = LEVELS;
