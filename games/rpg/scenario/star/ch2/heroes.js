@@ -12,7 +12,7 @@
         grow: { hp: 6.5, atk: 2.2, def: 1.3, aim: 0.8, dodge: 0.6, will: 0.3, en: 0.8 },
         learn: [[1, 'charge'], [1, 'wildswing'], [1, 'roar'], [9, 'stepin']],
         gear: { weapon: 'knuckles', armor: 'ridervest' } },
-      mara: { name: 'Captain Mara', role: 'Caravan Captain', color: '#8f5cff', join: 9, guest: true,
+      mara: { name: 'Mara', role: 'Caravan Captain', color: '#8f5cff', join: 9, guest: true,
         base: { hp: 92, atk: 23, def: 12, aim: 15, dodge: 9, will: 4, en: 10 },
         grow: { hp: 0, atk: 0, def: 0, aim: 0, dodge: 0, will: 0, en: 0 },
         learn: [[1, 'rally'], [1, 'towline']],

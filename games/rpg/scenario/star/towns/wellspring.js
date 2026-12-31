@@ -11,7 +11,7 @@
         npcs: {
           shop: { at: [2, 2], who: 'tavi', lines: ['Caravan goods! Fresh from three domes.'], does: 'shop', shop: 'wellspring' },
           inn: { at: [8, 2], who: 'oll', lines: ['Rest here. The wind is loud, the beds are soft.'], does: 'rest' },
-          board: { at: [5, 4], who: 'board2', does: 'jobs' },
+          board: { at: [5, 4], who: 'board2', does: 'jobs', lines: ['Jobs from Wellspring folk. Talk to them to start.'] },
           nell: { at: [4, 3], who: 'nell', job: 'water' },
           dov: { at: [8, 6], who: 'dov', job: 'ranch' },
           pia: { at: [2, 6], who: 'pia', job: 'kite' },
