@@ -9,6 +9,24 @@ in the menu footer):
 
 
 
+## v1.301.0
+
+- New game: Cat Naps (`games/catnaps`, Number grids, daily; it_5c7cc37a). A one-star region puzzle (the Star
+  Battle / LinkedIn Queens family, as in cat apps like Meowdoku; our own name, art, boards and words). One cat a row,
+  column and patch, no two touching (corners too). Easy 5 x 5, Medium 7 x 7, Hard 9 x 9; codes E-/M-/H-, daily.
+  - Rules: `logic/catnaps.js` (pure): solver `count` (row by row, column / patch masks, stops at a limit), logical
+    steps `deduce` (one cell left; k patches in k rows / columns and back, k <= 4; a cat here empties a unit),
+    board draw (cats, patches grown from them, border moves that never add answers until one is left; kept only
+    when unique and solved by `deduce` with no guessing), taps (empty -> X -> cat), 3 hearts (a wrong cat = red X),
+    Hint (a wrong X first, then the next step with its reason), save `og.catnaps.v1`.
+  - Page: `ui/play.js`, `ui/art.js` (our sleeping-cat drawing), `css/catnaps.css` (9 patch tints, light and dark;
+    thick ink walls between patches so colour is never the only cue). Dots on cells a cat already rules out.
+  - App hooks: menu (Number grids, icon, tags, Continue), aliases (Meowdoku, Queens, Star Battle), Stats `catnaps`,
+    Passport stamp (link-data GAMES, grids page), What's new v1.301.0 (v1.289.0 moved to changelog-old), poster
+    strip (catnaps: no poster, shows its icon; fivemoves left), README row, sw.js precache, sw-files.json.
+  - Tests: `logic-catnaps` (10: one answer + no guessing on 260 boards, pinned draws); `e2e-catnaps` (48, 390 + 320,
+    offline); logic.test grids list; e2e-dice boards, e2e-ipad, e2e-smallscreen lists.
+
 ## v1.300.0
 
 - Pip Climb balance 4 (it_89cdea3f; report: offline-apps-design/reviews/pipclimb-tune4-2026-12-31/REPORT.md). Game-only.
