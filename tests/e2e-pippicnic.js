@@ -349,6 +349,14 @@ const lowContrast = (page, label) => page.evaluate((label) => {
       const drawn = await page.evaluate(() => ({ tiles: document.querySelectorAll('#slots .tile').length,
         live: document.getElementById('slot-live').textContent }));
       check(drawn.tiles > 0 && !/No tiles/.test(drawn.live), `slot live follows the drawn slots while ants eat (${JSON.stringify(drawn)})`);
+      // Fast taps overfill the row: the live region must use the same filtered list as the drawn slots.
+      await tapLine(page, LEVELS[0].line.slice(0, 10));
+      await page.waitForTimeout(200);
+      const filtered = await page.evaluate(() => ({ tiles: document.querySelectorAll('#slots .tile').length,
+        cap: PicnicUI.state().cap, phrases: (document.getElementById('slot-live').textContent.match(/ants left/g) || []).length,
+        live: document.getElementById('slot-live').textContent }));
+      check(filtered.tiles <= filtered.cap && filtered.phrases === filtered.tiles,
+        `slot live matches the filtered row (${JSON.stringify(filtered)})`);
       await idle(page);
       await context.close();
     }
@@ -475,6 +483,39 @@ const lowContrast = (page, label) => page.evaluate((label) => {
       const before = (await st(page)).moves.length;
       await page.locator('#tray .gt.open').first().click();
       check((await st(page)).moves.length === before + 1, 'a tray tap lands while the win toast is showing');
+      await context.close();
+    }
+
+    // ---- the "You got" card never covers the win/stuck panel buttons ----
+    for (const [W, H] of [[390, 844], [375, 667], [320, 568]]) {
+      const { context, page } = await newPage(W, H, { reducedMotion: 'reduce' });
+      // Win L1 with the card already up: the panel hides it, so Play again restarts the game.
+      await go(page);
+      await setSave(page, { done: ALL, stars: {}, cur: 1, moves: [] }); await go(page);
+      await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
+      check(await page.evaluate(() => !document.querySelector('.ln-toast').hidden), `${W}x${H}: the reward card is up before the win`);
+      await tapLine(page, LEVELS[0].line); await idle(page);
+      check(await page.evaluate(() => document.querySelector('.ln-toast').hidden), `${W}x${H}: the win panel hides the reward card`);
+      await page.click('#pn-again');
+      check((await st(page)).mode === 'play' && (await st(page)).lv === 1 && (await st(page)).moves.length === 0 &&
+        page.url().includes('/games/pippicnic/'), `${W}x${H}: Play again restarts the level, not the Passport`);
+      // Next level works the same way with the card up.
+      await setSave(page, { done: ALL, stars: {}, cur: 1, moves: [] }); await go(page);
+      await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
+      await tapLine(page, LEVELS[0].line); await idle(page);
+      await page.click('#pn-next');
+      check((await st(page)).lv === 2 && (await st(page)).mode === 'play', `${W}x${H}: Next level opens level 2`);
+      if (W === 390) {
+        // The stuck panel hides the card too.
+        const jam = jamCase(LEVELS[5]);
+        await setSave(page, { done: ALL, stars: {}, cur: 6, moves: [] }); await go(page);
+        await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
+        await tapLine(page, jam); await idle(page);
+        check(await page.isVisible('#panel') && /Slots are full/.test(await page.textContent('#pn-title')) &&
+          await page.evaluate(() => document.querySelector('.ln-toast').hidden), 'the stuck panel hides the reward card');
+        await page.click('#pn-again');
+        check((await st(page)).mode === 'play' && (await st(page)).moves.length === 0, 'the stuck panel Retry restarts the level');
+      }
       await context.close();
     }
 

@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.303.1', date: '2026-12-31', items: [
+      { g: ['pippicnic'], h: 'Clear win buttons', t: 'Pip Picnic: the You got card stays clear of the win buttons, and screen-reader slot announcements match the row you see.' }
+    ] },
     { version: 'v1.303.0', date: '2026-12-31', items: [
       { g: ['pippicnic'], h: 'Random and Daily picnics', t: 'Pip Picnic: Random deals a new winnable queue, and Daily is the same picnic for everyone today. Both work offline.' },
       { g: ['pippicnic'], h: 'Easier to read and play', t: 'Pip Picnic: dark mode, screen-reader labels and live progress, a Retry that asks first, and a zoom button that stays off the picture.' },
@@ -40,11 +43,6 @@
     { version: 'v1.295.0', date: '2026-12-30', items: [
       { g: ['bugpath'], h: 'Free towers for new players', t: 'Bug Path: on a Desk or Garden stage, your first 2 towers are free loaners while your tree is new. A loaner sells back for its upgrades only.' },
       { g: ['bugpath'], h: 'Pause while building', t: 'Bug Path: the wave waits while a build ring or tower card is open, so you can read and pick. Turn it off in the pause menu.' }
-    ] },
-    { version: 'v1.294.0', date: '2026-12-30', items: [
-      { g: ['kingdoms'], h: 'Map Rivals: play alone', t: 'Map Rivals: pick vs Computer, Easy or Normal, in the new game box. The computer plays its turn on your screen, one step at a time. No phone to pass.' },
-      { g: ['stacktac', 'fivemoves'], h: 'Cup Cover and Five Moves solo', t: 'Cup Cover and Five Moves: More > vs Computer: Easy or Normal. You go at the bottom. The computer moves after a short pause. Undo takes back your move and its reply.' },
-      { g: ['pipdefenders'], h: 'Pip Defenders: Quick Duel', t: 'Pip Defenders: Quick Duel is one villain stage, about 6 rounds, about 5 minutes. Each mode now shows how long it takes.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

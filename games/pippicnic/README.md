@@ -1,6 +1,7 @@
 # Pip Picnic
 
 An ant colony colour puzzle. v5 (Retry confirm, screen-reader support, dark mode, random and daily picnics) since v1.303.0;
+v1.303.1 hides the reward card over win/stuck panels and matches slot announcements to the drawn row;
 v4 (3-5 column queue, retuned levels) since v1.302.0; v3.1 (small trays, no numbers on tray tiles) since v1.290.0; v3
 (grid tray, tray parts, 4 Worlds) since v1.287.0; v2 (tiles, active slots) since v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/picnic/v3/` (v2 in `../v2/`).
 

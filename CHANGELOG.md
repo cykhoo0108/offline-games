@@ -9,6 +9,16 @@ in the menu footer):
 
 
 
+## v1.303.1
+
+- Pip Picnic PR3 recheck fixes.
+  - The "You got" card is hidden while the win/stuck panel is open, so it cannot cover Next level or Play
+    again. At 320x568 a Play again tap no longer lands on the card's Passport link. It keeps clear of Active
+    slots, the Tray heading and the tray while play continues.
+  - `#slot-live` uses the same filtered list as the drawn slot row and refreshes when the ant animation
+    changes it.
+  - `CACHE_VERSION` v1.303.1.
+
 ## v1.303.0
 
 - Pip Picnic PR3: Retry confirm, screen readers, dark mode, Random/Daily, PR2 check fixes (it_c93fb80d).

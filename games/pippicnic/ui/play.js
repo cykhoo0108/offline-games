@@ -121,8 +121,8 @@
     if (announce !== false) boardLive.textContent = left + ' of ' + total + ' blocks left.';
   }
   function announceSlots() {
-    // The same list the slot row draws: mid-run that is anim.slots, not the rules' already-settled slots.
-    var list = anim ? anim.slots : slotList(st);
+    // The same filtered list the slot row draws: mid-run that is animSlots()'s list, not raw anim.slots.
+    var list = drawnSlots();
     var text = list.map(function (t) {
       var total = t.total == null ? t.n : t.total, eaten = Math.max(0, total - t.n);
       return name(t.c) + ': ' + eaten + ' of ' + total + ' blocks eaten, ' + t.n + ' ants left' +
@@ -176,7 +176,7 @@
         anim.slots.forEach(function (x) { if (x.id === e.id) x.n--; }); changed = true;
         var p = Art.cellXY(view, e.i); crumbs.add(p.x, p.y, lv.pal[e.c][0], e.i);
       });
-      if (changed) { anim.slots = anim.slots.filter(function (x) { return x.n > 0; }); animSlots(); }
+      if (changed) { anim.slots = anim.slots.filter(function (x) { return x.n > 0; }); animSlots(); announceSlots(); }
       if (anim.ants.done) { anim = null; paintSlots(); after(null, false, true); announceSlots(); }
     }
     var moving = crumbs.step(dt);
@@ -189,12 +189,16 @@
   // ---- tray, slots ----
   // The shown slots mid-run. A tile the rules have finished may still count down here; when the row is over the
   // cap, the oldest such tiles leave first (the rules freed their slot), so a new tile always shows.
-  function animSlots(o) {
+  function drawnSlots() {
+    if (!anim) return slotList(st);
     var alive = {}, list = anim.slots, over;
     st.slots.forEach(function (t) { alive[t.id] = 1; });
     over = list.length - st.cap;
     if (over > 0) list = list.filter(function (x) { if (over > 0 && !alive[x.id]) { over--; return false; } return true; });
-    T.slots(slotsEl, list, st.cap, lv.pal, o, P.extrasLeft(st));
+    return list;
+  }
+  function animSlots(o) {
+    T.slots(slotsEl, drawnSlots(), st.cap, lv.pal, o, P.extrasLeft(st));
   }
   function slotList(s) { return s.slots.map(function (t) { return { c: t.c, n: t.n, total: t.total == null ? t.n : t.total, id: t.id, state: 'wait' }; }); }
   function paintSlots(o) { T.slots(slotsEl, slotList(st), st.cap, lv.pal, o || { shake: mode === 'stuck' }, P.extrasLeft(st)); }
@@ -274,6 +278,7 @@
     if (P.won(st)) mode = 'won';
     else if (P.lost(st)) mode = 'stuck';
     else mode = 'play';
+    if (mode !== 'play') { var card = document.querySelector('.ln-toast'); if (card) card.hidden = true; }
     if (!r && !done) say(lv.tip);
     if (mode === 'stuck') {
       marks = {};

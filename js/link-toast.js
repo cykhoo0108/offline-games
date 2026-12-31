@@ -25,6 +25,7 @@
     doc.body.appendChild(el);
   }
   function hide() { if (el) el.hidden = true; clearTimeout(timer); }
+  function panelOpen() { return here('pippicnic') && !!doc.querySelector('#panel:not([hidden])'); }
   // Pip Picnic's active slots and tray sit at the bottom where this card normally lands. Put the card above the
   // Active slots heading (and therefore above the tray), cap its height, and let taps through its empty areas
   // (its buttons still work). Other games keep the normal bottom position.
@@ -32,6 +33,7 @@
     if (!el) return;
     el.style.bottom = ''; el.style.maxHeight = ''; el.style.overflowY = '';
     if (!here('pippicnic')) return;
+    if (panelOpen()) { hide(); return; }
     var slots = doc.getElementById('slots'), head = slots && slots.previousElementSibling;
     var shownHead = head && /\bsec\b/.test(head.className) && head.getClientRects().length;
     var t = shownHead ? head : slots || doc.getElementById('tray');
@@ -108,6 +110,7 @@
   }
 
   function show(d) {
+    if (panelOpen()) { hide(); return; }
     var c = card(d);
     if (!c.rows.length) return;
     if (!el) build();
