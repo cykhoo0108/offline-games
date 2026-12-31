@@ -9,6 +9,26 @@ in the menu footer):
 
 
 
+## v1.303.0
+
+- Pip Picnic PR3: Retry confirm, screen readers, dark mode, Random/Daily, PR2 check fixes (it_c93fb80d).
+  - Retry (button and R key) asks before wiping a level in progress; Cancel keeps the exact state. Fresh or finished
+    levels restart without a question. No Undo, per the owner's ruling.
+  - Screen readers: a board live region announces blocks left after each tap; only usable fronts are tab stops,
+    with colour, column and cards-behind in the name; face-down backs are aria-hidden; slot progress bars are
+    progressbars and a slot live region announces progress.
+  - Dark mode follows the app's `js/theme.js` (Auto / Light / Dark). Cloth, napkin, open-block ink and ants repaint
+    on `themechange`; the fixed food palette stays readable. The win card is placed above the tray with taps passing
+    through its empty area, and the round zoom button moved into the page flow below the picture.
+  - Random and Daily levels are built by the shared column dealer (`PicnicGrid.deal`) from a fixed level's winning
+    card order, then checked with `P.check`, a line replay and the solver. Daily uses FNV-1a of local `YYYYMMDD` +
+    `PICNIC`; generated games save their seed/taps separately and never mark campaign levels done.
+  - L4-L6 retuned so the casual-bot curve rises through them (about 89%, 82%, 70%; L7 about 73%). Hint title no
+    longer says "nest".
+  - Added a logic test for taking the spare-slot blanket with every slot full: it needs no slot, adds one, and
+    stops at 6.
+  - Release: `CACHE_VERSION` v1.303.0, `sw-files.json`, What's new, CHANGELOG, game README.
+
 ## v1.302.0
 
 - Pip Picnic column queue (it_cc84f9e6). Game-only.

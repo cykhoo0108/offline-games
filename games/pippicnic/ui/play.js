@@ -11,6 +11,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('board'), g = canvas.getContext('2d'), wrap = $('wrap');
   var msgEl = $('msg'), slotsEl = $('slots'), trayEl = $('tray'), live = $('live');
+  var boardLive = $('board-live'), slotLive = $('slot-live');
   var panel = $('panel'), pnTitle = $('pn-title'), pnText = $('pn-text'), pnNext = $('pn-next'), pnAgain = $('pn-again');
 
   var STATS = {
@@ -43,7 +44,10 @@
   }
   paintSpeed();
   function save() {
-    if (lv) { sv.cur = lv.id; sv.moves = st.moves.slice(); sv.hints = hints; }
+    if (lv) {
+      if (lv.gen) sv.gen = { kind: lv.gen.kind, seed: lv.gen.seed, date: lv.gen.date, moves: st.moves.slice(), hints: hints };
+      else { sv.cur = lv.id; sv.moves = st.moves.slice(); sv.hints = hints; sv.gen = null; }
+    }
     try { localStorage.setItem(R.KEY, JSON.stringify(sv)); } catch (e) { /* not saved */ }
   }
 
@@ -54,24 +58,75 @@
   var hintCell = null, mode = 'play', marks = null;   // play | stuck | won
 
   // ---- level ----
-  function start(id, moves, h) {
-    lv = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, id - 1))];
+  function begin(level, moves, h) {
+    lv = level;
     st = P.start(lv); anim = null; hintCell = null; mode = 'play'; marks = null; crumbs.list = []; hints = h || 0;
     (moves || []).forEach(function (k) { var r = P.pick(st, k); if (r.ok) st = r.state; });
-    var W = R.WORLDS[lv.world - 1], ofW = R.levelsOf(LEVELS, lv.world), k = ofW.indexOf(lv) + 1;
-    $('lv-world').textContent = 'World ' + W.id + ' ' + W.name; $('lv-num').textContent = k; $('lv-of').textContent = ofW.length;
-    $('lv-title').textContent = lv.name;
-    document.body.dataset.world = lv.world;
+    paintMode();
     paintStars();
     panel.hidden = true;
     paintTray(); paintSlots(); size();
     after(null, true);
+    announceBoard(false); announceSlots();
     save();
   }
+  function start(id, moves, h) {
+    begin(LEVELS[Math.max(0, Math.min(LEVELS.length - 1, id - 1))], moves, h);
+  }
+  // Random and daily: the same generator the logic tests check. Campaign levels and stars stay untouched.
+  function startGenerated(kind, seed, moves, h, date) {
+    var D = window.PicnicGenerate, L = kind === 'daily'
+      ? D.generate(seed, LEVELS, 'daily', { date: date })
+      : D.generate(seed, LEVELS, 'random');
+    if (!L) { say('Could not deal a winnable picnic. Try again.'); return false; }
+    begin(L, moves, h);
+    return true;
+  }
+  function startRandom() { return startGenerated('random', window.PicnicGenerate.randomSeed()); }
+  function startDaily(date) {
+    var D = window.PicnicGenerate, day = date || new Date(), key = D.dateKey(day), seed = D.dailySeed(day);
+    // Reopening today's daily returns to the saved taps instead of wiping them.
+    var g = sv.gen;
+    var resume = g && g.kind === 'daily' && g.seed === seed && g.date === key ? g : null;
+    if (lv && lv.gen && lv.gen.kind === 'daily' && lv.gen.seed === seed && lv.gen.date === key) return true;
+    return startGenerated('daily', seed, resume ? resume.moves : null, resume ? resume.hints : 0, key);
+  }
+  function paintMode() {
+    var gen = lv.gen, daily = gen && gen.kind === 'daily';
+    $('lv-mode').hidden = !!gen;
+    $('lv-world').textContent = daily ? 'Daily' + (gen.date ? ' ' + gen.date : '') : gen ? 'Random picnic' : 'World ' + lv.world + ' ' + R.WORLDS[lv.world - 1].name;
+    $('lv-title').textContent = lv.name;
+    document.body.dataset.world = lv.world;
+    document.body.dataset.play = gen ? gen.kind : 'levels';
+    var today = window.PicnicGenerate.dateKey(new Date());
+    $('daily-tag').hidden = !(daily && gen.date === today);
+    if (!gen) {
+      var ofW = R.levelsOf(LEVELS, lv.world), k = ofW.indexOf(lv) + 1;
+      $('lv-num').textContent = k; $('lv-of').textContent = ofW.length;
+    }
+  }
   function paintStars() {
-    var n = sv.stars[lv.id] || 0, el = $('lv-stars');
-    el.textContent = '\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606'.slice(0, 3 - n);
+    var el = $('lv-stars');
+    if (lv.gen) { el.textContent = ''; el.setAttribute('aria-label', lv.gen.kind === 'daily' ? 'Daily picnic' : 'Random picnic'); return; }
+    var n = sv.stars[lv.id] || 0;
+    el.textContent = '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n);
     el.setAttribute('aria-label', n ? 'Best: ' + n + ' of 3 stars' : 'Not cleared yet');
+  }
+
+  // Screen-reader summary. The board live region announces once per tap (not once per ant), while the canvas
+  // label follows the visible board. Slots have their own region with the same progress as the bars.
+  function announceBoard(announce) {
+    var left = st.left, total = st.total;
+    canvas.setAttribute('aria-label', 'The picnic picture: ' + left + ' of ' + total + ' blocks left');
+    if (announce !== false) boardLive.textContent = left + ' of ' + total + ' blocks left.';
+  }
+  function announceSlots() {
+    var text = st.slots.map(function (t) {
+      var total = t.total == null ? t.n : t.total, eaten = Math.max(0, total - t.n);
+      return name(t.c) + ': ' + eaten + ' of ' + total + ' blocks eaten, ' + t.n + ' ants left' +
+        (P.nearest(st, t.c) < 0 ? ', waiting' : '');
+    }).join('. ');
+    slotLive.textContent = text || 'No tiles in the active slots.';
   }
 
   // The board takes the height left after everything else. The queue tray is short and fully on screen, so its
@@ -170,6 +225,7 @@
     var rects = {}; (r.tiles.length ? r.tiles : [r.tile]).forEach(function (t) { rects[t.i] = T.cellRect(trayEl, t.i); });
     var prev = st;
     st = r.state; hintCell = null; marks = null;
+    announceBoard(); announceSlots();
     paintTray();
     if (r.tile.x) {                      // an extra slot: one more slot, no ants
       if (anim) animSlots({ opened: true }); else paintSlots({ opened: true });
@@ -234,9 +290,9 @@
     canvas.dataset.mode = mode; canvas.dataset.moves = st.moves.join(',');
     if (mode === 'won') { if (r || done) won(); else showWin(); }
   }
-  function nextId() { var n = lv.id + 1; return n <= LEVELS.length && R.levelOpen(sv, LEVELS, n) ? n : 0; }
+  function nextId() { if (lv.gen) return 0; var n = lv.id + 1; return n <= LEVELS.length && R.levelOpen(sv, LEVELS, n) ? n : 0; }
   function showWin(got) {
-    var all = lv.id === LEVELS.length, n = got || sv.stars[lv.id] || 0;
+    var all = !lv.gen && lv.id === LEVELS.length, n = lv.gen ? 0 : (got || sv.stars[lv.id] || 0);
     pnTitle.textContent = all ? 'All ' + LEVELS.length + ' picnics cleared!' : 'Picnic cleared! ' + '\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606'.slice(0, 3 - n);
     pnText.textContent = all ? 'That is every level. Thank you for playing Pip Picnic.' :
       lv.name + ': every block eaten with ' + st.moves.length + ' taps' + (hints ? ' and ' + hints + (hints === 1 ? ' hint.' : ' hints.') : ', no hints.');
@@ -247,19 +303,28 @@
     (pnNext.hidden ? pnAgain : pnNext).focus({ preventScroll: true });
   }
   function won() {
-    var first = !sv.done[lv.id], before = R.WORLDS.map(function (W) { return R.worldOpen(sv, LEVELS, W.id); }), got = R.stars(hints);
-    sv.done[lv.id] = true; sv.stars[lv.id] = Math.max(sv.stars[lv.id] || 0, got);
-    paintStars();
-    if (window.Stats) Stats.record('pippicnic', { result: 'win', score: lv.id, level: 'all', extra: { taps: st.moves.length } });
+    var gen = lv.gen, first = !gen && !sv.done[lv.id];
+    var before = gen ? [] : R.WORLDS.map(function (W) { return R.worldOpen(sv, LEVELS, W.id); });
+    var got = gen ? 0 : R.stars(hints);
+    if (!gen) {
+      sv.done[lv.id] = true; sv.stars[lv.id] = Math.max(sv.stars[lv.id] || 0, got);
+      paintStars();
+      if (window.Stats) Stats.record('pippicnic', { result: 'win', score: lv.id, level: 'all', extra: { taps: st.moves.length } });
+    }
     sfx('win');
     if (window.FX && !calm() && FX.confetti) FX.confetti(first ? 50 : 24);
     showWin(got); save();
-    var opened = R.WORLDS.filter(function (W, k) { return !before[k] && R.worldOpen(sv, LEVELS, W.id); });
+    var opened = gen ? [] : R.WORLDS.filter(function (W, k) { return !before[k] && R.worldOpen(sv, LEVELS, W.id); });
     if (opened.length && window.PicnicWorlds) PicnicWorlds.opened(opened[0].id);
     if (opened.length) say('World ' + opened[0].id + ', ' + opened[0].name + ', is open!');
   }
-  // Retry is the only way back: it snaps any walking ants away and starts the level again.
-  function retry() { start(lv.id, null, hints); say('A fresh picnic. ' + lv.tip); }
+  // Retry is the only way back: it snaps any walking ants away and starts the level again. A level in progress
+  // asks first, from both the button and the R key; a fresh or finished level restarts without a question.
+  function restart(h) { if (lv.gen) begin(lv, null, h); else start(lv.id, null, h); }
+  function retry() {
+    if (mode === 'play' && st.moves.length && !window.confirm('Restart this picnic? Your taps so far will be lost.')) return;
+    restart(hints); say('A fresh picnic. ' + lv.tip);
+  }
   function hint() {
     if (mode !== 'play') return;
     finishAnim();
@@ -273,9 +338,11 @@
 
   $('retry').addEventListener('click', retry);
   $('hint').addEventListener('click', hint);
+  $('random').addEventListener('click', function () { sfx('tap'); startRandom(); });
+  $('daily').addEventListener('click', function () { sfx('tap'); startDaily(); });
   speedBtn.addEventListener('click', function () { sfx('tap'); setSpeed(sv.speed === 2 ? 1 : 2); });
   pnNext.addEventListener('click', function () { var n = nextId(); if (n) start(n); });
-  pnAgain.addEventListener('click', function () { start(lv.id); });
+  pnAgain.addEventListener('click', function () { restart(0); });
   $('b-how').addEventListener('click', function () { var d = $('howto'); d.open = true; d.scrollIntoView({ block: 'nearest' }); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('on-map')) return;
@@ -285,15 +352,20 @@
   });
   var rs = 0;
   window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { finishAnim(); paintTray(); size(); }, 120); });
+  // js/theme.js (Auto / Light / Dark) tells the canvas to repaint its cloth and open-block ink.
+  window.addEventListener('themechange', function () { if (!view) return; view.pic = null; draw(); });
 
   // Tests and ui/worlds.js read these.
   window.PicnicUI = { pick: pick, retry: retry, hint: hint, start: function (id) { start(id); }, state: function () { return st; },
     level: function () { return lv; }, mode: function () { return mode; }, busy: function () { return !!anim; }, save: function () { return sv; },
     shown: function () { return shownCells(); }, shownSlots: function () { return anim ? anim.slots.length : st.slots.length; },
     open: function (id) { return R.levelOpen(sv, LEVELS, id); }, resize: function () { paintTray(); size(); },
-    speed: function () { return sv.speed; }, setSpeed: setSpeed };
+    speed: function () { return sv.speed; }, setSpeed: setSpeed, startRandom: startRandom, startDaily: startDaily,
+    genSeed: function (d) { return PicnicGenerate.dailySeed(d); } };
 
   var q = /[?&]level=(\d+)/.exec(location.search);
-  if (q && R.levelOpen(sv, LEVELS, +q[1])) start(+q[1]);
+  var resumed = !q && sv.gen && startGenerated(sv.gen.kind, sv.gen.seed, sv.gen.moves, sv.gen.hints, sv.gen.date);
+  if (resumed) { /* the random/daily game in play */ }
+  else if (q && R.levelOpen(sv, LEVELS, +q[1])) start(+q[1]);
   else start(sv.cur, sv.moves, sv.hints);
 })();

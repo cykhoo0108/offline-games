@@ -11,7 +11,8 @@
   var z = 1, tx = 0, ty = 0, max = 1, pts = {}, pinch = null, drag = null, lastTap = 0;
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'pc-zoom'; btn.hidden = true;
-  wrap.appendChild(btn);
+  // In the page flow, below the board: never on top of the picture (the 320x568 finding).
+  wrap.parentNode.insertBefore(btn, wrap.nextSibling);
 
   function cell() {
     var L = window.PicnicUI && PicnicUI.level(); if (!L) return 99;

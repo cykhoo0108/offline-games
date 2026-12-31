@@ -6,6 +6,11 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.303.0', date: '2026-12-31', items: [
+      { g: ['pippicnic'], h: 'Random and Daily picnics', t: 'Pip Picnic: Random deals a new winnable queue, and Daily is the same picnic for everyone today. Both work offline.' },
+      { g: ['pippicnic'], h: 'Easier to read and play', t: 'Pip Picnic: dark mode, screen-reader labels and live progress, a Retry that asks first, and a zoom button that stays off the picture.' },
+      { g: ['pippicnic'], h: 'A smoother start', t: 'Levels 4-6 ease into the curve, the win card stays clear of the tray, and Hint says tile instead of nest.' }
+    ] },
     { version: 'v1.302.0', date: '2026-12-31', items: [
       { g: ['pippicnic'], h: 'A queue, not a map', t: 'Pip Picnic: the tray is now 3 to 5 columns. Only the front tile shows its colour; the rest wait face-down. Ice, locks and linked pairs work with the queue, and all 24 levels are retuned.' },
       { g: ['pippicnic'], h: 'Progress you can see', t: 'Big tiles show a progress bar in their slot, and the board uses the space the shorter tray frees on a phone.' }
@@ -40,10 +45,7 @@
       { g: ['kingdoms'], h: 'Map Rivals: play alone', t: 'Map Rivals: pick vs Computer, Easy or Normal, in the new game box. The computer plays its turn on your screen, one step at a time. No phone to pass.' },
       { g: ['stacktac', 'fivemoves'], h: 'Cup Cover and Five Moves solo', t: 'Cup Cover and Five Moves: More > vs Computer: Easy or Normal. You go at the bottom. The computer moves after a short pause. Undo takes back your move and its reply.' },
       { g: ['pipdefenders'], h: 'Pip Defenders: Quick Duel', t: 'Pip Defenders: Quick Duel is one villain stage, about 6 rounds, about 5 minutes. Each mode now shows how long it takes.' }
-    ] },
-    { version: 'v1.292.0', date: '2026-12-30', items: [
-      { g: ['spotdiff'], np: 1, h: 'Puzzles at the top', t: 'Spot the Difference: tap the puzzle name at the top to pick a look and a puzzle. Before a picture starts, Pick a puzzle opens the same list.' }
-    ] },
+    ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.
   function cmp(a, b) {

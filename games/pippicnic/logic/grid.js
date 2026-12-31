@@ -67,6 +67,66 @@
     return !at || g[at.col] > at.depth;
   };
   G.locked = function (gr, g, card) { return !!card.lock && !G.keyGone(gr, g, card.lock); };
+  // The number of columns for a level with this many slots: one more visible choice than slots, within 3-5.
+  G.columns = function (slots) { return Math.max(3, Math.min(5, slots + 1)); };
+
+  // The column dealer, shared with tools/pippicnic-levels.js and the random/daily generator. seq is a winning
+  // tap order: [{ x: true } | { t: [[colour, ants], ...] }], front taps in the order they must be taken. It deals
+  // those cards into the columns in that order, then puts locks on fronts whose keys were dealt earlier and ice on
+  // fronts seen after 2 tiles have been taken. Every column keeps the winning order, so the returned line wins by
+  // construction. r is a seeded random function; null when this deal cannot hold the requested parts.
+  G.deal = function (cfg, seq, r) {
+    var ncols = G.columns(cfg.slots), cols = [], c;
+    for (c = 0; c < ncols; c++) cols.push([]);
+    var parts = cfg.parts || {}, used = {}, marks = {};
+    var before = [], took = 0, k;
+    for (k = 0; k < seq.length; k++) { before.push(took); if (seq[k].t) took += seq[k].t.length; }
+    // Random assignment, not round-robin: the later cards of a column stay in winning order, while a front can
+    // hide the colour a slot needs. All columns must get a card, or the level has fewer visible choices.
+    var colOf = [], seen = {};
+    for (k = 0; k < seq.length; k++) colOf.push(Math.floor(r() * ncols));
+    for (c = 0; c < ncols; c++) if (colOf.indexOf(c) < 0) return null;
+    var depthOf = [];
+    colOf.forEach(function (col, j) { depthOf[j] = seen[col] || 0; seen[col] = depthOf[j] + 1; });
+    var singles = [];
+    seq.forEach(function (m, j) { if (m.t && m.t.length === 1) singles.push(j); });
+    function take(pool, n) {
+      var out = [];
+      for (var q = 0; q < n && pool.length; q++) {
+        var j = Math.floor(r() * pool.length), v = pool.splice(j, 1)[0];
+        if (used[v]) { q--; continue; }
+        used[v] = true; out.push(v);
+      }
+      return out;
+    }
+    // Locks sit on a front, with their key earlier in the winning order (and preferably in another column).
+    var lockPool = singles.filter(function (j) { return j > 2 && depthOf[j] === 0 && !used[j]; });
+    for (var q = 0; q < (parts.lock || 0); q++) {
+      if (!lockPool.length) return null;
+      var i = lockPool.splice(Math.floor(r() * lockPool.length), 1)[0];
+      var deep = singles.filter(function (j) { return j < i && !used[j] && colOf[j] !== colOf[i] && depthOf[j] >= 1; });
+      var earlier = singles.filter(function (j) { return j < i && !used[j] && colOf[j] !== colOf[i]; });
+      var any = deep.length ? deep : earlier.length ? earlier : singles.filter(function (j) { return j < i && !used[j]; });
+      if (!any.length) return null;
+      var j2 = any[Math.floor(r() * any.length)], id = q + 1;
+      used[i] = true; used[j2] = true;
+      marks[i] = Object.assign(marks[i] || {}, { lock: id });
+      marks[j2] = Object.assign(marks[j2] || {}, { key: id });
+    }
+    // Ice goes to a front whose tap comes after 2 tiles, so it is visibly frozen from the start.
+    var icePool = singles.filter(function (j) { return before[j] >= ICE_AFTER && j > 1 && depthOf[j] === 0 && !used[j]; });
+    take(icePool, parts.ice || 0, r).forEach(function (j) { marks[j] = Object.assign(marks[j] || {}, { ice: true }); });
+    var ice = Object.keys(marks).filter(function (j) { return marks[j].ice; }).length;
+    if (ice !== (parts.ice || 0)) return null;
+    seq.forEach(function (m, j) {
+      var mk = marks[j] || {}, tok;
+      if (m.x) tok = '+';
+      else if (m.t.length === 2) tok = m.t[0][0] + m.t[0][1] + '=' + m.t[1][0] + m.t[1][1];
+      else tok = m.t[0][0] + m.t[0][1] + (mk.ice ? '*' : '') + (mk.key ? 'K' + mk.key : '') + (mk.lock ? 'L' + mk.lock : '');
+      cols[colOf[j]].push(tok);
+    });
+    return { cols: cols.map(function (col) { return col.join(' '); }), line: seq.map(function (m, j) { return colOf[j]; }) };
+  };
 
   // 'none' (no such column) | 'empty' | 'frozen' | 'locked' | 'open'. ('open' ignores slots.)
   G.status = function (gr, g, c, took) {

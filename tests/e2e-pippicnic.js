@@ -2,7 +2,7 @@
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pippicnic.js [outDir]
 // At 390x664, 360x640, 320x568, 375x667, 390x844 and iPad 820x1180: no sideways scroll, the whole queue tray on
 // the first screen, front tiles 44 px or more, one face-up front per column, face-down backs with "N left", no
-// number on a front, light only, no text under 12 px; the board uses the freed tray space. Level 1 by taps to a
+// number on a front, light/dark theme, no text under 12 px; the board uses the freed tray space. Level 1 by taps to a
 // clear (win card, 3 stars, Stats, save v3); queue promotion and dead backs; taps while ants walk act at once; a
 // jam (Slots are full, Retry); Hint marks a front and a clear with it gives 2 stars; reload keeps the taps; every
 // tray part on its first level (ice 8, lock 14, linked pair 16, extra slot 20); an old-tray v3 save keeps its
@@ -87,7 +87,7 @@ function check(ok, msg) {
             hidden: [].filter.call(document.querySelectorAll('#tray [data-c]'), (e) => !e.classList.contains('gt')).length,
             tw: Math.min.apply(null, tiles.map((e) => Math.min(e.offsetWidth, e.offsetHeight))),
             nums: tiles.filter((e) => /\d/.test(e.textContent)).length,
-            only: document.documentElement.getAttribute('data-theme-only'),
+            only: document.documentElement.getAttribute('data-theme'),
             small: [].filter.call(document.querySelectorAll('.gt b, .tile .face b, .tile .st, .sec, .slot, .msg, .lv-name small, .qleft'),
               (e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12).length };
         });
@@ -99,7 +99,7 @@ function check(ok, msg) {
         check(lay.qbacks > 0 && lay.hidden === 0, `${tag} L${id} face-down backs carry no colour`);
         check(lay.tw >= 44, `${tag} L${id} front tiles ${lay.tw} px (>= 44, ${lay.cols} columns)`);
         check(lay.nums === 0, `${tag} L${id} no number on a front tile (${lay.nums})`);
-        check(lay.only === 'light', `${tag} light only`);
+        check(lay.only === 'light', `${tag} follows the app theme (Auto on a light system)`);
         check(lay.small === 0, `${tag} L${id} no text under 12 px (${lay.small})`);
         check(lay.boardH >= 100, `${tag} L${id} board is drawn (${Math.round(lay.boardH)} px tall)`);
         if (W === 375 && H === 667) {
@@ -242,6 +242,145 @@ function check(ok, msg) {
       await context.close();
     }
 
+    // ---- Retry confirm: button and R key, with the exact state kept on cancel ----
+    {
+      const { context, page } = await newPage(390, 844, { reducedMotion: 'reduce' });
+      await go(page);
+      let dlg = 0;
+      const dismiss = (d) => { dlg++; d.dismiss(); };
+      page.on('dialog', dismiss);
+      await page.click('#retry');
+      check(dlg === 0, 'Retry on a fresh level does not ask');
+      await page.evaluate(() => PicnicUI.pick(PicnicUI.level().line[0]));
+      const before = await page.evaluate(() => JSON.stringify(PicnicUI.state()));
+      await page.click('#retry');
+      check(dlg === 1 && await page.evaluate(() => JSON.stringify(PicnicUI.state())) === before, 'Retry cancel keeps the level state exactly');
+      page.removeListener('dialog', dismiss);
+      const accept = (d) => { dlg++; d.accept(); };
+      page.once('dialog', accept);
+      await page.click('#retry');
+      check((await st(page)).moves.length === 0 && (await st(page)).mode === 'play', 'Retry confirm starts the level again');
+      await page.evaluate(() => PicnicUI.pick(PicnicUI.level().line[0]));
+      page.once('dialog', (d) => { dlg++; d.dismiss(); });
+      await page.keyboard.press('r');
+      check(dlg === 3 && (await st(page)).moves.length === 1, 'R key asks too, and cancel keeps the taps');
+      await page.evaluate(() => PicnicUI.start(1));
+      await tapLine(page, LEVELS[0].line); await idle(page);
+      page.once('dialog', (d) => { dlg++; d.dismiss(); });
+      await page.click('#retry');
+      check(dlg === 3 && (await st(page)).moves.length === 0, 'Retry on a finished level does not ask');
+      const jam = jamCase(LEVELS[5]);
+      await page.evaluate(() => PicnicUI.start(6));
+      await tapLine(page, jam); await idle(page);
+      page.once('dialog', (d) => { dlg++; d.dismiss(); });
+      await page.click('#retry');
+      check(dlg === 3 && (await st(page)).moves.length === 0, 'Retry on a lost (stuck) level does not ask');
+      await context.close();
+    }
+
+    // ---- screen readers: board, tray tab order and slot progress ----
+    {
+      const { context, page } = await newPage(390, 844, { reducedMotion: 'reduce' });
+      await go(page);
+      const tray = await page.evaluate(() => {
+        const fs = [...document.querySelectorAll('#tray .gt')], open = Picnic.status(PicnicUI.state()).filter((s) => s === 'open').length;
+        return { fronts: fs.length, open, tabs: fs.filter((e) => e.tabIndex === 0).length,
+          labels: fs.map((e) => e.getAttribute('aria-label')),
+          backs: [...document.querySelectorAll('.qbacks')].every((e) => e.getAttribute('aria-hidden') === 'true') };
+      });
+      check(tray.tabs === tray.open, `screen readers: only usable fronts are tab stops (${tray.tabs} of ${tray.fronts})`);
+      check(tray.labels.every((s) => /column \d+, (\d+ cards? behind|no cards behind)/.test(s)), 'screen readers: each front names its column and cards behind');
+      check(tray.labels.some((s) => /Pink tile/.test(s)), 'screen readers: front names include the colour');
+      check(tray.backs, 'screen readers: face-down card backs are aria-hidden');
+      const board0 = await page.textContent('#board-live');
+      await tapLine(page, LEVELS[0].line.slice(0, 8));
+      const board1 = await page.textContent('#board-live'), slot = await page.textContent('#slot-live');
+      check(board0 !== board1 && /^\d+ of \d+ blocks left\.$/.test(board1.trim()), `screen readers: the board announces blocks left after a tap (${board1})`);
+      check(/blocks eaten/.test(slot), 'screen readers: slot progress is announced');
+      check(await page.locator('#slots [role="progressbar"]').count() >= 1, 'screen readers: slots expose progressbar values');
+      await setSave(page, { done: ALL, stars: {}, cur: 8, moves: [] }); await go(page);
+      const frozen = await page.evaluate(() => [...document.querySelectorAll('#tray .gt.frozen')].map((e) => e.tabIndex));
+      check(frozen.length > 0 && frozen.every((n) => n === -1), 'screen readers: frozen fronts are not tab stops');
+      await context.close();
+    }
+
+    // ---- dark mode follows js/theme.js ----
+    {
+      const { context, page } = await newPage(390, 844, { colorScheme: 'dark' });
+      await go(page);
+      const dark = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'),
+        bg: getComputedStyle(document.body).backgroundColor, fg: getComputedStyle(document.body).color,
+        msg: getComputedStyle(document.querySelector('.msg')).color }));
+      check(dark.theme === 'dark' && dark.bg === 'rgb(18, 18, 18)' && dark.fg === 'rgb(237, 237, 232)',
+        `dark mode: Auto follows a dark system (${JSON.stringify(dark)})`);
+      check(dark.msg !== dark.bg, 'dark mode: message text stays visible');
+      const px = () => page.evaluate(() => { const c = document.getElementById('board'), d = c.getContext('2d').getImageData(2, 2, 1, 1).data; return [d[0], d[1], d[2]]; });
+      const darkPx = await px();
+      await page.evaluate(() => Theme.set('light'));
+      await page.waitForTimeout(100);
+      const lightPx = await px();
+      check(lightPx[0] > darkPx[0] + 40, `dark mode: the cloth redraws with the theme (${darkPx} -> ${lightPx})`);
+      await page.evaluate(() => Theme.set('dark'));
+      await shot(page, 'dark-390');
+      await context.close();
+    }
+
+    // ---- random and daily modes ----
+    {
+      const { context, page } = await newPage(390, 844, { reducedMotion: 'reduce' });
+      await go(page);
+      await page.click('#random');
+      const r1 = await page.evaluate(() => ({ gen: PicnicUI.level().gen, valid: Picnic.check(PicnicUI.level()).length === 0,
+        line: Picnic.won(Picnic.replay(PicnicUI.level(), PicnicUI.level().line)), solved: Picnic.solve(PicnicUI.level(), 20000).wins }));
+      check(r1.gen.kind === 'random' && r1.valid && r1.line && r1.solved === 1, 'Random deals a valid, winnable level checked by the solver');
+      await page.click('#random');
+      const seed2 = await page.evaluate(() => PicnicUI.level().gen.seed);
+      check(seed2 !== r1.gen.seed, 'Random deals a new seed each time');
+      const daily = await page.evaluate(() => { const d = new Date(); return { seed: PicnicGenerate.dailySeed(d), date: PicnicGenerate.dateKey(d),
+        line: PicnicGenerate.daily(d, PicnicLevels).line }; });
+      await page.click('#daily');
+      const du = await page.evaluate(() => ({ gen: PicnicUI.level().gen, line: PicnicUI.level().line,
+        world: document.querySelector('#lv-world').textContent, mode: document.querySelector('#lv-mode').hidden }));
+      check(du.gen.kind === 'daily' && du.gen.seed === daily.seed && du.gen.date === daily.date && du.line.join() === daily.line.join(),
+        'Daily uses the date seed and the same deal as the generator (' + daily.date + ')');
+      check(du.world.includes('Daily') && du.mode, 'Daily labels the mode');
+      check(await page.isVisible('#daily-tag'), 'Daily shows its tag');
+      const two = await page.evaluate(() => PicnicUI.level().line.slice(0, 2));
+      await tapLine(page, two);
+      await page.reload(); await page.waitForSelector('#tray .gt');
+      const back = await page.evaluate(() => ({ gen: PicnicUI.level().gen, moves: PicnicUI.state().moves.length, done: PicnicUI.save().done }));
+      check(back.gen.kind === 'daily' && back.gen.seed === daily.seed && back.moves === 2, 'Daily keeps its seed and taps across a reload');
+      check(Object.keys(back.done).length === 0, 'a daily does not mark campaign levels done');
+      await page.goto(GAME + '?daily');
+      await page.waitForSelector('#daily-tag:not([hidden])', { timeout: 10000 });
+      check(await page.evaluate(() => PicnicUI.level().gen.kind === 'daily' && PicnicUI.level().gen.date === PicnicGenerate.dateKey(new Date())) && !page.url().includes('daily'),
+        '?daily opens today\'s daily, shows the tag, and drops the query');
+      await context.close();
+    }
+
+    // ---- PR2 check findings: toast, zoom, Hint wording ----
+    {
+      const { context, page } = await newPage(320, 568, { reducedMotion: 'reduce' });
+      await go(page);
+      await setSave(page, { done: ALL, stars: {}, cur: 24, moves: [] }); await go(page);
+      await page.waitForTimeout(150);
+      const z = await page.evaluate(() => { const b = document.querySelector('.pc-zoom'), w = document.querySelector('#wrap');
+        if (!b || b.hidden) return null; const a = b.getBoundingClientRect(), r = w.getBoundingClientRect();
+        return { overlap: !(a.bottom <= r.top || a.top >= r.bottom), b: a.bottom, t: r.top }; });
+      check(z && !z.overlap, `zoom button stays off the picture at 320x568 (${JSON.stringify(z)})`);
+      await shot(page, 'zoom-320');
+      check(!/nest/i.test(await page.getAttribute('#hint', 'title')), 'Hint title drops the old nest wording');
+      await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
+      await page.waitForTimeout(80);
+      const toast = await page.evaluate(() => { const t = document.querySelector('.ln-toast'), r = t.getBoundingClientRect(), q = document.querySelector('#tray').getBoundingClientRect();
+        return { overlap: !(r.bottom <= q.top || r.top >= q.bottom), pe: getComputedStyle(t).pointerEvents }; });
+      check(!toast.overlap && toast.pe === 'none', `win toast sits above the tray and lets taps through (${JSON.stringify(toast)})`);
+      const before = (await st(page)).moves.length;
+      await page.locator('#tray .gt.open').first().click();
+      check((await st(page)).moves.length === before + 1, 'a tray tap lands while the win toast is showing');
+      await context.close();
+    }
+
     // ---- Worlds screen, unlock, old saves ----
     {
       const { context, page } = await newPage(320, 568);
@@ -319,6 +458,7 @@ function check(ok, msg) {
       await page.reload();
       await page.waitForSelector('#tray .gt', { timeout: 5000 }).catch(() => {});
       check(await page.evaluate(() => typeof Picnic === 'object' && !!window.PicnicTray && !!window.PicnicWorlds && PicnicLevels.length === 24), 'offline: the game loads from the cache');
+      check(await page.evaluate(() => typeof PicnicGenerate === 'object' && PicnicGenerate.daily(new Date(), PicnicLevels).gen.kind === 'daily'), 'offline: the daily generator is cached and runs');
       await page.evaluate(() => PicnicUI.start(1));
       await cell(page, LEVELS[0].line[0]).click();
       check((await st(page)).moves.length === 1, 'offline: a tile can be placed');

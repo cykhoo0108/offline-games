@@ -18,13 +18,26 @@
   }
   function build() {
     el = doc.createElement('div');
-    el.className = 'ln-toast lt-card'; el.setAttribute('role', 'status'); el.hidden = true;
+    el.className = 'ln-toast lt-card' + (here('pippicnic') ? ' lt-pass' : ''); el.setAttribute('role', 'status'); el.hidden = true;
     el.innerHTML = '<div class="lt-top"><b class="lt-h">You got</b><button type="button" class="lt-x" aria-label="Close">\u00d7</button></div>' +
       '<ul class="lt-rows"></ul><p class="lt-spend" hidden></p><a class="btn primary lt-go" href="#">Open</a>';
     el.querySelector('.lt-x').addEventListener('click', hide);
     doc.body.appendChild(el);
   }
   function hide() { if (el) el.hidden = true; clearTimeout(timer); }
+  // Pip Picnic's queue tray sits at the bottom where this card normally lands. Put the card directly above the
+  // tray, cap its height, and let taps through the card's empty areas (its buttons still work). Other games keep
+  // the normal bottom position.
+  function place() {
+    if (!el) return;
+    el.style.bottom = ''; el.style.maxHeight = ''; el.style.overflowY = '';
+    if (!here('pippicnic')) return;
+    var t = doc.getElementById('tray'), r = t && t.getBoundingClientRect();
+    if (!r || r.top <= 0 || r.top >= root.innerHeight) return;
+    el.style.bottom = Math.round(root.innerHeight - r.top + 8) + 'px';
+    el.style.maxHeight = Math.max(120, Math.round(r.top - 70)) + 'px';
+    el.style.overflowY = 'auto';
+  }
   function store() { try { return root.localStorage; } catch (e) { return null; } }
   function here(id) { return new RegExp('/games/' + id + '/').test(root.location.pathname); }
 
@@ -101,6 +114,7 @@
     var sp = el.querySelector('.lt-spend'); sp.hidden = !c.spend; sp.textContent = c.spend;
     var a = el.querySelector('.lt-go'); a.href = c.go.href; a.textContent = c.go.label;
     el.hidden = false; el.classList.remove('lt-in'); void el.offsetWidth;
+    place();
     if (!U.calm()) el.classList.add('lt-in');
     clearTimeout(timer); timer = setTimeout(hide, 6000 + 1500 * c.rows.length);
   }
@@ -114,5 +128,6 @@
     }
     setTimeout(later, 700);
   });
+  root.addEventListener('resize', function () { if (el && !el.hidden) place(); });
   root.OGLinkToast = { card: card, show: show };
 })(typeof window !== 'undefined' ? window : globalThis);
