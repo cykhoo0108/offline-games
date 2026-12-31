@@ -64,6 +64,7 @@
     bugpath: ['Bloons', 'Bloons TD', 'Bloons TD 6', 'BTD', 'BTD6', 'Kingdom Rush', 'Plants vs Zombies', 'PvZ', 'Tower Defense', 'Defense Grid'],
     pipparade: ['Toon Blast', 'Toy Blast', 'Pet Rescue', 'SameGame', 'same game', 'Collapse', 'Puzzle Quest', 'Empires and Puzzles', 'tap blocks rpg'],
     pipswirl: ['Tower of Saviors', 'Tower of Savior', 'Tower of Saviours', 'Tower of Saviour', 'ToS', '\u795e\u9b54\u4e4b\u5854', 'Puzzle and Dragons', 'Puzzle & Dragons',
-      'PAD', 'P&D', 'PuzzDra', 'orb match rpg', 'orb drag puzzle', 'gacha puzzle rpg']
+      'PAD', 'P&D', 'PuzzDra', 'orb match rpg', 'orb drag puzzle', 'gacha puzzle rpg'],
+    pipstarcrew: ['JRPG', 'party RPG', 'turn based RPG', 'sci-fi RPG', 'space RPG', 'retro RPG', '16-bit RPG', 'combo RPG']
   };
 })(typeof window !== 'undefined' ? window : globalThis);

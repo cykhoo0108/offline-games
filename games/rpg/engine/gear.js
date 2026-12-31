@@ -1,0 +1,68 @@
+// RPG engine part 8: items, gear and the bag. Three slots a hero (weapon, armor, charm); fixed loot lists
+// (chests, drops); buy and sell at a trader. Items stack by id in st.items; gear sits in the bag (30 spaces).
+(function (root) {
+  'use strict';
+  var RPG = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.RPG;
+  RPG.BAG = 30;
+  RPG.SLOTS = ['weapon', 'armor', 'charm'];
+
+  // Add one item or gear. Returns 'item', 'gear' or 'full' (a full bag turns the gear into its sell price).
+  RPG.gain = function (D, st, id) {
+    if (D.items[id]) { st.items[id] = (st.items[id] || 0) + 1; return 'item'; }
+    if (!D.gear[id]) return null;
+    if (st.bag.length >= RPG.BAG) { st.gold += RPG.sellPrice(D, id); return 'full'; }
+    st.bag.push(id);
+    return 'gear';
+  };
+  // A loot list: { items: [ids], gold }. Gives it all; returns { items, gold }.
+  RPG.takeLoot = function (D, st, L) {
+    (L.items || []).forEach(function (it) { RPG.gain(D, st, it); });
+    st.gold += L.gold || 0;
+    return { items: (L.items || []).slice(), gold: L.gold || 0 };
+  };
+  RPG.canWear = function (D, hero, id) { var g = D.gear[id]; return !!g && (!g.who || g.who.indexOf(hero) >= 0); };
+  // Stat change if the hero wore this gear: { hp: +3, atk: -1, ... } (zeros left out).
+  RPG.compare = function (D, st, hero, id) {
+    var g = D.gear[id], now = RPG.heroStats(D, st, hero), gear = RPG.copy(st.heroes[hero].gear);
+    gear[g.slot] = id;
+    var then = RPG.heroStats(D, st, hero, gear), out = {};
+    RPG.STATS.forEach(function (k) { if (then[k] !== now[k]) out[k] = then[k] - now[k]; });
+    return out;
+  };
+  // Wear the bag item at index i; the old one goes back to the bag. Returns true when done.
+  RPG.equip = function (D, st, hero, i) {
+    var id = st.bag[i];
+    if (!RPG.canWear(D, hero, id)) return false;
+    var h = st.heroes[hero], slot = D.gear[id].slot, old = h.gear[slot];
+    st.bag.splice(i, 1);
+    if (old) st.bag.push(old);
+    h.gear[slot] = id;
+    RPG.fitHero(D, st, hero);
+    return true;
+  };
+  RPG.unequip = function (D, st, hero, slot) {
+    var h = st.heroes[hero];
+    if (!h.gear[slot] || st.bag.length >= RPG.BAG) return false;
+    st.bag.push(h.gear[slot]); h.gear[slot] = null;
+    RPG.fitHero(D, st, hero);
+    return true;
+  };
+  RPG.price = function (D, id) { var x = D.items[id] || D.gear[id]; return x ? x.price || 0 : 0; };
+  RPG.sellPrice = function (D, id) { return Math.floor(RPG.price(D, id) / 2); };
+  RPG.buy = function (D, st, id) {
+    var p = RPG.price(D, id);
+    if (st.gold < p || (D.gear[id] && st.bag.length >= RPG.BAG)) return false;
+    st.gold -= p; RPG.gain(D, st, id);
+    return true;
+  };
+  // Sell the bag gear at index i, or one of an item id.
+  RPG.sell = function (D, st, what) {
+    var id;
+    if (typeof what === 'number') { id = st.bag[what]; if (!id) return false; st.bag.splice(what, 1); }
+    else { id = what; if (!(st.items[id] > 0) || D.items[id].key) return false; st.items[id]--; }
+    st.gold += RPG.sellPrice(D, id);
+    return true;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = RPG;
+})(typeof window !== 'undefined' ? window : globalThis);

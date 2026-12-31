@@ -1,0 +1,79 @@
+// RPG UI: place panels on the route map: town (rest, shop, Job Board), trader (buy / sell), camp, a won fight to
+// replay (farming), a quiet spot; and the end-of-try-out screen.
+(function (root) {
+  'use strict';
+  var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
+  var cur = null, tab = 'buy';
+
+  function el() { return doc.querySelector('[data-scr="place"]'); }
+  function shop(sid) {
+    var D = ui.D, S = ui.S, Sh = D.shops[sid], h = '<div class="rp-tabs"><button class="rp-btn sm' + (tab === 'buy' ? ' sel' : '') + '" data-tab="buy" type="button">Buy</button>' +
+      '<button class="rp-btn sm' + (tab === 'sell' ? ' sel' : '') + '" data-tab="sell" type="button">Sell</button></div>';
+    if (tab === 'buy') {
+      h += Sh.stock.map(function (id) {
+        var x = D.items[id] || D.gear[id], p = RPG.price(D, id);
+        return '<div class="rp-card rp-line"><div><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div>' +
+          '<button class="rp-btn sm" data-buy="' + id + '" type="button"' + (S.gold < p ? ' disabled' : '') + '>' + p + ' g</button></div>';
+      }).join('');
+    } else {
+      var rows = S.bag.map(function (id, i) { return '<div class="rp-card rp-line"><div><b>' + ui.esc(D.gear[id].name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div><button class="rp-btn sm" data-sellbag="' + i + '" type="button">+' + RPG.sellPrice(D, id) + ' g</button></div>'; });
+      RPG.keys(S.items).forEach(function (id) { if (S.items[id] > 0 && !D.items[id].key) rows.push('<div class="rp-card rp-line"><div><b>' + ui.esc(D.items[id].name) + ' x' + S.items[id] + '</b><small>' + ui.esc(D.items[id].text || '') + '</small></div><button class="rp-btn sm" data-sellitem="' + id + '" type="button">+' + RPG.sellPrice(D, id) + ' g</button></div>'); });
+      h += rows.join('') || '<p class="rp-note">Nothing to sell.</p>';
+    }
+    return h;
+  }
+  function jobs() {
+    var D = ui.D, S = ui.S;
+    return '<h3 class="rp-h">Job Board</h3>' + RPG.keys(D.jobs).map(function (j) {
+      var J = D.jobs[j], s = RPG.jobState(D, S, j), btn = s === 'open' ? '<button class="rp-btn sm" data-job="' + j + '" type="button">Take</button>' :
+        s === 'ready' ? '<button class="rp-btn sm go" data-turn="' + j + '" type="button">Turn in</button>' : '<span class="rp-tag">' + (s === 'done' ? 'Done' : 'Taken') + '</span>';
+      return '<div class="rp-card rp-line" data-jobrow="' + j + '"><div><b>' + ui.esc(J.name) + '</b><small>' + ui.esc(J.client + ': "' + J.text + '"') + '</small></div>' + btn + '</div>';
+    }).join('');
+  }
+  function render() {
+    var D = ui.D, S = ui.S, c = cur, P = RPG.curMap(D, S).places[c.pid], h = '';
+    if (c.kind === 'town') {
+      h = ui.top(P.name, 'Town · rest, shop, jobs', ui.gold()) + '<div class="rp-pad"><div class="rp-row"><button class="rp-btn go" id="pl-rest" type="button">Rest (free)</button></div>' +
+        jobs() + '<h3 class="rp-h">' + ui.esc(D.shops[P.shop].name) + '</h3>' + shop(P.shop) + '</div>';
+    } else if (c.kind === 'trader') {
+      h = ui.top(P.name, 'Trader · fixed stock', ui.gold()) + '<div class="rp-pad">' + shop(P.shop) + '</div>';
+    } else if (c.kind === 'camp') {
+      h = ui.top(P.name, 'Camp', ui.gold()) + '<div class="rp-pad"><div class="rp-card rp-msg">The crew rests. Full HP and EN, skills refilled. Saved here.</div></div>';
+    } else if (c.kind === 'replay') {
+      var g = D.groups[P.group].foes.map(ui.name).join(', ');
+      h = ui.top(P.name, 'Won x' + S.map.won[c.pid], ui.gold()) + '<div class="rp-pad"><div class="rp-card rp-msg">Fight again? Same foes, same drops, full EXP.<br><small>' + ui.esc(g) + '</small></div>' +
+        '<div class="rp-row"><button class="rp-btn go" id="pl-again" type="button">Fight again</button></div></div>';
+    } else if (c.kind === 'spot') {
+      h = ui.top(P.name, 'Quiet spot', ui.gold()) + '<div class="rp-pad"><div class="rp-card rp-msg">' + ui.esc(c.text) + (P.item ? '<br><b>Got: ' + ui.esc(ui.name(P.item)) + '</b>' : '') + '</div></div>';
+    }
+    h += '<div class="rp-row rp-foot"><button class="rp-btn" id="pl-gear" type="button">Gear</button><button class="rp-btn go" id="pl-map" type="button">Map</button></div>';
+    el().innerHTML = h;
+    var q = function (s) { return el().querySelectorAll(s); };
+    ui.$('pl-map').onclick = function () { ui.show('route'); };
+    ui.$('pl-gear').onclick = function () { ui.show('gear', { back: 'place', arg: cur }); };
+    if (ui.$('pl-rest')) ui.$('pl-rest').onclick = function () { RPG.rest(D, S); ui.save(); ui.toast('Rested. Full HP and EN.'); };
+    if (ui.$('pl-again')) ui.$('pl-again').onclick = function () { ui.fight(P.group, { kind: 'place', place: c.pid }, 'sand'); };
+    Array.prototype.forEach.call(q('[data-tab]'), function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); render(); }; });
+    Array.prototype.forEach.call(q('[data-buy]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-buy'); if (RPG.buy(D, S, id)) { ui.save(); ui.toast('Bought ' + ui.name(id) + '.'); } render(); }; });
+    Array.prototype.forEach.call(q('[data-sellbag]'), function (b) { b.onclick = function () { RPG.sell(D, S, +b.getAttribute('data-sellbag')); ui.save(); render(); }; });
+    Array.prototype.forEach.call(q('[data-sellitem]'), function (b) { b.onclick = function () { RPG.sell(D, S, b.getAttribute('data-sellitem')); ui.save(); render(); }; });
+    Array.prototype.forEach.call(q('[data-job]'), function (b) { b.onclick = function () { RPG.jobTake(D, S, b.getAttribute('data-job')); ui.save(); render(); }; });
+    Array.prototype.forEach.call(q('[data-turn]'), function (b) {
+      b.onclick = function () {
+        var j = b.getAttribute('data-turn'), got = RPG.jobTurnIn(D, S, j);
+        if (got) { if (S.items[D.jobs[j].need.flag] > 0 && D.items[D.jobs[j].need.flag]) S.items[D.jobs[j].need.flag]--; ui.save(); ui.loot({ title: D.jobs[j].name, note: D.jobs[j].thanks, loot: got, exp: got.exp, ups: got.ups, then: { scr: 'place', arg: cur } }); }
+      };
+    });
+  }
+  ui.screens.place = { show: function (arg) { cur = arg || cur; tab = 'buy'; render(); } };
+
+  ui.screens.end = { show: function () {
+    var T = ui.D.text, S = ui.S, el2 = doc.querySelector('[data-scr="end"]');
+    el2.innerHTML = '<div class="rp-hero">' + S.party.map(function (h) { return ui.art.hero[h](); }).join('') + '</div>' +
+      '<div class="rp-card rp-titlebox"><h2>' + ui.esc(T.endTitle) + '</h2><p>' + ui.esc(T.endText) + '</p>' +
+      '<p class="rp-sub">' + S.party.map(function (h) { return ui.name(h) + ' Lv ' + S.heroes[h].lv; }).join(' · ') + ' · ' + S.gold + ' gold</p></div>' +
+      '<div class="rp-row"><button class="rp-btn" id="end-map" type="button">Keep playing</button><button class="rp-btn go" id="end-new" type="button">Start again</button></div>';
+    ui.$('end-map').onclick = function () { S.screen = 'route'; ui.S.dg = null; ui.save(); ui.show('route'); };
+    ui.$('end-new').onclick = function () { if (root.confirm('Start chapter 1 again from the beginning?')) ui.newGame(); };
+  } };
+})(typeof window !== 'undefined' ? window : globalThis);

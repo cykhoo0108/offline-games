@@ -1,0 +1,24 @@
+# games/rpg: a reusable party-RPG engine (first scenario: Pip Star Crew, a try-out)
+
+Plain classic scripts, one IIFE a file, no build step. Design: `offline-apps-design/new-ideas/star-rpg/`.
+
+| Folder | Job | Global |
+|---|---|---|
+| `engine/` | pure rules, node-testable (no DOM, storage or timers): odds, stats + EXP, combos, fights + bosses, route map, dungeons, gear, story player, save | `RPG` (`engine/rpg.js` is the node entry; its PARTS match the page tags) |
+| `ui/` | one screen a file: shell (router, save), story-player, route, town (places, end), gear (+ Book), loot, fight, fight-fx, dungeon, boot | `RPGUI` |
+| `art/kit.js` | the Outline Pop drawing kit | `RPGArt` |
+| `css/` | styles by part, linked after `css/common.css`; light mode only | |
+| `scenario/star/` | Pip Star Crew data and art, one file per job | `RPGStarParts`, `RPGStarArt`, `RPGScenario` |
+
+The page is `games/pipstarcrew/index.html` (the Home id `pipstarcrew`), so the app's game paths, Continue,
+Stats and per-game caching work with no change to the shell. `sw-files.json` groups `games/rpg/` files with the
+games whose page loads them.
+
+Rules: engine, ui, art kit and css never name scenario content (tested). Code files under 40 KB.
+Nothing is random except fight rolls (hit, crit, status), seeded per save + fight + round.
+
+How to build a scenario with several helpers: `SCENARIO-KIT.md`.
+
+Tests and tools: `tests/logic-rpg.test.js` (engine, fake scenario), `tests/logic-rpg-star.test.js` (Star data,
+maps, story words, lean balance), `tests/e2e-rpg-star.js` (browser, 390 + 320), `tools/rpg-check.js` (scenario
+check), `tools/rpg-star-sim.js` + `tools/rpg-star-bot.js` (human-like bot, win % and level at the boss).

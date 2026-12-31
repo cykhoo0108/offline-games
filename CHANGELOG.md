@@ -9,6 +9,19 @@ in the menu footer):
 
 
 
+## v1.301.0
+
+- New game, a try-out: Pip Star Crew, chapter 1 (it_008180bf; design offline-apps-design/new-ideas/star-rpg/; report
+  star-rpg/build-ch1/REPORT.md). Shared files: menu entry + icon + tags, Stats, Passport, What's new, sw.js.
+  - Code: `games/rpg/` (engine, ui, art kit, css; names nothing from a scenario) and `games/rpg/scenario/star/`
+    (one data or art file per job, ids in `ids.js`, `tools/rpg-check.js`; how-to in `games/rpg/SCENARIO-KIT.md`).
+    Page `games/pipstarcrew/`.
+  - Chapter 1: route map (15 fixed places, white circles until visited, replay won fights), Kip + Oda, trader, camp,
+    chests, trap, quiet spot, Job Board (Lost Goggles, Night Lights), Old Pump Works (3 rooms, walking foes with sight
+    rings, switch gate, cracked wall, refill pad, camp), Pump Golem (Body + Valve Arm, Steam Burst countdown,
+    Steam Puffs), Freeze Lock combo, 4 layered story scenes, gear, loot, save + Continue, end screen.
+  - Bot (500 runs, main path, no farming): level 5 at the boss; see the report for clear and boss win %.
+
 ## v1.300.0
 
 - Pip Climb balance 4 (it_89cdea3f; report: offline-apps-design/reviews/pipclimb-tune4-2026-12-31/REPORT.md). Game-only.

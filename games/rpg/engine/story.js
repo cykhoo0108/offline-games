@@ -1,0 +1,68 @@
+// RPG engine part 9: story scenes (the pure part of the layered scene player) and the Job Board.
+// A scene: { id, bg, main, actors: { id: { at, enter, exit, from, to } }, lines: [{ who, side, pose, text }], gives }.
+// Player state { i, typed, done }: tap while typing = finish the line; tap after = next line; Skip = done.
+(function (root) {
+  'use strict';
+  var RPG = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.RPG;
+
+  RPG.sceneStart = function () { return { i: 0, typed: 0, done: false }; };
+  RPG.sceneLine = function (sc, sp) { return sc.lines[sp.i]; };
+  RPG.sceneTyping = function (sc, sp) { return !sp.done && sp.typed < sc.lines[sp.i].text.length; };
+  RPG.sceneType = function (sc, sp, n) { if (!sp.done) sp.typed = Math.min(sc.lines[sp.i].text.length, sp.typed + n); return sp; };
+  // Returns what the tap did: 'finish' | 'next' | 'end' | null.
+  RPG.sceneTap = function (sc, sp) {
+    if (sp.done) return null;
+    if (RPG.sceneTyping(sc, sp)) { sp.typed = sc.lines[sp.i].text.length; return 'finish'; }
+    if (sp.i + 1 < sc.lines.length) { sp.i++; sp.typed = 0; return 'next'; }
+    sp.done = true;
+    return 'end';
+  };
+  RPG.sceneSkip = function (sc, sp) { sp.done = true; return 'end'; };
+  // Actors on stage at line i, each with the pose of their last line so far: [{ id, at, enter, pose, leaving }].
+  RPG.sceneActors = function (sc, i) {
+    var out = [];
+    RPG.keys(sc.actors).forEach(function (id) {
+      var A = sc.actors[id], from = A.from || 0, to = A.to == null ? 1e9 : A.to;
+      if (i < from || i > to) return;
+      var pose = A.pose || 'flat';
+      for (var k = 0; k <= i; k++) if (sc.lines[k].who === id && sc.lines[k].pose) pose = sc.lines[k].pose;
+      out.push({ id: id, at: A.at, enter: A.enter || 'fade', pose: pose, leaving: i === to });
+    });
+    return out;
+  };
+  // A scene was seen: mark it and give what it gives ({ book: [combo ids], flags: [..], items: [..], gold }).
+  RPG.sceneEnd = function (D, st, id) {
+    var sc = D.scenes[id], g = sc.gives || {};
+    st.seen[id] = true;
+    (g.book || []).forEach(function (c) { st.book[c] = true; });
+    (g.flags || []).forEach(function (f) { st.flags[f] = true; });
+    (g.items || []).forEach(function (it) { RPG.gain(D, st, it); });
+    st.gold += g.gold || 0;
+    return g;
+  };
+
+  // ---- Job Board ----
+  // A job: { name, client, text, need: { flag } | { won: place }, reward: { gold, exp, items } }.
+  // State: 'open' (not taken), 'taken', 'ready' (taken and done, turn in at the board), 'done'.
+  RPG.jobMet = function (D, st, jid) {
+    var n = D.jobs[jid].need;
+    return n.flag ? !!st.flags[n.flag] : n.won ? !!st.map.won[n.won] : false;
+  };
+  RPG.jobState = function (D, st, jid) {
+    var j = st.jobs[jid];
+    if (j === 'done') return 'done';
+    if (!j) return 'open';
+    return RPG.jobMet(D, st, jid) ? 'ready' : 'taken';
+  };
+  RPG.jobTake = function (D, st, jid) { if (!st.jobs[jid]) st.jobs[jid] = 'taken'; };
+  RPG.jobTurnIn = function (D, st, jid) {
+    if (RPG.jobState(D, st, jid) !== 'ready') return null;
+    st.jobs[jid] = 'done';
+    var R = D.jobs[jid].reward, got = RPG.takeLoot(D, st, R);
+    got.ups = R.exp ? RPG.addExp(D, st, R.exp) : [];
+    got.exp = R.exp || 0;
+    return got;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = RPG;
+})(typeof window !== 'undefined' ? window : globalThis);

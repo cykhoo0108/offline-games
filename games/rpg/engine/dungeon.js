@@ -1,0 +1,126 @@
+// RPG engine part 7: walkable dungeons. Rooms are tile strings; foes walk fixed routes one step per party step and
+// start a fight when the party is inside their sight ring; chests, switches, a hidden cracked wall, a camp, a refill
+// pad, doors between rooms (autosave) and the boss spot. Foes come back when you walk in again; chests stay open.
+// Tiles: '#' wall, '.' floor, 'G' gate (open once its switch is pressed), 'X' cracked wall (opens with A).
+(function (root) {
+  'use strict';
+  var RPG = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.RPG;
+
+  RPG.DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  RPG.dgDef = function (D, st) { return st.dg && D.dungeons[st.dg.id]; };
+  RPG.dgRoom = function (D, st) { var G = RPG.dgDef(D, st); return G && G.rooms[st.dg.room]; };
+  function mem(st, id) { return (st.dgs[id] = st.dgs[id] || { sw: {}, wall: {}, boss: false }); }
+  function eq(a, x, y) { return a && a[0] === x && a[1] === y; }
+
+  // Enter a dungeon at its first room's start.
+  RPG.dgEnter = function (D, st, id) {
+    var R = D.dungeons[id].rooms[0];
+    st.dg = { id: id, room: 0, x: R.start[0], y: R.start[1], step: 0, gone: {}, pads: {} };
+    mem(st, id);
+    return st.dg;
+  };
+  RPG.dgLeave = function (D, st) { st.dg = null; };
+  // Foes still walking in this room, with where they stand now.
+  RPG.dgFoes = function (D, st) {
+    var R = RPG.dgRoom(D, st);
+    return (R.foes || []).filter(function (f) { return !st.dg.gone[f.id]; }).map(function (f) {
+      var p = f.route[st.dg.step % f.route.length];
+      return { id: f.id, group: f.group, x: p[0], y: p[1], sight: f.sight == null ? 1 : f.sight };
+    });
+  };
+  // A thing standing on a tile (solid): chest, switch, camp, pad, boss, sign. Returns { kind, key, def } or null.
+  RPG.dgThing = function (D, st, x, y) {
+    var R = RPG.dgRoom(D, st), m = mem(st, st.dg.id), k;
+    for (k in (R.chests || {})) if (eq(R.chests[k].at, x, y)) return { kind: 'chest', key: k, def: R.chests[k], done: !!st.opened[st.dg.id + ':' + k] };
+    if (R.sw && eq(R.sw.at, x, y)) return { kind: 'switch', def: R.sw, done: !!m.sw[st.dg.room] };
+    if (R.camp && eq(R.camp, x, y)) return { kind: 'camp' };
+    if (R.pad && eq(R.pad, x, y)) return { kind: 'pad', done: !!st.dg.pads[st.dg.room] };
+    if (R.boss && eq(R.boss.at, x, y) && !m.boss) return { kind: 'boss', def: R.boss };
+    if (R.signs) for (k in R.signs) if (eq(R.signs[k].at, x, y)) return { kind: 'sign', key: k, def: R.signs[k] };
+    return null;
+  };
+  RPG.dgTile = function (D, st, x, y) {
+    var R = RPG.dgRoom(D, st), row = R.tiles[y];
+    if (!row || x < 0 || x >= row.length) return '#';
+    var c = row.charAt(x), m = mem(st, st.dg.id);
+    if (c === 'G') return m.sw[st.dg.room] ? '.' : 'G';
+    if (c === 'X') return m.wall[st.dg.room + ':' + x + ',' + y] ? '.' : 'X';
+    return c;
+  };
+  RPG.dgFree = function (D, st, x, y) {
+    var t = RPG.dgTile(D, st, x, y);
+    return (t === '.' || t === 'D' || t === 'E') && !RPG.dgThing(D, st, x, y);
+  };
+  // Shortest walk to (tx, ty) through free tiles (BFS). To a solid thing: to a tile next to it. [] if none.
+  RPG.dgPath = function (D, st, tx, ty) {
+    var R = RPG.dgRoom(D, st), W = R.tiles[0].length, H = R.tiles.length, sx = st.dg.x, sy = st.dg.y;
+    var goal = {}, solid = !RPG.dgFree(D, st, tx, ty);
+    if (solid) RPG.keys(RPG.DIRS).forEach(function (d) { var v = RPG.DIRS[d]; goal[(tx + v[0]) + ',' + (ty + v[1])] = 1; });
+    else goal[tx + ',' + ty] = 1;
+    if (goal[sx + ',' + sy]) return [];
+    var prev = {}, q = [[sx, sy]], seen = {}; seen[sx + ',' + sy] = 1;
+    while (q.length) {
+      var p = q.shift();
+      for (var d in RPG.DIRS) {
+        var v = RPG.DIRS[d], nx = p[0] + v[0], ny = p[1] + v[1], key = nx + ',' + ny;
+        if (seen[key] || nx < 0 || ny < 0 || nx >= W || ny >= H || !RPG.dgFree(D, st, nx, ny)) continue;
+        seen[key] = 1; prev[key] = [p[0], p[1], d];
+        if (goal[key]) {
+          var out = [], c = key;
+          while (prev[c]) { out.unshift(prev[c][2]); c = prev[c][0] + ',' + prev[c][1]; }
+          return out;
+        }
+        q.push([nx, ny]);
+      }
+    }
+    return null;
+  };
+  // Is a foe that can see the party in this room? Returns its def or null.
+  RPG.dgSeen = function (D, st) {
+    var x = st.dg.x, y = st.dg.y;
+    return RPG.dgFoes(D, st).filter(function (f) { return Math.max(Math.abs(f.x - x), Math.abs(f.y - y)) <= f.sight; })[0] || null;
+  };
+  // One step. Returns { moved, door, exit, fight } (fight: the foe that saw you).
+  RPG.dgStep = function (D, st, dir) {
+    var v = RPG.DIRS[dir], g = st.dg, nx = g.x + v[0], ny = g.y + v[1], out = { moved: false };
+    g.face = dir;
+    if (!RPG.dgFree(D, st, nx, ny)) return out;
+    g.x = nx; g.y = ny; g.step++; out.moved = true;
+    var R = RPG.dgRoom(D, st), dr = (R.doors || []).filter(function (d) { return eq(d.at, nx, ny); })[0];
+    if (dr) { g.room = dr.to; g.x = dr.toAt[0]; g.y = dr.toAt[1]; out.door = dr; return out; }
+    if (R.exit && eq(R.exit, nx, ny)) { out.exit = true; return out; }
+    var f = RPG.dgSeen(D, st);
+    if (f) out.fight = f;
+    return out;
+  };
+  // Press A: act on a thing next to the party (or a cracked wall). Returns what happened.
+  RPG.dgAct = function (D, st) {
+    var g = st.dg, m = mem(st, g.id), R = RPG.dgRoom(D, st), dirs = g.face ? [g.face].concat(RPG.keys(RPG.DIRS)) : RPG.keys(RPG.DIRS);
+    for (var i = 0; i < dirs.length; i++) {
+      var v = RPG.DIRS[dirs[i]], x = g.x + v[0], y = g.y + v[1], t = RPG.dgThing(D, st, x, y);
+      if (t && !(t.done && t.kind !== 'sign')) {
+        if (t.kind === 'chest') { st.opened[g.id + ':' + t.key] = true; var got = RPG.takeLoot(D, st, t.def); return { kind: 'chest', key: t.key, loot: got }; }
+        if (t.kind === 'switch') { m.sw[g.room] = true; return { kind: 'switch' }; }
+        if (t.kind === 'camp') { RPG.rest(D, st); st.safe = { dg: RPG.copy(g) }; return { kind: 'camp' }; }
+        if (t.kind === 'pad') { g.pads[g.room] = true; RPG.rest(D, st); return { kind: 'pad' }; }
+        if (t.kind === 'boss') return { kind: 'boss', def: t.def };
+        if (t.kind === 'sign') return { kind: 'sign', def: t.def };
+      }
+      if (RPG.dgTile(D, st, x, y) === 'X') {
+        m.wall[g.room + ':' + x + ',' + y] = true;
+        return { kind: 'wall', x: x, y: y };
+      }
+    }
+    return { kind: 'none' };
+  };
+  // The fight with a walking foe was won: it stays gone until the party leaves the dungeon.
+  RPG.dgBeat = function (D, st, fid) { st.dg.gone[fid] = true; };
+  // Chests in a dungeon: [opened, total].
+  RPG.dgChests = function (D, st, id) {
+    var n = 0, done = 0;
+    D.dungeons[id].rooms.forEach(function (R) { RPG.keys(R.chests).forEach(function (k) { n++; if (st.opened[id + ':' + k]) done++; }); });
+    return [done, n];
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = RPG;
+})(typeof window !== 'undefined' ? window : globalThis);
