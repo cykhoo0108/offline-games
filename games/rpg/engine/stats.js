@@ -27,10 +27,11 @@
     s.lv = h.lv;
     return s;
   };
-  // Techs and skills known at the hero's level (plus any a worn item gives).
+  // Techs and skills known at the hero's level (plus any a worn item gives). A learn entry [lv, tech, ch] counts from
+  // chapter ch on.
   RPG.known = function (D, st, id) {
     var h = st.heroes[id], out = [];
-    D.heroes[id].learn.forEach(function (l) { if (l[0] <= h.lv && out.indexOf(l[1]) < 0) out.push(l[1]); });
+    D.heroes[id].learn.forEach(function (l) { if (l[0] <= h.lv && !(l[2] > (st.ch || 1)) && out.indexOf(l[1]) < 0) out.push(l[1]); });
     RPG.keys(h.gear).forEach(function (s) { var g = h.gear[s] && D.gear[h.gear[s]]; if (g && g.tech && out.indexOf(g.tech) < 0) out.push(g.tech); });
     (h.extra || []).forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); });
     return out;

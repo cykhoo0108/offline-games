@@ -55,7 +55,7 @@
     if (t.kind === 'npc') {
       var j = t.def.job, st = j && RPG.jobState(ui.D, ui.S, j), mark = st === 'open' ? '!' : st === 'ready' ? '?' : '';
       return '<g class="dg-npc" data-npc="' + t.key + '">' + (A.npc && A.npc[t.def.who] ? sprite(A.npc[t.def.who](), x, y, T * 0.9) : '') +
-        (mark ? '<g transform="translate(' + (X + 25) + ' ' + (Y - 6) + ')"><rect class="dg-mark" width="14" height="16" rx="4"/><text x="7" y="13" text-anchor="middle" style="font:900 13px system-ui">' + mark + '</text></g>' : '') + '</g>';
+        (mark ? '<g transform="translate(' + (X + 25) + ' ' + (Y - 6) + ')"><rect class="dg-jobmark" width="14" height="16" rx="4"/><text x="7" y="13" text-anchor="middle" style="font:900 13px system-ui">' + mark + '</text></g>' : '') + '</g>';
     }
     return '';
   }

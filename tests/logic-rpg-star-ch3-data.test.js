@@ -11,10 +11,12 @@ const fs = require('fs');
 const path = require('path');
 const RPG = require('../games/rpg/engine/rpg.js');
 const Check = require('../tools/rpg-check.js');
-const ids0 = require('../games/rpg/scenario/star/ids.js');
+const idsAll = require('../games/rpg/scenario/star/ids.js');
 
 const L = require('./rpg-star-ch3-load.js').load();
 const D = L.D, own = L.own, ids3 = L.ids3;
+// the ids chapters 1-2 list (ids.js without its /* ch3 */ part)
+const ids0 = {}; for (const t of Object.keys(idsAll)) ids0[t] = idsAll[t].filter((id) => !(ids3[t] || []).includes(id));
 const M = D.maps.ch3;
 const BARE = { heroes: ['lumo'], techs: ['gust', 'gust2', 'spark', 'spark2', 'lull', 'sap', 'song', 'gust3', 'spark3', 'oldwords',
   'wayback', 'haste', 'mark', 'snap2', 'mendall', 'revive', 'ward2', 'charge2'], combos: ['heathammer', 'icegale', 'sunlance', 'thunderdrop'],
@@ -23,7 +25,7 @@ const ELEMENTS = ['frost', 'gust', 'spark', 'snap'];
 const has = (t, id) => !!(D[t] && D[t][id]);
 const loot = (id) => has('items', id) || has('gear', id);
 
-test('ch3 ids: ch3/ids.js lists exactly what ch3 defines; bare frozen ids; c3_ on every local id; none on main', () => {
+test('ch3 ids: ids.js after /* ch3 */ lists exactly what ch3 defines; bare frozen ids; c3_ on every local id; none on main', () => {
   assert.deepStrictEqual(L.bad, []);
   for (const t of Object.keys(own)) assert.deepStrictEqual(own[t].slice().sort(), (ids3[t] || []).slice().sort(), t);
   for (const t of Object.keys(ids3)) assert.ok(own[t], t + ' listed but no file defines it');
@@ -250,7 +252,11 @@ test('ch3 story: bubbles under 12 words, kid-safe, no source-series names, Old O
 
 test('ch3 party: Lumo joins at Lv 12 knowing his techs; learnAdd techs come at their levels; nothing for guests', () => {
   const st = RPG.newGame(D, 'p');
+  st.ch = 2;
   RPG.join(D, st, 'bex', false);
+  for (const h of st.party) st.heroes[h].lv = 14;
+  assert.ok(!RPG.known(D, st, 'oda').includes('mendall') && !RPG.known(D, st, 'kip').includes('haste'), 'learnAdd techs wait for chapter 3');
+  st.ch = 3;
   for (const h of st.party) st.heroes[h].lv = 10;
   RPG.sceneEnd(D, st, 'c3_reader');
   assert.deepStrictEqual(st.party, ['kip', 'oda', 'bex', 'lumo']);
@@ -291,7 +297,7 @@ test('ch3 bands: shop weapons ATK 10-14 and shop gear 200-600 gold (REVIEW A11);
   }
   for (const j of ids3.jobs) assert.ok(D.jobs[j].reward.gold <= 600);
   const dir = path.join(__dirname, '..', 'games', 'rpg', 'scenario', 'star');
-  for (const f of require(path.join(dir, 'ch3', 'files.js')).FILES.concat(['ch3/ids.js', 'ch3/files.js'])) {
+  for (const f of require(path.join(dir, 'ch3', 'files.js')).FILES.concat(['ch3/files.js'])) {
     assert.ok(fs.statSync(path.join(dir, f)).size < 40000, f);
   }
 });

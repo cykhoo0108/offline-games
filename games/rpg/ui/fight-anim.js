@@ -92,7 +92,7 @@
         stroke(5, N); g.stroke(); stroke(2.5, f.c2 || f.c); g.stroke();
       }
     },
-    spark: function (f, p) {   // heal: plus signs rising
+    twinkle: function (f, p) {   // heal: plus signs rising
       g.globalAlpha = env(p);
       for (var i = 0; i < 5; i++) {
         var x = f.x + (i - 2) * 13, y = f.y + 10 - 46 * eo(Math.max(0, p - i * 0.06)), s = 5;
@@ -135,7 +135,7 @@
       case 'beam':
         once(A.stage, 'shake'); add('band', 520, { c: '#ff6b5a' }); T = 220; end = 600; break;
       case 'heal':
-        once(o.from, 'cast'); add('spark', 480, { x: b[0], y: b[1] }); T = 160; end = 520; break;
+        once(o.from, 'cast'); add('twinkle', 480, { x: b[0], y: b[1] }); T = 160; end = 520; break;
       case 'shield':
         once(o.from, 'cast'); add('ring', 420, { x: b[0], y: b[1], r0: 20, r1: 40, w: 5, c: '#4fe3ec' }); T = 160; end = 460; break;
       case 'combo':

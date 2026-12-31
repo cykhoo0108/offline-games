@@ -8,7 +8,7 @@
 
   // Add one item or gear. Returns 'item', 'gear' or 'full' (a full bag turns the gear into its sell price).
   RPG.gain = function (D, st, id) {
-    if (D.items[id]) { st.items[id] = (st.items[id] || 0) + 1; return 'item'; }
+    if (D.items[id]) { st.items[id] = (st.items[id] || 0) + 1; if (D.items[id].book) st.book[D.items[id].book] = true; return 'item'; }   // a scroll fills the Combo Book
     if (!D.gear[id]) return null;
     if (st.bag.length >= RPG.BAG) { st.gold += RPG.sellPrice(D, id); return 'full'; }
     st.bag.push(id);

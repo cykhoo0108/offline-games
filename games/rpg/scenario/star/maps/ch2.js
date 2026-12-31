@@ -15,7 +15,7 @@
           ['streak', 0.0, 4.1], ['rock', 1.0, 4.1], ['tuft', 0.0, 5.6], ['tuft', 1.0, 5.6], ['wheel', 0.2, 6.1], ['rock', 0.8, 6.1],
           ['streak', 0.55, 6.6], ['cliff', -0.05, 7.3], ['cliff', 1.0, 7.6], ['cliff', 0.15, 8.1], ['rock', 0.6, 8.1], ['cliff', 0.15, 9.1],
           ['cliff', 0.85, 9.4], ['crystal', 0.3, 10.1], ['crystal', 0.75, 10.1]] },
-        end: { title: 'Chapter 2 cleared!', text: 'The Red Kite rolls home. More chapters are coming.' },
+        end: { title: 'Chapter 2 cleared!', text: 'The Red Kite rolls home. The Salt Sea is next.' },
         places: {
           q0: { row: 0, x: 0.5, kind: 'camp', name: 'Ember Dome gate' },
           q1: { row: 1, x: 0.28, kind: 'fight', name: 'Wind Road', group: 'g2_hop3' },

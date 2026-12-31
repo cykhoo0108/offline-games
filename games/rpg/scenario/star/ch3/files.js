@@ -1,6 +1,6 @@
 // Pip Star Crew chapter 3: its data files in page order (after the chapter 2 files) and its art files.
-// The integrator adds FILES to index.js, the page's script tags (same order) and sw.js; ids from ch3/ids.js go into
-// ids.js; learnAdd in ch3/heroes.js goes into the hero learn lists (HANDOVER.md, ENGINE NEEDS 1).
+// index.js adds FILES to the node list; the page loads them after the chapter 2 data, then star.js. Its ids are in
+// ids.js after the /* ch3 */ marks; star.js merges learnAdd in ch3/heroes.js into the hero learn lists.
 'use strict';
 module.exports = {
   FILES: ['ch3/heroes.js', 'ch3/skills.js', 'ch3/items.js', 'ch3/foes.js', 'bosses/saltwyrm.js', 'ch3/people.js',

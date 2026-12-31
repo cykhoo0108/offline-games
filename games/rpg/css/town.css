@@ -1,5 +1,5 @@
 /* RPG walkable town and talk: the talk panel (face, name tag, bubble, answers), npc marks, event choices. */
-.dg-npc .dg-mark { fill: var(--lemon); stroke: var(--n); stroke-width: 2; }
+.dg-npc .dg-jobmark { fill: var(--lemon); stroke: var(--n); stroke-width: 2; }
 .tk { position: relative; margin: 8px 8px 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px; }
 .tk-face { flex: 0 0 64px; height: 72px; border: 2.5px solid var(--n); border-radius: 12px; overflow: hidden; background: var(--sky); }
 .tk-face svg { width: 100%; display: block; margin-top: -2px; }
