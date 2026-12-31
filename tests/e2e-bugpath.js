@@ -199,6 +199,11 @@ async function pickPort() {
     check(await mode(page) === 'paused', 'page hidden: paused');
     await page.evaluate(() => { delete document.visibilityState; });
     await page.click('#go');
+    // back audit: the stage's top-left is Back, to Home with the run kept (Continue); Home's own button is Exit
+    check((await page.textContent('header.bar a[data-exit]')).trim() === 'Back', 'the stage: the top-left button reads Back');
+    await page.click('a[data-exit]:visible');
+    await page.waitForFunction(() => BugPath.ui.mode === 'pick');
+    check(await page.isVisible('#cont-go'), 'Back from the stage: Home, with Continue');
     await page.click('a[data-exit]:visible');
     await page.waitForURL((u) => !u.pathname.includes('/games/'));
     await page.goto(BASE);
@@ -2968,7 +2973,8 @@ async function pickPort() {
       check(red.reds > 0 && red.tint > 0, `${tag}: red bugs on Car Bay wave 4 draw their badge (${red.reds} red, ${red.tint} badges)`);
       check(red.seen, `${tag}: a Torch hit on a red bug shows its x\u00bc mark`);
       // the next-wave list: a yellow row has its chip and says what it means
-      const nw = await pc.evaluate(() => { const U = BugPath.ui; U.setMode('pick'); U.begin(28, ['rod', 'barrel', 'pin', 'ink', 'lamp', 'sling']); U.s.wave = 8; U.draw(); BugPathUI.nextList();
+      await pc.evaluate(() => BugPath.ui.setMode('pick')); await pc.waitForTimeout(30);   // back audit: Home's OGBack.clear() lands first
+      const nw = await pc.evaluate(() => { const U = BugPath.ui; U.begin(28, ['rod', 'barrel', 'pin', 'ink', 'lamp', 'sling']); U.s.wave = 8; U.draw(); BugPathUI.nextList();
         const rows = [...document.querySelectorAll('#nwl .nw-row')]; const y = rows.find((r) => r.dataset.c.includes('y'));
         return { n: rows.length, chip: !!(y && y.querySelector('.nw-tint')), say: y ? y.getAttribute('aria-label') : '' }; });
       check(nw.chip && /yellow: lightning does a quarter/.test(nw.say), `${tag}: Slate Cross wave 9 has a yellow row with its chip (${nw.say})`);

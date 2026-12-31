@@ -3,7 +3,7 @@
 // Covers: the cover, the guided first floor (first run only, Skip, replay from How to play),
 // tap to preview then tap again to move, the wide hit area, danger tiles, Charge preview, Jump,
 // Shove, Toss, the stairs gift and going down, a lost run with share + Paste a result, Same code
-// again, pause, resume from Continue after a reload, Exit saves, ?daily, 320 px, offline.
+// again, pause, resume from Continue after a reload, Back saves (to the cover), ?daily, 320 px, offline.
 //
 // It serves a scratch copy of the repo on 127.0.0.1 (a random port in 8700-8799, never 8000
 // or 8765). Until the game is in sw.js, the copy's PRECACHE gets the Tile Crawler files added.
@@ -239,9 +239,10 @@ function scene(me, foes, extra = {}) {
   check(await page.isVisible('#paused') && (await page.textContent('#pz-rows')).includes('2 of 8'), 'Pause covers the board');
   await page.click('#resume');
   check(await page.isHidden('#paused'), 'Resume');
+  check((await page.textContent('header a[data-exit]')).trim() === 'Back', 'a floor: the header reads Back');
   await page.click('header a[data-exit]');
-  await page.waitForURL(BASE);
-  check((await saved()).floor === 2, 'Exit keeps the save');
+  await page.waitForSelector('#cover.on');
+  check((await saved()).floor === 2 && await page.isVisible('#continue'), 'Back goes to the cover, keeps the save, offers Continue');
 
   // ---- a lost run, share, paste ----
   await page.goto(GAME);

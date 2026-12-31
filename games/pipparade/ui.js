@@ -60,8 +60,9 @@
     if (v === 'home') renderHome();
     if (v === 'lib') renderLib();
     // v1.169.1 How to play and the Library: the header's Exit is Back (js/app.js OGBack), Esc and the phone's back too.
-    // The Library keeps its own Esc (a card open: back to the list first).
-    if (window.OGBack) { if (v === 'how') OGBack.set(function () { back(ui.backTo); }); else if (v === 'lib') OGBack.set(function () { back(ui.libFrom); }, { esc: false }); else if (v !== 'home') OGBack.clear(); } // home: renderHome sets it (a world's map)
+    // The Library keeps its own Esc (a card open: back to the list first). The fight: Back saves and goes to the world's
+    // map (ui-end.js leaveFight); Esc there stays the pause panel.
+    if (window.OGBack) { if (v === 'how') OGBack.set(function () { back(ui.backTo); }); else if (v === 'lib') OGBack.set(function () { back(ui.libFrom); }, { esc: false }); else if (v === 'game') OGBack.set(ui.leaveFight, { esc: false }); else if (v !== 'home') OGBack.clear(); } // home: renderHome sets it (a world's map)
     window.scrollTo(0, 0);
   }
   function unlocked(i) { return i === 0 || !!save.stars[i - 1] || (i % 5 === 0 && (save.wopen || []).indexOf(i / 5) >= 0); }

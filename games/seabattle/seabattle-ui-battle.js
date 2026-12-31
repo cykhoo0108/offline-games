@@ -120,6 +120,7 @@
 
   function showBattle(p) {
     // Each turn starts on the single shot, Torpedo from the left, Air strike across.
+    priv.backOn();
     sb.screen = 'battle'; sb.viewer = p; sb.aim = -1; sb.aim2 = -1; sb.picks = []; sb.wpn = 'shot'; dirs = Object.assign({}, DIRS0);
     pityTurn = sb.st.cfg.pity && SB.movesLeft(sb.st) === 2;
     setBand(p, priv.cpu() ? 'Your turn' : P(p) + '\u2019s turn');

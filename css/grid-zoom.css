@@ -23,6 +23,8 @@
 
 /* The view: the board's own place on the page. Zoomed, it keeps that size and the bigger board pans inside. */
 .gz-view { position: relative; }
+/* v1.291 map games: with pinch on (GridZoom.mount pinch: true), two fingers on the board zoom it, never the page. */
+.gz-view.gz-pinch { touch-action: pan-x pan-y; }
 .gz-view.gz-on { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
   outline: 1px solid var(--line); outline-offset: 2px; scrollbar-width: thin; }
 .gz-view.gz-on > .board { --board: var(--gz-w); --bw: var(--gz-w); }

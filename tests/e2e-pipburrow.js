@@ -64,7 +64,7 @@ const SIZES = [[390, 844], [320, 568], [844, 390]];
     let s = await st(page);
     check(s.code === CODE && s.fl === 0 && s.at === 0 && s.hp === 10 && s.coins === 0, 'code B1007: floor 1, room 1 (top left), 10 hearts, 0 coins');
     check(/Facing south/.test(await msg(page)) && (await page.getAttribute('#msg', 'aria-live')) === 'polite', 'the aria-live line says what the view shows');
-    check(/Exit/.test(await page.textContent('header.bar a[data-exit]')), 'play: the header keeps Exit');
+    check(/Back/.test(await page.textContent('header.bar a[data-exit]')), 'play: the header reads Back (to the home)');
     await page.keyboard.press('ArrowRight');
     s = await st(page);
     check(s.face === 3 || s.face === 1, 'ArrowRight turns');
@@ -212,7 +212,7 @@ const SIZES = [[390, 844], [320, 568], [844, 390]];
     await page.waitForSelector('#v-map:not([hidden])');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#v-play:not([hidden])');
-    check(/Exit/.test(await page.textContent('header.bar a[data-exit]')), 'M opens the map, Esc goes back, Exit again');
+    check(/Back/.test(await page.textContent('header.bar a[data-exit]')), 'M opens the map, Esc goes back to the maze, Back (to the home) again');
     // How to play: Back
     await page.click('#b-how'); await page.waitForSelector('#v-how:not([hidden])');
     const how = await page.textContent('#v-how');

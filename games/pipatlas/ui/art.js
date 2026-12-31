@@ -37,6 +37,8 @@
     s.push('<rect x="1" y="1" width="' + (W - 2) + '" height="' + (W - 2) + '" rx="8" fill="#f3e6c8" stroke="#b9a37a" stroke-width="2"/>');
     s.push('<g transform="translate(' + PAD + ' ' + PAD + ')">');
     s.push('<rect width="' + N * C + '" height="' + N * C + '" fill="#fffaf0"/>');
+    // two unseen squares, the first and the last: the Zoom (js/grid-zoom.js) measures a square by them
+    s.push('<rect class="csz" width="' + C + '" height="' + C + '" fill="none" pointer-events="none"/><rect class="csz" x="' + (N - 1) * C + '" y="' + (N - 1) * C + '" width="' + C + '" height="' + C + '" fill="none" pointer-events="none"/>');
     var lit = {}, anyLit = !!(opt.lit && opt.lit.length), ink = {};
     (opt.lit || []).forEach(function (i) { lit[i] = 1; });
     (opt.ink || []).forEach(function (i) { ink[i] = 1; });

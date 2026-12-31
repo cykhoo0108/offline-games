@@ -59,12 +59,19 @@
     // Sub-screens: the header's Exit reads Back (js/app.js OGBack), and Esc and the phone's back go up one level.
     if (window.OGBack) {
       if (v === 'camp') OGBack.clear();
-      else if (v === 'fight') OGBack.set(function () { pauseOpen(); }, { esc: false });
+      else if (v === 'fight') OGBack.set(fightBack, { esc: false });
       else if (v === 'quests') OGBack.set(function () { show('spec'); });
       else if (v === 'how' || v === 'lib') OGBack.set(function () { back(); });
       else OGBack.set(function () { show('camp'); });
     }
     window.scrollTo(0, 0);
+  }
+  // Back audit: the fight's Back opens Pause and is armed again; on Pause it is Pause's Camp (the fight kept); on any
+  // other panel it closes it as Esc does (the result's close goes to Camp)
+  function fightBack() {
+    if (!$('ov').hidden) { if (U.paused && panelFn) panelFn('camp'); else if (panelFn) panelFn('close'); else closePanel(); }
+    else pauseOpen();
+    if (U.view === 'fight') OGBack.set(fightBack, { esc: false });
   }
   var howFrom = 'camp';
   function back() { var to = howFrom; howFrom = 'camp'; if (to === 'fight' && S.run) { show('fight'); Fight.layout(); } else show(to === 'fight' ? 'camp' : to); }

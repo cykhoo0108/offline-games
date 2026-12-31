@@ -7,10 +7,15 @@
 //   var z = GridZoom.mount({ id, content, sel, cell, host?, apply? })
 //     content: the board (or Hidden Sums' sheet); it is wrapped in a .gz-view that clips and pans.
 //     sel: CSS for the selected square ('.cell.sel'); cell: CSS for one square ('.cell').
+//       (v1.291: sel may be a function that returns the square to keep in view, or null.)
 //     host: where the button goes (default: the timer's row, first); apply(on, k): a game that sizes its own
 //     squares (Hidden Sums) sets them; the default sets --gz-w (the zoomed board edge, px) for css/grid-zoom.css.
 //   keys?: CSS for the number keys the tip must not push off the first screen (default #pad).
 //   z.update(): measure again (the game calls it after it builds a board); z.on(): zoomed now.
+// v1.291 (map games: Gomoku, Hem In, Codewords, Pip Atlas, Pip Hatchery): pinch?: true lets two fingers spread on the
+//   board to zoom in and pinch to zoom out (a tap right after is dropped, so it places nothing). The zoomed view is
+//   never wider than its parent's box (Codewords' board sits in a sideways pan strip). Both off by default, so the
+//   number-grid games are as before.
 (function () {
   'use strict';
   var KEY = 'og.gridzoom.v1', MIN = 44, TARGET = 46, SUGGEST = 34;
@@ -86,12 +91,15 @@
       var r = content.getBoundingClientRect();
       var can = natural > 0 && natural < MIN, pref = prefs()[id];
       btn.hidden = !can;
+      view.classList.toggle('gz-pinch', !!o.pinch && can);
       zoomed = can && pref === 1;
       tipFit(can && natural < SUGGEST && pref == null && !tipShut, can);
       btn.setAttribute('aria-pressed', String(zoomed));
       if (!zoomed) return;
       // 2. Zoomed: the view keeps the natural footprint; the board inside grows to TARGET squares.
-      view.style.width = r.width + 'px';
+      // never wider than the parent's box (Codewords' 13 x 13 is wider than its pan strip at 320)
+      var room = view.parentNode && view.parentNode.clientWidth;
+      view.style.width = (room ? Math.min(r.width, room) : r.width) + 'px';
       view.style.height = r.height + 'px';
       view.classList.add('gz-on');
       var k = TARGET / natural;
@@ -106,7 +114,7 @@
     var aim = null, aimT = 0;
     function reveal(now) {
       if (!zoomed) return;
-      var s = content.querySelector(o.sel);
+      var s = typeof o.sel === 'function' ? o.sel() : content.querySelector(o.sel);
       if (!s) return;
       var v = view.getBoundingClientRect(), b = s.getBoundingClientRect(), pad = 8;
       var bx = aim ? aim[0] : view.scrollLeft, by = aim ? aim[1] : view.scrollTop;
@@ -139,6 +147,29 @@
     // A tap on the board closes the tip for now (it comes back next visit until a choice is made); its room stays.
     content.addEventListener('click', function () { if (!tip.hidden && !tipShut) { tipShut = true; tipFit(false, true); } });
 
+    // Pinch (opt-in): spread two fingers to zoom in, pinch them to zoom out. app.js already stops the page's own
+    // pinch on a .no-zoom board; css gives the view touch-action pan-x pan-y. The click a pinch may leave is dropped.
+    var pinched = 0;
+    if (o.pinch) {
+      var d0 = 0, two = false;
+      var gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+      view.addEventListener('touchstart', function (e) {
+        if (e.touches.length < 2) return;
+        two = true;
+        d0 = btn.hidden ? 0 : gap(e.touches);
+      }, { passive: true });
+      view.addEventListener('touchmove', function (e) {
+        if (!d0 || e.touches.length !== 2) return;
+        var k = gap(e.touches) / d0;
+        if ((k > 1.2 && !zoomed) || (k < 0.83 && zoomed)) { d0 = 0; set(!zoomed); }
+      }, { passive: true });
+      var lift = function (e) { if (e.touches.length < 2) d0 = 0; if (!e.touches.length && two) { two = false; pinched = Date.now(); } };
+      view.addEventListener('touchend', lift, { passive: true });
+      view.addEventListener('touchcancel', lift, { passive: true });
+      // the click a two-finger touch leaves behind is not a tap on the board
+      view.addEventListener('click', function (e) { if (Date.now() - pinched < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
+
     // Renders change the selected square's class: follow it.
     var queued = 0;
     if (window.MutationObserver) {
@@ -161,13 +192,15 @@
       var bar = document.getElementById('sim-bar');
       var inBar = !!(bar && main.classList.contains('simulating'));
       var to = inBar ? bar : host;
+      if (!inBar && !host.isConnected) return;   // v1.291: a game that redraws its host puts the button back itself (Pip Hatchery)
       if (!to || btn.parentNode === to) return;
       if (inBar) bar.insertBefore(btn, bar.querySelector('.btn'));
       else host.insertBefore(btn, host.firstChild);
     }
     if (main && host && window.MutationObserver) new MutationObserver(follow).observe(main, { attributes: true, attributeFilter: ['class'] });
 
-    return { update: update, on: function () { return zoomed; }, natural: function () { return natural; }, reveal: reveal };
+    return { update: update, on: function () { return zoomed; }, natural: function () { return natural; }, reveal: reveal, set: set, view: view, btn: btn, tip: tip,
+      pinched: function () { return Date.now() - pinched < 450; } };
   }
 
   window.GridZoom = { mount: mount, KEY: KEY, MIN: MIN, TARGET: TARGET, SUGGEST: SUGGEST };

@@ -125,6 +125,7 @@
     });
     levelSel.value = String(Codewords.LEVELS[P.level].tier);
     fitBoard();
+    if (zoom) zoom.update();
     guideEl.textContent = '';
     FREQ.split('').forEach(function (ch) { var b = document.createElement('b'); b.textContent = ch; b.dataset.g = ch; guideEl.appendChild(b); });
   }
@@ -138,6 +139,14 @@
   // Small squares get the 'tight' layout (letter bottom right, clear of the number).
   function fitBoard() { if (sqs[0]) boardEl.classList.toggle('tight', sqs[0].getBoundingClientRect().width < 34); }
   window.addEventListener('resize', fitBoard);
+  // Zoom (review CW-2, js/grid-zoom.js): squares under 44 px get a Zoom by the timer; zoomed they are 46 px and the
+  // grid pans both ways (drag) inside its place, so the number and letter keys never move; two fingers spread or
+  // pinch to zoom. The selected square stays in view.
+  var zoom = null;
+  function zoomCell(on) {
+    if (on) boardEl.style.setProperty('--cell', GridZoom.TARGET + 'px'); else boardEl.style.removeProperty('--cell');
+    fitBoard();
+  }
   function selNum() { return cur >= 0 ? P.nums[cur] : 0; }
   function holder(ch) { for (var n in S.key) if (S.key[n] === ch) return +n; return 0; }
   function render() {
@@ -532,6 +541,8 @@
   }
   // v1.251.3 game first (tools/defer-meta.js): a missed daily (?late=) needs the Passport files (they load after the game), so it starts
   // once they have run (DOMContentLoaded). Any other visit starts now.
+  zoom = window.GridZoom ? GridZoom.mount({ id: 'codewords', content: boardEl, cell: '.sq', sel: '.sq.cur', keys: '#undo', apply: zoomCell, pinch: true }) : null;
+  window.CodewordsZoom = zoom;
   if (!window.OGLinkLate && /[?&]late=/.test(location.search)) document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

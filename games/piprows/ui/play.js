@@ -246,7 +246,7 @@
   $('new').addEventListener('click', function () { U.setup(); });
   doc.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
-    if (e.key === 'Escape') { $('peek').classList.remove('show'); $('code-ov').classList.remove('show'); return; }
+    if (e.key === 'Escape') { if ($('peek').classList.contains('show') || $('code-ov').classList.contains('show')) e.preventDefault(); $('peek').classList.remove('show'); $('code-ov').classList.remove('show'); return; }
     if (U.cur !== 'v-play' || !ask || !$('cover').hidden || $('peek').classList.contains('show')) return;
     var picks = doc.querySelectorAll('#picks .pick:not(.skip)');
     if (/^[1-8]$/.test(e.key) && picks[+e.key - 1]) { e.preventDefault(); picks[+e.key - 1].click(); }

@@ -57,9 +57,9 @@
     });
   }
 
-  // v1.169.1 Back (user report: the way back was at the foot of long pages). A game's sub-screen (Library, How to
-  // play, a tree, stats: not its home, not a play screen) calls OGBack.set(fn): the header's Exit reads '<- Back' and
-  // runs fn (one level back, to the game's home), and so do Esc and the phone's or browser's back (one history entry).
+  // v1.169.1 Back (user report: the way back was at the foot of long pages). Every game screen that is not
+  // the game's own home (Library, How to play, a tree, stats, and since the back audit play and results too) calls
+  // OGBack.set(fn): the header's Exit reads '<- Back' and runs fn (one level up, saved first), and so do Esc and the phone's or browser's back (one history entry).
   // OGBack.clear() on the home: Exit again. opts.esc === false: the game keeps its own Esc on that screen.
   // opts.header === false: the game has its own top Back (Bug Path's home shell), only Esc and history here.
   // While the Back entry is in history, scroll restoration is manual: stepping off it (Back, Esc, the phone's back) must not
@@ -83,7 +83,9 @@
       opts = opts || {};
       back.fn = fn; back.esc = opts.esc !== false;
       headSet(opts.header !== false);
-      if (!back.pushed) push();
+      // A clear() just before (same tick) has a history.back() in flight: its popstate pushes again (skip branch).
+      // Pushing now too would stack two entries and the next back would leave the page.
+      if (!back.pushed && !back.skip) push();
     },
     clear: function () {
       if (!back.fn && !back.pushed) return;
