@@ -8,14 +8,14 @@
   var T = {
     file: 'bosses/dustqueen.js',
     foes: {
-      queen: { name: 'Dust Queen', lv: 9, hp: 1000, atk: 22, def: 10, aim: 15, dodge: 8, will: 5, part: true, core: true, boss: true,
+      queen: { name: 'Dust Queen', lv: 9, hp: 1000, atk: 38, def: 10, aim: 15, dodge: 8, will: 5, part: true, core: true, boss: true,
         gold: 400, drop: ['kitegaunt'], el: { snap: 1.5, gust: 0.5 },
         moves: [{ name: 'Sting', power: 1, target: 'front', look: 'bite' }, { name: 'Dust Lash', power: 0.6, target: 'all', look: 'burst' },
           { name: 'Sting', power: 1.15, target: 'lowest', look: 'bite' }] },
-      stormwing: { name: 'Storm Wing', lv: 9, hp: 200, atk: 15, def: 8, aim: 14, dodge: 10, will: 4, part: true, exp: 0, gold: 0,
+      stormwing: { name: 'Storm Wing', lv: 9, hp: 200, atk: 24, def: 8, aim: 14, dodge: 10, will: 4, part: true, exp: 0, gold: 0,
         el: { snap: 1.5 },
         moves: [{ name: 'Gust', power: 0.8, target: 'front', look: 'burst' }] },
-      veilwing: { name: 'Veil Wing', lv: 9, hp: 200, atk: 13, def: 8, aim: 14, dodge: 10, will: 4, part: true, exp: 0, gold: 0,
+      veilwing: { name: 'Veil Wing', lv: 9, hp: 200, atk: 24, def: 8, aim: 14, dodge: 10, will: 4, part: true, exp: 0, gold: 0,
         el: { snap: 1.5 },
         moves: [{ name: 'Dust Veil', power: 0.6, target: 'lowest', status: 'daze', base: 35, look: 'burst' }] }
     },

@@ -13,7 +13,8 @@
           tiles: ['####D####', '#.......#', '#.##.##.#', '#.......#', '#.......#', '##.....##', '#.......#', '#..#.#..#', '#.......#', '#.......#', '####E####'],
           doors: [{ at: [4, 0], to: 1, toAt: [4, 9] }],
           foes: [{ id: 'm1', group: 'g2_cavehop', route: row(6, 1, 7), sight: 1 },
-            { id: 'm2', group: 'g2_scorpwisp', route: row(3, 1, 7), sight: 1 }],
+            { id: 'm2', group: 'g2_scorpwisp', route: row(3, 1, 7), sight: 1 },
+            { id: 'm7', group: 'g2_mothhop', route: row(1, 1, 7), sight: 1 }],
           chests: { k1: { at: [7, 8], items: ['cookgel', 'grease'], gold: 40 } } },
         { name: 'Sand Falls', start: [4, 9],
           tiles: ['####D####', '#.......#', '#.......#', '###GGG###', '#.......#', '#X#.....#', '#.#.....#', '###.....#', '#.......#', '#.......#', '####D####'],
@@ -34,6 +35,8 @@
           tiles: ['#########', '#.......#', '#.......#', '#.......#', '#.......#', '##.....##', '#.......#', '#.......#', '#.......#', '#.......#', '####D####'],
           doors: [{ at: [4, 10], to: 2, toAt: [4, 1] }],
           camp: [2, 7],
+          foes: [{ id: 'm8', group: 'g2_cave3', route: row(6, 3, 7), sight: 1 },
+            { id: 'm9', group: 'g2_grubscorp', route: row(3, 1, 7), sight: 1 }],
           boss: { at: [4, 1], group: 'g2_queen', scene: 'queen', after: 'horn' } }
       ] }
     }

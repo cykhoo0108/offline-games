@@ -27,7 +27,7 @@
       cavemoth: { name: 'Cave Moth', lv: 8, hp: 64, atk: 17, def: 6, aim: 16, dodge: 15, will: 3, fast: 1, gold: 16, drop: ['wingdust'],
         el: { frost: 1.5 },
         moves: [{ name: 'Flutter', power: 1, target: 'front' }, { name: 'Sleep Dust', power: 0.6, target: 'lowest', status: 'daze', base: 40, look: 'burst' }] },
-      mothguard: { name: 'Moth Guard', lv: 8, hp: 190, atk: 19, def: 12, aim: 15, dodge: 8, will: 4, gold: 50, exp: 450, elite: true,
+      mothguard: { name: 'Moth Guard', lv: 8, hp: 190, atk: 19, def: 12, aim: 15, dodge: 8, will: 4, gold: 50, exp: 1000, elite: true,
         drop: ['cookgel', 'scorpglass'], el: { frost: 1.5 },
         moves: [{ name: 'Wing Slam', power: 0.7, target: 'all', look: 'burst' }, { name: 'Bash', power: 1.3, target: 'lowest' }, { name: 'Fan Wings', wait: true }] },
       burrower: { name: 'Dune Burrower', lv: 9, hp: 340, atk: 21, def: 14, aim: 15, dodge: 6, will: 5, gold: 80, exp: 700, elite: true,
