@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.307.0';
+const CACHE_VERSION = 'v1.308.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -163,7 +163,6 @@ const PRECACHE = [
   './img/posters/pipatlas.webp',
   './img/posters/fence.webp',
   './img/posters/piphatchery.webp',
-  './img/posters/gomoku.webp',
   // posters: end
   './games/sudoku/',
   './games/sudoku/index.html',
@@ -976,6 +975,12 @@ const PRECACHE = [
   './games/skyscrapers/index.html',
   './games/skyscrapers/skyscrapers.js',
   './games/skyscrapers/skyscrapers-ui.js',
+  './games/catnaps/',
+  './games/catnaps/index.html',
+  './games/catnaps/css/catnaps.css',
+  './games/catnaps/logic/catnaps.js',
+  './games/catnaps/ui/art.js',
+  './games/catnaps/ui/play.js',
   './games/tiptoe/',
   './games/tiptoe/index.html',
   './games/tiptoe/tiptoe.css',

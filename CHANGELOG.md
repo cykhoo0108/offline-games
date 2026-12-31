@@ -9,6 +9,28 @@ in the menu footer):
 
 
 
+## v1.308.0
+
+- New game: Cat Naps (`games/catnaps`, Number grids, daily; it_5c7cc37a). A one-star region puzzle (the Star
+  Battle / LinkedIn Queens family, as in cat apps like Meowdoku; our own name, art, boards and words). One cat a row,
+  column and patch, no two touching (corners too). Easy 5 x 5, Medium 7 x 7, Hard 9 x 9; codes E-/M-/H-, daily.
+  - Rules: `logic/catnaps.js` (pure): solver `count` (row by row, column / patch masks, stops at a limit), logical
+    steps `deduce` (one cell left; k patches in k rows / columns and back, k <= 4; a cat here empties a unit),
+    board draw (cats, patches grown from them, border moves that never add answers until one is left; kept only
+    when unique and solved by `deduce` with no guessing), 3 hearts (a wrong cat = a locked red X), Hint (a wrong X
+    first, then the next step with its reason), save `og.catnaps.v1`.
+  - Controls: tap for an X, tap again to clear; a tap on a cat clears it. Double-tap or press and hold (~450 ms)
+    places a cat, without first flashing an X or counting as two taps. Keyboard X / C / Space / Enter keep working.
+  - Page: `ui/play.js`, `ui/art.js` (our sleeping-cat drawing), `css/catnaps.css` (9 patch tints, light and dark;
+    thick ink walls between patches so colour is never the only cue). Dots on cells a cat already rules out.
+  - App hooks: menu (Number grids, icon, tags, Continue), aliases (Meowdoku, Queens, Star Battle), Stats `catnaps`,
+    Passport stamp (link-data GAMES, grids page), What's new v1.308.0, poster strip (catnaps shows its icon),
+    README row, sw.js precache, sw-files.json. A shared `FX.clear()` stops a won board's confetti when a new one
+    starts, and a first win on a level reads "Fastest yet!".
+  - Tests: `logic-catnaps` (one answer + no guessing, tap / clear, hearts, hints, save); `e2e-catnaps` (390 + 320,
+    tap / double-tap / long-press, keys, offline, 0 errors); logic.test grids list; e2e-dice boards, e2e-ipad,
+    e2e-smallscreen lists.
+
 ## v1.307.0
 
 - Pip Star Crew chapter 3, Salt Sea (it_532c3723; report: offline-apps-design/new-ideas/star-rpg/integrate-ch3/REPORT.md).
