@@ -17,7 +17,9 @@
           foes: [{ id: 'w1', group: 'c3_g_jellyeel', route: row(6, 1, 7), sight: 1 },
             { id: 'w2', group: 'c3_g_rat3', route: row(3, 1, 7), sight: 1 },
             { id: 'w9', group: 'c3_g_gull2', route: row(1, 1, 7), sight: 1 }],
-          chests: { n1: { at: [7, 8], items: ['c3_note1', 'c3_seagel'], gold: 60 } } },
+          chests: { n1: { at: [7, 8], items: ['c3_note1', 'c3_seagel'], gold: 60 } },
+          // a boss hint at the way in
+          npcs: { wade: { at: [6, 9], who: 'c3_wade', lines: ['A Salt Wyrm sleeps in the keel. I ran!', 'Its crust shrugs off Hits. Use techs on it.', 'Its tail hits back when you Hit it.', 'It hates Frost, and Gust hurts it too.', 'Hurt it low and it dives. A big wave follows!', 'Guard, Ward II or Mend All for the Brine Wave.'] } } },
         { name: 'Cargo Hold', start: [4, 9],
           tiles: ['####D####', '#.......#', '#.......#', '###GGG###', '#.......#', '#.......#', '#.#...#.#', '#.......#', '#.......#', '#.......#', '####D####'],
           doors: [{ at: [4, 10], to: 0, toAt: [4, 1] }, { at: [4, 0], to: 2, toAt: [4, 9] }],

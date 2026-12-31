@@ -15,7 +15,8 @@
       c3_gill: { name: 'Gill the tinker', color: '#ffe36e' },
       c3_board: { name: 'Job Board', color: '#ffe36e' },
       c3_shelf: { name: 'Old Shelf', color: '#b9a98a' },
-      c3_dock: { name: 'Skiff Dock', color: '#5bb8f7' }
+      c3_dock: { name: 'Skiff Dock', color: '#5bb8f7' },
+      c3_wade: { name: 'Wade the salvager', color: '#ff9f43' }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;

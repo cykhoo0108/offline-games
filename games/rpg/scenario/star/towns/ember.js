@@ -17,7 +17,7 @@
           npcs: {
             board: { at: [5, 1], who: 'board', does: 'jobs', lines: ['Jobs from town folk. Talk to them to start.'] },
             bo: { at: [1, 6], who: 'bo',
-              lines: ['I am Coach Bo. Fights, step one!', 'Pick a move for each hero, then GO.', 'Hits can miss or crit. Techs never miss.', 'Guard takes half damage. Use it before a big hit.', 'Read the fight log to see what foes did.'] },
+              lines: ['I am Coach Bo. Fights, step one!', 'Pick a move for each hero, then GO.', 'Hits can miss or crit. Techs never miss.', 'Guard takes half damage. Use it before a big hit.', 'Read the fight log to see what foes did.', 'Pump Works tip: break the Golem\'s Valve Arm first!'] },
             pell: { at: [4, 5], who: 'pell', job: 'lostgoggles', lines: ['Hi! I am Pell from the wind farm.'] },
             fenn: { at: [2, 8], who: 'fenn', job: 'riddle', lines: ['Hm. Young ones! Do you listen well?'] }
           } },

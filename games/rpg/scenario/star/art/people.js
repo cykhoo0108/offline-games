@@ -14,7 +14,10 @@
     pell: { coat: P.lime, hair: P.sand2, skin: P.skin, hat: 'mess', small: true },
     moll: { coat: P.lemon, hair: P.pink, skin: P.skin2, hat: 'hood' },
     tam: { coat: P.sand, hair: P.stone2, skin: P.skin, hat: 'cap' },
-    fenn: { coat: P.peri, hair: '#ffffff', skin: P.skin2, hat: 'beard' }
+    fenn: { coat: P.peri, hair: '#ffffff', skin: P.skin2, hat: 'beard' },
+    // boss-hint people at a dungeon's way in
+    gus: { coat: P.stone2, hair: '#ffffff', skin: P.skin, hat: 'cap' },
+    c3_wade: { coat: P.orange, hair: P.sand2, skin: P.skin2, hat: 'band' }
   };
   function hatSmall(L) {
     var h = L.hat;

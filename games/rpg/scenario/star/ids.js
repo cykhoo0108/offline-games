@@ -56,9 +56,9 @@
     towns: ['ember',
       /* ch2 */ 'wellspring',
       /* ch3 */ 'c3_saltmarket'],
-    people: ['bo', 'ivy', 'tess', 'nan', 'pell', 'moll', 'tam', 'fenn', 'board',
+    people: ['bo', 'ivy', 'tess', 'nan', 'pell', 'moll', 'tam', 'fenn', 'board', 'gus',
       /* ch2 */ 'nell', 'dov', 'pia', 'tavi', 'oll', 'board2', 'kitecrew',
-      /* ch3 */ 'c3_tibb', 'c3_marn', 'c3_squawk', 'c3_neri', 'c3_hob', 'c3_dot', 'c3_gill', 'c3_board', 'c3_shelf', 'c3_dock']
+      /* ch3 */ 'c3_tibb', 'c3_marn', 'c3_squawk', 'c3_neri', 'c3_hob', 'c3_dot', 'c3_gill', 'c3_board', 'c3_shelf', 'c3_dock', 'c3_wade']
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = IDS;
   else root.RPGStarIds = IDS;
