@@ -7,7 +7,7 @@
     file: 'ch2/skills.js',
     techs: {
       charge: { name: 'Charge', kind: 'tech', cost: 3, power: 14, target: 'foe', look: 'slash', info: 'Arc Rush part.', text: 'A shoulder rush on one foe. Never misses.' },
-      wildswing: { name: 'Wild Swing', kind: 'skill', uses: 5, hits: 1, mult: 2, target: 'foe', look: 'slash', text: 'One huge swing, x2. Can miss.' },
+      wildswing: { name: 'Wild Swing', kind: 'skill', uses: 5, hits: 1, mult: 2, hit: 70, target: 'foe', look: 'slash', text: 'One huge swing, x2. Hits 70% of the time.' },
       roar: { name: 'Roar', kind: 'skill', uses: 2, hits: 1, mult: 0.5, status: 'daze', base: 60, look: 'burst', target: 'foes', text: 'A big roar at every foe. Each may skip a turn.' },
       stepin: { name: 'Cover', kind: 'skill', uses: 3, buff: 'cover', rounds: 2, look: 'shield', target: 'hero', text: 'Bex takes the hits meant for one ally for 2 rounds.' },
       rally: { name: 'Rally', kind: 'skill', uses: 3, heal: 18, look: 'heal', target: 'hero', text: 'Mara cheers one hero on. Heals.' },

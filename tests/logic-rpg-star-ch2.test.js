@@ -178,3 +178,32 @@ test('balance (lean, 200 runs): Lv 10 at the Dust Queen with no farming, clearab
   assert.ok(r.boss.lv9Combo.win > r.boss.lv9NoCombo.win + 20, 'combos help');
   assert.ok(r.boss.lv13NoCombo.win >= r.boss.lv9NoCombo.win + 30, 'farming helps');
 });
+
+test('Dust Queen is grounded at 30% HP: both Wings fall, Sand Spiral stops; the log says so', () => {
+  const st = Sim.playCh1(3);
+  Sim.nextChapter(st); Sim.sceneEnd(st, 'wagon');
+  const b = RPG.startFight(D, st, 'g2_queen', { boss: 'dustqueen' });
+  const q = b.foes.find((f) => f.id === 'queen');
+  q.hp = Math.round(q.max * 0.31);
+  b.round = 6;   // Sand Spiral is due this round
+  assert.strictEqual(RPG.bigCountdown(D, b), 0);
+  const orders = st.party.map((h) => ({ hero: h, act: { type: 'hit', target: q.uid } }));
+  let ev = [];
+  for (let k = 0; k < 6 && !b.grounded; k++) { ev = RPG.playRound(D, st, b, orders); b.round = 6; }
+  assert.ok(b.grounded, 'grounded');
+  assert.ok(b.foes.filter((f) => f.id === 'stormwing' || f.id === 'veilwing').every((f) => f.down), 'both Wings are down');
+  assert.ok(ev.some((e) => e.t === 'ground') && !ev.some((e) => e.t === 'big'), 'no Spiral once grounded');
+  assert.strictEqual(RPG.bigCountdown(D, b), null);
+  assert.match(RPG.logLine(D, b, ev.find((e) => e.t === 'ground')), /grounded/);
+});
+
+test('Wild Swing has a set 70% hit chance, whatever AIM and DODGE are; its card says so', () => {
+  assert.strictEqual(D.techs.wildswing.hit, 70);
+  let hits = 0, n = 4000;
+  const r = RPG.rng(11);
+  for (let k = 0; k < n; k++) if (RPG.rollHit(r, { aim: 99, atk: 10 }, { dodge: 0, def: 0 }, 2, 70).hit) hits++;
+  assert.ok(Math.abs(hits / n - 0.7) < 0.03, 'hit rate ' + hits / n);
+  const st = Sim.playCh1(3); Sim.nextChapter(st); Sim.sceneEnd(st, 'wagon');
+  const card = RPG.techInfo(D, st, 'bex', 'wildswing');
+  assert.ok(card.rows.some((r2) => /70% to hit/.test(r2[1])));
+});

@@ -61,6 +61,16 @@
       ev.push({ t: F.part ? 'break' : 'ko', foe: f.uid, by: by });
       if (F.core) b.foes.forEach(function (o) { if (!o.down) { o.down = true; o.hp = 0; ev.push({ t: 'ko', foe: o.uid, by: by }); } });
     }
+    ground(D, b, f, ev);
+  }
+  // A boss `ground: { part, below (%), parts: [ids], text }`: once that part is at or under `below`% HP, the listed
+  // parts drop off at once (broken), e.g. the Dust Queen is grounded at 30% and her Wings fall.
+  function ground(D, b, f, ev) {
+    var G = b.boss && D.bosses[b.boss] && D.bosses[b.boss].ground;
+    if (!G || b.grounded || f.down || f.id !== G.part || f.hp * 100 > f.max * G.below) return;
+    b.grounded = true;
+    ev.push({ t: 'ground', foe: f.uid, text: G.text || '' });
+    b.foes.forEach(function (o) { if (!o.down && G.parts.indexOf(o.id) >= 0) { o.down = true; o.hp = 0; ev.push({ t: 'break', foe: o.uid }); } });
   }
   function hurtHero(D, st, b, h, dmg, ev, pierce) {
     var H = st.heroes[h], s = b.hs[h];
@@ -144,7 +154,7 @@
     var F = D.foes[f.id], ft = fs(D, f), res;
     if (f.st.frozen > 0) { mult *= 2; ft.def = 0; }   // frozen: Hits do double and ignore DEF
     else if (F.hard) mult *= F.hard;                // a hard part (a shell): Hits do less until it is frozen
-    res = sure ? { hit: true, crit: false, dmg: Math.max(1, Math.round(RPG.hitDamage(me.atk, ft.def, false) * mult)) } : RPG.rollHit(r, me, ft, mult);
+    res = sure ? { hit: true, crit: false, dmg: Math.max(1, Math.round(RPG.hitDamage(me.atk, ft.def, false) * mult)) } : RPG.rollHit(r, me, ft, mult, tech && D.techs[tech] && D.techs[tech].hit);
     if (F.hitMult != null && res.hit) res.dmg = Math.max(1, Math.round(res.dmg * F.hitMult));
     var he = { t: 'hit', hero: h, foe: f.uid, dmg: res.dmg, crit: res.crit, miss: !res.hit, tech: tech };
     ev.push(he);
