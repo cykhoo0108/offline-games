@@ -23,7 +23,7 @@
     // bubbles: the one before stays, dimmed
     var bub = ui.$('st-bubbles'), prev = sp.i > 0 ? sc.lines[sp.i - 1] : null;
     var mk = function (line, cls, text) {
-      var who = ui.D.heroes[line.who], at = sc.actors[line.who] ? sc.actors[line.who].at : 0.5;
+      var who = ui.D.heroes[line.who] || (ui.D.people && ui.D.people[line.who]), at = sc.actors[line.who] ? sc.actors[line.who].at : 0.5;
       return '<div class="st-bub ' + cls + (line.who === 'say' ? ' cap' : '') + '" style="--at:' + Math.round(at * 100) + '%">' +
         (who ? '<span class="st-name" style="background:' + who.color + '">' + ui.esc(who.name) + '</span>' : '') +
         '<span class="st-text">' + ui.esc(text) + '</span></div>';
@@ -44,7 +44,7 @@
     }, 1000 / CPS);
   }
   function done() {
-    var L = sc.lines[sp.i], who = ui.D.heroes[L.who];
+    var L = sc.lines[sp.i], who = ui.D.heroes[L.who] || (ui.D.people && ui.D.people[L.who]);
     ui.say((who ? who.name + ': ' : '') + L.text);
     if (auto) autoT = setTimeout(tap, ui.calm() ? 1200 : 1400);
   }
@@ -54,7 +54,35 @@
     else if (r === 'next') typeOn();
     else if (r === 'end') finish();
   }
-  function finish() { stop(); auto = false; ui.afterScene(id); }
+  // An event scene ends with a fixed choice (unless it was already made): buttons over the stage.
+  function finish() {
+    stop(); auto = false;
+    if (sc.choice && !ui.S.seen[id]) return choose();
+    ui.afterScene(id);
+  }
+  function choose() {
+    var st = ui.$('st-stage'), D = ui.D, S = ui.S;
+    if (ui.$('st-choice')) return;
+    sp.i = sc.lines.length - 1; sp.typed = sc.lines[sp.i].text.length; render(false);   // the last line, every actor on stage
+    sp.done = true;
+    var box = doc.createElement('div'); box.className = 'st-choice'; box.id = 'st-choice';
+    box.innerHTML = sc.choice.map(function (C, i) { return '<button class="rp-btn' + (C.cost ? ' go' : '') + '" data-choice="' + i + '" type="button">' + ui.esc(C.label) + (C.note ? '<small>' + ui.esc(C.note) + '</small>' : '') + '</button>'; }).join('');
+    st.appendChild(box);
+    ui.$('st-next').disabled = true; ui.$('st-skip').disabled = true; ui.$('st-auto').disabled = true;
+    ui.say('Choose: ' + sc.choice.map(function (C) { return C.label; }).join(' or '));
+    Array.prototype.forEach.call(box.querySelectorAll('[data-choice]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var r = RPG.sceneChoose(D, S, id, +b.getAttribute('data-choice'));
+        S.pending = null; ui.save();
+        if (!r) return ui.show('route');
+        var g = r.got || {};
+        if ((g.items && g.items.length) || g.gold || g.exp) return ui.loot({ title: sc.title || 'Found', note: r.say + (r.lost ? ' Everyone lost ' + r.lost + '% HP.' : ''), loot: g, exp: g.exp, ups: g.ups, then: 'route' });
+        ui.toast(r.say || 'You go on.'); ui.show('route');
+      };
+    });
+    box.querySelector('button').focus({ preventScroll: true });
+  }
 
   ui.screens.story = { show: function (sceneId) {
     id = sceneId; sc = ui.D.scenes[id]; sp = RPG.sceneStart(); auto = false;

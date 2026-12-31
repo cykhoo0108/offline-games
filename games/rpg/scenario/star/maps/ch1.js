@@ -1,6 +1,7 @@
 // Pip Star Crew data: the chapter 1 route map, Dry Wells (Ember Dome to the Old Pump Works). Owner: maps job.
 // Fixed and hand-made. row 0 = bottom (start); x 0..1 across. Town, dungeon and boss are always shown; the rest are
-// white circles until visited. kind: town | scene | fight | chest | trader | camp | trap | spot | dungeon.
+// white circles until visited. kind: town | scene | event | fight | chest | trader | camp | spot | dungeon.
+// Events are layered scenes; every one gives something set by hand or offers a fixed choice (no dead-end costs).
 // main: the main story scenes every path must pass, in order (tests/logic-rpg-star.test.js walks every path).
 (function (root) {
   'use strict';
@@ -9,7 +10,7 @@
     maps: {
       ch1: { name: 'Dry Wells', leg: 'Ember Dome to the Old Pump Works', start: 'p0', boss: 'p14', main: ['goggles'],
         places: {
-          p0: { row: 0, x: 0.5, kind: 'town', name: 'Ember Dome', shop: 'ember' },
+          p0: { row: 0, x: 0.5, kind: 'town', name: 'Ember Dome', town: 'ember' },
           p1: { row: 1, x: 0.5, kind: 'scene', name: 'The dry well', scene: 'goggles' },
           p2: { row: 2, x: 0.25, kind: 'fight', name: 'Wind farm path', group: 'g_nib2' },
           p3: { row: 2, x: 0.75, kind: 'fight', name: 'Dune edge', group: 'g_moth2' },
@@ -18,11 +19,10 @@
           p6: { row: 3, x: 0.92, kind: 'fight', name: 'Old lamp post', group: 'g_moth3', job: 'nightlights' },
           p7: { row: 4, x: 0.5, kind: 'camp', name: 'Wind break camp' },
           p8: { row: 5, x: 0.22, kind: 'fight', name: 'Glass flats', group: 'g_crabnib' },
-          p9: { row: 5, x: 0.82, kind: 'trap', name: 'Loose sand', trap: { hp: 10 } },
+          p9: { row: 5, x: 0.82, kind: 'event', name: 'Loose sand', scene: 'dunes', job: 'tamcrate' },
           p10: { row: 6, x: 0.1, kind: 'fight', name: 'Beetle rocks', group: 'g_beetcrab' },
           p11: { row: 6, x: 0.9, kind: 'chest', name: 'Half-buried crate', chest: { items: ['grease', 'grease'], gold: 40 } },
-          p12: { row: 6, x: 0.5, kind: 'spot', name: 'Windmill shade', flag: 'goggles', item: 'goggles', job: 'lostgoggles',
-            text: 'Something shines in the sand. A pair of small goggles!', none: 'A quiet spot. The windmills hum.' },
+          p12: { row: 6, x: 0.5, kind: 'event', name: 'Windmill shade', scene: 'shade', job: 'lostgoggles' },
           p13: { row: 7, x: 0.5, kind: 'fight', name: 'Pump Works gate', group: 'g_bigcrab' },
           p14: { row: 8, x: 0.5, kind: 'dungeon', name: 'Old Pump Works', dungeon: 'pumpworks' }
         },

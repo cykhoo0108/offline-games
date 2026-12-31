@@ -1,0 +1,21 @@
+/* RPG walkable town and talk: the talk panel (face, name tag, bubble, answers), npc marks, event choices. */
+.dg-npc .dg-mark { fill: var(--lemon); stroke: var(--n); stroke-width: 2; }
+.tk { position: relative; margin: 8px 8px 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px; }
+.tk-face { flex: 0 0 64px; height: 72px; border: 2.5px solid var(--n); border-radius: 12px; overflow: hidden; background: var(--sky); }
+.tk-face svg { width: 100%; display: block; margin-top: -2px; }
+.tk-main { flex: 1; min-width: 0; }
+.tk-name { display: inline-block; font: 900 12px system-ui, sans-serif; border: 2px solid var(--n); border-radius: 6px; padding: 0 6px; }
+.tk-text { margin: 5px 0 0; font: 800 14px/1.32 system-ui, sans-serif; min-height: 38px; }
+.tk-text.pop { animation: stPop .25s ease-out; }
+.tk-q { margin: 6px 0 0; padding: 5px 8px; background: var(--lemon); border: 2px solid var(--n); border-radius: 8px; font: 800 13px system-ui, sans-serif; }
+.tk-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.tk-acts .rp-btn { flex: 1 1 40%; min-height: 38px; }
+.tk-count { position: absolute; right: 10px; top: 8px; font: 800 12px system-ui, sans-serif; opacity: .6; }
+/* event choices under a scene */
+.st-choice { position: absolute; left: 10px; right: 10px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
+.st-choice .rp-btn { flex: none; min-height: 46px; font-size: 14px; animation: stPop .3s ease-out backwards; }
+.st-choice .rp-btn:nth-child(2) { animation-delay: .08s; }
+.st-choice .rp-btn.go { background: var(--lemon); }
+/* the route map: a job pin on a place with a job you have taken */
+.mp-pin { fill: var(--pink); stroke: var(--n); stroke-width: 2.2; }
+.mp-pin-t { font: 900 13px system-ui, sans-serif; fill: #fff; }

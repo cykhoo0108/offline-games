@@ -1,57 +1,76 @@
-// RPG UI: fight effects. Takes a round's events and plays them one at a time: a log line, a number that pops over
-// the target, a flash on a hit, a "miss" puff, a combo banner, a shake for a boss's big move. Effects only: it reads
-// no rules. Reduced motion or Effects off: no motion, the log shows the round at once.
+// RPG UI: fight effects. Plays a round's events one at a time: the action's animation (ui/fight-anim.js), then
+// at contact a number pop, the hurt shake + flash on whatever took damage (a miss: "Miss", no shake), the HP bar
+// draining to the event's HP (colour band by % left), EN bars on use, banners for combos and big moves.
+// Every line goes to the battle log that stays (S.fight.log; the panel shows the last 3, tap for all).
+// Tap the stage to skip the rest of the round. Reduced motion or Effects off: still flashes, no motion.
+// Effects only: it reads no rules (words and looks come from engine/words.js).
 (function (root) {
   'use strict';
-  var ui = root.RPGUI, doc = root.document;
+  var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
   ui.fx = {};
-  function nm(id) { return ui.name(id); }
-  function foeName(b, uid) { var f = root.RPG.foeByUid(b, uid); return f ? ui.D.foes[f.id].name : 'foe'; }
-  // One line of words for an event (or '' for none).
-  ui.fx.text = function (e, b) {
-    var D = ui.D;
-    switch (e.t) {
-      case 'hit': return e.miss ? nm(e.hero) + (e.tech ? ' (' + nm(e.tech) + ')' : '') + ' misses ' + foeName(b, e.foe) + '.' : nm(e.hero) + (e.tech ? ' ' + nm(e.tech) : ' hits') + ' ' + foeName(b, e.foe) + ': ' + e.dmg + (e.crit ? ' CRIT!' : '') + '.';
-      case 'tech': return nm(e.hero) + ' casts ' + nm(e.tech) + ' on ' + foeName(b, e.foe) + ': ' + e.dmg + '.';
-      case 'combo': return (e.first ? 'New combo! ' : '') + D.combos[e.id].name + '! ' + e.dmg + ' on ' + foeName(b, e.foe) + '.';
-      case 'heal': return nm(e.hero) + ' heals ' + nm(e.target) + ' +' + e.n + ' HP.';
-      case 'en': return nm(e.target) + ' gets +' + e.n + ' EN.';
-      case 'cure': return nm(e.hero) + ' is free of ' + D.status[e.status].name + '.';
-      case 'buff': return nm(e.hero) + ' Wards ' + nm(e.target) + '.';
-      case 'guard': return nm(e.hero) + ' guards.';
-      case 'skip': return e.hero ? nm(e.hero) + (e.why === 'daze' ? ' is Dazed and skips.' : ' cannot do that.') : foeName(b, e.foe) + (e.why === 'frozen' ? ' is frozen solid.' : e.why === 'wait' ? ' uses ' + e.move + '.' : ' is Dazed.');
-      case 'fhit': return e.boss ? e.move + ' hits ' + nm(e.hero) + ': ' + e.dmg + '!' : foeName(b, e.foe) + ' ' + e.move + (e.miss ? ': ' + nm(e.hero) + ' dodges.' : ' on ' + nm(e.hero) + ': ' + e.dmg + (e.crit ? ' CRIT!' : '') + '.');
-      case 'status': return (e.hero ? nm(e.hero) : foeName(b, e.foe)) + ' is ' + D.status[e.status].name + '!';
-      case 'burn': return nm(e.hero) + ' burns: ' + e.dmg + '.';
-      case 'thaw': return foeName(b, e.foe) + ' thaws out.';
-      case 'ko': return foeName(b, e.foe) + ' falls.';
-      case 'break': return foeName(b, e.foe) + ' breaks off!';
-      case 'down': return nm(e.hero) + ' is down!';
-      case 'big': return e.name + '!';
-      case 'spawn': return 'A ' + D.foes[e.id].name + ' puffs out!';
-      case 'run': return 'The crew runs off.';
-      case 'win': return 'Victory!';
-      case 'lose': return 'The crew is down...';
-    }
-    return '';
+  var LOG_MAX = 60;
+  ui.fx.text = function (e, b) { return RPG.logLine(ui.D, b, e); };
+
+  // ---- the battle log panel ----
+  var open = false;
+  ui.fx.logHtml = function () {
+    var L = (ui.S.fight && ui.S.fight.log) || [], show = open ? L : L.slice(-3);
+    return '<button class="fg-log' + (open ? ' open' : '') + '" id="fg-log" type="button" aria-expanded="' + open + '" aria-label="Battle log, tap to ' + (open ? 'close' : 'see all') + '">' +
+      '<span class="k"><span>Battle log</span><span>' + (L.length > 3 || open ? (open ? 'Tap to close' : 'Tap for all ' + L.length) : '') + '</span></span><ol>' +
+      (show.length ? show.map(function (l, i) { var r = l.charAt(0) === '-'; return '<li class="' + (r ? 'r' : i === show.length - 1 ? 'new' : '') + '">' + ui.esc(r ? l.slice(2) : l) + '</li>'; }).join('') : '<li>Pick moves, then GO.</li>') +
+      '</ol></button>';
   };
-  function target(e) {
-    var s = e.foe != null && (e.t === 'hit' || e.t === 'tech' || e.t === 'combo' || e.t === 'ko' || e.t === 'break' || e.t === 'status' || e.t === 'thaw') ? '[data-foe="' + e.foe + '"]' :
-      e.hero && (e.t === 'fhit' || e.t === 'burn' || e.t === 'down') ? '[data-hero="' + e.hero + '"]' : e.target ? '[data-hero="' + e.target + '"]' : null;
-    return s ? doc.querySelector('#fg-stage ' + s) : null;
+  ui.fx.logWire = function () {
+    var el = ui.$('fg-log');
+    if (!el) return;
+    el.onclick = function () { open = !open; el.outerHTML = ui.fx.logHtml(); ui.fx.logWire(); var n = ui.$('fg-log'); if (n) { n.focus(); var ol = n.querySelector('ol'); if (ol) ol.scrollTop = ol.scrollHeight; } };
+  };
+  ui.fx.logReset = function () { open = false; };
+  function addLog(t) {
+    var F = ui.S.fight; if (!F || !t) return;
+    F.log = F.log || []; F.log.push(t);
+    if (F.log.length > LOG_MAX) F.log.splice(0, F.log.length - LOG_MAX);
+    var el = ui.$('fg-log');
+    if (el) { el.outerHTML = ui.fx.logHtml(); ui.fx.logWire(); if (open) { var ol = ui.$('fg-log').querySelector('ol'); if (ol) ol.scrollTop = ol.scrollHeight; } }
+    ui.say(t);
   }
-  function pop(e) {
-    var t = target(e), layer = ui.$('fg-fx'), stage = ui.$('fg-stage');
-    if (!t || !layer) return;
+  ui.fx.addLog = addLog;
+
+  // ---- parts on the stage ----
+  function q(s) { return doc.querySelector('#fg-stage ' + s); }
+  function foeEl(uid) { return q('[data-foe="' + uid + '"]'); }
+  function heroEl(h) { return q('[data-hero="' + h + '"]'); }
+  function card(h) { return doc.querySelector('[data-pc="' + h + '"]'); }
+  function setBar(bar, v, max, hp) {
+    if (!bar) return;
+    var p = max ? Math.max(0, Math.min(100, Math.round(v * 100 / max))) : 0;
+    if (hp) bar.className = 'rp-bar hp b-' + RPG.hpBand(v, max);
+    bar.firstChild.style.width = p + '%';
+  }
+  function heroBars(h, hp, en) {
+    var c = card(h); if (!c) return;
+    var s = RPG.heroStats(ui.D, ui.S, h), bars = c.querySelectorAll('.rp-bar'), sm = c.querySelector('small'), H = ui.S.heroes[h];
+    if (hp != null) setBar(bars[0], hp, s.hp, true);
+    if (en != null) setBar(bars[1], en, s.en);
+    if (sm) { var t = sm.textContent.split(' · '); if (hp != null) t[0] = hp + ' HP'; if (en != null) t[1] = en + ' EN'; sm.textContent = t.join(' · '); }
+    return H;
+  }
+  function foeBar(b, uid, hp) {
+    var f = RPG.foeByUid(b, uid), el = foeEl(uid);
+    if (!f || !el) return;
+    setBar(el.querySelector('.fg-hp .rp-bar'), hp, f.max, true);
+    var nm = el.querySelector('.fg-nm');
+    if (nm && ui.D.foes[f.id].part) nm.textContent = RPG.foeLabel(ui.D, b, uid) + ' ' + hp + '/' + f.max;
+  }
+  function pop(t, txt, cls) {
+    var layer = ui.$('fg-fx'), stage = ui.$('fg-stage');
+    if (!t || !layer || !txt) return;
     var r = t.getBoundingClientRect(), R = stage.getBoundingClientRect(), p = doc.createElement('span');
-    var txt = e.miss ? 'miss' : e.t === 'heal' ? '+' + e.n : e.dmg != null ? String(e.dmg) : e.t === 'break' ? 'BREAK' : '';
-    if (!txt) return;
-    p.className = 'fx-pop' + (e.crit ? ' crit' : '') + (e.t === 'heal' ? ' heal' : '') + (e.miss ? ' miss' : '') + (e.t === 'fhit' ? ' ouch' : '');
+    p.className = 'fx-pop ' + (cls || '');
     p.textContent = txt;
     p.style.left = (r.left - R.left + r.width / 2) + 'px';
-    p.style.top = (r.top - R.top + r.height * 0.35) + 'px';
+    p.style.top = (r.top - R.top + r.height * 0.3) + 'px';
     layer.appendChild(p);
-    if (!e.miss) { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
     setTimeout(function () { p.remove(); }, 900);
   }
   function banner(text) {
@@ -59,20 +78,57 @@
     var d = doc.createElement('div'); d.className = 'fx-ban'; d.textContent = text; layer.appendChild(d);
     setTimeout(function () { d.remove(); }, 1100);
   }
+  // At contact: what a damage / heal event shows.
+  function contact(e, b) {
+    var D = ui.D;
+    if (e.t === 'hit' || e.t === 'tech' || e.t === 'combo') {
+      var fe = foeEl(e.foe);
+      if (e.miss) return pop(fe, 'Miss', 'miss');
+      ui.anim.hurt([fe], e.crit);
+      pop(fe, String(e.dmg), e.crit ? 'crit' : '');
+      if (e.hp != null) foeBar(b, e.foe, e.hp);
+    } else if (e.t === 'fhit' || e.t === 'burn') {
+      var he = heroEl(e.hero);
+      if (e.miss) return pop(he, 'Miss', 'miss');
+      ui.anim.hurt([he, card(e.hero)], e.crit);
+      pop(he, String(e.dmg), 'ouch' + (e.crit ? ' crit' : ''));
+      if (e.hp != null) heroBars(e.hero, e.hp);
+    } else if (e.t === 'heal') {
+      pop(heroEl(e.target), '+' + e.n, 'heal');
+      heroBars(e.target, e.hp);
+    }
+    void D;
+  }
+  function wait(ms) { return ui.anim.fast ? Promise.resolve() : ui.wait(ms); }
+  // One event: its animation, then the pause after it.
+  function one(e, b) {
+    var D = ui.D, look = RPG.actLook(D, e), t = ui.fx.text(e, b);
+    if (e.t === 'spend') { heroBars(e.hero, null, e.en); return Promise.resolve(); }
+    if (e.t === 'en') { heroBars(e.target, null, e.en); addLog(t); return wait(300); }
+    if (e.t === 'combo') banner(D.combos[e.id].name + '!');
+    if (e.t === 'big') banner(e.name + '!');
+    var from = null, to = null;
+    if (e.t === 'hit' || e.t === 'tech') { from = heroEl(e.hero); to = foeEl(e.foe); }
+    else if (e.t === 'combo') { from = heroEl(e.heroes[0]); to = foeEl(e.foe); }
+    else if (e.t === 'fhit') { from = e.boss ? null : foeEl(e.foe); to = heroEl(e.hero); }
+    else if (e.t === 'heal' || e.t === 'buff') { from = heroEl(e.hero); to = heroEl(e.target); }
+    var el = e.el || (e.tech && D.techs[e.tech] && D.techs[e.tech].el);
+    return ui.anim.play({ look: look, from: from, to: to, el: el, foe: e.t === 'fhit', crit: e.crit, hit: function () {
+      contact(e, b);
+      if (e.t === 'ko' || e.t === 'break') { var f = foeEl(e.foe); if (f) f.classList.add('down'); }
+      if (e.t === 'down') { var h = heroEl(e.hero); if (h) h.classList.add('down'); }
+      addLog(t);
+    } }).then(function () { return wait(look ? 140 : (e.t === 'big' ? 700 : t ? 380 : 0)); });
+  }
   ui.fx.play = function (ev, b) {
-    var log = ui.$('fg-log'), lines = ev.map(function (e) { return ui.fx.text(e, b); }).filter(Boolean);
-    if (ui.calm()) { if (log) log.textContent = lines.join(' '); return Promise.resolve(); }
+    ui.anim.reset();
+    ui.anim.attach(ui.$('fg-stage'));
+    addLog('- Round ' + ev.round);
     var i = 0;
     return new Promise(function (done) {
       (function step() {
-        if (i >= ev.length) return setTimeout(done, 250);
-        var e = ev[i++], t = ui.fx.text(e, b);
-        if (!t) return step();
-        if (log) log.textContent = t;
-        if (e.t === 'combo') banner(ui.D.combos[e.id].name + '!');
-        if (e.t === 'big') { banner(e.name + '!'); var st = ui.$('fg-stage'); if (st) { st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); } }
-        pop(e);
-        setTimeout(step, e.t === 'combo' || e.t === 'big' ? 900 : 480);
+        if (i >= ev.length) { ui.anim.reset(); return setTimeout(done, ui.calm() ? 0 : 200); }
+        one(ev[i++], b).then(step);
       })();
     });
   };

@@ -1,17 +1,25 @@
 // RPG UI: the dungeon explore view. Top-down tiles (walls show a front face), the party as a short line,
 // foes walking set routes with their sight rings, chests, switch, cracked wall, camp, refill pad, doors and the boss.
 // Tap a tile to walk there (shortest path) or use the pad; A opens, presses and talks. Autosaves at every door.
+// A town (S.dg.town) is the same view with its own tiles ('H' houses, 'w' wells) and people to talk to (ui/talk.js).
 (function (root) {
   'use strict';
   var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
   var T = 40, trail = [], walking = false, queue = null;
 
   function el() { return doc.querySelector('[data-scr="dungeon"]'); }
-  function tileSvg(c, x, y) {
-    var C = ui.art.tiles, K = root.RPGArt, X = x * T, Y = y * T, s = '';
+  function tileSet() { var G = RPG.dgDef(ui.D, ui.S); return (G.look && ui.art.tileSets && ui.art.tileSets[G.look]) || ui.art.tiles; }
+  function tileSvg(c, x, y, R) {
+    var C = tileSet(), K = root.RPGArt, X = x * T, Y = y * T, s = '';
     var floor = '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + ((x + y) % 2 ? C.floor : C.floor2) + '"/>';
     if (c === '#') return '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + C.wallTop + '"/><rect x="' + X + '" y="' + (Y + T * 0.55) + '" width="' + T + '" height="' + T * 0.45 + '" fill="' + C.wall + '" stroke="' + K.N + '" stroke-width="1.6"/>';
+    if (c === 'H') {
+      var roof = !R.tiles[y - 1] || R.tiles[y - 1].charAt(x) !== 'H';
+      return '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + (roof ? C.roof : C.house) + '" stroke="' + K.N + '" stroke-width="1.6"/>' +
+        (roof ? K.line('M' + X + ' ' + (Y + 14) + 'h' + T, 1.4) : '<rect x="' + (X + 13) + '" y="' + (Y + 12) + '" width="14" height="12" fill="' + C.well + '" stroke="' + K.N + '" stroke-width="2"/>');
+    }
     s = floor;
+    if (c === 'w') s += K.circ(X + 20, Y + 22, 14, C.wall, { ex: 2 }) + K.circ(X + 20, Y + 22, 8, C.well, { ex: 0, w: 2 });
     if (c === 'G') s += '<rect x="' + (X + 2) + '" y="' + (Y + 6) + '" width="' + (T - 4) + '" height="' + (T - 12) + '" fill="' + C.gate + '" stroke="' + K.N + '" stroke-width="2.4"/>' + K.line('M' + (X + 10) + ' ' + (Y + 6) + 'v' + (T - 12) + 'M' + (X + 20) + ' ' + (Y + 6) + 'v' + (T - 12) + 'M' + (X + 30) + ' ' + (Y + 6) + 'v' + (T - 12), 2);
     if (c === 'X') s += '<rect x="' + X + '" y="' + Y + '" width="' + T + '" height="' + T + '" fill="' + C.wall + '" stroke="' + K.N + '" stroke-width="1.6"/>' + K.line('M' + (X + 8) + ' ' + (Y + 6) + 'l10 12 l-4 8 l12 10', 2.2);
     if (c === 'D') s += '<rect x="' + (X + 4) + '" y="' + (Y + 4) + '" width="' + (T - 8) + '" height="' + (T - 8) + '" rx="6" fill="' + C.door + '" stroke="' + K.N + '" stroke-width="2.4"/>';
@@ -32,11 +40,16 @@
     if (t.kind === 'camp') return badge('camp', A.placeFill.camp);
     if (t.kind === 'pad') return '<circle cx="' + (X + 20) + '" cy="' + (Y + 22) + '" r="14" fill="' + (t.done ? K.P.stone : K.P.mint) + '" stroke="' + K.N + '" stroke-width="2.4"/>' + K.line('M' + (X + 20) + ' ' + (Y + 14) + 'v16 M' + (X + 12) + ' ' + (Y + 22) + 'h16', 3);
     if (t.kind === 'boss') { var g = ui.D.groups[t.def.group].foes[0]; return sprite(A.foe[g](), x, y, T * 1.6); }
+    if (t.kind === 'npc') {
+      var j = t.def.job, st = j && RPG.jobState(ui.D, ui.S, j), mark = st === 'open' ? '!' : st === 'ready' ? '?' : '';
+      return '<g class="dg-npc" data-npc="' + t.key + '">' + (A.npc && A.npc[t.def.who] ? sprite(A.npc[t.def.who](), x, y, T * 0.9) : '') +
+        (mark ? '<g transform="translate(' + (X + 25) + ' ' + (Y - 6) + ')"><rect class="dg-mark" width="14" height="16" rx="4"/><text x="7" y="13" text-anchor="middle" style="font:900 13px system-ui">' + mark + '</text></g>' : '') + '</g>';
+    }
     return '';
   }
   function view() {
     var D = ui.D, S = ui.S, R = RPG.dgRoom(D, S), W = R.tiles[0].length, H = R.tiles.length, s = '';
-    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) s += tileSvg(RPG.dgTile(D, S, x, y), x, y);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) s += tileSvg(RPG.dgTile(D, S, x, y), x, y, R);
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var t = RPG.dgThing(D, S, x, y); if (t) s += thingSvg(t, x, y); }
     RPG.dgFoes(D, S).forEach(function (f) {
       var r = (f.sight + 0.5) * T;
@@ -53,22 +66,25 @@
     var words = { chest: 'A chest. Press A to open.', switch: 'A switch. Press A.', camp: 'A camp. Press A to rest and save.', pad: 'A refill pad. Press A.', boss: 'Something big is here. Press A.' };
     for (var d in RPG.DIRS) {
       var v = RPG.DIRS[d], t = RPG.dgThing(D, S, g.x + v[0], g.y + v[1]);
+      if (t && t.kind === 'npc') return RPG.personName(D, t.def.who) + '. Press A to talk.';
       if (t && !(t.done && t.kind !== 'boss')) return words[t.kind] || '';
       if (RPG.dgTile(D, S, g.x + v[0], g.y + v[1]) === 'X') return 'This wall has a crack. Press A.';
     }
     var R = RPG.dgRoom(D, S);
+    if (S.dg.town) return 'Walk up to a person and press A to talk. The green exit leads out.';
     return S.dg.room === 0 ? 'Foes see the tiles in their ring. Touch one and it is a fight. The green door leads out.' : R.name + '.';
   }
   function render() {
     var D = ui.D, S = ui.S, G = RPG.dgDef(D, S), R = RPG.dgRoom(D, S), c = RPG.dgChests(D, S, S.dg.id);
-    el().innerHTML = ui.top(G.name + ' · ' + R.name, 'Tap a tile or use the pad · saves at each door', 'Chest ' + c[0] + '/' + c[1]) +
-      '<div class="dg-box" id="dg-box">' + view() + '</div>' +
+    var town = S.dg.town;
+    el().innerHTML = ui.top(G.name + ' · ' + R.name, town ? 'Tap a person to talk · tap a tile to walk' : 'Tap a tile or use the pad · saves at each door', town ? ui.gold() : 'Chest ' + c[0] + '/' + c[1]) +
+      '<div class="dg-box" id="dg-box">' + view() + '</div><div id="dg-talk"></div>' +
       '<div class="dg-ctl"><div class="dg-pad"><span></span><button class="rp-btn" data-dir="up" type="button" aria-label="Up">&#9650;</button><span></span>' +
       '<button class="rp-btn" data-dir="left" type="button" aria-label="Left">&#9664;</button><button class="rp-btn go" id="dg-a" type="button" aria-label="A: open, press, talk">A</button><button class="rp-btn" data-dir="right" type="button" aria-label="Right">&#9654;</button>' +
       '<span></span><button class="rp-btn" data-dir="down" type="button" aria-label="Down">&#9660;</button><span></span></div>' +
       '<div class="dg-info"><div class="rp-card dg-hint" id="dg-hint">' + ui.esc(hint()) + '</div>' +
       '<div class="dg-party">' + S.party.map(function (h) { var st = RPG.heroStats(D, S, h), H = S.heroes[h]; return '<span><b>' + ui.esc(ui.name(h)) + '</b>' + ui.bar(H.hp, st.hp, 'hp') + '<small>' + H.hp + '/' + st.hp + ' HP · ' + H.en + ' EN</small></span>'; }).join('') + '</div>' +
-      '<div class="rp-row"><button class="rp-btn sm" id="dg-gear" type="button">Gear</button>' + (S.dg.room === 0 ? '<button class="rp-btn sm" id="dg-leave" type="button">Leave</button>' : '') + '</div></div></div>';
+      '<div class="rp-row"><button class="rp-btn sm" id="dg-gear" type="button">Gear</button>' + (town ? '<button class="rp-btn sm" id="dg-jobs" type="button">Jobs</button>' : '') + (S.dg.room === 0 ? '<button class="rp-btn sm" id="dg-leave" type="button">Leave</button>' : '') + '</div></div></div>';
     var box = ui.$('dg-svg');
     box.onclick = function (e) {
       var r = box.getBoundingClientRect(), W = R.tiles[0].length, H = R.tiles.length;
@@ -78,11 +94,13 @@
     Array.prototype.forEach.call(el().querySelectorAll('[data-dir]'), function (b) { b.onclick = function () { if (!walking) step(b.getAttribute('data-dir')); }; });
     ui.$('dg-a').onclick = act;
     ui.$('dg-gear').onclick = function () { ui.show('gear', 'dungeon'); };
+    if (ui.$('dg-jobs')) ui.$('dg-jobs').onclick = function () { ui.show('place', { kind: 'jobs', back: 'dungeon' }); };
     if (ui.$('dg-leave')) ui.$('dg-leave').onclick = leave;
   }
-  function leave() { RPG.dgLeave(ui.D, ui.S); trail = []; ui.save(); ui.show('route'); }
+  function leave() { if (ui.talking()) ui.talkEnd(); RPG.dgLeave(ui.D, ui.S); trail = []; ui.save(); ui.show('route'); }
   // One step; returns true when walking may go on.
   function step(dir) {
+    if (ui.talking()) { ui.talkEnd(); }
     var D = ui.D, S = ui.S, from = [S.dg.x, S.dg.y], r = RPG.dgStep(D, S, dir);
     if (!r.moved) { render(); return false; }
     trail.push(from); if (trail.length > 3) trail.shift();
@@ -114,18 +132,21 @@
     if (r.kind === 'pad') { ui.save(); ui.toast('Refill pad: full HP and EN.'); }
     if (r.kind === 'wall') { ui.save(); ui.toast('The cracked wall crumbles. A hidden nook!'); }
     if (r.kind === 'boss') { var B = r.def; if (B.scene && !S.seen[B.scene]) return ui.play(B.scene, 'boss'); return ui.screens.dungeon.bossFight(); }
-    if (r.kind === 'none') ui.toast('Nothing here.');
+    if (r.kind === 'npc') { render(); return ui.talk(r.def); }
+    if (r.kind === 'none') ui.toast(ui.S.dg.town ? 'Nobody here. Walk up to a person.' : 'Nothing here.');
     render();
   }
   function key(e) {
     if (ui.cur !== 'dungeon' || walking) return;
+    if (ui.talkKey && ui.talkKey(e)) return;
     var k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
     if (k) { e.preventDefault(); step(k); }
     else if ((e.key === 'a' || e.key === 'Enter') && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); act(); }
   }
   doc.addEventListener('keydown', key);
   ui.screens.dungeon = {
-    show: function () { if (!ui.S.dg) return ui.show('route'); render(); },
+    show: function () { if (!ui.S.dg) return ui.show('route'); if (ui.talking()) ui.talkEnd(); render(); },
+    redraw: function () { if (ui.cur === 'dungeon' && ui.S.dg) render(); },
     busy: function () { return walking; },
     bossFight: function () {
       var D = ui.D, S = ui.S, R = RPG.dgRoom(D, S);

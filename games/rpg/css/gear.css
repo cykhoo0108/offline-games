@@ -23,3 +23,12 @@
 .lt-xp { padding: 7px 10px; margin-top: 10px; }
 .lt-xp .rp-bar { height: 11px; }
 .lt-xp small { display: block; font-size: 12px; margin-top: 3px; }
+/* skills on the Gear page: tap one for its card */
+.gr-sk { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 10px; }
+.gr-sk .rp-btn { flex: 1 1 30%; min-height: 40px; }
+.gr-sk .rp-btn.sel { background: var(--lemon); }
+.gr-card { margin: 10px 10px 0; padding: 9px 11px; background: #fffbe9; }
+.gr-card h4 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.gr-card p { margin: 4px 0 6px; font-size: 13px; }
+.gr-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font: 700 12.5px system-ui, sans-serif; }
+.gr-card dt { opacity: .7; } .gr-card dd { margin: 0; font-weight: 800; }

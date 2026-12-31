@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var RPG = root.RPG || (typeof require === 'function' ? require('../../engine/rpg.js') : null);
-  var TABLES = ['heroes', 'techs', 'combos', 'status', 'foes', 'groups', 'bosses', 'items', 'gear', 'maps', 'dungeons', 'scenes', 'jobs', 'shops'];
+  var TABLES = ['heroes', 'techs', 'combos', 'status', 'foes', 'groups', 'bosses', 'items', 'gear', 'maps', 'dungeons', 'scenes', 'jobs', 'shops', 'towns', 'people'];
   var SINGLE = ['start', 'exp', 'rules', 'text'];
   // Join parts. Two files defining the same id is an error (each job owns its own ids).
   function join(parts) {

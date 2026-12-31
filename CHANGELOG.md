@@ -9,6 +9,20 @@ in the menu footer):
 
 
 
+## v1.304.0
+
+- Pip Star Crew chapter 1 v2 (it_7e03750d; report: offline-apps-design/new-ideas/star-rpg/ch1-v2/REPORT.md). Game-only
+  (`games/rpg/`, `games/pipstarcrew/`).
+  - Walkable Ember Dome (`towns` table, `people`): Coach Bo (fights), Old Ivy (combos), Tess (gear + shop),
+    Nurse Nan (EN + rest), the Job Board; job clients take and turn in jobs by talk (`engine/town.js`, `ui/talk.js`).
+  - Route events instead of the trap: Loose sand (a fixed choice: dig, -10% HP, for Tam's Crate + 25 gold, or walk
+    round) and Windmill shade (the Lost Goggles). Event scenes are layered like story scenes; job pins on the map.
+  - Side jobs: Tam's Crate, The Wind-Farm Riddle (3 questions, answers in town talk; Wind Charm).
+  - Fights: a battle log that stays (`RPG.logLine`, tap for all), HP bars drain to each event's HP with colour bands,
+    EN use animates, attack / tech / skill / heal / shield / combo looks on one canvas (`ui/fight-anim.js`), hurt
+    shake + flash (a crit shakes more, a miss does not), tap skips, reduced motion = still flash.
+  - Gear page: tap Hit, Guard or any move for its card (`RPG.techInfo`).
+
 ## v1.303.0
 
 - Pinch zoom (map-zoom, 4ca59d1c) and top Back one level up (back-audit, d75017a5), shipped together by the owner's call

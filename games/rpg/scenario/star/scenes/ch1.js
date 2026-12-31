@@ -50,7 +50,28 @@
           { who: 'oda', pose: 'sad', text: 'It is not over. The roots go deeper.' },
           { who: 'kip', pose: 'flat', text: 'Then so do we. Together.' }
         ],
-        gives: { flags: ['ch1done'] } }
+        gives: { flags: ['ch1done'] } },
+      // route-map events (DESIGN: no dead-end costs). choice: shown after the last line.
+      dunes: { bg: 'dunes', title: 'Loose sand',
+        actors: { kip: { at: 0.3, enter: 'slide-l' }, oda: { at: 0.72, enter: 'slide-r', from: 2 } },
+        lines: [
+          { who: 'say', text: 'The sand slides under your boots.' },
+          { who: 'kip', pose: 'open', text: 'Look! A crate corner sticks out.' },
+          { who: 'oda', pose: 'flat', text: 'Digging in this heat will tire us out.' },
+          { who: 'kip', pose: 'smile', text: 'Or we walk round. Your call!' }
+        ],
+        choice: [
+          { label: 'Dig it out (-10% HP)', note: 'See what is under the sand', cost: { hp: 10 }, gives: { items: ['tamcrate'], flags: ['tamcrate'], gold: 25 }, say: 'You dig out a crate and 25 gold!' },
+          { label: 'Walk round', note: 'No cost. You can come back.', say: 'You walk round the soft sand. The crate can wait.' }
+        ] },
+      shade: { bg: 'shade', title: 'Windmill shade',
+        actors: { kip: { at: 0.3, enter: 'slide-l' }, oda: { at: 0.72, enter: 'bounce', from: 2 } },
+        lines: [
+          { who: 'say', text: 'The windmills hum. Something shines in the sand.' },
+          { who: 'kip', pose: 'open', text: 'Small goggles! These must be Pell\'s.' },
+          { who: 'oda', pose: 'smile', text: 'Let us take them back to him.' }
+        ],
+        gives: { flags: ['goggles'], items: ['goggles'] } }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;

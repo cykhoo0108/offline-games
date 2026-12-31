@@ -2,20 +2,22 @@
 // start a fight when the party is inside their sight ring; chests, switches, a hidden cracked wall, a camp, a refill
 // pad, doors between rooms (autosave) and the boss spot. Foes come back when you walk in again; chests stay open.
 // Tiles: '#' wall, '.' floor, 'G' gate (open once its switch is pressed), 'X' cracked wall (opens with A).
+// Any other tile letter is solid (towns draw 'H' houses and 'w' wells).
 (function (root) {
   'use strict';
   var RPG = typeof module !== 'undefined' && module.exports ? require('./core.js') : root.RPG;
 
   RPG.DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  RPG.dgDef = function (D, st) { return st.dg && D.dungeons[st.dg.id]; };
+  RPG.dgDef = function (D, st) { return st.dg && (st.dg.town ? D.towns : D.dungeons)[st.dg.id]; };
   RPG.dgRoom = function (D, st) { var G = RPG.dgDef(D, st); return G && G.rooms[st.dg.room]; };
   function mem(st, id) { return (st.dgs[id] = st.dgs[id] || { sw: {}, wall: {}, boss: false }); }
   function eq(a, x, y) { return a && a[0] === x && a[1] === y; }
 
-  // Enter a dungeon at its first room's start.
-  RPG.dgEnter = function (D, st, id) {
-    var R = D.dungeons[id].rooms[0];
+  // Enter a dungeon (or a town: town = true, a room set from D.towns) at its first room's start.
+  RPG.dgEnter = function (D, st, id, town) {
+    var R = (town ? D.towns : D.dungeons)[id].rooms[0];
     st.dg = { id: id, room: 0, x: R.start[0], y: R.start[1], step: 0, gone: {}, pads: {} };
+    if (town) st.dg.town = true;
     mem(st, id);
     return st.dg;
   };
@@ -36,6 +38,7 @@
     if (R.camp && eq(R.camp, x, y)) return { kind: 'camp' };
     if (R.pad && eq(R.pad, x, y)) return { kind: 'pad', done: !!st.dg.pads[st.dg.room] };
     if (R.boss && eq(R.boss.at, x, y) && !m.boss) return { kind: 'boss', def: R.boss };
+    if (R.npcs) for (k in R.npcs) if (eq(R.npcs[k].at, x, y)) return { kind: 'npc', key: k, def: R.npcs[k] };
     if (R.signs) for (k in R.signs) if (eq(R.signs[k].at, x, y)) return { kind: 'sign', key: k, def: R.signs[k] };
     return null;
   };
@@ -105,6 +108,7 @@
         if (t.kind === 'pad') { g.pads[g.room] = true; RPG.rest(D, st); return { kind: 'pad' }; }
         if (t.kind === 'boss') return { kind: 'boss', def: t.def };
         if (t.kind === 'sign') return { kind: 'sign', def: t.def };
+        if (t.kind === 'npc') return { kind: 'npc', key: t.key, def: t.def };
       }
       if (RPG.dgTile(D, st, x, y) === 'X') {
         m.wall[g.room + ':' + x + ',' + y] = true;
@@ -118,6 +122,7 @@
   // Chests in a dungeon: [opened, total].
   RPG.dgChests = function (D, st, id) {
     var n = 0, done = 0;
+    if (!D.dungeons[id]) return [0, 0];
     D.dungeons[id].rooms.forEach(function (R) { RPG.keys(R.chests).forEach(function (k) { n++; if (st.opened[id + ':' + k]) done++; }); });
     return [done, n];
   };

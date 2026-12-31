@@ -5,7 +5,7 @@
 // It is only ever compared as a whole string (cache name), never as a number.
 // A new worker installs and WAITS; pages show a "New version ready" banner and
 // the user's tap sends SKIP_WAITING (see js/app.js). No switch mid-game.
-const CACHE_VERSION = 'v1.303.0';
+const CACHE_VERSION = 'v1.304.0';
 const CACHE_PREFIX = 'offline-games-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -788,9 +788,11 @@ const PRECACHE = [
   './games/rpg/css/base.css',
   './games/rpg/css/dungeon.css',
   './games/rpg/css/fight.css',
+  './games/rpg/css/fight-anim.css',
   './games/rpg/css/gear.css',
   './games/rpg/css/route.css',
   './games/rpg/css/story.css',
+  './games/rpg/css/town.css',
   './games/rpg/engine/battle.js',
   './games/rpg/engine/chance.js',
   './games/rpg/engine/combo.js',
@@ -801,9 +803,12 @@ const PRECACHE = [
   './games/rpg/engine/save.js',
   './games/rpg/engine/stats.js',
   './games/rpg/engine/story.js',
+  './games/rpg/engine/town.js',
+  './games/rpg/engine/words.js',
   './games/rpg/scenario/star/art/bosses/pumpgolem.js',
   './games/rpg/scenario/star/art/foes.js',
   './games/rpg/scenario/star/art/heroes.js',
+  './games/rpg/scenario/star/art/people.js',
   './games/rpg/scenario/star/art/places.js',
   './games/rpg/scenario/star/bosses/pumpgolem.js',
   './games/rpg/scenario/star/dungeons/pumpworks.js',
@@ -813,12 +818,15 @@ const PRECACHE = [
   './games/rpg/scenario/star/items.js',
   './games/rpg/scenario/star/jobs.js',
   './games/rpg/scenario/star/maps/ch1.js',
+  './games/rpg/scenario/star/people.js',
   './games/rpg/scenario/star/scenes/ch1.js',
   './games/rpg/scenario/star/skills.js',
   './games/rpg/scenario/star/star.js',
   './games/rpg/scenario/star/text.js',
+  './games/rpg/scenario/star/towns/ember.js',
   './games/rpg/ui/boot.js',
   './games/rpg/ui/dungeon.js',
+  './games/rpg/ui/fight-anim.js',
   './games/rpg/ui/fight-fx.js',
   './games/rpg/ui/fight.js',
   './games/rpg/ui/gear.js',
@@ -826,6 +834,7 @@ const PRECACHE = [
   './games/rpg/ui/route.js',
   './games/rpg/ui/shell.js',
   './games/rpg/ui/story-player.js',
+  './games/rpg/ui/talk.js',
   './games/rpg/ui/town.js',
   './games/pipburrow/',
   './games/pipburrow/index.html',

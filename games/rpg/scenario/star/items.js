@@ -11,7 +11,8 @@
       dust: { name: 'Moth Dust', price: 6, text: 'Soft dust. Sells for a little.' },
       shard: { name: 'Glass Shard', price: 8, text: 'A crab shell piece.' },
       scrap: { name: 'Rust Scrap', price: 10, text: 'Old beetle plate.' },
-      goggles: { name: 'Lost Goggles', key: true, price: 0, text: 'A boy lost these. Take them back to town.' }
+      goggles: { name: 'Lost Goggles', key: true, price: 0, text: 'A boy lost these. Take them back to town.' },
+      tamcrate: { name: "Tam's Crate", key: true, price: 0, text: 'A crate from the sand. Take it to Tam in town.' }
     },
     gear: {
       pea: { name: 'Pea Blaster', slot: 'weapon', grade: 'c', who: ['kip'], atk: 2, price: 20 },
@@ -25,7 +26,8 @@
       rustplate: { name: 'Rust Plate', slot: 'armor', grade: 'r', def: 5, hp: 4, dodge: -1, price: 90 },
       lampcharm: { name: 'Lamp Charm', slot: 'charm', grade: 'r', en: 3, will: 2, price: 60 },
       pumpgear: { name: 'Pump Gear', slot: 'charm', grade: 'r', en: 2, def: 1, price: 80 },
-      frostlens: { name: 'Frost Lens', slot: 'charm', grade: 'r', who: ['kip'], aim: 3, en: 2, price: 80 }
+      frostlens: { name: 'Frost Lens', slot: 'charm', grade: 'r', who: ['kip'], aim: 3, en: 2, price: 80 },
+      windcharm: { name: 'Wind Charm', slot: 'charm', grade: 'r', aim: 1, dodge: 2, en: 2, price: 70 }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;

@@ -5,7 +5,7 @@
   'use strict';
   var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
   var sel = null;
-  var KIND = { town: 'Town', scene: 'Story', fight: 'Fight', chest: 'Chest', trader: 'Trader', camp: 'Camp', trap: 'Trap', spot: 'Quiet spot', dungeon: 'Dungeon', boss: 'Boss', unknown: 'Not visited yet' };
+  var KIND = { town: 'Town', scene: 'Story', event: 'Event', fight: 'Fight', chest: 'Chest', trader: 'Trader', camp: 'Camp', trap: 'Trap', spot: 'Quiet spot', dungeon: 'Dungeon', boss: 'Boss', unknown: 'Not visited yet' };
   ui.KIND = KIND;
 
   function geo(M) {
@@ -31,6 +31,7 @@
       if (can || sel === pid) s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="27" fill="none" stroke="' + (sel === pid ? K.P.pink : K.P.aqua) + '" stroke-width="6"/>';
       s += '<g transform="translate(' + (c[0] - 22) + ' ' + (c[1] - 22) + ') scale(.733)">' + K.badge(A.placeFill[k] || K.P.white, (A.place[k] || A.place.unknown)()) + '</g>';
       if (k === 'replay') s += '<text x="' + (c[0] + 18) + '" y="' + (c[1] + 26) + '" class="mp-won">x' + S.map.won[pid] + '</text>';
+      if (P.job && RPG.jobState(D, S, P.job) === 'taken' && !RPG.placeDone(D, S, pid)) s += '<g class="mp-jobpin"><circle class="mp-pin" cx="' + (c[0] + 20) + '" cy="' + (c[1] - 20) + '" r="9"/><text class="mp-pin-t" x="' + (c[0] + 20) + '" y="' + (c[1] - 15.5) + '" text-anchor="middle">!</text></g>';
       if (RPG.SHOWN[P.kind]) s += '<text x="' + c[0] + '" y="' + (P.row ? c[1] - 30 : c[1] + 40) + '" class="mp-lbl" text-anchor="middle">' + ui.esc(P.name) + '</text>';
       s += '</g>';
     });
@@ -41,6 +42,7 @@
   function info(pid) {
     var D = ui.D, S = ui.S, P = RPG.curMap(D, S).places[pid], k = look(pid), known = RPG.SHOWN[P.kind] || S.map.seen[pid];
     var t = known ? P.name : 'Unknown place', sub = known ? (k === 'replay' ? 'Won x' + S.map.won[pid] + '. Fight again for full EXP.' : KIND[k]) : 'Same thing every time. Walk there to see.';
+    if (P.job && RPG.jobState(D, S, P.job) === 'taken' && !RPG.placeDone(D, S, pid)) sub = 'Job: ' + D.jobs[P.job].name + (known ? ' · ' + sub : '');
     if (P.kind === 'dungeon') { var c = RPG.dgChests(D, S, P.dungeon); sub = 'Dungeon. Chest ' + c[0] + '/' + c[1] + (S.dgs[P.dungeon] && S.dgs[P.dungeon].boss ? ' · boss beaten' : ''); }
     return '<b>' + ui.esc(t) + '</b><small>' + ui.esc(sub) + '</small>';
   }
@@ -65,7 +67,7 @@
     box.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.onclick(e); } };
     ui.$('mp-go').onclick = function () { if (sel) go(sel); };
     ui.$('mp-open').onclick = function () { ui.arrive(S.map.at, false); };
-    ui.$('mp-open').hidden = !(at.kind in { town: 1, trader: 1, fight: 1, dungeon: 1, camp: 1 });
+    ui.$('mp-open').hidden = !(at.kind in { town: 1, trader: 1, fight: 1, dungeon: 1, camp: 1 }) && !(at.kind === 'event' && !RPG.placeDone(D, S, S.map.at));
     ui.$('mp-gear').onclick = function () { ui.show('gear', 'route'); };
     ui.$('mp-book').onclick = function () { ui.show('book', 'route'); };
   }
@@ -81,7 +83,13 @@
     var D = ui.D, S = ui.S, P = RPG.curMap(D, S).places[pid];
     if (first && !RPG.SHOWN[P.kind]) ui.toast('Found: ' + KIND[P.kind]);
     switch (P.kind) {
-      case 'town': S.safe = { place: pid }; return ui.show('place', { kind: 'town', pid: pid });
+      case 'town':
+        S.safe = { place: pid };
+        if (P.town) { RPG.townEnter(D, S, P.town); ui.save(); return ui.show('dungeon'); }
+        return ui.show('place', { kind: 'town', pid: pid });
+      case 'event':
+        if (!S.seen[P.scene]) return ui.play(P.scene, 'route');
+        ui.toast(P.name + ': all quiet now.'); return render();
       case 'trader': return ui.show('place', { kind: 'trader', pid: pid });
       case 'camp':
         RPG.rest(D, S); S.safe = { place: pid }; ui.save();
