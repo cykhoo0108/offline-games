@@ -4,7 +4,19 @@
 (function (root) {
   'use strict';
   var RPG = root.RPG, ui = root.RPGUI, doc = root.document;
-  var cur = null, tab = 'buy';
+  var cur = null, tab = 'buy', peek = null;
+  var LBL = { hp: 'HP', atk: 'ATK', def: 'DEF', aim: 'AIM', dodge: 'DODGE', will: 'WILL', en: 'EN' };
+  // The preview under a tapped shop gear item: its notes, then one row a hero (stat changes, or Can't use).
+  function preview(id) {
+    var D = ui.D, S = ui.S, p = RPG.price(D, id);
+    var rows = RPG.gearPreview(D, S, id).map(function (r) {
+      var body = !r.can ? '<span class="sh-no">Can\'t use</span>' : r.same ? '<span class="sh-no">Wearing it</span>' :
+        r.rows.map(function (x) { return '<span class="sh-' + (x.d > 0 ? 'up' : x.d < 0 ? 'dn' : 'eq') + '">' + LBL[x.stat] + ' ' + x.from + ' &#8594; ' + x.to + ' (' + (x.d > 0 ? '+' : '') + x.d + ')</span>'; }).join('');
+      var btn = r.can && !r.same ? '<button class="rp-btn sm" data-buyeq="' + r.hero + '" type="button"' + (S.gold < p ? ' disabled' : '') + '>Buy + equip</button>' : '';
+      return '<div class="sh-h" data-peekhero="' + r.hero + '"><b>' + ui.esc(ui.name(r.hero)) + '</b><span class="sh-st">' + body + '</span>' + btn + '</div>';
+    }).join('');
+    return '<div class="rp-card sh-peek" id="sh-peek"><small>' + ui.esc(RPG.gearNotes(D, id).join(' · ')) + '</small>' + rows + '</div>';
+  }
 
   function el() { return doc.querySelector('[data-scr="place"]'); }
   function shop(sid) {
@@ -13,8 +25,9 @@
     if (tab === 'buy') {
       h += Sh.stock.map(function (id) {
         var x = D.items[id] || D.gear[id], p = RPG.price(D, id);
-        return '<div class="rp-card rp-line"><div><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div>' +
-          '<button class="rp-btn sm" data-buy="' + id + '" type="button"' + (S.gold < p ? ' disabled' : '') + '>' + p + ' g</button></div>';
+        var name = D.gear[id] ? '<button class="sh-peekbtn" data-peek="' + id + '" type="button" aria-expanded="' + (peek === id) + '"><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + ' · tap to compare</small></button>' : '<div><b>' + ui.esc(x.name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div>';
+        return '<div class="rp-card rp-line">' + name +
+          '<button class="rp-btn sm" data-buy="' + id + '" type="button"' + (S.gold < p ? ' disabled' : '') + '>' + p + ' g</button></div>' + (peek === id ? preview(id) : '');
       }).join('');
     } else {
       var rows = S.bag.map(function (id, i) { return '<div class="rp-card rp-line"><div><b>' + ui.esc(D.gear[id].name) + '</b><small>' + ui.esc(ui.itemText(id)) + '</small></div><button class="rp-btn sm" data-sellbag="' + i + '" type="button">+' + RPG.sellPrice(D, id) + ' g</button></div>'; });
@@ -56,6 +69,8 @@
     ui.$('pl-gear').onclick = function () { ui.show('gear', { back: 'place', arg: cur }); };
     if (ui.$('pl-rest')) ui.$('pl-rest').onclick = function () { RPG.rest(D, S); ui.save(); ui.toast('Rested. Full HP and EN.'); };
     if (ui.$('pl-again')) ui.$('pl-again').onclick = function () { ui.fight(P.group, { kind: 'place', place: c.pid }, RPG.curMap(D, S).bg); };
+    Array.prototype.forEach.call(q('[data-peek]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-peek'); peek = peek === id ? null : id; render(); }; });
+    Array.prototype.forEach.call(q('[data-buyeq]'), function (b) { b.onclick = function () { var h = b.getAttribute('data-buyeq'); if (RPG.buyEquip(D, S, peek, h)) { ui.save(); ui.toast('Bought ' + ui.name(peek) + ' for ' + ui.name(h) + '. Old gear is in the bag.'); } render(); }; });
     Array.prototype.forEach.call(q('[data-tab]'), function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); render(); }; });
     Array.prototype.forEach.call(q('[data-buy]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-buy'); if (RPG.buy(D, S, id)) { ui.save(); ui.toast('Bought ' + ui.name(id) + '.'); } render(); }; });
     Array.prototype.forEach.call(q('[data-sellbag]'), function (b) { b.onclick = function () { RPG.sell(D, S, +b.getAttribute('data-sellbag')); ui.save(); render(); }; });
@@ -64,11 +79,11 @@
     Array.prototype.forEach.call(q('[data-turn]'), function (b) {
       b.onclick = function () {
         var j = b.getAttribute('data-turn'), got = RPG.jobTurnIn(D, S, j);
-        if (got) { if (S.items[D.jobs[j].need.flag] > 0 && D.items[D.jobs[j].need.flag]) S.items[D.jobs[j].need.flag]--; ui.save(); ui.loot({ title: D.jobs[j].name, note: D.jobs[j].thanks, loot: got, exp: got.exp, ups: got.ups, then: { scr: 'place', arg: cur } }); }
+        if (got) { if (S.items[D.jobs[j].need.flag] > 0 && D.items[D.jobs[j].need.flag]) S.items[D.jobs[j].need.flag]--; ui.save(); ui.loot({ title: D.jobs[j].name, note: D.jobs[j].thanks, loot: got, exp: got.exp, ups: got.ups, then: got.scene ? function () { ui.play(got.scene, S.dg ? 'dungeon' : 'route'); } : { scr: 'place', arg: cur } }); }
       };
     });
   }
-  ui.screens.place = { show: function (arg) { cur = arg || cur; tab = 'buy'; render(); } };
+  ui.screens.place = { show: function (arg) { cur = arg || cur; tab = 'buy'; peek = null; render(); } };
 
   ui.screens.end = { show: function () {
     var D = ui.D, S = ui.S, T = RPG.chapterEnd(D, S), next = RPG.nextMap(D, S), el2 = doc.querySelector('[data-scr="end"]');

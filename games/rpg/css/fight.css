@@ -81,3 +81,8 @@
 .fg-stage.boss .fg-hero { width: 22%; }
 .fg-stage.boss .fg-heroes { bottom: -24px; justify-content: space-between; padding: 0 4%; }
 @media (max-width: 340px) { .fg-stage.boss { height: 310px; } }
+.fg-sts { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: max-content; max-width: 100%; }
+.fg-sts .fg-st { position: static; transform: none; }
+.fg-st.low { background: #e9e4ff; }
+.fg-foe.gone { opacity: .3; filter: grayscale(.6); }
+.fg-cd.dive { background: #e7fbff; }

@@ -81,9 +81,10 @@
   // At contact: what a damage / heal event shows.
   function contact(e, b) {
     var D = ui.D;
-    if (e.t === 'hit' || e.t === 'tech' || e.t === 'combo') {
+    if (e.t === 'hit' || e.t === 'tech' || e.t === 'combo' || e.t === 'area') {
       var fe = foeEl(e.foe);
       if (e.miss) return pop(fe, 'Miss', 'miss');
+      if (e.shrug) return pop(fe, 'No effect', 'miss');
       ui.anim.hurt([fe], e.crit);
       pop(fe, String(e.dmg), e.crit ? 'crit' : '');
       if (e.hp != null) foeBar(b, e.foe, e.hp);
@@ -93,6 +94,11 @@
       ui.anim.hurt([he, card(e.hero)], e.crit);
       pop(he, String(e.dmg), 'ouch' + (e.crit ? ' crit' : ''));
       if (e.hp != null) heroBars(e.hero, e.hp);
+    } else if (e.t === 'raise') {
+      var rh = heroEl(e.target); if (rh) rh.classList.remove('down');
+      pop(rh, 'Up!', 'heal'); heroBars(e.target, e.hp);
+    } else if (e.t === 'debuff' || e.t === 'sleep' || e.t === 'unshell') {
+      pop(foeEl(e.foe), e.t === 'debuff' ? RPG.modWords(e.mods) : e.t === 'sleep' ? (e.ok ? 'Zzz' : 'Awake') : (e.ok ? 'Shell off' : 'No shell'), 'miss');
     } else if (e.t === 'heal') {
       pop(heroEl(e.target), '+' + e.n, 'heal');
       heroBars(e.target, e.hp);
@@ -110,9 +116,12 @@
     var from = null, to = null;
     if (e.t === 'hit' || e.t === 'tech') { from = heroEl(e.hero); to = foeEl(e.foe); }
     else if (e.t === 'combo') { from = heroEl(e.heroes[0]); to = foeEl(e.foe); }
+    else if (e.t === 'area') { to = foeEl(e.foe); }
+    else if (e.t === 'debuff' || e.t === 'sleep' || e.t === 'unshell') { from = e.hero ? heroEl(e.hero) : null; to = foeEl(e.foe); }
+    else if (e.t === 'raise') { from = heroEl(e.hero); to = heroEl(e.target); }
     else if (e.t === 'fhit') { from = e.boss ? null : foeEl(e.foe); to = heroEl(e.hero); }
     else if (e.t === 'heal' || e.t === 'buff') { from = heroEl(e.hero); to = heroEl(e.target); }
-    var el = e.el || (e.tech && D.techs[e.tech] && D.techs[e.tech].el);
+    var el = e.el || (e.tech && D.techs[e.tech] && D.techs[e.tech].el) || (e.id && D.combos[e.id] && D.techs[D.combos[e.id].parts[0]].el);
     return ui.anim.play({ look: look, from: from, to: to, el: el, foe: e.t === 'fhit', crit: e.crit, hit: function () {
       contact(e, b);
       if (e.t === 'ko' || e.t === 'break') { var f = foeEl(e.foe); if (f) f.classList.add('down'); }

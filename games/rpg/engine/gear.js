@@ -47,6 +47,36 @@
     RPG.fitHero(D, st, hero);
     return true;
   };
+  // Before buying: what a gear item would do on each party hero. [{ hero, can, slot, old, same, rows: [{ stat, from, to, d }] }]
+  // rows: every stat the new or the worn gear in that slot touches (d 0 = the same). can false: the hero cannot wear it.
+  RPG.gearPreview = function (D, st, id) {
+    var g = D.gear[id];
+    if (!g) return [];
+    return st.party.map(function (h) {
+      if (!RPG.canWear(D, h, id) || RPG.isGuest(st, h)) return { hero: h, can: false, rows: [] };
+      var cur = st.heroes[h].gear[g.slot], old = cur && D.gear[cur], now = RPG.heroStats(D, st, h), gear = RPG.copy(st.heroes[h].gear);
+      gear[g.slot] = id;
+      var then = RPG.heroStats(D, st, h, gear), rows = [];
+      RPG.STATS.forEach(function (k) { if (g[k] || (old && old[k])) rows.push({ stat: k, from: now[k], to: then[k], d: then[k] - now[k] }); });
+      return { hero: h, can: true, slot: g.slot, old: cur || null, same: cur === id, rows: rows };
+    });
+  };
+  // What a gear item does besides stats, as short lines for its card: who can wear it, a tech it gives, and such.
+  RPG.gearNotes = function (D, id) {
+    var g = D.gear[id], out = [], nm = function (t, x) { return (D[t][x] && D[t][x].name) || x; };
+    if (!g) return out;
+    out.push({ c: 'Common', r: 'Rare', e: 'Epic', l: 'Legend' }[g.grade] + ' ' + g.slot);
+    if (g.who) out.push('Only ' + g.who.map(function (h) { return nm('heroes', h); }).join(', '));
+    if (g.tech) out.push('Gives the ' + D.techs[g.tech].kind + ' ' + nm('techs', g.tech) + ' while worn');
+    if (g.combo) out.push('Combos +' + g.combo + '%');
+    if (g.guard) out.push('Blocks ' + [].concat(g.guard).map(function (s) { return nm('status', s); }).join(', '));
+    return out;
+  };
+  // Buy a gear item and put it on a hero at once (the old one goes to the bag). Returns true when both happened.
+  RPG.buyEquip = function (D, st, id, h) {
+    if (!D.gear[id] || !RPG.canWear(D, h, id) || RPG.isGuest(st, h) || !RPG.buy(D, st, id)) return false;
+    return RPG.equip(D, st, h, st.bag.lastIndexOf(id));
+  };
   RPG.price = function (D, id) { var x = D.items[id] || D.gear[id]; return x ? x.price || 0 : 0; };
   RPG.sellPrice = function (D, id) { return Math.floor(RPG.price(D, id) / 2); };
   RPG.buy = function (D, st, id) {
