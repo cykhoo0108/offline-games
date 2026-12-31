@@ -52,7 +52,7 @@
         var m = /^([a-z]+)-(\d{4})(?:-([a-z]{2,3}))?$/.exec(c.code), lk = m && m[3] ? SPOT_LOOKS[m[3]] || m[3] : '';
         return { code: c.day ? 'Daily' : m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + (+m[2]) + (lk ? ' ' + lk : '') : c.code, time: mmss(c.t) };
       } },
-    { id: 'pippicnic', name: 'Pip Picnic', sub: 'Tap ant nests in the right order to eat a pixel picnic.', group: 'pics', daily: true,
+    { id: 'pippicnic', name: 'Pip Picnic', sub: 'Tap front tiles in the right order to clear a pixel picnic.', group: 'pics', daily: true,
       open: function (get) {
         var s = get('og.pippicnic.v1');
         return s && s.taps && s.taps.length ? { code: 'Level ' + s.cur, time: s.taps.length + (s.taps.length === 1 ? ' tap' : ' taps') } : null;

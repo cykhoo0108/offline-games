@@ -27,6 +27,11 @@ in the menu footer):
     longer says "nest".
   - Added a logic test for taking the spare-slot blanket with every slot full: it needs no slot, adds one, and
     stops at 6.
+  - Play-check follow-up: Worlds screen/buttons now use theme variables and pass a dark contrast walk over
+    every Pip Picnic screen and panel; Daily/Random wins record Stats (`daily: true` for today's Daily, which
+    clears the menu mark); generated wins say "Daily cleared!" / "Random cleared!"; the "You got" card sits
+    above Active slots and the Tray heading; `#slot-live` follows the drawn slots; menu subtitle no longer
+    says "ant nests".
   - Release: `CACHE_VERSION` v1.303.0, `sw-files.json`, What's new, CHANGELOG, game README.
 
 ## v1.302.0

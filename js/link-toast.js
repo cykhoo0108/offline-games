@@ -25,14 +25,17 @@
     doc.body.appendChild(el);
   }
   function hide() { if (el) el.hidden = true; clearTimeout(timer); }
-  // Pip Picnic's queue tray sits at the bottom where this card normally lands. Put the card directly above the
-  // tray, cap its height, and let taps through the card's empty areas (its buttons still work). Other games keep
-  // the normal bottom position.
+  // Pip Picnic's active slots and tray sit at the bottom where this card normally lands. Put the card above the
+  // Active slots heading (and therefore above the tray), cap its height, and let taps through its empty areas
+  // (its buttons still work). Other games keep the normal bottom position.
   function place() {
     if (!el) return;
     el.style.bottom = ''; el.style.maxHeight = ''; el.style.overflowY = '';
     if (!here('pippicnic')) return;
-    var t = doc.getElementById('tray'), r = t && t.getBoundingClientRect();
+    var slots = doc.getElementById('slots'), head = slots && slots.previousElementSibling;
+    var shownHead = head && /\bsec\b/.test(head.className) && head.getClientRects().length;
+    var t = shownHead ? head : slots || doc.getElementById('tray');
+    var r = t && t.getBoundingClientRect();
     if (!r || r.top <= 0 || r.top >= root.innerHeight) return;
     el.style.bottom = Math.round(root.innerHeight - r.top + 8) + 'px';
     el.style.maxHeight = Math.max(120, Math.round(r.top - 70)) + 'px';

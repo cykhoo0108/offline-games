@@ -59,6 +59,42 @@ function check(ok, msg) {
   const saved = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
   const cell = (page, c) => page.locator(`#tray .gt[data-col="${c}"]`);
   const same = (page) => page.evaluate(() => JSON.stringify(PicnicUI.shown()) === JSON.stringify(PicnicUI.state().cells));
+// Dark-mode contrast audit: every visible direct-text element on the current screen/panel, against the
+// composited backgrounds behind it. Large text needs 3:1, other text 4.5:1. Returns the offenders.
+const lowContrast = (page, label) => page.evaluate((label) => {
+  function parse(s) {
+    var m = /rgba?\(([^)]+)\)/.exec(s);
+    if (m) { var p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return { c: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; }
+    m = /color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/.exec(s);
+    if (m) return { c: [+m[1] * 255, +m[2] * 255, +m[3] * 255], a: m[4] == null ? 1 : +m[4] };
+    return { c: [0, 0, 0], a: 0 };
+  }
+  function over(f, b) { var a = f.a + b.a * (1 - f.a); return { a: a, c: f.c.map(function (v, i) { return (v * f.a + b.c[i] * b.a * (1 - f.a)) / a; }) }; }
+  function bg(el) {
+    var layers = [];
+    for (var n = el; n; n = n.parentElement) {
+      var c = parse(getComputedStyle(n).backgroundColor);
+      if (c.a > 0) { layers.push(c); if (c.a >= 0.999) break; }
+    }
+    var out = { c: [255, 255, 255], a: 1 };
+    for (var i = layers.length - 1; i >= 0; i--) out = over(layers[i], out);
+    return out;
+  }
+  function lum(c) { var v = c.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  var bad = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.namespaceURI === 'http://www.w3.org/2000/svg' || !el.getClientRects().length) continue;
+    var cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    var r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    var back = bg(el), front = over(parse(cs.color), back), l1 = lum(front.c), l2 = lum(back.c);
+    var ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    var px = parseFloat(cs.fontSize), large = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700), need = large ? 3 : 4.5;
+    if (ratio < need) bad.push({ tag: el.tagName, id: el.id, cls: typeof el.className === 'string' ? el.className : '', text: el.textContent.trim().slice(0, 36), ratio: +ratio.toFixed(2), need: need });
+  }
+  return { label: label, bad: bad };
+}, label);
   const idle = (page) => page.waitForFunction(() => !PicnicUI.busy(), null, { timeout: 15000 }).then(() => true, () => false);
   const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + '.png') });
   const setSave = (page, s) => page.evaluate((a) => localStorage.setItem(a[0], JSON.stringify(a[1])), [KEY, s]);
@@ -304,9 +340,22 @@ function check(ok, msg) {
       await context.close();
     }
 
+    // ---- #slot-live follows the drawn slots during the ant animation ----
+    {
+      const { context, page } = await newPage(390, 844);
+      await go(page);
+      await cell(page, LEVELS[0].line[0]).click();
+      await page.waitForFunction(() => PicnicUI.busy(), null, { timeout: 5000 });
+      const drawn = await page.evaluate(() => ({ tiles: document.querySelectorAll('#slots .tile').length,
+        live: document.getElementById('slot-live').textContent }));
+      check(drawn.tiles > 0 && !/No tiles/.test(drawn.live), `slot live follows the drawn slots while ants eat (${JSON.stringify(drawn)})`);
+      await idle(page);
+      await context.close();
+    }
+
     // ---- dark mode follows js/theme.js ----
     {
-      const { context, page } = await newPage(390, 844, { colorScheme: 'dark' });
+      const { context, page } = await newPage(390, 844, { colorScheme: 'dark', reducedMotion: 'reduce' });
       await go(page);
       const dark = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'),
         bg: getComputedStyle(document.body).backgroundColor, fg: getComputedStyle(document.body).color,
@@ -322,12 +371,39 @@ function check(ok, msg) {
       check(lightPx[0] > darkPx[0] + 40, `dark mode: the cloth redraws with the theme (${darkPx} -> ${lightPx})`);
       await page.evaluate(() => Theme.set('dark'));
       await shot(page, 'dark-390');
+      // Every screen and panel, not just the main page: Worlds cards, a World's levels, How to, win and stuck.
+      const audits = [await lowContrast(page, 'play')];
+      await page.click('#b-worlds');
+      audits.push(await lowContrast(page, 'World levels'));
+      await page.click('#wd-back');
+      audits.push(await lowContrast(page, 'Worlds cards'));
+      await page.click('.wd-card[data-world="1"]');
+      audits.push(await lowContrast(page, 'World levels again'));
+      await page.click('#wd-close');
+      await page.evaluate(() => { document.getElementById('howto').open = true; });
+      audits.push(await lowContrast(page, 'How to play'));
+      await setSave(page, { done: ALL, stars: {}, cur: 1, moves: [] }); await go(page);
+      await tapLine(page, LEVELS[0].line); await idle(page);
+      await page.evaluate(() => { const t = document.querySelector('.ln-toast'); if (t) t.hidden = true; });
+      audits.push(await lowContrast(page, 'win panel'));
+      const jam = jamCase(LEVELS[5]);
+      await setSave(page, { done: ALL, stars: {}, cur: 6, moves: [] }); await go(page);
+      await tapLine(page, jam); await idle(page);
+      audits.push(await lowContrast(page, 'stuck panel'));
+      const low = audits.filter((a) => a.bad.length);
+      check(low.length === 0, 'dark mode: contrast on play, Worlds, levels, How to, win and stuck panels' +
+        (low.length ? ': ' + JSON.stringify(low) : ''));
       await context.close();
     }
 
     // ---- random and daily modes ----
     {
       const { context, page } = await newPage(390, 844, { reducedMotion: 'reduce' });
+      await go(page);
+      await page.evaluate(() => localStorage.setItem('og.mygames.v1', JSON.stringify({ ids: ['pippicnic'], seen: [] })));
+      await page.goto(BASE + '#categories');
+      await page.waitForSelector('a.card[data-game="pippicnic"]');
+      check(await page.locator('a.card[data-game="pippicnic"] .cv-day').count() === 1, 'menu: the daily mark is shown before today\'s daily is won');
       await go(page);
       await page.click('#random');
       const r1 = await page.evaluate(() => ({ gen: PicnicUI.level().gen, valid: Picnic.check(PicnicUI.level()).length === 0,
@@ -336,6 +412,10 @@ function check(ok, msg) {
       await page.click('#random');
       const seed2 = await page.evaluate(() => PicnicUI.level().gen.seed);
       check(seed2 !== r1.gen.seed, 'Random deals a new seed each time');
+      const randomLine = await page.evaluate(() => PicnicUI.level().line);
+      await tapLine(page, randomLine); await idle(page);
+      check(await page.evaluate(() => Stats.summary('pippicnic').played >= 1), 'a Random win is recorded in Stats');
+      check(await page.textContent('#pn-title') === 'Random cleared!', 'a Random win has no empty star line');
       const daily = await page.evaluate(() => { const d = new Date(); return { seed: PicnicGenerate.dailySeed(d), date: PicnicGenerate.dateKey(d),
         line: PicnicGenerate.daily(d, PicnicLevels).line }; });
       await page.click('#daily');
@@ -355,6 +435,17 @@ function check(ok, msg) {
       await page.waitForSelector('#daily-tag:not([hidden])', { timeout: 10000 });
       check(await page.evaluate(() => PicnicUI.level().gen.kind === 'daily' && PicnicUI.level().gen.date === PicnicGenerate.dateKey(new Date())) && !page.url().includes('daily'),
         '?daily opens today\'s daily, shows the tag, and drops the query');
+      // Play today's daily to a win: Stats and the menu mark must both clear.
+      await page.evaluate((k) => localStorage.removeItem(k), KEY); await go(page);
+      await page.click('#daily');
+      const dailyLine = await page.evaluate(() => PicnicUI.level().line);
+      await tapLine(page, dailyLine); await idle(page);
+      check(await page.evaluate(() => Stats.dailyDone('pippicnic')), 'a Daily win sets Stats.dailyDone');
+      check(await page.textContent('#pn-title') === 'Daily cleared!' && !/☆/.test(await page.textContent('#pn-title')),
+        'a Daily win has no empty star line');
+      await page.goto(BASE + '#categories');
+      await page.waitForSelector('a.card[data-game="pippicnic"]');
+      check(await page.locator('a.card[data-game="pippicnic"] .cv-day').count() === 0, 'menu: the daily mark clears after a Daily win');
       await context.close();
     }
 
@@ -372,9 +463,15 @@ function check(ok, msg) {
       check(!/nest/i.test(await page.getAttribute('#hint', 'title')), 'Hint title drops the old nest wording');
       await page.evaluate(() => OGLinkToast.show({ game: 'pippicnic', stamp: true }));
       await page.waitForTimeout(80);
-      const toast = await page.evaluate(() => { const t = document.querySelector('.ln-toast'), r = t.getBoundingClientRect(), q = document.querySelector('#tray').getBoundingClientRect();
-        return { overlap: !(r.bottom <= q.top || r.top >= q.bottom), pe: getComputedStyle(t).pointerEvents }; });
-      check(!toast.overlap && toast.pe === 'none', `win toast sits above the tray and lets taps through (${JSON.stringify(toast)})`);
+      const toast = await page.evaluate(() => {
+        const t = document.querySelector('.ln-toast'), r = t.getBoundingClientRect();
+        const hit = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return !(r.bottom <= q.top || r.top >= q.bottom); };
+        return { tray: hit(document.querySelector('#tray')), slots: hit(document.querySelector('#slots')),
+          active: hit(document.querySelector('#slots').previousElementSibling), trayHead: hit(document.querySelector('.tray-sec')),
+          pe: getComputedStyle(t).pointerEvents };
+      });
+      check(!toast.tray && !toast.slots && !toast.active && !toast.trayHead && toast.pe === 'none',
+        `win toast stays above Active slots, Tray heading and tray, and lets taps through (${JSON.stringify(toast)})`);
       const before = (await st(page)).moves.length;
       await page.locator('#tray .gt.open').first().click();
       check((await st(page)).moves.length === before + 1, 'a tray tap lands while the win toast is showing');

@@ -121,10 +121,12 @@
     if (announce !== false) boardLive.textContent = left + ' of ' + total + ' blocks left.';
   }
   function announceSlots() {
-    var text = st.slots.map(function (t) {
+    // The same list the slot row draws: mid-run that is anim.slots, not the rules' already-settled slots.
+    var list = anim ? anim.slots : slotList(st);
+    var text = list.map(function (t) {
       var total = t.total == null ? t.n : t.total, eaten = Math.max(0, total - t.n);
       return name(t.c) + ': ' + eaten + ' of ' + total + ' blocks eaten, ' + t.n + ' ants left' +
-        (P.nearest(st, t.c) < 0 ? ', waiting' : '');
+        (t.state === 'wait' ? ', waiting' : '');
     }).join('. ');
     slotLive.textContent = text || 'No tiles in the active slots.';
   }
@@ -175,14 +177,14 @@
         var p = Art.cellXY(view, e.i); crumbs.add(p.x, p.y, lv.pal[e.c][0], e.i);
       });
       if (changed) { anim.slots = anim.slots.filter(function (x) { return x.n > 0; }); animSlots(); }
-      if (anim.ants.done) { anim = null; paintSlots(); after(null, false, true); }
+      if (anim.ants.done) { anim = null; paintSlots(); after(null, false, true); announceSlots(); }
     }
     var moving = crumbs.step(dt);
     draw();
     if (anim || moving) kick(); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  function finishAnim() { if (anim) { anim = null; crumbs.list = []; paintSlots(); after(null, true, true); draw(); } }
+  function finishAnim() { if (anim) { anim = null; crumbs.list = []; paintSlots(); after(null, true, true); announceSlots(); draw(); } }
 
   // ---- tray, slots ----
   // The shown slots mid-run. A tile the rules have finished may still count down here; when the row is over the
@@ -225,11 +227,12 @@
     var rects = {}; (r.tiles.length ? r.tiles : [r.tile]).forEach(function (t) { rects[t.i] = T.cellRect(trayEl, t.i); });
     var prev = st;
     st = r.state; hintCell = null; marks = null;
-    announceBoard(); announceSlots();
+    announceBoard();
     paintTray();
     if (r.tile.x) {                      // an extra slot: one more slot, no ants
       if (anim) animSlots({ opened: true }); else paintSlots({ opened: true });
       say('A spare slot opens: ' + st.cap + ' slots now.' + (r.log.length ? ' Waiting tiles eat ' + r.log.length + '.' : ''));
+      announceSlots();
       if (!anim) after(r); save(); return;
     }
     var tiles = r.tiles.map(function (t) { return { c: t.c, n: t.n, total: t.total, id: t.id, state: 'wait' }; });
@@ -245,6 +248,7 @@
       paintSlots(); flyAll(r, rects);
       crumbs.list = [];
     }
+    announceSlots();
     report(r);
     if (anim) {                        // the rules settled on the tap; only a short finish may wait for the art
       anim.ants.speed = sv.speed;
@@ -293,7 +297,8 @@
   function nextId() { if (lv.gen) return 0; var n = lv.id + 1; return n <= LEVELS.length && R.levelOpen(sv, LEVELS, n) ? n : 0; }
   function showWin(got) {
     var all = !lv.gen && lv.id === LEVELS.length, n = lv.gen ? 0 : (got || sv.stars[lv.id] || 0);
-    pnTitle.textContent = all ? 'All ' + LEVELS.length + ' picnics cleared!' : 'Picnic cleared! ' + '\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606'.slice(0, 3 - n);
+    pnTitle.textContent = lv.gen ? (lv.gen.kind === 'daily' ? 'Daily cleared!' : 'Random cleared!') :
+      all ? 'All ' + LEVELS.length + ' picnics cleared!' : 'Picnic cleared! ' + '\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606'.slice(0, 3 - n);
     pnText.textContent = all ? 'That is every level. Thank you for playing Pip Picnic.' :
       lv.name + ': every block eaten with ' + st.moves.length + ' taps' + (hints ? ' and ' + hints + (hints === 1 ? ' hint.' : ' hints.') : ', no hints.');
     var nx = nextId();
@@ -309,7 +314,16 @@
     if (!gen) {
       sv.done[lv.id] = true; sv.stars[lv.id] = Math.max(sv.stars[lv.id] || 0, got);
       paintStars();
-      if (window.Stats) Stats.record('pippicnic', { result: 'win', score: lv.id, level: 'all', extra: { taps: st.moves.length } });
+    }
+    if (window.Stats) {
+      if (gen) {
+        var today = window.PicnicGenerate.dateKey(new Date());
+        // Daily clears the menu's daily mark like other daily games; Random is a normal win.
+        Stats.record('pippicnic', { result: 'win', extra: { taps: st.moves.length },
+          daily: gen.kind === 'daily' && gen.date === today });
+      } else {
+        Stats.record('pippicnic', { result: 'win', score: lv.id, level: 'all', extra: { taps: st.moves.length } });
+      }
     }
     sfx('win');
     if (window.FX && !calm() && FX.confetti) FX.confetti(first ? 50 : 24);
