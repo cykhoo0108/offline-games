@@ -1,16 +1,17 @@
 # Pip Picnic
 
-An ant colony colour puzzle. v5 (Retry confirm, screen-reader support, dark mode, random and daily picnics) since v1.303.0;
-v1.303.2 keeps the win/stuck buttons reachable and shows the queued reward card after the panel; v1.303.1
-hides the reward card over win/stuck panels and matches slot announcements to the drawn row;
+An ant colony colour puzzle. v1.304.0 (numbered tiles, limited look-ahead, slower tile-coloured ants carrying
+pixels home); v5 (Retry confirm, screen-reader support, dark mode, random and daily picnics) since v1.303.0; v1.303.2 keeps the win/stuck buttons reachable and shows the queued reward card after the panel;
 v4 (3-5 column queue, retuned levels) since v1.302.0; v3.1 (small trays, no numbers on tray tiles) since v1.290.0; v3
-(grid tray, tray parts, 4 Worlds) since v1.287.0; v2 (tiles, active slots) since v1.276.0. Design, mocks and the build report: `offline-apps-design/new-ideas/picnic/v3/` (v2 in `../v2/`).
+(grid tray, tray parts, 4 Worlds) since v1.287.0; v2 (tiles, active slots) since v1.276.0. Design, mocks and the
+build report: `offline-apps-design/new-ideas/picnic/v3/` (v2 in `../v2/`).
 
 ## Rules
 
 - A pixel picture of **blocks** sits on a picnic cloth, with an ant hill under it.
-- The **tray** is a queue of 3-5 columns (one more than the level's slots, clamped to 3-5). Only the front tile of
-  each column is face-up and tappable (dark ring); the cards behind are face-down with a "N left" count. Tap a front
+- The **tray** is a queue of 3-5 columns (one more than the level's slots, clamped to 3-5). The front tile of
+  each column is face-up and tappable (dark ring) and shows its **ant count**. The next two tiles are small dimmed
+  look-ahead tiles with their counts; any tiles behind those are hidden and replaced by a **+N** count. Tap a front
   tile: it takes a free **active slot**, and the next card in its column slides up at once. An empty column stays
   empty. There is no random draw: the queue is fixed by the level, so Hint and saved taps replay exactly.
 - Every active tile, slot by slot, sends one ant to eat its colour's **open** block nearest the hill. A block is open
@@ -26,9 +27,10 @@ v4 (3-5 column queue, retuned levels) since v1.302.0; v3.1 (small trays, no numb
   of the level; it needs no free slot; at most 2 a level, never above 6 slots). Mystery tiles and rocks are gone:
   the face-down queue is the hidden information now.
 - A tap made while ants walk acts at once. Effects off or reduced motion: a tap eats at once.
-- Ants walk at a steady 12 cells/s and carry each block home in their jaws. A quiet chomp plays when an ant bites
-  (the shared Sound effects setting). The 1x/2x button under the tray sets their speed (saved with the game). A win or loss
-  hurries the last walk home into a 1 s finish; the rules never wait for the animation.
+- Ants wear their tile's colour and walk at an ant's pace: each trip takes roughly 3-8 s at 1x. They carry each
+  block home as a readable pixel in their jaws. A quiet chomp plays when an ant bites (the shared Sound effects
+  setting). The 1x/2x button under the tray sets their speed (saved with the game). A win or loss hurries the last
+  walk home into a 1 s finish; the rules never wait for the animation.
 
 ## Worlds, stars, save
 
@@ -41,7 +43,7 @@ Save: `og.pippicnic.v3` = `{ done, stars, cur, moves (column taps of the level i
 A save without `tray: 3` (made on the grid trays) keeps its clears and stars; the level in play restarts. A v2 save
 moves over once: clears go to their new places (1-5 stay, Cupcake 6 -> 7, Donut 7 -> 13, Basket 8 -> 6) with 3 stars;
 the level in play restarts. A v1 save goes through the same map. Stats: one record per level cleared (`pippicnic`).
-Light only.
+The page follows the app's Auto / Light / Dark theme.
 
 ## Random and Daily
 
@@ -54,8 +56,8 @@ moves, hints }` in `gen` and never mark campaign levels done.
 
 The page follows `js/theme.js` (Auto / Light / Dark). The board's cloth, ink and ants repaint on `themechange`;
 tiles keep the fixed high-contrast palette. Screen readers get a board live region (blocks left after each tap),
-only the usable front cards in the tab order (colour, column and cards behind in the name), hidden card backs, and
-slot progress bars plus a live announcement. The win card sits above the tray and lets taps through, and the zoom
+only the usable front cards in the tab order (colour, ant count, column and cards behind in the name), look-ahead
+labels with their ant counts, hidden "+N" counts, and slot progress bars plus a live announcement. The win card sits above the tray and lets taps through, and the zoom
 button is in the page flow below the picture.
 
 ## Colours
@@ -85,7 +87,7 @@ retuned L4-L6 so casual difficulty rises through them (about 89%, 82%, 70%, then
 | `logic/progress.js` | Worlds, open levels, stars, the save and old-save moves (`window.PicnicProgress`) |
 | `data/levels.js` | The 24 levels (`window.PicnicLevels`) |
 | `ui/art.js` | Cloth, napkin, blocks, ant hill, ants, the tile ant; layers, only changed cells redrawn |
-| `ui/fx.js` | One ant per eat along the real path, at a steady 12 cells/s; later picks join the live run; ant stamps; crumb pops |
+| `ui/fx.js` | One ant per eat along the real path, an ant's pace with 3-8 s trips; later picks join the live run; ant stamps; crumb pops |
 | `ui/tray.js` | Active slots (with progress bars and locked spare slots) and the column queue (DOM) |
 | `ui/play.js` | The play screen, keys (R, H) and the save |
 | `ui/worlds.js` | The Worlds screen: 4 cards, a World's 6 levels |

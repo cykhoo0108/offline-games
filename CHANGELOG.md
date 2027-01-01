@@ -9,6 +9,20 @@ in the menu footer):
 
 
 
+## v1.304.0
+
+- Pip Picnic PR4: tile counts, limited tray look-ahead, slower tile-coloured ants carrying pixels home (it_2c107dee).
+  - Every face-up tile shows its ant count as a number: the usable front and the next 1-2 look-ahead tiles. Screen-reader
+    names include the count. The rest of a column is hidden behind a "+N" remaining count, not a stack of card backs.
+  - Look-ahead is display-only: the queue rules, all 24 stored win lines and the solver are unchanged, and the level
+    solvability/logic tests are rerun. Column count stays 3-5 by level.
+  - Ants walk at an ant's pace (4 cells/s nominal, every trip clamped to 3-8 s at 1x), wear their tile's colour and
+    carry the eaten pixel at a readable size in their jaws all the way home. Each tile's carriers are sampled
+    separately so no colour disappears from the swarm. 1x/2x, reduced motion and instant rule settling are unchanged.
+  - Measured at 390x844: level 1 trips 4.5-5.0 s before and 8.0 s after; level 9 0.85-1.85 s before and 3.0-4.6 s
+    after; level 24 0.69-1.69 s before and 3.0-4.1 s after.
+  - `CACHE_VERSION` v1.304.0, `sw-files.json`, What's new, CHANGELOG, game README.
+
 ## v1.303.2
 
 - Pip Picnic PR3 second-recheck fixes.

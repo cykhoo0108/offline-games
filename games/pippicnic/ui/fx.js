@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var Art = root.PicnicArt || (typeof require === 'function' ? require('./art.js') : null);
-  var SPEED = 12, GAP = 0.14, BITE = 0.32;
+  var SPEED = 4, MIN_TRIP = 3, MAX_TRIP = 8, GAP = 0.14, BITE = 0.32;
 
   // The walk from the hill to block i over the rim and empty cells: { pts: [{x, y}], cells: [board index], d: [px] }.
   function pathTo(v, cells, i) {
@@ -103,7 +103,7 @@
   function Ants(v, cells, log, pal) {
     this.v = v; this.t = 0; this.pal = pal; this.list = []; this.gone = {}; this.started = {};
     this.board = cells.slice(); this.walk = new Walk(v, this.board); this.goneAt = {}; this.end = 0; this.rate = 1; this.done = true; this.at = {};
-    this.sp = SPEED * v.cell;      // steady 12 cells/s: a trip is a walk, not a board-wide dash
+    this.sp = SPEED * v.cell;      // an ant's pace: 4 cells/s; short trips are held to 3 s and long ones to 8 s
     this.speed = 1;                // the player's 1x / 2x toggle (set by ui/play.js)
     this.add(log);
   }
@@ -115,11 +115,14 @@
     var gap = Math.min(GAP, 1.8 / Math.max(1, log.length));
     log.forEach(function (e, n) {
       var r = self.walk.path(e.i); self.walk.open(e.i);
-      // Far blocks may need a little more than 12 cells/s, so a 1x trip stays within 6 s; near trips keep 12.
-      var aSp = Math.max(sp, 2 * r.L / (6 - BITE));
+      // An ant's pace, but every trip lasts 3-8 s: short walks keep the ant in view, long ones get a little
+      // faster so the far side of the board is not a wait. (2 * L / speed + BITE = out, bite, home.)
+      var straight = sp > 0 ? 2 * r.L / sp : 0;
+      var trip = Math.max(MIN_TRIP, Math.min(MAX_TRIP, straight));
+      var aSp = r.L > 0.01 ? 2 * r.L / Math.max(0.2, trip - BITE) : sp;
       var start = t0 + n * gap, openAt = start;
       r.cells.forEach(function (c, j) { if (goneAt[c] != null) { start = Math.max(start, goneAt[c] - r.d[j] / aSp + 0.02); openAt = Math.max(openAt, goneAt[c]); } });
-      var go = r.L / aSp, a = { e: e, pts: r.pts, L: r.L, sp: aSp, start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: self.list.length };
+      var go = r.L / aSp, a = { e: e, pts: r.pts, L: r.L, sp: aSp, body: self.pal[e.c][0], start: start, openAt: openAt, arrive: start + go, back: start + go + BITE + go, seed: self.list.length };
       goneAt[e.i] = a.arrive + BITE;
       self.end = Math.max(self.end, a.back);
       self.at[e.i] = a;
@@ -151,22 +154,43 @@
     return this.t < a.arrive ? 1 : Math.max(0, 1 - (this.t - a.arrive) / BITE);
   };
   Ants.prototype.where = function (a) { return a.pts[a.pts.length - 1]; };
-  // A swarm: at most MAX ants on show (with more, every k-th ant stands for k), each a stamp of a pre-drawn
-  // ant (two leg poses) instead of a dozen paths.
-  var MAX = 40;
+  // Where an ant is drawn now: { x, y, ang, carry, body, r }. The same pose draw() uses, so a test can sample
+  // the body colour and the pixel in its jaws without guessing the path.
+  Ants.prototype.pose = function (a) {
+    var p, carry = null;
+    if (this.t < a.arrive) p = at(a.pts, (this.t - a.start) * a.sp);
+    else if (this.t < a.arrive + BITE) { p = at(a.pts, a.L); p.ang += Math.sin(this.t * 30) * 0.2; }
+    else {
+      if (!a.rev) a.rev = a.pts.slice().reverse();
+      p = at(a.rev, (this.t - a.arrive - BITE) * a.sp);
+      carry = a.body;
+    }
+    return { x: p.x, y: p.y, ang: p.ang, carry: carry, body: a.body, r: Math.max(5.5, Math.min(10, this.v.cell * 0.45)) };
+  };
+  // A swarm: at most MAX ants on show. Each tile's carriers are sampled separately, so every colour on the board
+  // keeps at least one ant carrying its own pixel home; each ant's body and crumb use its tile's colour.
+  var MAX = 60;
   Ants.prototype.draw = function (g) {
     var self = this, v = this.v, r = Math.max(5.5, Math.min(10, v.cell * 0.45)), live = [];
     this.list.forEach(function (a) { if (self.t >= a.start && self.t <= a.back) live.push(a); });
-    var step = Math.ceil(live.length / MAX), k0 = g.getTransform ? g.getTransform() : null, spr = Art.antSprite(r, k0 ? k0.a : 1);
-    for (var n = 0; n < live.length; n += step) {
-      var a = live[n], p, carry = null;
-      if (self.t < a.arrive) p = at(a.pts, (self.t - a.start) * a.sp);
-      else if (self.t < a.arrive + BITE) { p = at(a.pts, a.L); p.ang += Math.sin(self.t * 30) * 0.2; }
-      else { if (!a.rev) a.rev = a.pts.slice().reverse(); p = at(a.rev, (self.t - a.arrive - BITE) * a.sp); carry = self.pal[a.e.c][0]; }
+    var groups = {}, order = [];
+    live.forEach(function (a) {
+      var id = a.e.id;
+      if (!groups[id]) { groups[id] = []; order.push(id); }
+      groups[id].push(a);
+    });
+    var per = Math.max(1, Math.floor(MAX / Math.max(1, order.length))), show = [];
+    order.forEach(function (id) {
+      var list = groups[id], step = Math.ceil(list.length / per);
+      for (var n = 0; n < list.length; n += step) show.push(list[n]);
+    });
+    var k0 = g.getTransform ? g.getTransform() : null;
+    show.forEach(function (a) {
+      var pose = self.pose(a), carry = pose.carry, spr = Art.antSprite(r, k0 ? k0.a : 1, a.body);
       g.globalAlpha = Math.max(0, Math.min(1, (a.back - self.t) * 4, (self.t - a.start) * 6));
-      if (spr && k0) Art.stamp(g, spr, k0, p.x, p.y, p.ang, Math.floor(self.t * 7 + a.seed) & 1, carry, r);
-      else Art.ant(g, p.x, p.y, p.ang, r, self.t * 22 + a.seed, carry);
-    }
+      if (spr && k0) Art.stamp(g, spr, k0, pose.x, pose.y, pose.ang, Math.floor(self.t * 7 + a.seed) & 1, carry, r);
+      else Art.ant(g, pose.x, pose.y, pose.ang, r, self.t * 22 + a.seed, carry, a.body);
+    });
     g.globalAlpha = 1;
     if (k0) g.setTransform(k0);
   };
