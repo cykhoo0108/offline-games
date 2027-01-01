@@ -1,12 +1,12 @@
 // Pip Picnic tray and active slots (v4): DOM only. The slot row shows each active tile with its ants left, a progress
 // bar (how much of a big tile has been eaten) and whether it eats or waits, plus any extra slots still locked in the
-// tray (greyed, with a lock). The tray is a queue of 3-5 columns: only each column's front card is a button and shows
-// its colour; the cards behind are face-down with a "N left" count, and hold no colour in the DOM. A linked pair is
-// one double-width card. Tray tiles carry no number (v3.1): only the tile in a slot counts its ants down.
+// tray (greyed, with a lock). The tray is a queue of 3-5 columns: the front card is the button and shows its colour
+// and ant count; the next 1-2 cards are small dimmed look-ahead tiles with their counts; any cards behind those
+// are hidden behind a "+N" count. Only the front is tappable. A linked pair is one double-width card.
 // Reads no rules: play.js hands in each column's front status from Picnic.status().
 (function (root) {
   'use strict';
-  var Art = root.PicnicArt, T = {};
+  var Art = root.PicnicArt, G = root.PicnicGrid, T = {};
   var SHAPE = { 1: 'circle', 2: 'triangle' };
   var ICON = {
     key: function (k) {
@@ -56,9 +56,15 @@
 
   function cardLabel(t, pal) {
     if (t.x) return 'Spare slot blanket';
-    if (t.tiles.length > 1) return pal[t.tiles[0].c][1] + ' ' + t.tiles[0].n + ' + ' + pal[t.tiles[1].c][1] + ' ' + t.tiles[1].n + ', linked: one tap, two slots';
+    if (t.tiles.length > 1) return pal[t.tiles[0].c][1] + ' tile, ' + t.tiles[0].n + ' ants + ' + pal[t.tiles[1].c][1] + ' tile, ' + t.tiles[1].n + ' ants, linked: one tap, two slots';
     var u = t.tiles[0];
-    return pal[u.c][1] + ' tile' + (t.key ? ', key ' + SHAPE[t.key] : '') + (t.lock ? ', locked ' + SHAPE[t.lock] : '');
+    return pal[u.c][1] + ' tile, ' + u.n + ' ants' + (t.key ? ', key ' + SHAPE[t.key] : '') + (t.lock ? ', locked ' + SHAPE[t.lock] : '');
+  }
+  // Every face-up tile carries its ant count. A pair has one count on each half; a blanket has none.
+  function countHTML(t) {
+    if (t.x) return '';
+    if (t.tiles.length > 1) return '<span class="nums"><b class="num">' + t.tiles[0].n + '</b><b class="num">' + t.tiles[1].n + '</b></span>';
+    return '<b class="num">' + t.tiles[0].n + '</b>';
   }
   function cardFace(t, pal) {
     if (t.x) return ICON.blanket;
@@ -70,13 +76,15 @@
   }
 
   // The queue. g: head depth per column (Picnic state .g), grid: the parsed tray, st: status per column, pal.
-  // opts: { hint: column, onPick(column) }. Only the front of each column is a button; backs carry no colour.
+  // opts: { hint: column, onPick(column) }. Only the front of each column is a button. Behind it, LOOK_AHEAD small
+  // dimmed tiles show the next counts; anything further is hidden behind "+N". Look-ahead tiles carry no tap target.
+  var LOOK_AHEAD = 2;
   T.tray = function (box, grid, g, st, pal, opts) {
     opts = opts || {};
     box.innerHTML = ''; box.style.setProperty('--w', grid.w);
     for (var c = 0; c < grid.w; c++) {
       var col = document.createElement('div'); col.className = 'qcol'; col.dataset.qcol = c;
-      var t = g[c] < grid.cols[c].length ? grid.cols[c][g[c]] : null, s = st[c];
+      var look = G.look(grid, g, c, LOOK_AHEAD), t = look.front, s = st[c];
       if (!t) {
         var empty = document.createElement('div'); empty.className = 'gc empty qempty';
         empty.setAttribute('role', 'img'); empty.setAttribute('aria-label', 'Column ' + (c + 1) + ' is empty');
@@ -89,27 +97,44 @@
       else if (t.tiles.length > 1) {
         paint(el, pal[t.tiles[0].c][0]); el.style.setProperty('--c2', pal[t.tiles[1].c][0]);
         el.dataset.c = t.tiles[0].c;
-        el.innerHTML = cardFace(t, pal);
+        el.innerHTML = cardFace(t, pal) + countHTML(t);
       } else {
         paint(el, pal[t.tiles[0].c][0]); el.dataset.c = t.tiles[0].c;
-        el.innerHTML = cardFace(t, pal);
+        el.innerHTML = cardFace(t, pal) + countHTML(t);
       }
       var behind = grid.cols[c].length - g[c] - 1;
-      // The front's accessible name carries the colour, column and depth. Frozen/locked fronts stay out of the
-      // tab order (tabindex -1), so Tab visits only cards the player can actually take.
+      // The front's accessible name carries the colour, ant count, column and depth. Frozen/locked fronts stay
+      // out of the tab order (tabindex -1), so Tab visits only cards the player can actually take.
       var label = cardLabel(t, pal) + (s === 'frozen' ? ', frozen' : s === 'locked' ? ', locked' : '') +
-        ', column ' + (c + 1) + ', ' + (behind ? behind + (behind === 1 ? ' card' : ' cards') + ' behind' : 'no cards behind');
+        ', column ' + (c + 1) + ', ' + (behind ? behind + (behind === 1 ? ' card' : ' cards') + ' behind' : 'no cards behind') +
+        (look.hidden ? ', ' + look.hidden + ' hidden' : '');
       el.setAttribute('aria-label', label);
       el.tabIndex = open ? 0 : -1;
       if (!open) el.setAttribute('aria-disabled', 'true');
       (function (k) { el.addEventListener('click', function () { if (opts.onPick) opts.onPick(k); }); })(c);
       col.appendChild(el);
-      if (behind > 0) {
-        var backs = document.createElement('div'); backs.className = 'qbacks'; backs.setAttribute('aria-hidden', 'true');
-        for (var k2 = 0; k2 < Math.min(3, behind); k2++) { var b = document.createElement('div'); b.className = 'qback'; backs.appendChild(b); }
-        col.appendChild(backs);
-        var left = document.createElement('span'); left.className = 'qleft'; left.textContent = behind + ' left';
-        left.setAttribute('aria-label', behind + ' more ' + (behind === 1 ? 'tile' : 'tiles') + ' in column ' + (c + 1));
+      look.peek.forEach(function (pt, j) {
+        var pk = document.createElement('div'), cls = 'gc qpeek';
+        pk.dataset.peek = j + 1;
+        pk.dataset.depth = pt.depth;
+        if (pt.x) { cls += ' extra'; pk.innerHTML = ICON.blanket; }
+        else if (pt.tiles.length > 1) {
+          cls += ' pair';
+          pk.style.setProperty('--c', pal[pt.tiles[0].c][0]); pk.style.setProperty('--c2', pal[pt.tiles[1].c][0]);
+          pk.innerHTML = countHTML(pt);
+        } else {
+          pk.style.setProperty('--c', pal[pt.tiles[0].c][0]);
+          pk.innerHTML = countHTML(pt);
+        }
+        pk.className = cls;
+        pk.setAttribute('role', 'img');
+        pk.setAttribute('aria-label', (j === 0 ? 'Next' : 'After next') + ', column ' + (c + 1) + ': ' + cardLabel(pt, pal));
+        col.appendChild(pk);
+      });
+      if (look.hidden > 0) {
+        var left = document.createElement('span'); left.className = 'qleft'; left.textContent = '+' + look.hidden;
+        left.setAttribute('role', 'img');
+        left.setAttribute('aria-label', look.hidden + ' more ' + (look.hidden === 1 ? 'tile' : 'tiles') + ' hidden in column ' + (c + 1));
         col.appendChild(left);
       }
       box.appendChild(col);

@@ -1,9 +1,10 @@
 // Browser test for Pip Picnic (v4: column queue, tray parts, Worlds). Dev-only, not shipped.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-pippicnic.js [outDir]
 // At 390x664, 360x640, 320x568, 375x667, 390x844 and iPad 820x1180: no sideways scroll, the whole queue tray on
-// the first screen, front tiles 44 px or more, one face-up front per column, face-down backs with "N left", no
-// number on a front, light/dark theme, no text under 12 px; the board uses the freed tray space. Level 1 by taps to a
-// clear (win card, 3 stars, Stats, save v3); queue promotion and dead backs; taps while ants walk act at once; a
+// the first screen, front tiles 44 px or more, one face-up front per column with ant counts, at most 2 look-ahead
+// tiles per column and a "+N" hidden count, light/dark theme, no text under 12 px; the board uses the freed tray
+// space. Level 1 by taps to a clear (win card, 3 stars, Stats, save v3); queue promotion and dead look-ahead;
+// ants walk 3-8 s at 1x, 2x halves it, tile-coloured bodies and a carried pixel; taps while ants walk act at once; a
 // jam (Slots are full, Retry); Hint marks a front and a clear with it gives 2 stars; reload keeps the taps; every
 // tray part on its first level (ice 8, lock 14, linked pair 16, extra slot 20); an old-tray v3 save keeps its
 // clears; the Worlds screen and unlock; old v2 / v1 saves; reduced motion: all 24 levels clear; slot progress;
@@ -114,27 +115,37 @@ const lowContrast = (page, label) => page.evaluate((label) => {
         const lay = await page.evaluate(() => {
           const r = (s) => document.querySelector(s).getBoundingClientRect(), tr = r('#tray');
           const tiles = [].slice.call(document.querySelectorAll('#tray .gt'));
-          const backs = [].slice.call(document.querySelectorAll('#tray .qleft')).map((e) => +(/^(\d+)/.exec(e.textContent) || [])[1]);
+          const look = [].map.call(document.querySelectorAll('#tray .qcol'), (c) => ({
+              peeks: c.querySelectorAll('.qpeek').length,
+              hidden: c.querySelector('.qleft') ? c.querySelector('.qleft').textContent : null }));
+          const nums = [].map.call(document.querySelectorAll('#tray .gt'), (e) =>
+            [].map.call(e.querySelectorAll('.num'), (n) => n.textContent.trim()));
           return { sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, trayBottom: tr.bottom,
             boardH: r('#wrap').height, w: PicnicUI.level().rows[0].length + 2, h: PicnicUI.level().rows.length + 3.3,
             boardW: r('#wrap').width, cols: PicnicUI.level().tray.cols.length, fronts: tiles.length,
             perCol: [].map.call(document.querySelectorAll('#tray .qcol'), (e) => e.querySelectorAll('.gt').length),
-            backs, qbacks: document.querySelectorAll('#tray .qback').length,
+            look, qbacks: document.querySelectorAll('#tray .qback').length,
             hidden: [].filter.call(document.querySelectorAll('#tray [data-c]'), (e) => !e.classList.contains('gt')).length,
             tw: Math.min.apply(null, tiles.map((e) => Math.min(e.offsetWidth, e.offsetHeight))),
-            nums: tiles.filter((e) => /\d/.test(e.textContent)).length,
+            nums,
             only: document.documentElement.getAttribute('data-theme'),
-            small: [].filter.call(document.querySelectorAll('.gt b, .tile .face b, .tile .st, .sec, .slot, .msg, .lv-name small, .qleft'),
+            small: [].filter.call(document.querySelectorAll('.gt b, .qpeek .num, .tile .face b, .tile .st, .sec, .slot, .msg, .lv-name small, .qleft'),
               (e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12).length };
         });
         check(lay.sw <= lay.iw, `${tag} L${id} no sideways scroll (${lay.sw} <= ${lay.iw})`);
         check(lay.trayBottom <= lay.ih + 1, `${tag} L${id} the whole queue tray is on the first screen (${Math.round(lay.trayBottom)} <= ${lay.ih})`);
         check(lay.fronts === lay.cols && lay.perCol.every((n) => n === 1), `${tag} L${id} one face-up front per column (${lay.fronts} fronts, ${lay.cols} columns)`);
-        check(lay.backs.join(',') === gr.cols.map((c) => c.length - 1).filter((n) => n > 0).join(','),
-          `${tag} L${id} each stack says how many cards are left (${lay.backs.join(',')})`);
-        check(lay.qbacks > 0 && lay.hidden === 0, `${tag} L${id} face-down backs carry no colour`);
+        const expectPeeks = gr.cols.map((c) => Math.min(2, Math.max(0, c.length - 1)));
+        const expectHidden = gr.cols.map((c) => Math.max(0, c.length - 3));
+        check(lay.look.map((x) => x.peeks).join(',') === expectPeeks.join(','), `${tag} L${id} each column shows at most 2 look-ahead tiles (${lay.look.map((x) => x.peeks).join(',')})`);
+        check(lay.look.map((x) => x.hidden).join(',') === expectHidden.map((n) => n ? '+' + n : '').join(','),
+          `${tag} L${id} the rest is hidden behind +N (${lay.look.map((x) => x.hidden).join(',')})`);
+        check(lay.qbacks === 0 && lay.hidden === 0, `${tag} L${id} no card backs and no hidden colour/number in the DOM`);
         check(lay.tw >= 44, `${tag} L${id} front tiles ${lay.tw} px (>= 44, ${lay.cols} columns)`);
-        check(lay.nums === 0, `${tag} L${id} no number on a front tile (${lay.nums})`);
+        check(lay.nums.length === lay.cols && lay.nums.every((ns, c) => {
+          const front = gr.cols[c][0];
+          return ns.length === (front.x ? 0 : front.tiles.length) && ns.every((n) => /^\d+$/.test(n));
+        }), `${tag} L${id} every face-up front shows its ant count (${JSON.stringify(lay.nums)})`);
         check(lay.only === 'light', `${tag} follows the app theme (Auto on a light system)`);
         check(lay.small === 0, `${tag} L${id} no text under 12 px (${lay.small})`);
         check(lay.boardH >= 100, `${tag} L${id} board is drawn (${Math.round(lay.boardH)} px tall)`);
@@ -171,16 +182,21 @@ const lowContrast = (page, label) => page.evaluate((label) => {
       const stat = await page.evaluate(() => window.Stats && Stats.get && Stats.get('pippicnic') && Stats.summary ? Stats.summary('pippicnic') : null);
       check(stat === null || stat.played >= 1, 'L1: Stats recorded the clear');
       await shot(page, 'l1-won');
-      // queue promotion: tapping a front reveals the next card of the same column; a back is not a button
+      // queue promotion: tapping a front reveals the next card of the same column; look-ahead is not a button
       await page.evaluate(() => PicnicUI.start(1));
       const c = L.tray.cols.findIndex((x) => x.split(' ').length > 1);
       const before = await page.evaluate((k) => PicnicUI.state().g[k], c);
+      const nextNum = await page.evaluate((k) => {
+        const q = document.querySelector(`#tray .qcol[data-qcol="${k}"] .qpeek`);
+        return q ? q.querySelector('.num').textContent : null;
+      }, c);
       await cell(page, c).click();
       check(await page.evaluate((k) => PicnicUI.state().g[k], c) === before + 1, `L1: column ${c} promotes its next card at once`);
       check(await cell(page, c).getAttribute('data-c') !== null, 'L1: the promoted front shows its colour');
+      if (nextNum !== null) check((await cell(page, c).locator('.num').first().textContent()).trim() === nextNum, 'L1: the promoted front keeps its ant count');
       const moves = (await st(page)).moves.length;
-      if (await page.locator('#tray .qback').count()) await page.locator('#tray .qback').first().click({ force: true });
-      check((await st(page)).moves.length === moves, 'L1: a face-down back is not a tap target');
+      if (await page.locator('#tray .qpeek').count()) await page.locator('#tray .qpeek').first().click({ force: true });
+      check((await st(page)).moves.length === moves, 'L1: a look-ahead tile is not a tap target');
       // Hint: marks an open front; a clear with a hint gives 2 stars
       await page.evaluate(() => PicnicUI.start(2));
       await page.click('#hint');
@@ -206,7 +222,67 @@ const lowContrast = (page, label) => page.evaluate((label) => {
       await context.close();
     }
 
-    // ---- a jam ----
+    // ---- ant pace, tile-matched colour and the carried pixel ----
+    {
+      const { context, page } = await newPage(390, 844);
+      await go(page);
+      await page.evaluate(() => {
+        window.__ants = [];
+        const O = window.PicnicFx.Ants;
+        window.PicnicFx.Ants = function () {
+          const a = new (Function.prototype.bind.apply(O, [null].concat([].slice.call(arguments))))();
+          window.__ants.push(a);
+          return a;
+        };
+        window.PicnicFx.Ants.prototype = O.prototype;
+      });
+      const first = await page.evaluate(() => PicnicUI.level().line[0]);
+      await page.evaluate((k) => PicnicUI.pick(k), first);
+      await page.waitForFunction(() => window.__ants.length > 0 && window.__ants[0].list.length > 0);
+      const trips = await page.evaluate(() => window.__ants[0].list.map((a) => ({ trip: a.back - a.start,
+        body: a.body, colour: PicnicUI.level().pal[a.e.c][0] })));
+      check(trips.length >= 5 && trips.every((a) => a.trip >= 2.9 && a.trip <= 8.1),
+        `ant pace: every trip is 3-8 s at 1x (${trips.length} ants, ${Math.min(...trips.map((a) => a.trip)).toFixed(2)}-${Math.max(...trips.map((a) => a.trip)).toFixed(2)} s)`);
+      check(trips.every((a) => a.body === a.colour), 'ant colour: every ant body uses its tile colour');
+      // Wait until a carrier is on its way home, then sample the body and the pixel in its jaws from the canvas.
+      await page.waitForFunction(() => {
+        const a = window.__ants[0];
+        return a && a.list.some((x) => a.t > x.arrive + 0.32 + 0.15 && a.t < x.back - 0.3);
+      }, null, { timeout: 15000 });
+      const seen = await page.evaluate(() => {
+        const ants = window.__ants[0], canvas = document.getElementById('board'), ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect(), sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+        const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+        const px = (x, y) => {
+          if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+          const d = ctx.getImageData(Math.floor(x * sx), Math.floor(y * sy), 1, 1).data;
+          return [d[0], d[1], d[2]];
+        };
+        const near = (p, h) => { if (!p) return false; const c = rgb(h); return Math.max(Math.abs(p[0] - c[0]), Math.abs(p[1] - c[1]), Math.abs(p[2] - c[2])) <= 4; };
+        const hit = (x, y, h) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (near(px(x + dx, y + dy), h)) return true; return false; };
+        let checked = 0, body = 0, carry = 0, size = 0;
+        for (const a of ants.list) {
+          if (!(ants.t > a.arrive + 0.32 + 0.15 && ants.t < a.back - 0.3)) continue;
+          const pose = ants.pose(a); if (!pose.carry) continue;
+          checked++;
+          if (hit(pose.x, pose.y, pose.body)) body++;
+          const cs = PicnicArt.carrySize(pose.r), d = pose.r * 0.9 + cs / 2;
+          if (hit(pose.x + Math.cos(pose.ang) * d, pose.y + Math.sin(pose.ang) * d, pose.carry)) carry++;
+          if (cs >= 6 && cs >= pose.r) size++;
+        }
+        return { checked, body, carry, size };
+      });
+      check(seen.checked > 0 && seen.body > 0, `ant colour: the walking ant is painted its tile colour on the canvas (${JSON.stringify(seen)})`);
+      check(seen.carry > 0, `ant carry: a returning ant holds its tile's pixel in its jaws on the canvas (${JSON.stringify(seen)})`);
+      check(seen.size === seen.checked, `ant carry: the carried pixel is at least 6 px (${JSON.stringify(seen)})`);
+      await page.evaluate(() => {
+        PicnicUI.setSpeed(2); PicnicUI.start(1); window.__ants.length = 0;
+        PicnicUI.pick(PicnicUI.level().line[0]);
+      });
+      const fast = await page.evaluate(() => window.__ants[0] ? window.__ants[0].list.map((x) => (x.back - x.start) / window.__ants[0].speed) : []);
+      check(fast.length > 0 && fast.every((t) => t >= 1.45 && t <= 4.05), `ant pace: 2x halves the same trips (${fast.slice(0, 5).map((t) => t.toFixed(2)).join(', ')} s)`);
+      await context.close();
+    }
     {
       const { context, page } = await newPage(360, 640, { reducedMotion: 'reduce' });
       const id = 6, jam = jamCase(LEVELS[id - 1]);
@@ -322,12 +398,17 @@ const lowContrast = (page, label) => page.evaluate((label) => {
         const fs = [...document.querySelectorAll('#tray .gt')], open = Picnic.status(PicnicUI.state()).filter((s) => s === 'open').length;
         return { fronts: fs.length, open, tabs: fs.filter((e) => e.tabIndex === 0).length,
           labels: fs.map((e) => e.getAttribute('aria-label')),
-          backs: [...document.querySelectorAll('.qbacks')].every((e) => e.getAttribute('aria-hidden') === 'true') };
+          peeks: [...document.querySelectorAll('#tray .qpeek')].map((e) => ({ label: e.getAttribute('aria-label'),
+            button: e.tagName === 'BUTTON', nums: [...e.querySelectorAll('.num')].map((n) => n.textContent.trim()) })),
+          hidden: [...document.querySelectorAll('#tray .qleft')].map((e) => e.textContent) };
       });
       check(tray.tabs === tray.open, `screen readers: only usable fronts are tab stops (${tray.tabs} of ${tray.fronts})`);
-      check(tray.labels.every((s) => /column \d+, (\d+ cards? behind|no cards behind)/.test(s)), 'screen readers: each front names its column and cards behind');
-      check(tray.labels.some((s) => /Pink tile/.test(s)), 'screen readers: front names include the colour');
-      check(tray.backs, 'screen readers: face-down card backs are aria-hidden');
+      check(tray.labels.every((s) => /\d+ ants/.test(s) && /column \d+, (\d+ cards? behind|no cards behind)/.test(s)),
+        'screen readers: each front names its ant count, column and cards behind');
+      check(tray.labels.some((s) => /Pink tile, \d+ ants/.test(s)), 'screen readers: front names include colour and ants');
+      check(tray.peeks.length > 0 && tray.peeks.every((p) => !p.button && p.nums.length > 0 && p.nums.every((n) => /^\d+$/.test(n)) && (/ants/.test(p.label) || /blanket/.test(p.label))),
+        'screen readers: look-ahead tiles are not buttons and name their ant counts');
+      check(tray.hidden.every((s) => /^\+\d+$/.test(s)), 'screen readers: hidden tiles are only a +N count');
       const board0 = await page.textContent('#board-live');
       await tapLine(page, LEVELS[0].line.slice(0, 8));
       const board1 = await page.textContent('#board-live'), slot = await page.textContent('#slot-live');

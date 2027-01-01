@@ -163,10 +163,12 @@
     blit(g, L);
   };
 
-  // An ant at x, y facing ang (radians), size r (body length / 2), legs moving with step.
-  A.ant = function (g, x, y, ang, r, step, carry) {
+  // An ant at x, y facing ang (radians), size r (body length / 2), legs moving with step. body is its tile's colour
+  // (with a contrasting ink outline); carry is the pixel colour held in its jaws on the way home.
+  A.carrySize = function (r) { return Math.max(6, r * 1.05); };
+  A.ant = function (g, x, y, ang, r, step, carry, body) {
     g.save(); g.translate(x, y); g.rotate(ang);
-    var ink = A.ink();
+    var ink = A.ink(), skin = body || ink;
     g.strokeStyle = ink; g.lineWidth = Math.max(1, r * 0.14); g.lineCap = 'round';
     var sw = Math.sin(step) * r * 0.25;
     for (var l = -1; l <= 1; l++) {
@@ -175,12 +177,12 @@
       g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx - a, r * 0.7); g.stroke();
     }
     g.beginPath(); g.moveTo(r * 0.8, 0); g.lineTo(r * 1.25, -r * 0.35); g.moveTo(r * 0.8, 0); g.lineTo(r * 1.25, r * 0.35); g.stroke();
-    g.fillStyle = ink;
-    g.beginPath(); g.ellipse(-r * 0.55, 0, r * 0.45, r * 0.34, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(0, 0, r * 0.25, r * 0.2, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(r * 0.55, 0, r * 0.28, r * 0.26, 0, 0, Math.PI * 2); g.fill();
-    if (carry) {                     // the food at the jaws, big enough to see: 0.9r with a dark edge
-      var cs = r * 0.9, cx = r * 0.9, cy = -cs / 2;
+    g.fillStyle = skin; g.strokeStyle = ink; g.lineWidth = Math.max(1, r * 0.12);
+    g.beginPath(); g.ellipse(-r * 0.55, 0, r * 0.45, r * 0.34, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, 0, r * 0.25, r * 0.2, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(r * 0.55, 0, r * 0.28, r * 0.26, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    if (carry) {                     // the food at the jaws, big enough to see: at least 6 px, with a dark edge
+      var cs = A.carrySize(r), cx = r * 0.9, cy = -cs / 2;
       g.fillStyle = carry; g.fillRect(cx, cy, cs, cs);
       g.strokeStyle = ink; g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
     }
@@ -189,23 +191,23 @@
 
   // Pre-drawn ants for the swarm: two leg poses side by side, made once per size and pixel scale.
   var sprites = {};
-  A.antSprite = function (r, k) {
+  A.antSprite = function (r, k, body) {
     if (typeof document === 'undefined') return null;
-    var key = r.toFixed(2) + '@' + k + '@' + A.theme(); if (sprites[key]) return sprites[key];
+    var key = r.toFixed(2) + '@' + k + '@' + A.theme() + '@' + (body || 'ink'); if (sprites[key]) return sprites[key];
     var S = Math.ceil(r * 2.8), c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = Math.ceil(S * 2 * k); c.height = Math.ceil(S * k);
     g.setTransform(k, 0, 0, k, 0, 0);
-    A.ant(g, S / 2, S / 2, 0, r, 0, null); A.ant(g, S * 1.5, S / 2, 0, r, Math.PI, null);
+    A.ant(g, S / 2, S / 2, 0, r, 0, null, body); A.ant(g, S * 1.5, S / 2, 0, r, Math.PI, null, body);
     sprites[key] = { c: c, S: S, k: k };
     return sprites[key];
   };
-  // Stamp sprite frame f at x, y facing ang; m: the canvas's base transform. carry: a crumb colour.
+  // Stamp sprite frame f at x, y facing ang; m: the canvas's base transform. carry: a pixel colour.
   A.stamp = function (g, sp, m, x, y, ang, f, carry, r) {
     var co = Math.cos(ang), si = Math.sin(ang), S = sp.S;
     g.setTransform(m.a * co, m.a * si, -m.a * si, m.a * co, m.a * x + m.e, m.a * y + m.f);
     g.drawImage(sp.c, f * S * sp.k, 0, S * sp.k, S * sp.k, -S / 2, -S / 2, S, S);
     if (carry) {
-      var cs = r * 0.9, cx = r * 0.9, cy = -cs / 2;
+      var cs = A.carrySize(r), cx = r * 0.9, cy = -cs / 2;
       g.fillStyle = carry; g.fillRect(cx, cy, cs, cs);
       g.strokeStyle = A.ink(); g.lineWidth = Math.max(1, r * 0.12); g.strokeRect(cx, cy, cs, cs);
     }

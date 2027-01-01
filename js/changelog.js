@@ -6,6 +6,10 @@
 (function (root) {
   'use strict';
   var C = [
+    { version: 'v1.304.0', date: '2027-01-01', items: [
+      { g: ['pippicnic'], h: 'Counts you can plan with', t: 'Pip Picnic: every face-up tile shows its ant count. The next two tiles peek out with their counts; the rest hide behind a +N.' },
+      { g: ['pippicnic'], h: 'Ants you can follow', t: "Pip Picnic: ants walk at an ant's pace, wear their tile's colour and carry each pixel home in their jaws." }
+    ] },
     { version: 'v1.303.2', date: '2026-12-31', items: [
       { g: ['pippicnic'], h: 'Buttons you can reach', t: 'Pip Picnic: the win and stuck buttons stay on screen at every size, and the You got card waits until the panel closes.' }
     ] },
@@ -35,13 +39,6 @@
     ] },
     { version: 'v1.297.0', date: '2026-12-30', items: [
       { g: ['dice'], np: 1, h: 'Acid Bow: Dissolve changed', t: 'Pip Climb: the Acid Bow box Dissolve now lets Corrode go up to 8 (was: the first shot each turn gave Corrode +1 more). The Acid Bow won too often with a full tree.' }
-    ] },
-    { version: 'v1.296.0', date: '2026-12-30', items: [
-      { g: ['app'], h: 'A new look for Pip and Pip Town', t: 'Pip has a soft ink line, shiny button eyes and a small smile; every hat and coat still fits. Pip Town gets bright roofs, thick navy lines and a new sky.' },
-      { g: ['app'], h: 'Ready to claim', t: 'Passport Collection: all you can claim sits at the top, each with its own Claim, and the tab number matches it. Open Passport on a You got card works again.' },
-      { g: ['app'], h: 'Search finds more', t: 'Home search: type a game you know by another name or a short form, and find ours. Small typos, spaces and dashes are fine.' },
-      { g: ['calcudoku', 'futoshiki', 'skyscrapers'], h: 'Show mistakes if you like', t: 'CalcuDoku, Futoshiki and Skyscrapers: on 6 by 6 and up, wrong numbers are not marked unless you turn on Show mistakes in More. Rule breaks always show.' },
-      { g: ['spotdiff', 'pipfarm'], np: 1, h: 'Looks in Stats, bolder fields', t: 'Spot the Difference: Stats keeps a best time for each look, and Continue names the look. Pip Farm: Orchard, Paddy, Seaside and Mandarin fields go Bold Pop.' }
     ] }
   ];
   // 'v1.10.0' > 'v1.9.0': compare the numbers, not the text.

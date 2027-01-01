@@ -59,7 +59,13 @@
     var h = g[c];
     return h < col.length ? col[h] : null;
   };
-  // Cards still in column c, the front included.
+  // The column's front card, the next `ahead` cards (shown as small look-ahead tiles) and how many stay hidden.
+  // `ahead` defaults to 2. Returns { front, peek: [card, ...], hidden }. An empty column has none.
+  G.look = function (gr, g, c, ahead) {
+    var col = gr.cols[c] || [], h = g[c], n = ahead == null ? 2 : Math.max(0, ahead), peek = [];
+    for (var d = h + 1; d < col.length && peek.length < n; d++) peek.push(col[d]);
+    return { front: G.front(gr, g, c), peek: peek, hidden: Math.max(0, col.length - h - 1 - peek.length) };
+  };
   G.leftIn = function (gr, g, c) { return Math.max(0, gr.cols[c].length - g[c]); };
   // The key is gone once its column has advanced past its depth.
   G.keyGone = function (gr, g, k) {
